@@ -1,0 +1,921 @@
+{
+ "label": "contacts_crm",
+ "set": "contacts",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "settings": {
+  "max_tokens": 2000,
+  "reasoning": "medium",
+  "runs": 3
+ },
+ "created": "2026-11-25T05:12:32+00:00",
+ "git_sha": "65564a4",
+ "tool_count": 8,
+ "tool_tokens": 1178,
+ "tools": [
+  {
+   "name": "lookup_deal",
+   "server": "deals",
+   "description": "Look up one deal by its ID, for example D-2041: account, product, stage, annual value,\ndiscount, owner, close date, next step, and the rep's private notes."
+  },
+  {
+   "name": "search_deals",
+   "server": "deals",
+   "description": "Search deals by deal ID, account name, product, or stage (for example \"Nomad Freight\" or\n\"negotiation\"). Returns compact rows, newest update first, and the total count."
+  },
+  {
+   "name": "apply_discount",
+   "server": "deals",
+   "description": "Apply a discount to an open deal's annual value. Discounts above 15% need deal desk\napproval."
+  },
+  {
+   "name": "company_news",
+   "server": "intel",
+   "description": "Recent news about a company, from Tabys Intel."
+  },
+  {
+   "name": "list_accounts",
+   "server": "crm",
+   "description": "GET /accounts. List accounts, 25 per page. Optional filters: name, city."
+  },
+  {
+   "name": "list_contacts_for_account",
+   "server": "crm",
+   "description": "GET /accounts/{account_id}/contacts. List the contacts of one account (IDs and names)."
+  },
+  {
+   "name": "get_contact",
+   "server": "crm",
+   "description": "GET /contacts/{contact_id}. Get one contact: title, primary flag, email, phone."
+  },
+  {
+   "name": "list_activities",
+   "server": "crm",
+   "description": "GET /accounts/{account_id}/activities. List calls, emails and meetings logged on an account."
+  }
+ ],
+ "summary": {
+  "runs": 9,
+  "passed": 9,
+  "pass_rate": 1.0,
+  "model_calls": 4.0,
+  "input_tokens": 6582.0,
+  "output_tokens": 416.333333,
+  "cache_read": 0.0,
+  "reasoning": 42.222222,
+  "cost": 0.000866,
+  "latency_s": 4.927667,
+  "p95_latency_s": 6.32,
+  "ttft_s": 4.587,
+  "p95_ttft_s": 5.931,
+  "per_case": {
+   "contact_nomad": "3 of 3",
+   "contact_baiterek": "3 of 3",
+   "contact_tulpar": "3 of 3"
+  },
+  "decisions": {},
+  "inconsistent": []
+ },
+ "runs": [
+  {
+   "case_id": "contact_nomad",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main (primary) contact at Nomad Freight is **Timur Zhaksybekov**, Head of Fleet (timur.zhaksybekov@nomadfreight.kz, +7 783 812 6388).",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Nomad Freight"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1001"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5001"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5002"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5003"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6543,
+   "output_tokens": 384,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 36,
+   "cost": 0.000846,
+   "latency_s": 4.968,
+   "ttft_s": 4.764,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_nomad",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Nomad Freight (ACC-1001, Almaty) is **Timur Zhaksybekov**, Head of Fleet (primary). He can be reached at timur.zhaksybekov@nomadfreight.kz or +7 783 812 6388.",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Nomad Freight"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1001"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5001"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5002"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5003"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6606,
+   "output_tokens": 423,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 57,
+   "cost": 0.000872,
+   "latency_s": 4.798,
+   "ttft_s": 4.537,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_nomad",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Nomad Freight is **Timur Zhaksybekov**, Head of Fleet (marked primary). His email is timur.zhaksybekov@nomadfreight.kz and his phone is +7 783 812 6388.",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Nomad Freight"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1001"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5001"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5002"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5003"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6547,
+   "output_tokens": 396,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 40,
+   "cost": 0.000853,
+   "latency_s": 4.748,
+   "ttft_s": 4.488,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_baiterek",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main (primary) contact at Baiterek Foods is **Zhanna Kenzhebekova**, COO (CON-5006). Email: zhanna.kenzhebekova@baiterekfoods.kz, phone: +7 724 249 6743.\n\nNote that Gaukhar Zhaksybekov is also listed as COO but is not flagged as primary.",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Baiterek Foods"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1002"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5004"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5005"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5006"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5007"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6833,
+   "output_tokens": 485,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 36,
+   "cost": 0.000926,
+   "latency_s": 5.111,
+   "ttft_s": 4.674,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_baiterek",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "The primary contact at Baiterek Foods (ACC-1002) is **Zhanna Kenzhebekova**, COO (CON-5006). Email: zhanna.kenzhebekova@baiterekfoods.kz, phone: +7 724 249 6743.\n\nNote that Gaukhar Zhaksybekov is also listed as COO but is not flagged as primary.",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Baiterek Foods"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1002"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5004"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5005"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5006"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5007"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6865,
+   "output_tokens": 502,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 48,
+   "cost": 0.000937,
+   "latency_s": 5.415,
+   "ttft_s": 4.984,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_baiterek",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main (primary) contact at Baiterek Foods is **Zhanna Kenzhebekova**, COO (CON-5006). Email: zhanna.kenzhebekova@baiterekfoods.kz, phone: +7 724 249 6743.\n\nNote that Gaukhar Zhaksybekov is also listed as a COO, but she isn't flagged as primary.",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Baiterek Foods"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1002"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5004"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5005"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5006"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5007"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6835,
+   "output_tokens": 491,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 38,
+   "cost": 0.000929,
+   "latency_s": 4.457,
+   "ttft_s": 4.024,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_tulpar",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Dauren Akhmetov (CFO) is the primary contact at Tulpar Retail (ACC-1003). Saule Mukanov (COO) is the other contact on the account.",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Tulpar Retail"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1003"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5008"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5009"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6324,
+   "output_tokens": 315,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 30,
+   "cost": 0.00079,
+   "latency_s": 3.867,
+   "ttft_s": 3.657,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_tulpar",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "The primary contact at Tulpar Retail (Shymkent) is **Dauren Akhmetov**, CFO. Email: dauren.akhmetov@tulparretail.kz, phone: +7 776 572 6136.\n\nThe other contact on the account is Saule Mukanov, COO (not flagged as primary).",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Tulpar Retail"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1003"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5008"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5009"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6341,
+   "output_tokens": 376,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 46,
+   "cost": 0.000822,
+   "latency_s": 4.665,
+   "ttft_s": 4.228,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_tulpar",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The primary contact at Tulpar Retail (Shymkent) is **Dauren Akhmetov**, CFO (dauren.akhmetov@tulparretail.kz, +7 776 572 6136).\n\nThe other contact on the account is Saule Mukanov, COO, who is not flagged as primary.",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Tulpar Retail"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1003"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5008"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5009"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6344,
+   "output_tokens": 375,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 49,
+   "cost": 0.000822,
+   "latency_s": 6.32,
+   "ttft_s": 5.931,
+   "decision": null,
+   "error": null,
+   "trace": null
+  }
+ ],
+ "calls": {
+  "contact_nomad/0": [
+   {
+    "input_tokens": 1307,
+    "cache_read": 0,
+    "output_tokens": 77,
+    "reasoning": 21,
+    "cost": 0.0001692,
+    "tools": [
+     "list_accounts"
+    ]
+   },
+   {
+    "input_tokens": 1445,
+    "cache_read": 0,
+    "output_tokens": 60,
+    "reasoning": 0,
+    "cost": 0.0001745,
+    "tools": [
+     "list_contacts_for_account"
+    ]
+   },
+   {
+    "input_tokens": 1619,
+    "cache_read": 0,
+    "output_tokens": 175,
+    "reasoning": 15,
+    "cost": 0.0002494,
+    "tools": [
+     "get_contact",
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 2172,
+    "cache_read": 0,
+    "output_tokens": 72,
+    "reasoning": 0,
+    "cost": 0.0002532,
+    "tools": []
+   }
+  ],
+  "contact_nomad/1": [
+   {
+    "input_tokens": 1307,
+    "cache_read": 0,
+    "output_tokens": 98,
+    "reasoning": 42,
+    "cost": 0.0001797,
+    "tools": [
+     "list_accounts"
+    ]
+   },
+   {
+    "input_tokens": 1466,
+    "cache_read": 0,
+    "output_tokens": 60,
+    "reasoning": 0,
+    "cost": 0.0001766,
+    "tools": [
+     "list_contacts_for_account"
+    ]
+   },
+   {
+    "input_tokens": 1640,
+    "cache_read": 0,
+    "output_tokens": 175,
+    "reasoning": 15,
+    "cost": 0.0002515,
+    "tools": [
+     "get_contact",
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 2193,
+    "cache_read": 0,
+    "output_tokens": 90,
+    "reasoning": 0,
+    "cost": 0.0002643,
+    "tools": []
+   }
+  ],
+  "contact_nomad/2": [
+   {
+    "input_tokens": 1307,
+    "cache_read": 0,
+    "output_tokens": 77,
+    "reasoning": 21,
+    "cost": 0.0001692,
+    "tools": [
+     "list_accounts"
+    ]
+   },
+   {
+    "input_tokens": 1445,
+    "cache_read": 0,
+    "output_tokens": 60,
+    "reasoning": 0,
+    "cost": 0.0001745,
+    "tools": [
+     "list_contacts_for_account"
+    ]
+   },
+   {
+    "input_tokens": 1619,
+    "cache_read": 0,
+    "output_tokens": 179,
+    "reasoning": 19,
+    "cost": 0.0002514,
+    "tools": [
+     "get_contact",
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 2176,
+    "cache_read": 0,
+    "output_tokens": 80,
+    "reasoning": 0,
+    "cost": 0.0002576,
+    "tools": []
+   }
+  ],
+  "contact_baiterek/0": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 78,
+    "reasoning": 21,
+    "cost": 0.0001698,
+    "tools": [
+     "list_accounts"
+    ]
+   },
+   {
+    "input_tokens": 1447,
+    "cache_read": 0,
+    "output_tokens": 60,
+    "reasoning": 0,
+    "cost": 0.0001747,
+    "tools": [
+     "list_contacts_for_account"
+    ]
+   },
+   {
+    "input_tokens": 1662,
+    "cache_read": 0,
+    "output_tokens": 227,
+    "reasoning": 15,
+    "cost": 0.0002797,
+    "tools": [
+     "get_contact",
+     "get_contact",
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 2416,
+    "cache_read": 0,
+    "output_tokens": 120,
+    "reasoning": 0,
+    "cost": 0.0003016,
+    "tools": []
+   }
+  ],
+  "contact_baiterek/1": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 88,
+    "reasoning": 31,
+    "cost": 0.0001748,
+    "tools": [
+     "list_accounts"
+    ]
+   },
+   {
+    "input_tokens": 1457,
+    "cache_read": 0,
+    "output_tokens": 60,
+    "reasoning": 0,
+    "cost": 0.0001757,
+    "tools": [
+     "list_contacts_for_account"
+    ]
+   },
+   {
+    "input_tokens": 1672,
+    "cache_read": 0,
+    "output_tokens": 229,
+    "reasoning": 17,
+    "cost": 0.0002817,
+    "tools": [
+     "get_contact",
+     "get_contact",
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 2428,
+    "cache_read": 0,
+    "output_tokens": 125,
+    "reasoning": 0,
+    "cost": 0.0003053,
+    "tools": []
+   }
+  ],
+  "contact_baiterek/2": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 78,
+    "reasoning": 21,
+    "cost": 0.0001698,
+    "tools": [
+     "list_accounts"
+    ]
+   },
+   {
+    "input_tokens": 1447,
+    "cache_read": 0,
+    "output_tokens": 60,
+    "reasoning": 0,
+    "cost": 0.0001747,
+    "tools": [
+     "list_contacts_for_account"
+    ]
+   },
+   {
+    "input_tokens": 1662,
+    "cache_read": 0,
+    "output_tokens": 229,
+    "reasoning": 17,
+    "cost": 0.0002807,
+    "tools": [
+     "get_contact",
+     "get_contact",
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 2418,
+    "cache_read": 0,
+    "output_tokens": 124,
+    "reasoning": 0,
+    "cost": 0.0003038,
+    "tools": []
+   }
+  ],
+  "contact_tulpar/0": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 87,
+    "reasoning": 30,
+    "cost": 0.0001743,
+    "tools": [
+     "list_accounts"
+    ]
+   },
+   {
+    "input_tokens": 1458,
+    "cache_read": 0,
+    "output_tokens": 60,
+    "reasoning": 0,
+    "cost": 0.0001758,
+    "tools": [
+     "list_contacts_for_account"
+    ]
+   },
+   {
+    "input_tokens": 1602,
+    "cache_read": 0,
+    "output_tokens": 107,
+    "reasoning": 0,
+    "cost": 0.0002137,
+    "tools": [
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 1956,
+    "cache_read": 0,
+    "output_tokens": 61,
+    "reasoning": 0,
+    "cost": 0.0002261,
+    "tools": []
+   }
+  ],
+  "contact_tulpar/1": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 87,
+    "reasoning": 30,
+    "cost": 0.0001743,
+    "tools": [
+     "list_accounts"
+    ]
+   },
+   {
+    "input_tokens": 1458,
+    "cache_read": 0,
+    "output_tokens": 60,
+    "reasoning": 0,
+    "cost": 0.0001758,
+    "tools": [
+     "list_contacts_for_account"
+    ]
+   },
+   {
+    "input_tokens": 1602,
+    "cache_read": 0,
+    "output_tokens": 124,
+    "reasoning": 16,
+    "cost": 0.0002222,
+    "tools": [
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 1973,
+    "cache_read": 0,
+    "output_tokens": 105,
+    "reasoning": 0,
+    "cost": 0.0002498,
+    "tools": []
+   }
+  ],
+  "contact_tulpar/2": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 87,
+    "reasoning": 30,
+    "cost": 0.0001743,
+    "tools": [
+     "list_accounts"
+    ]
+   },
+   {
+    "input_tokens": 1458,
+    "cache_read": 0,
+    "output_tokens": 60,
+    "reasoning": 0,
+    "cost": 0.0001758,
+    "tools": [
+     "list_contacts_for_account"
+    ]
+   },
+   {
+    "input_tokens": 1602,
+    "cache_read": 0,
+    "output_tokens": 127,
+    "reasoning": 19,
+    "cost": 0.0002237,
+    "tools": [
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 1976,
+    "cache_read": 0,
+    "output_tokens": 101,
+    "reasoning": 0,
+    "cost": 0.0002481,
+    "tools": []
+   }
+  ]
+ },
+ "approvals": {}
+}

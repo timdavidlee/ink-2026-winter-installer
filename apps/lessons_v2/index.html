@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Opened at /v2 (no trailing slash), relative links would resolve against the site root and land on v1. Add the slash. -->
+<script>if (/\/v2$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop Lessons v2</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232e6b63'/%3E%3Cg transform='translate(4.5 4.5) scale(.625)' fill='none' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' stroke='%23faf7f0'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/g%3E%3C/svg%3E"><!-- favicon: Lucide book-open on a teal tile, every v2 page but lab.html -->
+<style>
+/* ---------- Tokens (same as lesson_starter.html) ---------- */
+:root {
+  --paper: #faf7f0;
+  --paper-2: #f3eee3;
+  --card: #fffdf8;
+  --ink: #2a2620;
+  --ink-2: #4a443b;
+  --muted: #776e61;
+  --rule: #e6dfd0;
+  --rule-strong: #cfc5b2;
+  --accent: #2e6b63;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2eeeb;
+  --shadow: 0 1px 2px rgba(60, 45, 20, .06), 0 4px 16px rgba(60, 45, 20, .06);
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1b1916; --paper-2: #211f1b; --card: #24221e;
+    --ink: #ece6d9; --ink-2: #d2cbbd; --muted: #a39a8a;
+    --rule: #34302a; --rule-strong: #4a443b;
+    --accent: #7cc2b5; --accent-ink: #10201d; --accent-soft: #1f3330;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1b1916; --paper-2: #211f1b; --card: #24221e;
+  --ink: #ece6d9; --ink-2: #d2cbbd; --muted: #a39a8a;
+  --rule: #34302a; --rule-strong: #4a443b;
+  --accent: #7cc2b5; --accent-ink: #10201d; --accent-soft: #1f3330;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+.icon { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; }
+code {
+  font-family: var(--mono); font-size: .86em;
+  background: var(--paper-2); border: 1px solid var(--rule);
+  padding: .05em .35em; border-radius: 5px;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 12px;
+  height: 60px; padding: 0 20px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.topbar .brand { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.topbar .brand b { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; }
+.topbar .brand span { font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Main ---------- */
+main { padding: 44px 40px 80px; }
+.page { max-width: 1480px; margin: 0 auto; }
+.eyebrow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  text-transform: none; letter-spacing: 0; font-weight: 500; font-size: .82rem;
+  padding: 3px 10px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--rule); color: var(--ink-2);
+}
+h1 {
+  font-family: var(--serif); font-weight: 600; font-size: 2.2rem; line-height: 1.15;
+  margin: 10px 0 14px; letter-spacing: -.01em; text-wrap: balance;
+}
+.lede { font-family: var(--serif); font-size: 1.2rem; line-height: 1.55; color: var(--ink-2); max-width: 760px; margin: 0 0 36px; }
+
+/* ---------- Days ---------- */
+/* Four columns: Thursday, Friday, Saturday, then Self-Study. Below 1500px the three days keep their
+   columns and Self-Study takes a full-width row under them, its cards in three columns to match. */
+.days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; align-items: start; }
+@media (min-width: 861px) and (max-width: 1499px) {
+  .days { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .day.self-study { grid-column: 1 / -1; }
+  .day.self-study ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; }
+}
+.day > header { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; }
+.day h2 { margin: 0; font-family: var(--serif); font-size: 1.5rem; font-weight: 600; }
+.day > header .count { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.day > p { margin: 0 0 18px; color: var(--muted); font-size: .95rem; }
+.day ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+
+/* ---------- Lesson card ---------- */
+.lesson {
+  position: relative; display: block;
+  padding: 18px 20px 16px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--rule);
+  color: inherit; text-decoration: none;
+  transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+}
+a.lesson:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }
+.lesson .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.lesson .slot {
+  width: 28px; height: 28px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  font: 600 .85rem/1 var(--sans); color: var(--accent); background: var(--accent-soft);
+}
+.lesson .id { font: .78rem/1 var(--mono); color: var(--muted); }
+.lesson h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.2rem; font-weight: 600; line-height: 1.3; }
+.lesson .lead { margin: 0 0 8px; color: var(--ink); font-size: .95rem; line-height: 1.45; }
+/* The card's text: three bullets (the case, then what you do with it), plus an Extended cut line when the session has one */
+.lesson .points { margin: 0 0 12px; padding: 0 0 0 1.1em; color: var(--ink-2); font-size: .95rem; line-height: 1.45; }
+.lesson .points li { margin: 0 0 4px; }
+.lesson .points li::marker { color: var(--accent); }
+.lesson .points .ext { color: var(--muted); }
+.lesson .points .ext b { font-weight: 600; color: var(--ink-2); }
+.lesson .go {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: .88rem; font-weight: 600; color: var(--accent);
+}
+.lesson .go.off { color: var(--muted); font-weight: 500; }
+/* A lecture deck (and its extended cut): extra links, laid over the card's bottom right so the card stays one link */
+.day li { position: relative; }
+.deck-links {
+  position: absolute; right: 20px; bottom: 16px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+/* Two or three links stack; the card grows by a line for each one past the first so they clear the text */
+.day li.links-2 .lesson { padding-bottom: 40px; }
+.day li.links-3 .lesson { padding-bottom: 66px; }
+.day li.links-4 .lesson { padding-bottom: 92px; }
+.deck-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: .88rem; font-weight: 600; color: var(--accent); text-decoration: none;
+}
+.deck-link:hover { text-decoration: underline; }
+.lesson .builds { display: block; margin: 0 0 12px; font-size: .85rem; color: var(--muted); }
+.lesson .builds .icon { color: var(--accent); margin-right: 4px; }
+
+@media (max-width: 860px) {
+  main { padding: 28px 16px 60px; }
+  .days { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  h1 { font-size: 1.8rem; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Lucide icons, per docs/design/ui-icons.md -->
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-corner-down-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></symbol>
+  <symbol id="i-list-checks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+  <symbol id="i-hammer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-1.13a6 6 0 0 0-2.85-.73h-.38l.76.76A2 2 0 0 1 15 8v1.5l1.5 1.5"/></symbol>
+  <symbol id="i-message-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <b>Workshop lessons</b>
+    <span>v2</span>
+  </div>
+</header>
+
+<main>
+  <div class="page">
+    <div class="eyebrow">
+      <span>Jump page</span>
+      <span class="chip" id="countChip"><svg class="icon"><use href="#i-calendar"/></svg></span>
+    </div>
+    <h1>Which lesson is next?</h1>
+    <p class="lede">Pick your day, then your slot.</p>
+
+    <div class="days" id="days"></div>
+  </div>
+</main>
+
+<script>
+/* ---------- Content ---------- */
+// points: the card's text, three short bullets: the case first, then what you do with it. A card line holds about 40 characters, so a bullet over about 80 wraps to a third line.
+// lead: an optional sentence above the bullets, for a title that needs explaining (Eval Hillclimbing).
+// extended: what the extended cut adds, shown as a last "Extended cut:" bullet. Use it only with extendedDeck.
+// href: a built lesson page beside this file; null shows "Lesson page not built yet".
+// lectureOnly: true marks a lecture with no lab or lesson page by design; with href null it shows "Lecture only, no lab".
+// deck: the lecture deck beside this file, shown as a "Lecture deck" link on the card.
+// extendedDeck: the extended cut of that deck (its optional slides in place), shown as an "Extended cut" link under the Lecture deck link.
+// tracker: the lab's live tracker (lab.html?lab=<name>, live with `uv run lab-site`; on the hosted site, a snapshot of the lab at its start), shown as a "Lab tracker" link under the deck links.
+// TRY_LABS: the labs with a "Try the application" page (try.html?lab=<name>, the name of the lesson page;
+// it needs `uv run lab-site`), shown as a link under the Lab tracker link. The list is LABS in
+// workshops_v2/shared/try_app.py.
+// optional: true leaves a session out of the day's count (it shows as "+ 1 optional").
+// minutes: the session's length on its card, when it is not 60.
+// intro: true marks the course intro deck. Its card shows before slot 1 and is not counted as a session.
+// selfStudy (on a day, not a lesson): true marks a column that is not a teaching day. The header chip
+// leaves it out of the day count and counts its sessions apart, as "· N self-study".
+const TRY_LABS = new Set(["agent_anatomy_101", "agent_optimization", "hallucination", "mcp", "eval_hillclimbing", "decision_extract"]);
+const DAYS = [
+  {
+    name: "Thursday",
+    note: "The course intro, then one lecture before Friday: why the course teaches LangChain with models through OpenRouter.",
+    lessons: [
+      { slot: 0, id: "v2-course-intro", minutes: 10, intro: true, title: "Course Intro",
+        points: [
+          "A beta course on what is under the hood of an AI agent",
+          "What agents can do in the second half of 2026",
+          "The sessions, the three tools, and how a lab is set up",
+        ],
+        href: null, lectureOnly: true },
+      { slot: 1, id: "v2-agent-frameworks", minutes: 35, title: "Why Choose Flexible Agent Frameworks",
+        points: [
+          "One team's hand-built agent, through four model changes",
+          "The seams worth making swappable, and a one-line model switch",
+          "Five questions to ask of any framework",
+        ],
+        href: null, lectureOnly: true },
+    ],
+  },
+  {
+    name: "Friday",
+    note: "Agent Anatomy 101 comes first; every other session assumes only 101.",
+    lessons: [
+      { slot: 1, id: "v2-agent-anatomy-101", title: "Agent Anatomy 101",
+        points: [
+          "Dala Market's support agent: an LLM calling tools in a loop",
+          "Trace one turn end to end, then build the loop by hand",
+          "Break it two ways: a cut-off reply and a runaway loop",
+        ],
+        href: "agent_anatomy_101.html",
+        tracker: "lab.html?lab=agent_anatomy_101" },
+      { slot: 2, id: "v2-code-review", title: "Using AI for Code Reviews",
+        points: [
+          "A review bot for Tulpar Pay's payments service",
+          "Score it on PRs with known problems",
+          "Improve it, cheapest change first",
+        ],
+        href: "code_review.html",
+        tracker: "lab.html?lab=code_review" },
+      { slot: 3, id: "v2-agent-optimization", title: "Agent Optimization",
+        points: [
+          "Steppe Mutual's claims desk: a demo agent going to production",
+          "Measure cost, latency, and pass rate over repeated runs",
+          "Cut the bill under budget: smaller tool output, prompt caching, and procedures",
+        ],
+        href: "agent_optimization.html",
+        tracker: "lab.html?lab=agent_optimization" },
+      { slot: 4, id: "v2-hallucination", title: "Hallucination",
+        points: [
+          "Steppewind Air's support bot: why customer-facing bots make things up",
+          "Name the kind of wrong reply, then find the gap with three questions",
+          "Fix it cheapest first, watching fabrication and wrong handoffs together",
+        ],
+        extended: "conflicting sources and production monitoring",
+        href: "hallucination.html",
+        tracker: "lab.html?lab=hallucination" },
+    ],
+  },
+  {
+    name: "Saturday",
+    note: "Three sessions. Each one assumes only Agent Anatomy 101.",
+    lessons: [
+      { slot: 1, id: "v2-mcp", title: "MCP",
+        points: [
+          "Orda Cloud's deal desk tools, behind an MCP server every team can call",
+          "Read another sales rep's deal through it, then fix that in the server",
+          "Connect a vendor's server you should not trust",
+        ],
+        href: "mcp.html",
+        tracker: "lab.html?lab=mcp" },
+      { slot: 2, id: "v2-eval-hillclimbing", title: "Eval Hillclimbing",
+        lead: "Hillclimbing: raise an agent's score with small changes, one at a time, each one measured.",
+        points: [
+          "Medeu Family Clinic: a mediocre score",
+          "Read the failing traces; fix each failure at its layer",
+          "Draft suggestions with a model; see what the loop can't suggest",
+        ],
+        extended: "the acceptance rule, tool edits, and other primitives",
+        href: "eval_hillclimbing.html",
+        tracker: "lab.html?lab=eval_hillclimbing" },
+      { slot: 3, id: "v2-decision-extract", title: "Decision, Extract, and Other LLMs",
+        lead: "Not every step needs a chat model: models that read once and answer from a menu or a form.",
+        points: [
+          "Steppe Freight's exception emails: pull five facts, decide under the policy, reply",
+          "An LLM-only pipeline against decision and extraction models, on cost, waiting time, and accuracy",
+          "Find the company rules no model knows, and write them into the option text",
+        ],
+        extended: "where a general model is confidently wrong: company codes, currency units, and day counts",
+        href: "decision_extract.html" },
+    ],
+  },
+  {
+    name: "Self-Study",
+    selfStudy: true,
+    note: "Not taught in the room: sessions to work through on your own. Each one assumes only Agent Anatomy 101.",
+    lessons: [
+      { slot: 1, id: "v2-agent-flows", title: "Agent Flows",
+        points: [
+          "Kestrel Mobile's support requests",
+          "One call, a router, a cascade, a chain, or a loop",
+          "Choose the shape of the system by measuring each one",
+        ],
+        extended: "plan-then-execute, nested loops, handoff, and a chain of loops",
+        href: "agent_flows.html",
+        tracker: "lab.html?lab=agent_flows_v2" },
+      { slot: 2, id: "v2-search-and-agents", title: "Search and Agents",
+        points: [
+          "Tamga Bank's knowledge base",
+          "Keyword, semantic, fixed RAG, and an agent that searches",
+          "What each one misses, and what each one costs",
+        ],
+        href: "search_and_agents.html",
+        tracker: "lab.html?lab=search_and_agents" },
+      { slot: 3, id: "v2-tool-management", title: "Tool Management",
+        points: [
+          "Tengri Group's helpdesk agent: 60 tools from its own code and two MCP servers",
+          "Measure what the pile costs in tokens and wrong picks",
+          "Edit the catalog, scope it in code, and load tools on demand without losing the prompt cache",
+        ],
+        href: "tool_management.html",
+        tracker: "lab.html?lab=tool_management" },
+      { slot: 4, id: "v2-product-specs", title: "Product Specs",
+        lead: "Writing specs coding agents can build from, with a throwaway prototype to find the gaps first.",
+        points: [
+          "A food supplier's invoices-service and a one-line ticket: \"Support partial credits.\"",
+          "Try a throwaway prototype, decide each assumption, and find the one that breaks the policy",
+          "Write a one-page spec, build it once with Claude Code, and score it on scenarios the build never saw",
+        ],
+        extended: "the one-page-or-no-decision-space debate, mutation testing, requirements with no automatic check, and the standing spec",
+        href: "product_specs.html" },
+      { slot: 5, id: "v2-eval-driven-ai-design", minutes: 70, title: "Eval-Driven AI Design",
+        points: [
+          "Keruen Customs: draft a customs pre-declaration card",
+          "Write the graders first, then score a one-prompt baseline",
+          "Read its failures; add only the parts they ask for",
+        ],
+        href: "eval_driven_ai_design.html",
+        tracker: "lab.html?lab=eval_driven_ai_design" },
+    ],
+  },
+];
+
+/* ---------- Renderer ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const icon = id => `<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+
+/* counted: a session in the day and header counts; an optional session and the course intro are not */
+const counted = l => !l.optional && !l.intro;
+
+function lessonCard(l) {
+  const tag = l.href ? "a" : "div";
+  const attrs = l.href ? ` href="${esc(l.href)}"` : "";
+  /* lectureOnly: a deck with no lesson page by design (no lab), so not "not built yet" */
+  const go = l.href
+    ? `<span class="go">Open lesson ${icon("arrow-right")}</span>`
+    : l.lectureOnly
+      ? `<span class="go off">${icon("presentation")} Lecture only, no lab</span>`
+      : `<span class="go off">${icon("hammer")} Lesson page not built yet</span>`;
+  const lab = (l.href || "").replace(/\.html$/, "");
+  const links = [
+    l.deck && `<a class="deck-link" href="${esc(l.deck)}">${icon("presentation")}Lecture deck</a>`,
+    l.extendedDeck && `<a class="deck-link" href="${esc(l.extendedDeck)}">${icon("presentation")}Extended cut</a>`,
+    l.tracker && `<a class="deck-link" href="${esc(l.tracker)}">${icon("list-checks")}Lab tracker</a>`,
+    TRY_LABS.has(lab) && `<a class="deck-link" href="try.html?lab=${esc(lab)}">${icon("message-square")}Try the application</a>`,
+  ].filter(Boolean);
+  return `<li${links.length > 1 ? ` class="links-${links.length}"` : ""}><${tag} class="lesson"${attrs}>
+    <div class="meta">
+      <span class="slot" aria-label="Slot ${l.slot}">${l.slot}</span>
+      <span class="chip">${icon("clock")}${l.minutes || 60} min</span>
+      <span class="id">${esc(l.id)}</span>
+    </div>
+    <h3>${esc(l.title)}</h3>
+    ${l.lead ? `<p class="lead">${esc(l.lead)}</p>` : ""}
+    <ul class="points">${(l.points || []).map(p => `<li>${esc(p)}</li>`).join("")}${l.extended ? `<li class="ext"><b>Extended cut:</b> ${esc(l.extended)}</li>` : ""}</ul>
+    ${l.builds ? `<span class="builds">${icon("corner-down-right")}${esc(l.builds)}</span>` : ""}
+    ${go}
+  </${tag}>${links.length ? `<span class="deck-links">${links.join("")}</span>` : ""}</li>`;
+}
+
+document.getElementById("days").innerHTML = DAYS.map(d => `
+  <section class="day${d.selfStudy ? " self-study" : ""}" aria-labelledby="day-${d.name}">
+    <header><h2 id="day-${d.name}">${esc(d.name)}</h2><span class="count">${d.lessons.filter(counted).length} session${d.lessons.filter(counted).length === 1 ? "" : "s"}${d.lessons.some(l => l.optional) ? " + 1 optional" : ""}</span></header>
+    <p>${esc(d.note)}</p>
+    ${d.lessons.length ? `<ol>${d.lessons.map(lessonCard).join("")}</ol>` : `<p>No sessions yet.</p>`}
+  </section>`).join("");
+
+const sessionCount = days => days.reduce((n, d) => n + d.lessons.filter(counted).length, 0);
+const teachingDays = DAYS.filter(d => !d.selfStudy);
+const nSessions = sessionCount(teachingDays);
+const nSelfStudy = sessionCount(DAYS.filter(d => d.selfStudy));
+document.getElementById("countChip").insertAdjacentHTML("beforeend",
+  `${teachingDays.length} day${teachingDays.length === 1 ? "" : "s"} · ${nSessions} session${nSessions === 1 ? "" : "s"}${nSelfStudy ? ` · ${nSelfStudy} self-study` : ""}`);
+</script>
+</body>
+</html>

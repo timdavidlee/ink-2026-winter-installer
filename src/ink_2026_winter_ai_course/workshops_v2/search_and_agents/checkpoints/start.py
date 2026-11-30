@@ -1,0 +1,69 @@
+"""Search and Agents lab: Tamga Bank's support agent, and the two matchers it searches with.
+
+    uv run lab search_and_agents starter.py questions --offline                 # Part 1: the 30 questions
+    uv run lab search_and_agents starter.py recall --offline                    # Part 1: recall at 5
+    uv run lab search_and_agents starter.py search "E-4417" --offline           # Part 1: top 5, with scores
+    uv run lab search_and_agents starter.py explain "E-4417" HC-101#1 --offline # Part 1: one score, word by word
+    uv run lab search_and_agents starter.py baseline --offline                  # Part 4: the fixed pipeline
+    uv run lab search_and_agents starter.py agent --offline                     # Part 4: your agent, 32 questions
+    uv run lab search_and_agents starter.py agent --offline --case q25          # Part 4: one question's runs
+
+Given to you (in _plumbing.py and kb.py):
+    KB: the knowledge base, with keyword_search, semantic_search, hybrid_search, article
+    the model: ChatOpenRouter(model=MODEL_ID); offline it replays
+    the harness: 32 labeled questions, each run 3 times, graded, and measured
+    the ceiling: the plumbing stops any run at CEILING (25) model calls. Do not raise it
+
+Yours: the functions below marked TODO.
+"""
+
+from langchain.agents import create_agent  # noqa: F401
+from langchain.agents.middleware import ToolCallLimitMiddleware  # noqa: F401
+from langchain_core.language_models import BaseChatModel
+from langchain_core.tools import tool
+
+from ink_2026_winter_ai_course.workshops_v2.search_and_agents._plumbing import (
+    KB,  # noqa: F401
+    RULES,
+    compact,  # noqa: F401
+    run_cli,
+)
+from ink_2026_winter_ai_course.workshops_v2.search_and_agents.bm25 import tokenize  # noqa: F401
+
+SYSTEM_PROMPT = (
+    "You are the support assistant for Tamga Bank, a retail bank in Kazakhstan. You have tools "
+    f"to search the bank's knowledge base. {RULES}"
+)
+
+
+def explain_keyword(query: str, chunk_id: str) -> None:
+    """Print each query word's share of one chunk's BM25 score, then the total."""
+    # TODO Step 2.
+    raise NotImplementedError("Step 2: write explain_keyword")
+
+
+@tool
+def search_kb(query: str, limit: int = 5) -> list[dict]:
+    """Search Tamga Bank's help-center and policy articles. Returns the id, title, and a
+    snippet of each match, best first. Use short keyword queries. Search again with other
+    words if nothing fits."""
+    # TODO Step 4a.
+    raise NotImplementedError("Step 4a: write search_kb")
+
+
+@tool
+def get_article(article_id: str) -> str:
+    """Fetch the full text of one article by its id, for example HC-101."""
+    # TODO Step 4b.
+    raise NotImplementedError("Step 4b: write get_article")
+
+
+def build_agent(model: BaseChatModel, middleware: list):
+    """Return the agent: create_agent with the two tools, SYSTEM_PROMPT, and `middleware`
+    (the plumbing passes its 25-call ceiling in it)."""
+    # TODO Step 4c.
+    raise NotImplementedError("Step 4c: write build_agent")
+
+
+if __name__ == "__main__":
+    run_cli(explain_keyword, build_agent)

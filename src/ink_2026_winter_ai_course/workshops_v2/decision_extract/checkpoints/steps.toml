@@ -1,0 +1,46 @@
+# Hands-on steps from LAB.md. `start` is the checkpoint each step starts from.
+# Part 1 only reads the recorded baseline, so it has no step. Steps 1 to 4 are the core
+# (Parts 2 to 4); step 5 (stretch Part 5) starts from the finished core, and step 6 holds it too.
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Part 2: the extraction fields"
+start = "start.py"
+run = "uv run lab decision_extract starter.py --offline"
+expect = "the two LLM-only rows and 'Not written yet: Step 1' now; a Mixed row once EXTRACT_FIELDS has all five facts (live for your own fields)"
+
+[[step]]
+n = 2
+title = "Part 2: the severity question"
+start = "step_2.py"
+run = "uv run lab decision_extract starter.py --offline"
+expect = "a Mixed row with a dash under Severity now; a severity score once DECIDE_QUESTIONS has the score question (your own code has no recording: on 'No recorded reply', drop --offline to run it live)"
+
+[[step]]
+n = 3
+title = "Part 3: a cascade to the LLM"
+start = "step_3.py"
+run = "uv run lab decision_extract starter.py --offline"
+expect = "'Not written yet: Part 3' now; then a cascade row with the share of runs handed on to the LLM, and FX-42230 still wrong in every row (your own code has no recording: on 'No recorded reply', drop --offline to run it live)"
+
+[[step]]
+n = 4
+title = "Part 4: a rule the model can't know"
+start = "step_4.py"
+run = "uv run lab decision_extract starter.py --offline"
+expect = "'Not written yet: Part 4' now; then rows marked 'company rules': the P account (FX-42230) gets its reship, and the LLM row with the rules gets every action right (your own code has no recording: on 'No recorded reply', drop --offline to run it live)"
+
+[[step]]
+n = 5
+title = "Stretch, Part 5: another maker"
+start = "step_5.py"
+run = "uv run lab decision_extract starter.py --offline"
+expect = "one more Mixed row per decision model in DECIDE_MODELS, each with the company rules"
+
+[[step]]
+n = 6
+title = "Stretch, Parts 6 to 10 (lesson page steps 6 to 10, then the open challenge)"
+start = "step_6.py"
+run = "uv run lab decision_extract starter.py --offline"
+expect = "every row: three LLM-only rows, Mixed, the cascade, and one row per extra maker"

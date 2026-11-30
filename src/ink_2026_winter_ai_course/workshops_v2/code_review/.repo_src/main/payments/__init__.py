@@ -1,0 +1,1 @@
+"""Tulpar Pay payments service."""

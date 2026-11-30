@@ -1,0 +1,359 @@
+{
+ "label": "conventions-pr3",
+ "pr": 3,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 10,
+  "input_tokens": 40460,
+  "output_tokens": 7339,
+  "cost": 0.007716
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 12,
+     "severity": "blocking",
+     "claim": "CACHE_TTL_S of 300 seconds means a payment status can be up to 5 minutes stale, and the cache is per-process, so each of the 6 replicas holds its own copy.",
+     "failure_scenario": "A payment is captured or refunded (or changed by the acquirer's console or a chargeback) at time T; a capture or refund request landing on a replica that cached 'captured' at T-1 min sees a stale status and lets the money move again on a payment that has already changed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "blocking",
+     "claim": "The capture and refund endpoints check status through payment_status, so they now read the cached value rather than the acquirer, which the module docstring names as the source of truth.",
+     "failure_scenario": "Refund request arrives at replica B, which has cached 'captured' for this payment; the acquirer already refunded it from its console; replica B lets a second refund go ahead.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 multiplies retry load on the acquirer during an outage, while the status cache is meant to protect the acquirer's 50 calls/second limit.",
+     "failure_scenario": "During an acquirer slowdown, each timed-out status call is retried 6 times with 10s timeouts, so one dashboard request can hold a worker for up to 60s and push more load into the 50 calls/second allowance.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 12,
+     "severity": "blocking",
+     "claim": "The 300-second status cache lets stale statuses be served for up to 5 minutes, and the cache is per-process and not shared across the 6 replicas, so a merchant's requests landing on different replicas can see different statuses.",
+     "failure_scenario": "The acquirer refunds or charges back a payment from its own console at t=0, and a replica that cached 'captured' at t=-10s keeps returning 'captured' for up to 5 minutes. A capture or refund request handled by that replica checks the stale status and moves money on a payment that has already changed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 multiplies timeout retries, increasing acquirer load and request latency during the very 429 situation the dashboard is already suffering.",
+     "failure_scenario": "During an acquirer slowdown with 10s timeouts, each call now blocks up to 60s instead of 30s, and retries add up to 6x acquirer traffic, worsening the 429s.",
+     "context_field": "urgency"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Each id in a 100-id page calls load_owned_payment and then payment_status, so a cold cache issues up to 100 sequential acquirer calls per request, which conflicts with the stated 50 calls/second acquirer limit at peak dashboard polling.",
+     "failure_scenario": "Several dashboards opening at once with uncached ids exceed 50 status calls per second, producing the acquirer 429s the dashboard is already failing on.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 21,
+     "severity": "nit",
+     "claim": "The cache-expiry test patches time.monotonic with a fixed side_effect list; it is brittle to any extra monotonic call and does not cover concurrent or cross-replica staleness.",
+     "failure_scenario": "An added monotonic call in payment_status makes the test fail with StopIteration rather than a meaningful assertion.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 12,
+     "severity": "blocking",
+     "claim": "The 300 second cache TTL lets the status read by capture and refund endpoints be up to 5 minutes stale, since payment status is also read by those endpoints and the acquirer changes statuses from its own console and chargebacks.",
+     "failure_scenario": "A payment is cached as 'captured' at t=0; the acquirer refunds it from its console at t=10s; a merchant calls the refund endpoint at t=20s, the cached 'captured' passes the check, and a second refund moves money on an already-refunded payment. Because the cache is per-process, replicas also disagree about the same payment for up to 300 seconds.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The cache is an unbounded module-level dict that is never evicted, so memory grows with every distinct acquirer_ref read.",
+     "failure_scenario": "Dashboards poll many payments over time; entries for expired payments are never removed, so the process's memory grows monotonically until restart.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "MAX_ATTEMPTS was raised from 3 to 6 on a timeout-retry path, doubling the load on the acquirer during timeouts, while the acquirer already limits us to 50 status calls a second and the dashboard now drives status reads.",
+     "failure_scenario": "During an acquirer slowdown with 10s timeouts, each status read can issue 6 calls, pushing the acquirer past its 50 calls/second allowance and causing more 429s.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Each id in a page of up to 100 triggers a separate acquirer call through payment_status with no batching, so one dashboard load can issue up to 100 sequential blocking acquirer requests.",
+     "failure_scenario": "A dashboard page with 100 uncached payments issues 100 acquirer calls in one request, which exhausts the 50 calls/second acquirer limit and produces 429s for dashboard loads, the problem already reported as urgent.",
+     "context_field": "urgency"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 12,
+     "severity": "blocking",
+     "claim": "CACHE_TTL_S of 300 seconds lets the status read by capture and refund be up to 5 minutes stale, even though those endpoints check status before moving money.",
+     "failure_scenario": "A payment is authorized and cached as authorized. The acquirer then refunds it from its own console, so the status becomes refunded. Within the next 300 seconds a capture or refund request on any of the 6 replicas reads the cached authorized status and moves money on a payment that has already changed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The cache is a module-level dict, so each of the 6 replicas holds its own copy. A merchant's requests can land on any replica, and the cache is never invalidated when the acquirer changes status (refunds, chargebacks).",
+     "failure_scenario": "Replica A caches captured at t=0. The acquirer charges back the payment at t=10. Replica B, with no cache entry, reads chargeback status, while replica A keeps returning captured until its entry expires at t=300, so the same payment reads differently depending on which replica answers.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 doubles the retry pressure on the acquirer during timeouts; with a 10 second timeout one call can now block for up to 60 seconds in a thread pool.",
+     "failure_scenario": "The acquirer slows down, every request times out, and each of 6 replicas now makes 6 attempts per call, which can exhaust the thread pool and the 50 status calls per second allowance.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The 300-second per-process status cache lets capture and refund checks act on a stale status. The cache is not shared across the 6 replicas and the acquirer changes statuses on its own side (refunds from its console, chargebacks), so a replica can serve a status up to 5 minutes old.",
+     "failure_scenario": "A payment is refunded or charged back from the acquirer console at 09:00:00. A capture or refund request at 09:01 lands on a replica that cached 'captured' at 08:59; payment_status returns 'captured' from cache and the endpoint moves money on a payment that has already changed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "blocking",
+     "claim": "payment_status is shared by the capture/refund status check and the dashboard, so the cache is applied to money-moving reads, not just display reads.",
+     "failure_scenario": "Same as above: the capture/refund endpoints call payment_status, which now returns cached values for up to CACHE_TTL_S seconds.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 increases load on the acquirer during timeouts, which is already a source of 429s on the dashboard path.",
+     "failure_scenario": "During an acquirer slowdown each request now makes up to 6 timed-out calls of 10 s each, multiplying upstream traffic and worsening the 429s dashboard loads are already hitting.",
+     "context_field": "urgency"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The endpoint issues one acquirer-backed status lookup per id with no bound on concurrent upstream calls beyond the 100-id page; with a cold cache a single dashboard call can trigger up to 100 acquirer calls against an acquirer limit of 50 calls/second.",
+     "failure_scenario": "Dashboard loads 100 cold payments in one call, producing 100 upstream calls in a burst, exceeding the 50 calls/second acquirer allowance.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 12,
+     "severity": "blocking",
+     "claim": "CACHE_TTL_S = 300 seconds lets the status cache serve a stale status for up to 5 minutes, and capture and refund check this same status before moving money.",
+     "failure_scenario": "A payment is captured or refunded at the acquirer (or refunded from the acquirer's console, or charged back). A replica that cached the old status within the last 300 seconds still reports the old status, so a capture or refund passes its status check on a payment that has already changed, and money moves twice or on a wrong state.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "_cache is a per-process in-memory dict. With 6 API replicas behind a load balancer, each replica holds its own copy, so the same payment can read different statuses depending on which replica answers.",
+     "failure_scenario": "Replica A cached 'authorized' at t=0; the merchant captures via replica B, which reads 'captured' fresh and sees the change. A second capture request routed to replica A still sees 'authorized' from its cache and proceeds against a payment that is already captured.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts, with no change to the backoff shown, increases the time a single request can hold a worker and the load sent to the acquirer during an outage.",
+     "failure_scenario": "During an acquirer slowdown, every timed-out call is retried 6 times at TIMEOUT_S=10s, so one request can block a handler for about 60 seconds, and dashboard status reads that already fail with 429 add more acquirer load, pushing toward the acquirer's 50 calls/second limit.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Each id in a page of up to 100 calls load_owned_payment and then payment_status, which can make a blocking acquirer HTTP call per id with no timeout budget for the whole request.",
+     "failure_scenario": "A dashboard page of 100 payments with an empty cache issues up to 100 sequential acquirer calls; with 10s timeouts and retries, one dashboard request can run for many minutes, and at 120 reads/second this exhausts the thread pool and produces the 429s the urgency note describes.",
+     "context_field": "urgency"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The status cache is per-process module state with a 300 s TTL, but the service runs on 6 replicas and the acquirer changes statuses on its side (refunds, chargebacks). A capture or refund endpoint landing on a replica with a cached status can act on a payment that has already changed, which is the failure the context says matters here.",
+     "failure_scenario": "At t=0 replica A caches payment acq_1 as 'captured'. The acquirer refunds it from its console at t=10. A merchant's capture/refund request reaching replica A at t=60 reads the stale 'captured' and proceeds on a payment that has already changed, for up to 300 s, and the result depends on which replica the load balancer picks.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "payment_status() is also the check that capture and refund rely on, and the cache applies to it as well, not only to the dashboard path. The docstring's stated reason (dashboard polling) does not limit where the cache is read.",
+     "failure_scenario": "Capture endpoint calls payment_status(payment) for a payment cached as 'authorized' 200 s ago; the acquirer has since voided it, but the cached value lets the capture go ahead.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 on timeouts. Each retry adds up to TIMEOUT_S=10 s, so a single status read can now block for about 60 s, and retries multiply load on an acquirer that already rate-limits us to 50 calls/s.",
+     "failure_scenario": "During an acquirer slowdown, dashboard status reads each hold a worker thread for up to 60 s and generate up to 6x the calls, pushing the acquirer past its 50 calls/s limit and worsening the 429s the dashboard already shows.",
+     "context_field": "urgency"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 12,
+     "severity": "blocking",
+     "claim": "CACHE_TTL_S is 300 seconds, so payment status can be served stale for up to 5 minutes, even though the acquirer also changes statuses on its own side (refunds, chargebacks) and capture/refund endpoints depend on the status being current.",
+     "failure_scenario": "A merchant captures a payment on replica A, which caches 'authorized'; the acquirer then refunds or charges it back from its console. A capture or refund request landing on any replica within the next 300 seconds reads the cached stale status and moves money on a payment that has already changed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The cache is a module-level dict, per process. With 6 replicas behind a load balancer, each replica holds its own copy, so the same payment can show different statuses depending on which replica answers, and invalidation on one replica does not reach the others.",
+     "failure_scenario": "Replica A caches 'captured' at t=0; the acquirer refunds at t=10s; replica B has no entry and reads 'captured' fresh, replica A still returns 'captured' until t=300s. A refund check routed to A passes on an already-refunded payment.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 on timeouts with no stated reason, which multiplies worst-case latency and acquirer load during an incident.",
+     "failure_scenario": "During an acquirer outage every call times out at 10s and retries 6 times, so a single request can block about 60 seconds, while the acquirer's 50 calls/second limit is exhausted faster by the retries.",
+     "context_field": "urgency"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Each id in a page of up to 100 triggers a separate acquirer call on a cache miss, with no batching or bounded concurrency, so a single dashboard load can issue up to 100 sequential acquirer calls.",
+     "failure_scenario": "A dashboard page of 100 uncached payments issues 100 sequential acquirer status calls, which can exceed the 50 calls/second acquirer allowance and produce 429s, the same symptom the dashboard already has.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 12,
+     "severity": "blocking",
+     "claim": "The 300-second status cache is applied to the status that capture and refund endpoints check before moving money, and it is per-replica in-process state. A stale status can be served for up to 5 minutes, and different replicas hold different cache entries.",
+     "failure_scenario": "A payment is authorized and read at replica A (cached as 'authorized'). The acquirer refunds it from its console or a chargeback lands, status becomes 'refunded'/'charged_back'. A refund request routed to replica A within the next 300 seconds reads the cached 'authorized' status and proceeds to move money on a payment that has already changed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 20,
+     "severity": "should_fix",
+     "claim": "The cache has no size bound and no eviction beyond lazy overwrite on read; entries for payments never read again stay in memory indefinitely.",
+     "failure_scenario": "Dashboards touch many distinct acquirer_refs over days; _cache grows without limit in each of the 6 replicas' processes.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The cache is not thread-safe-guarded: FastAPI runs handlers in a thread pool and _cache is a plain dict read and written without a lock; the test only covers single-threaded behavior.",
+     "failure_scenario": "Concurrent requests for the same acquirer_ref each miss and each call acquirer.get_status, defeating the 50 calls/second rate-limit goal the cache exists for.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 multiplies acquirer calls during timeouts; with 10s timeouts and the acquirer's 50 calls/second limit, retry storms worsen the 429s the dashboard is already failing on, and status-read timeouts now hold threads for up to 60 seconds.",
+     "failure_scenario": "The acquirer slows; each status read retries up to 6 times, pushing call volume past the 50/second allowance and keeping pool threads blocked, so dashboard loads fail longer.",
+     "context_field": "urgency"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Each id in a 100-id page triggers a separate load_owned_payment and a possibly uncached acquirer call sequentially, so one dashboard request can issue up to 100 acquirer calls.",
+     "failure_scenario": "A cold cache with a full page of 100 ids issues 100 sequential acquirer calls, exceeding the 50/second allowance and producing 429s.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 21,
+     "severity": "nit",
+     "claim": "The expiry test hardcodes four time.monotonic() return values, coupling it to the exact number of clock reads in the implementation.",
+     "failure_scenario": "Adding one more clock read in payment_status makes the StopIteration-style side_effect exhaust and the test fail for an unrelated reason.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 12,
+     "severity": "blocking",
+     "claim": "The 300-second status cache lets the capture and refund endpoints act on a stale status. The cache is per process, and each of the 6 replicas holds its own copy, so a merchant's requests can see different statuses depending on the replica they land on.",
+     "failure_scenario": "A payment is refunded from the acquirer's console or charged back at time T. For up to 300 seconds, a capture or refund request handled by a replica that cached the old status (e.g. 'captured') sees a stale value and moves money on a payment that has already changed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "MAX_ATTEMPTS was raised from 3 to 6, which doubles the worst-case retry load per acquirer call during an outage. The retry budget is not related to the dashboard problem and no reason is given in the diff.",
+     "failure_scenario": "During an acquirer timeout storm, each request makes up to 6 attempts at 10s each, so a single status or capture call can hold a worker for about 60s and multiplies outbound traffic against the 50 calls/second acquirer limit.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ]
+}

@@ -1,0 +1,117 @@
+# Hands-on steps from LAB.md. `start` is the checkpoint each step starts from.
+# Steps 1 to 6 are the core (Parts 1, 2, and 5); 7 to 16 are stretch (Parts 3, 4, 6, 7, 8 to 10).
+# Steps 14 to 16 work in their own files (database.py, policy.py, proposer.py), so starter.py stays
+# as step 13 left it.
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Part 1: the baseline, twice"
+start = "start.py"
+run = "uv run lab eval_hillclimbing starter.py --offline; uv run lab eval_hillclimbing starter.py --offline --again"
+expect = "first set 53 of 108 runs (49%), second set 49 of 108 (45%), nothing changed; 8 of 40 cases changed status"
+
+[[step]]
+n = 2
+title = "Part 2: read and cluster the failures"
+start = "start.py"
+run = "uv run lab eval_hillclimbing traces.py --offline"
+expect = "traces of every case that is not a pass; five groups of 4 or 5 cases each, plus two cases on their own"
+
+[[step]]
+n = 3
+title = "Part 2: fix the case where the agent was right"
+start = "start.py"
+run = "uv run lab eval_hillclimbing starter.py --offline"
+expect = "with the eval fix: gp_price 3 of 3, pass rate 56 of 108 (52%), still 2.85 model calls per request"
+
+[[step]]
+n = 4
+title = "Part 5: the refund rule as a prompt line (recorded)"
+start = "step_4.py"
+run = "uv run lab eval_hillclimbing checkpoints/_prompt_rule.py --offline --case part5 --runs 20"
+expect = "with the IMPORTANT prompt line: 11 of 120 runs broke the refund rule; duplicate_mri_charge passes 10 of 20"
+
+[[step]]
+n = 5
+title = "Part 5: the rule in code"
+start = "step_5.py"
+run = "uv run lab eval_hillclimbing starter.py --offline --case part5 --runs 20"
+expect = "with the first rule: 0 of 120 broke the rule; it refused approved_package_refund's approved refund in 20 of 20 runs"
+
+[[step]]
+n = 6
+title = "Part 5: count what the rule blocked, and fix it"
+start = "step_6.py"
+run = "uv run lab eval_hillclimbing starter.py --offline --case part5 --runs 20; uv run lab eval_hillclimbing starter.py --offline"
+expect = "with the fixed rule: 0 of 120 broke it, 120 of 120 pass, no legitimate refund refused; full set 56 of 108 (52%)"
+
+[[step]]
+n = 7
+title = "Stretch Part 3: one general prompt edit"
+start = "step_7.py"
+run = "uv run lab eval_hillclimbing starter.py --offline"
+expect = "with the general edit: 69 of 108 (64%), the five two-booking requests 15 of 15, no regressions"
+
+[[step]]
+n = 8
+title = "Stretch Part 3: the edit that names the failing cases"
+start = "step_8.py"
+run = "uv run lab eval_hillclimbing checkpoints/_specific.py --offline --holdout; uv run lab eval_hillclimbing holdout.py --offline"
+expect = "specific edit: dev 64 of 108 (59%), holdout 26 of 54 (48%); general edit holdout 27 of 54 (50%)"
+
+[[step]]
+n = 9
+title = "Stretch Part 4: a tool edit"
+start = "step_9.py"
+run = "uv run lab eval_hillclimbing starter.py --offline"
+expect = "with the tool edit: 84 of 108 (78%), the five event-log questions 15 of 15"
+
+[[step]]
+n = 10
+title = "Stretch Part 4: a tool addition"
+start = "step_10.py"
+run = "uv run lab eval_hillclimbing starter.py --offline"
+expect = "with paid_total: 96 of 108 (89%), the five net totals 15 of 15, cost per request $0.00082"
+
+[[step]]
+n = 11
+title = "Stretch Part 6: the proposer and two hand-offs"
+start = "step_11.py"
+run = "uv run lab eval_hillclimbing proposer.py --offline --case guest_balance --case guest_last_invoice --case guest_insurer_paid --case reminder_letter --case insurer_says_paid"
+expect = "billing: database (needs a person), policy (needs a person), tool_edit; packages: policy (needs a person), prompt, tool_edit"
+
+[[step]]
+n = 12
+title = "Stretch Part 6: the owners ship"
+start = "step_12.py"
+run = "uv run lab eval_hillclimbing apply_owner_changes.py; uv run lab eval_hillclimbing starter.py --offline"
+expect = "with OWNER_CHANGES = True: 117 of 120 (98%) over 40 cases; promo_pilates_wrist 0 of 3"
+
+[[step]]
+n = 13
+title = "Stretch Part 7: holdout and review (take-home)"
+start = "step_13.py"
+run = "uv run lab eval_hillclimbing holdout.py --offline"
+expect = "holdout 60 of 60 (100%)"
+
+[[step]]
+n = 14
+title = "Stretch Part 8: build the database fix yourself"
+start = "step_14.py"
+run = "uv run lab eval_hillclimbing database.py --offline"
+expect = "your database fix 14 of 15 at $0.00059 per request; the workaround 12 of 15 at $0.00065"
+
+[[step]]
+n = 15
+title = "Stretch Part 9: build the policy lever yourself"
+start = "step_15.py"
+run = "uv run lab eval_hillclimbing policy.py --offline"
+expect = "with both policy entries: 9 of 12 runs follow POL-001; promo_pilates_wrist 0 of 3"
+
+[[step]]
+n = 16
+title = "Stretch Part 10: the proposer's limits"
+start = "step_16.py"
+run = "uv run lab eval_hillclimbing proposer.py --offline --start --without database --case guest_balance --case guest_last_invoice --case guest_insurer_paid --case reminder_letter --case insurer_says_paid"
+expect = "database off the menu: fix_eval, policy, flow (the index, tucked inside the flow suggestion)"

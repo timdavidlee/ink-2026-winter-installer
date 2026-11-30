@@ -1,0 +1,388 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab: a helpdesk
+# form reaches the agent, the agent sends its tool list to the model on every call, and each
+# part of the lab is drawn at the place where it changes that list. Parts 1 to 3 share one
+# picture: the catalog choice feeds the agent, and the routes feed the tool filter in front of
+# the model call. Stretch Parts 4 to 8 each draw their own small picture, with your part in
+# column 2 (Part 4's search hint is in column 0).
+# Each [[node]] is one box. A node with no kind is given to you. No file of this lab has a stub
+# (a function body with no code), so no box is `functions`. The other boxes are:
+# - `constant`: CATALOG. "Written" once its value differs from checkpoints/start.py.
+# - `edits`: the top-level names a step changes in code that already works. In starter.py the
+#   tracker compares each name with checkpoints/ (`edit_state` in workshops/lab_status.py has
+#   the rule): "not started" while the name is as it was before the step, "written" once it
+#   differs. ROUTES has a type after its name, so it is `edits`, not `constant`.
+# - `mentions` goes with one `edits` name. The name is then "written" only once its code has
+#   that word (comments and docstrings do not count). `fix` needs one, because steps 3 and 4
+#   both edit ROUTES. So does every box in search.py, subagent.py, selector.py, first_step.py,
+#   and usage_log.py: those files have no checkpoints, and each starts with code that runs
+#   (`return handler(request)`, `return []`), so the word alone decides. The words hint at the
+#   answers, so the status API never returns them.
+# `step` is the steps.toml step that writes the node; `col` and `row` place it on the grid.
+#
+# A step with no box, because it changes no top-level name:
+# - Step 1 reads the baseline. The "next step" card never stops on a step with no box, so the
+#   page opens on step 2. Click step 1 in the Steps list to see its command.
+#
+# Boxes that can read "written" early. Written means changed, not finished:
+# - `fix` (step 4) waits for the name of one tool group in ROUTES. Routes of your own in step 3
+#   that already use that group, on any route, mark it at once. No word says which route has it.
+# - `catalog`, `routes`, and `scope` (steps 2 and 3) turn "written" at any change: one route
+#   of six, or a filter that does not narrow anything yet.
+# - `visible` (step 5) waits for the state key that search_tools writes, `call` (step 6) and
+#   `ask_hr` (step 8) for the call that runs the tool or the HR agent, `first` (step 10) for
+#   the lever's name, and `usage` (step 11) for the key it counts. Each turns "written" at the
+#   first line that has the word, before the rest of the step is there.
+#
+# Boxes that can stay "not started" after the step is done, when a correct answer leaves the
+# word out. Each word is one the step cannot avoid, except the first:
+# - `hint` (step 7) waits for the tool's name, search_tools, in SEARCH_HINT. A hint in your own
+#   words that says "search" without the tool's name leaves the box as it was, and the "next
+#   step" card stays on step 7. A hint is prose: no word is in every good one.
+# - `fix` (step 4): a fix made in scope_tools, with ROUTES left alone.
+# - `selector` (step 9): the class imported under another name.
+# - Any stretch box, when its function is renamed: the box reads "not started", not "not found".
+# - Steps 5 to 11 after /lab-forward: it fills in starter.py only, and those steps are in other
+#   files (their answers are in solutions/). Their boxes stay "not started", and the "next step"
+#   card stays on step 5, until you write them.
+title = "Tool Management"
+lesson = "tool_management.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["form", "agent", ""],
+  ["agent", "model", "tool list"],
+  ["shipped", "catalog", ""],
+  ["edited", "catalog", ""],
+  ["catalog", "agent", "tools"],
+  ["category", "routes", ""],
+  ["groups", "routes", ""],
+  ["fix", "routes", ""],
+  ["routes", "scope", "read by"],
+  ["scope", "model", ""],
+  ["hint", "search", "when"],
+  ["search", "visible", "--list grows"],
+  ["search", "describe", "--list fixed"],
+  ["describe", "call", ""],
+  ["call", "rest", "runs"],
+  ["main", "ask_hr", "question"],
+  ["ask_hr", "hr", ""],
+  ["small", "selector", "picks"],
+  ["selector", "chosen", ""],
+  ["call1", "first", ""],
+  ["first", "lookup", "must call"],
+  ["results", "usage", ""],
+  ["usage", "unused", ""],
+]
+
+[[lane]]
+label = "Part 1: read the baseline"
+row = 0
+rows = 1
+
+[[lane]]
+label = "Part 2: edit the catalog"
+row = 1
+rows = 1
+
+[[lane]]
+label = "Part 3: scope the tools in code"
+row = 2
+rows = 2
+
+[[lane]]
+label = "Stretch Part 4: tool search"
+row = 4
+rows = 2
+
+[[lane]]
+label = "Stretch Part 5: a sub-agent for the HR tools"
+row = 6
+rows = 1
+
+[[lane]]
+label = "Stretch Part 6: a built-in selector"
+row = 7
+rows = 1
+
+[[lane]]
+label = "Stretch Part 7: force the first step"
+row = 8
+rows = 1
+
+[[lane]]
+label = "Stretch Part 8: a usage log"
+row = 9
+rows = 1
+
+# --- Part 1: read the baseline -------------------------------------------------------------------
+
+[[node]]
+id = "form"
+label = "Helpdesk form"
+col = 0
+row = 0
+
+[[node]]
+id = "agent"
+label = "Helpdesk agent"
+col = 1
+row = 0
+
+[[node]]
+id = "model"
+label = "Model call"
+col = 3
+row = 0
+
+# --- Part 2: edit the catalog --------------------------------------------------------------------
+
+[[node]]
+id = "shipped"
+label = "60 tools as shipped"
+col = 0
+row = 1
+
+[[node]]
+id = "catalog"
+label = "Catalog choice"
+step = 2
+file = "starter.py"
+constant = "CATALOG"
+col = 1
+row = 1
+
+[[node]]
+id = "edited"
+label = "Edited catalog"
+col = 2
+row = 1
+
+# --- Part 3: scope the tools in code -------------------------------------------------------------
+
+[[node]]
+id = "category"
+label = "Form category"
+col = 0
+row = 2
+
+[[node]]
+id = "routes"
+label = "Routes"
+step = 3
+file = "starter.py"
+edits = ["ROUTES"]
+col = 1
+row = 2
+
+[[node]]
+id = "scope"
+label = "Tool filter"
+step = 3
+file = "starter.py"
+edits = ["scope_tools"]
+col = 2
+row = 2
+
+[[node]]
+id = "groups"
+label = "Tool groups"
+col = 0
+row = 3
+
+[[node]]
+id = "fix"
+label = "Route fix"
+step = 4
+file = "starter.py"
+edits = ["ROUTES"]
+mentions = ["hr_people"]
+col = 1
+row = 3
+
+# --- Stretch Part 4: tool search (search.py) -----------------------------------------------------
+
+[[node]]
+id = "hint"
+label = "Search hint"
+step = 7
+file = "search.py"
+edits = ["SEARCH_HINT"]
+mentions = ["search_tools"]
+col = 0
+row = 4
+
+[[node]]
+id = "search"
+label = "search_tools"
+col = 1
+row = 4
+
+[[node]]
+id = "visible"
+label = "Growing tool list"
+step = 5
+file = "search.py"
+edits = ["visible_tools"]
+mentions = ["discovered"]
+col = 2
+row = 4
+
+[[node]]
+id = "describe"
+label = "describe_tool"
+col = 1
+row = 5
+
+[[node]]
+id = "call"
+label = "call_tool"
+step = 6
+file = "search.py"
+edits = ["call_tool"]
+mentions = ["invoke"]
+col = 2
+row = 5
+
+[[node]]
+id = "rest"
+label = "Rest of the catalog"
+col = 3
+row = 5
+
+# --- Stretch Part 5: a sub-agent for the HR tools (subagent.py) ----------------------------------
+
+[[node]]
+id = "main"
+label = "Main agent"
+col = 1
+row = 6
+
+[[node]]
+id = "ask_hr"
+label = "ask_hr"
+step = 8
+file = "subagent.py"
+edits = ["ask_hr"]
+mentions = ["invoke"]
+col = 2
+row = 6
+
+[[node]]
+id = "hr"
+label = "HR agent, 8 tools"
+col = 3
+row = 6
+
+# --- Stretch Part 6: a built-in selector (selector.py) -------------------------------------------
+
+[[node]]
+id = "small"
+label = "Small model"
+col = 1
+row = 7
+
+[[node]]
+id = "selector"
+label = "Tool selector"
+step = 9
+file = "selector.py"
+edits = ["selector"]
+mentions = ["LLMToolSelectorMiddleware"]
+col = 2
+row = 7
+
+[[node]]
+id = "chosen"
+label = "Agent's model call"
+col = 3
+row = 7
+
+# --- Stretch Part 7: force the first step (first_step.py) ----------------------------------------
+
+[[node]]
+id = "call1"
+label = "First model call"
+col = 1
+row = 8
+
+[[node]]
+id = "first"
+label = "Forced first step"
+step = 10
+file = "first_step.py"
+edits = ["first_step"]
+mentions = ["tool_choice"]
+col = 2
+row = 8
+
+[[node]]
+id = "lookup"
+label = "Employee lookup"
+col = 3
+row = 8
+
+# --- Stretch Part 8: a usage log (usage_log.py) --------------------------------------------------
+
+[[node]]
+id = "results"
+label = "Recorded runs"
+col = 1
+row = 9
+
+[[node]]
+id = "usage"
+label = "Calls per tool"
+step = 11
+file = "usage_log.py"
+edits = ["calls_per_tool"]
+mentions = ["tool_calls"]
+col = 2
+row = 9
+
+[[node]]
+id = "unused"
+label = "Tools never called"
+col = 3
+row = 9
+
+
+# Commands you can run, and the boxes each needs written first. Every command but one also
+# runs before its step is written, and prints the numbers from before the change, so those
+# need nothing.
+# The one: subagent.py reads ROUTES from starter.py. It stops with a message while a form
+# category has no route, and LAB.md's numbers for it need the routes as step 4 leaves them.
+# Step 7's command is step 6's without --calls; each step's card shows its own.
+[[flow]]
+name = "requests and confusion table"
+run = "uv run lab tool_management starter.py --offline --confusion"
+needs = []
+
+[[flow]]
+name = "search, the list grows"
+run = "uv run lab tool_management search.py --offline --list grows --calls"
+needs = []
+
+[[flow]]
+name = "search, the list is fixed"
+run = "uv run lab tool_management search.py --offline --list fixed --calls"
+needs = []
+
+[[flow]]
+name = "sub-agent"
+run = "uv run lab tool_management subagent.py --offline"
+needs = ["routes", "fix"]
+
+[[flow]]
+name = "selector"
+run = "uv run lab tool_management selector.py --offline"
+needs = []
+
+[[flow]]
+name = "forced first step"
+run = "uv run lab tool_management first_step.py --offline"
+needs = []
+
+[[flow]]
+name = "usage log"
+run = "uv run lab tool_management usage_log.py"
+needs = []

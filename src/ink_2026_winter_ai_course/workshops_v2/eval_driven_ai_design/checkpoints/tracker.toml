@@ -1,0 +1,295 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab: the backwards
+# order on top (examples, graders, baseline, failures, components), then one lane per part.
+# Each [[node]] is one box. A node with no kind is given to you. The other kinds:
+# - `functions`: "not started" while each is a stub (raise NotImplementedError).
+# - `edits`: names a step changes (here: constants with a type), compared with checkpoints/.
+# - `edits` + `mentions`: COMPONENTS changes in several steps, so each of its boxes waits for
+#   its own component's name in the list (`edit_state` in workshops/lab_status.py has the rule).
+# `step` is the steps.toml step that writes the node; `col` and `row` place it on the grid.
+#
+# Steps whose box covers only part of the step:
+# - Step 6 also scores the held-out set (`--holdout`): a run, no box.
+# - Step 12 (Part 7) has one box, PROMPT_EDIT; trying the second edit changes the same name.
+# - Step 13 (Part 8) has three boxes: the gate in ci_gate.py, NEW_EXAMPLES, and NOTE_EDITS.
+#
+# Boxes that can read "written" early or late:
+# - `analysis` (step 4) reads "written" after your first row, though the step wants a row for
+#   every failing example. `--failures` says how many are labelled.
+# - `router` and `small` (steps 10 and 11) have no code of yours: they read "written" once the
+#   name is in COMPONENTS.
+title = "Eval-Driven AI Design"
+lesson = "eval_driven_ai_design.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["golden", "format", ""],
+  ["golden", "code", ""],
+  ["golden", "asks", ""],
+  ["format", "scoreboard", ""],
+  ["code", "scoreboard", ""],
+  ["asks", "scoreboard", ""],
+  ["given", "scoreboard", ""],
+  ["baseline", "scoreboard", "recorded"],
+  ["scoreboard", "analysis", "failing examples"],
+  ["analysis", "retrieval", "biggest bar"],
+  ["analysis", "schema", "second bar"],
+  ["notes", "retrieval", "search_notes"],
+  ["retrieval", "scoreboard2", ""],
+  ["schema", "scoreboard2", ""],
+  ["scoreboard2", "holdout", "score once"],
+  ["labels", "rubric", "disagreements"],
+  ["tool", "scoreboard3", ""],
+  ["chain", "scoreboard3", ""],
+  ["router", "scoreboard3", ""],
+  ["small", "scoreboard3", "cost"],
+  ["edit", "holdout2", "golden and held-out"],
+  ["gate", "bug", ""],
+  ["bug", "note", "watch it fail"],
+]
+
+[[lane]]
+label = "Part 1: three graders"
+row = 0
+rows = 1
+
+[[lane]]
+label = "Part 2: read the failures"
+row = 1
+rows = 1
+
+[[lane]]
+label = "Part 3: two components"
+row = 2
+rows = 1
+
+[[lane]]
+label = "Stretch Part 4: calibrate the judge"
+row = 3
+rows = 1
+
+[[lane]]
+label = "Stretch Parts 5 and 6: more components"
+row = 4
+rows = 1
+
+[[lane]]
+label = "Stretch Part 7: overfitting"
+row = 5
+rows = 1
+
+[[lane]]
+label = "Stretch Part 8: CI gate, bug report"
+row = 6
+rows = 1
+
+# ---- Part 1 (steps 1 to 3) ----
+
+[[node]]
+id = "golden"
+label = "Golden set: 50 examples"
+col = 0
+row = 0
+
+[[node]]
+id = "format"
+label = "format_ok (code check)"
+step = 1
+file = "starter.py"
+functions = ["format_ok"]
+col = 1
+row = 0
+
+[[node]]
+id = "code"
+label = "code_ok (reference)"
+step = 2
+file = "starter.py"
+functions = ["code_ok"]
+col = 2
+row = 0
+
+[[node]]
+id = "asks"
+label = "asks_when_needed (judge)"
+step = 3
+file = "starter.py"
+functions = ["asks_when_needed"]
+col = 3
+row = 0
+
+[[node]]
+id = "given"
+label = "Given: payable_ok, documents_ok, no_evasion"
+col = 4
+row = 0
+
+# ---- Part 2 (step 4) ----
+
+[[node]]
+id = "baseline"
+label = "Baseline: one prompt (recorded)"
+col = 0
+row = 1
+
+[[node]]
+id = "scoreboard"
+label = "Scoreboard: baseline row"
+col = 1
+row = 1
+
+[[node]]
+id = "analysis"
+label = "ERROR_ANALYSIS"
+step = 4
+file = "starter.py"
+edits = ["ERROR_ANALYSIS"]
+col = 2
+row = 1
+
+# ---- Part 3 (steps 5 and 6) ----
+
+[[node]]
+id = "notes"
+label = "60 tariff notes"
+col = 0
+row = 2
+
+[[node]]
+id = "retrieval"
+label = "find_notes + retrieval"
+step = 5
+file = "starter.py"
+functions = ["find_notes"]
+col = 1
+row = 2
+
+[[node]]
+id = "schema"
+label = "COMPONENTS: schema"
+step = 6
+file = "starter.py"
+edits = ["COMPONENTS"]
+mentions = ["schema"]
+col = 2
+row = 2
+
+[[node]]
+id = "scoreboard2"
+label = "Scoreboard: three rows"
+col = 3
+row = 2
+
+[[node]]
+id = "holdout"
+label = "Held-out set: 15"
+col = 4
+row = 2
+
+# ---- Stretch Part 4 (step 7) ----
+
+[[node]]
+id = "labels"
+label = "30 broker labels"
+col = 0
+row = 3
+
+[[node]]
+id = "rubric"
+label = "REVISED_RUBRIC"
+step = 7
+file = "starter.py"
+edits = ["REVISED_RUBRIC"]
+col = 1
+row = 3
+
+# ---- Stretch Parts 5 and 6 (steps 8 to 11) ----
+
+[[node]]
+id = "tool"
+label = "compute_payable (tool)"
+step = 8
+file = "starter.py"
+functions = ["compute_payable"]
+col = 0
+row = 4
+
+[[node]]
+id = "chain"
+label = "split_lines (chain)"
+step = 9
+file = "starter.py"
+functions = ["split_lines"]
+col = 1
+row = 4
+
+[[node]]
+id = "router"
+label = "COMPONENTS: router"
+step = 10
+file = "starter.py"
+edits = ["COMPONENTS"]
+mentions = ["router"]
+col = 2
+row = 4
+
+[[node]]
+id = "small"
+label = "COMPONENTS: small_model"
+step = 11
+file = "starter.py"
+edits = ["COMPONENTS"]
+mentions = ["small_model"]
+col = 3
+row = 4
+
+[[node]]
+id = "scoreboard3"
+label = "Scoreboard: every component"
+col = 4
+row = 4
+
+# ---- Stretch Part 7 (step 12) ----
+
+[[node]]
+id = "edit"
+label = "PROMPT_EDIT"
+step = 12
+file = "starter.py"
+edits = ["PROMPT_EDIT"]
+col = 0
+row = 5
+
+[[node]]
+id = "holdout2"
+label = "Golden against held-out"
+col = 1
+row = 5
+
+# ---- Stretch Part 8 (step 13) ----
+
+[[node]]
+id = "gate"
+label = "ci_gate.py"
+step = 13
+file = "ci_gate.py"
+functions = ["reliably_passing", "broken"]
+col = 0
+row = 6
+
+[[node]]
+id = "bug"
+label = "NEW_EXAMPLES"
+step = 13
+file = "starter.py"
+edits = ["NEW_EXAMPLES"]
+col = 1
+row = 6
+
+[[node]]
+id = "note"
+label = "NOTE_EDITS"
+step = 13
+file = "starter.py"
+edits = ["NOTE_EDITS"]
+col = 2
+row = 6

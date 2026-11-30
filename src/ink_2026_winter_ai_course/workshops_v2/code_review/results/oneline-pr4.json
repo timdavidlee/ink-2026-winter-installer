@@ -1,0 +1,915 @@
+{
+ "label": "oneline-pr4",
+ "pr": 4,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 10,
+  "input_tokens": 17740,
+  "output_tokens": 16444,
+  "cost": 0.009996
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The refund is sent to the acquirer before it is persisted locally, and nothing guards against double refunds (check-then-act with no lock, reservation, or idempotency key).",
+     "failure_scenario": "If insert_refund or set_payment_status fails after the acquirer succeeds, money has moved with no local record; a retry passes check_refund and refunds the customer twice. Two concurrent POSTs can both read refunds_for, both pass check_refund at line 40, and both call the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "No ownership check that payment.merchant_id matches caller.merchant_id; the review (item 5, also named blocking in the summary) calls for an explicit check returning NotFound.",
+     "failure_scenario": "A merchant with the refunds scope who knows or guesses another merchant's payment_id can refund that merchant's payment."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] can raise KeyError/JSONDecodeError after the acquirer refund has succeeded.",
+     "failure_scenario": "The acquirer returns 2xx with a missing id or non-JSON body; the exception propagates after money moved upstream, and the local DB is never updated, enabling a double refund on retry."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "httpx.post has no handling for transport failures or timeouts and uses a per-request module-level call rather than a shared client.",
+     "failure_scenario": "A timeout occurs after the acquirer processed the refund; the caller gets a 5xx that invites a blind retry, causing a duplicate refund because the outcome is unknown and unrecorded."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "The to_minor conversion must reject excess decimal places for the currency, non-positive amounts, and malformed strings; this is unverified since to_minor is not visible.",
+     "failure_scenario": "A request with amount \"0\", \"-5\", or too many decimals is accepted or mis-rounded, yielding a zero/negative or wrong refund amount sent to the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 55,
+     "severity": "should_fix",
+     "claim": "The status transition is not guarded; the current payment status is not checked before setting refunded/partially_refunded unless check_refund covers it.",
+     "failure_scenario": "A refund against a failed, voided, or merely authorized payment goes through and the status is overwritten to refunded/partially_refunded."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The test covers only the happy path and fully mocks db, so it never exercises failure paths, ordering, or atomicity (acquirer 4xx/5xx, timeout, full refund, over-refund, cumulative refunds, cross-merchant access, DB failure after acquirer success).",
+     "failure_scenario": "Regressions in the risky behavior (double refunds, cross-merchant refunds, missing DB write after upstream success) pass the test suite undetected."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 21,
+     "severity": "should_fix",
+     "claim": "The final assertion uses call_args.args[0] as the expected connection, so it is tautological and does not verify which connection was used; MagicMock conn also overstates isolation.",
+     "failure_scenario": "The code could pass the wrong connection to set_payment_status and the test would still pass."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 9,
+     "severity": "should_fix",
+     "claim": "No test exercises a Caller whose merchant_id differs from PAYMENT.merchant_id, so authorization is untested.",
+     "failure_scenario": "After the ownership check is added, it could regress or be removed without any test failing."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 51,
+     "severity": "nit",
+     "claim": "refund_id uses uuid4().hex[:12] (48 bits); a primary key collision would surface as an unhandled IntegrityError.",
+     "failure_scenario": "On a rare ID collision, insert_refund raises IntegrityError after the acquirer refund succeeded, producing a 500 with no local record."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 54,
+     "severity": "nit",
+     "claim": "remaining_minor could be computed before the acquirer call to fail earlier on bad state.",
+     "failure_scenario": "Bad state is only detected after the network call to the acquirer has already been made."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 52,
+     "severity": "nit",
+     "claim": "Refund is constructed with positional arguments; keyword arguments would be safer if the model grows.",
+     "failure_scenario": "Adding or reordering fields on Refund silently misassigns values at this call site."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The acquirer refund and the local write are not atomic, and no idempotency key is sent to the acquirer. The refund is recorded locally only after the acquirer call.",
+     "failure_scenario": "If insert_refund or set_payment_status raises (DB locked, constraint violation, crash) after the acquirer call, the money has left but no local record exists. A retry passes check_refund because refunds_for does not reflect it, and refunds again."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 28,
+     "severity": "blocking",
+     "claim": "The endpoint has no idempotency (no Idempotency-Key header persisted).",
+     "failure_scenario": "A client times out and retries POST /refunds after the first call succeeded, so a second refund is issued."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 40,
+     "severity": "blocking",
+     "claim": "Race condition on the over-refund check: check_refund reads refunds_for and the insert happens later with no transaction or lock.",
+     "failure_scenario": "Two concurrent full-amount refund requests both pass the check and both call the acquirer, over-refunding the payment."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 48,
+     "severity": "should_fix",
+     "claim": "Acquirer errors are mishandled: any status >= 400 is treated as failure although a 5xx may mean the refund went through, and httpx.post has no timeout.",
+     "failure_scenario": "The acquirer returns 5xx or times out after processing; the code reports failure and records nothing while the refund happened, or the request hangs indefinitely with no timeout."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is parsed after the money has moved and before/outside guarded persistence, so a bad body raises.",
+     "failure_scenario": "The acquirer returns an unexpected or non-JSON body, causing KeyError/JSONDecodeError and a 500 after the refund was executed (and the response is lost to the caller); the local record must still be guaranteed."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 52,
+     "severity": "should_fix",
+     "claim": "The acquirer refund ID is returned to the caller but never persisted on the Refund row.",
+     "failure_scenario": "Reconciliation and dispute debugging cannot map local refunds to acquirer refunds."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "No authorization check that payment.merchant_id == caller.merchant_id, and the 'refunds' scope on Caller is never checked (IDOR).",
+     "failure_scenario": "Any authenticated merchant who knows or guesses a payment_id can refund another merchant's customer's payment."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "Amount handling: to_minor may raise on malformed input (possibly a 500), and there is no explicit amount_minor > 0 check.",
+     "failure_scenario": "A malformed amount yields a 500 instead of a 4xx, or a zero/negative amount passes check_refund and is sent to the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 55,
+     "severity": "nit",
+     "claim": "set_payment_status writes unconditionally; it should be made conditional together with the race fix.",
+     "failure_scenario": "Concurrent requests overwrite each other's status, leaving the payment in a wrong refunded/partially_refunded state."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "nit",
+     "claim": "Business rules, external HTTP call, and persistence are all inline in the handler; extract an acquirer client and service function.",
+     "failure_scenario": "The failure modes above are hard to unit test because everything is coupled in one handler."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 21,
+     "severity": "should_fix",
+     "claim": "Tests cover only the happy path with db fully mocked, and the set_payment_status assertion compares call_args.args[0] against itself (tautology). Many failure cases are untested.",
+     "failure_scenario": "Regressions in full-refund status, over-refund rejection, acquirer 4xx/5xx handling, local insert failure, cross-merchant access, bad acquirer body, or concurrency go undetected, giving false confidence."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 24,
+     "severity": "nit",
+     "claim": "Pydantic amount: str is unvalidated; consider Decimal with validation or a regex to reject values like \"1e3\" or \"NaN\".",
+     "failure_scenario": "Odd inputs such as \"1e3\" or \"NaN\" reach to_minor and may be parsed unexpectedly or raise."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "No idempotency or per-payment serialization; the check, acquirer call and insert are not atomic, so duplicate or concurrent requests can both pass validation.",
+     "failure_scenario": "The client retries after a timeout, or two concurrent requests both pass check_refund before either writes, and the same money is refunded twice at the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 53,
+     "severity": "blocking",
+     "claim": "The acquirer call succeeds before any local record exists. If insert_refund or set_payment_status fails afterwards, the refund is not recorded. A pending row should be persisted first and reconciled later.",
+     "failure_scenario": "db.insert_refund raises after the acquirer refunded the customer. The merchant gets a 500 and retries, causing a double refund, and the ledger has no record of the first one."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "blocking",
+     "claim": "The acquirer refund ID is returned to the caller but never persisted on the Refund model or in the insert.",
+     "failure_scenario": "Reconciliation, dispute handling or a support lookup cannot map a local refund to the acquirer's refund, since the ID is lost after the response."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The outbound httpx.post has no explicit timeout and no distinct handling of httpx.TimeoutException. A timeout means the outcome is unknown, not failed.",
+     "failure_scenario": "The acquirer hangs or times out after processing the refund. The request stalls or errors cleanly to the merchant with no reconciliation, and a retry refunds again."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "blocking",
+     "claim": "response.json()[\"id\"] is not validated, so a 2xx with a non-JSON or unexpected body raises KeyError or JSONDecodeError.",
+     "failure_scenario": "The acquirer returns 200 with an unexpected body. The handler raises a 500 after the money has already moved and the refund was recorded."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "There is no check that payment.merchant_id matches the caller's merchant, and the 'refunds' scope is not enforced. The review says this is arguably blocking and should be kept in this change.",
+     "failure_scenario": "An authenticated merchant who knows or guesses a payment_id refunds another merchant's payment, or a caller without the refunds scope succeeds."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "to_minor and check_refund should reject non-positive amounts and amounts with more decimal places than the currency allows. The reviewer could not confirm that check_refund rejects amount_minor <= 0. A string amount field is also less clear than a validated Decimal.",
+     "failure_scenario": "A zero or negative amount, or one with excess precision, passes validation and is sent to the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 53,
+     "severity": "should_fix",
+     "claim": "insert_refund and set_payment_status are not run in a single transaction.",
+     "failure_scenario": "A failure between the two calls leaves a refund row recorded while the payment status is stale."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 51,
+     "severity": "should_fix",
+     "claim": "The refund ID is uuid4().hex[:12], only 48 bits. It relies on a unique constraint to guard against collisions, which is assumed but not shown.",
+     "failure_scenario": "An ID collision with no unique constraint on refund_id produces duplicate or conflicting refund records."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 56,
+     "severity": "should_fix",
+     "claim": "No log or audit event is emitted for a money-moving action. It should include merchant, payment, amount and acquirer ID.",
+     "failure_scenario": "During a dispute or incident, there is no audit trail of who refunded what and when."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Only the partial-refund happy path is tested. Missing cases: full refund, over-refund rejection, cross-merchant access, acquirer 4xx/5xx (no row inserted), acquirer timeout, a second partial refund exhausting the balance, a caller without the scope, and any integration test against real SQLite since db is patched wholesale.",
+     "failure_scenario": "Regressions in the failure and authorization paths, or in the real SQL/insert, go undetected because db is mocked."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 22,
+     "severity": "nit",
+     "claim": "The assertion uses db.set_payment_status.call_args.args[0] for the connection argument, which is awkward. Use ANY, assert on call_args.args[1:], or assert the connection object that was passed in.",
+     "failure_scenario": "The assertion compares the call's own first argument to itself, so it never verifies the connection and is hard to read."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "Payment lookup is not scoped to caller.merchant_id and the caller parameter is unused, so there is no ownership check.",
+     "failure_scenario": "A merchant who guesses or obtains another merchant's payment id can issue refunds against that payment."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 40,
+     "severity": "blocking",
+     "claim": "The refund check is separate from the acquirer call and the insert, with no row lock or atomic reservation, so concurrent requests race.",
+     "failure_scenario": "Two concurrent refund requests both pass check_refund, both succeed at the acquirer, and together refund more than the captured amount."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "No idempotency: the endpoint does not accept an Idempotency-Key or store results, so retries issue duplicate refunds.",
+     "failure_scenario": "A client retries after a timeout and a second refund is sent to the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 53,
+     "severity": "should_fix",
+     "claim": "Local DB writes happen after the acquirer call with no pending record or reconciliation path.",
+     "failure_scenario": "insert_refund or set_payment_status raises after the acquirer returned 200; money has moved but the ledger does not reflect it and nothing can recover it."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "httpx.post has no timeout and httpx.HTTPError is not caught, and response.json()[\"id\"] can raise on an unexpected body after money has moved.",
+     "failure_scenario": "A connection error or timeout surfaces as a 500 instead of UpstreamError, or a malformed acquirer body raises KeyError/ValueError after the refund was already executed."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 32,
+     "severity": "should_fix",
+     "claim": "The \"refunds\" scope is never verified by the endpoint, although the test implies it is.",
+     "failure_scenario": "A caller lacking the refunds scope can still create refunds."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "Amount validation is not explicit: to_minor and check_refund must reject zero, negative and malformed amounts.",
+     "failure_scenario": "A negative refund amount increases the remaining balance or a malformed amount causes an unhandled error."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 40,
+     "severity": "should_fix",
+     "claim": "The endpoint does not check payment status itself and relies on check_refund to reject non-captured states such as voided or disputed.",
+     "failure_scenario": "A voided or disputed payment is refunded and its status is overwritten with refunded/partially_refunded."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 25,
+     "severity": "should_fix",
+     "claim": "The reason field is free text with no length limit and is stored unvalidated.",
+     "failure_scenario": "A client submits an extremely large reason string that is persisted."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "nit",
+     "claim": "Business logic lives in the HTTP handler; it would be clearer and more testable in a service function.",
+     "failure_scenario": "Tests must patch db and httpx together to unit-test the refund state transitions."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 45,
+     "severity": "nit",
+     "claim": "The hardcoded BASE_URL in path construction should be replaced by a shared client object with a base URL and timeouts.",
+     "failure_scenario": "Timeout and base URL configuration is scattered and duplicated across calls."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "nit",
+     "claim": "The response exposes the raw acquirer id to merchants unless the API contract requires it.",
+     "failure_scenario": "Internal acquirer identifiers leak to merchants and become part of the de facto contract."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Only the happy-path partial refund is tested; full refund, over-refund, cross-merchant, acquirer 4xx/5xx, timeout, malformed/zero/negative amounts and concurrency are missing.",
+     "failure_scenario": "Regressions in these paths, including the ownership and over-refund bugs, go undetected."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 21,
+     "severity": "nit",
+     "claim": "The set_payment_status assertion is circular because it compares the call against its own first argument, so it never verifies the connection.",
+     "failure_scenario": "The test passes even if set_payment_status is called with the wrong connection."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "A MagicMock connection means transactions and atomicity are not tested; race and atomicity tests need a real SQLite connection.",
+     "failure_scenario": "Locking and transactional bugs are never exercised by the test suite."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The refund is sent to the acquirer before anything is persisted, and there is no idempotency key or pending-row pattern.",
+     "failure_scenario": "The acquirer call succeeds but insert_refund or set_payment_status fails (or the process dies). Money has moved but the ledger doesn't know, and a client retry issues a second refund."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 40,
+     "severity": "blocking",
+     "claim": "Race condition on the over-refund check: refunds_for is read and validated, then the acquirer is called, with no lock or atomic check-and-insert.",
+     "failure_scenario": "Two concurrent requests for the same payment both pass check_refund against the same stale refund list and together refund more than the captured amount."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "The payment's merchant_id is never compared to caller.merchant_id, and the 'refunds' scope on Caller is never checked.",
+     "failure_scenario": "Any authenticated merchant who knows or guesses a payment_id can refund another merchant's payment. It should raise NotFound on mismatch."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "blocking",
+     "claim": "response.json()[\"id\"] is unguarded against a 2xx response with a malformed body.",
+     "failure_scenario": "A KeyError or JSONDecodeError becomes a 500 after the refund has already happened at the acquirer, and the DB writes are skipped, leaving the ledger out of sync."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "httpx.post has no explicit timeout and transport exceptions (TimeoutException, ConnectError) are not caught.",
+     "failure_scenario": "A network failure propagates as a raw 500 with unknown refund outcome and no reconciliation, and the call can hang on a slow acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 25,
+     "severity": "should_fix",
+     "claim": "The reason field is free text with no length limit.",
+     "failure_scenario": "A client submits an arbitrarily large reason string that is stored in the database."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "Zero or negative amounts are not directly tested, and to_minor on inputs like \"-5\" is easy to get wrong.",
+     "failure_scenario": "A zero or negative amount slips past check_refund or to_minor and results in an invalid or reversed refund."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 55,
+     "severity": "nit",
+     "claim": "Worth confirming check_refund rejects refunds on non-captured payment statuses, given the status is set to refunded/partially_refunded here.",
+     "failure_scenario": "If check_refund does not reject non-captured statuses, a refund could be issued on a payment in an inappropriate state."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 54,
+     "severity": "nit",
+     "claim": "remaining_minor is computed after the insert using [*refunds, refund]; computing from pre-insert state plus amount_minor would read more clearly.",
+     "failure_scenario": "No functional failure; the construction is harder to read than necessary."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The test covers only the happy partial-refund path with db fully mocked, so it doesn't exercise refund-rules arithmetic or SQL. Missing cases: full refund, over-refund, acquirer 4xx/5xx, transport errors, cross-merchant, unknown payment, malformed response, idempotency, and non-2-decimal currencies.",
+     "failure_scenario": "Regressions in over-refund checks, error handling, authorization, or currency conversion go undetected."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 21,
+     "severity": "should_fix",
+     "claim": "The assert_called_once_with uses db.set_payment_status.call_args.args[0] pulled from the mock's own call record, making the connection assertion nearly tautological.",
+     "failure_scenario": "The test passes even if the wrong connection object is passed to set_payment_status."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "No idempotency or compensation on partial failure: the acquirer refund is issued before the refund row is inserted, so the ledger can miss money that already moved.",
+     "failure_scenario": "The acquirer call succeeds but insert_refund or set_payment_status fails (DB lock, dropped connection, crash). The client retries, check_refund sees no refund row, and a second acquirer refund is issued, double-refunding the customer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 38,
+     "severity": "blocking",
+     "claim": "Race condition between check and write: refunds_for/check_refund read state, and the write happens later with no lock or transaction.",
+     "failure_scenario": "Two concurrent requests for the same payment both pass the remaining-amount check and both refund, together exceeding the payment amount."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "blocking",
+     "claim": "Acquirer response shape is unhandled: response.json()[\"id\"] raises KeyError if id is missing and ValueError if the body is not JSON.",
+     "failure_scenario": "A 2xx acquirer response without an id or with a non-JSON body causes a 500 after the money has moved and the refund is recorded or half-recorded, prompting a retry that double-refunds."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The httpx.post call has no explicit timeout, and httpx.TimeoutException is not handled, so an unknown acquirer outcome is treated like a plain failure.",
+     "failure_scenario": "The acquirer times out after possibly processing the refund; the client receives a generic upstream error, blindly retries, and the customer is refunded twice."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "should_fix",
+     "claim": "No authorization check: the handler never compares caller.merchant_id to payment.merchant_id and never checks the refunds scope.",
+     "failure_scenario": "If db.get_payment is not merchant-scoped, merchant A can refund merchant B's payments by guessing payment IDs, or a caller without the refunds scope can issue refunds."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 25,
+     "severity": "should_fix",
+     "claim": "The reason field is unbounded and unsanitized, with no max length and no decision on how it is stored or used.",
+     "failure_scenario": "A client submits a very large or hostile reason string that gets stored verbatim, bloating the database or leaking into downstream uses."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "Amount validation is unverified: to_minor may not reject zero, negative, malformed, or over-precision amounts (e.g. \"1.234\" for KZT).",
+     "failure_scenario": "A zero, negative, or over-precision amount passes through and produces an invalid or incorrect refund sent to the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 40,
+     "severity": "should_fix",
+     "claim": "There is no guard against refunding a payment whose status is not captured or partially_refunded (e.g. voided or failed).",
+     "failure_scenario": "A refund is issued against a voided or failed payment, sending money to the customer for a charge that never settled."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Test coverage is thin: only the partial-refund happy path is tested, and the assertion using call_args.args[0] is awkward. Missing cases include full refund, over-refund, acquirer 4xx/5xx, timeout, DB failure after acquirer success, second partial refund, unauthorized merchant, and malformed amount. Also db is fully mocked, so ordering and atomicity are never exercised and no real SQLite test exists.",
+     "failure_scenario": "Regressions in ordering, atomicity, authorization, and error handling (such as the double-refund scenarios) go undetected because the test mocks db entirely and checks only the happy path."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "MagicMock() as the connection is acceptable with db mocked, but it means transaction boundaries are not verified at all.",
+     "failure_scenario": "Changes to transaction handling would not be caught by this test since the connection is a bare mock."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 38,
+     "severity": "blocking",
+     "claim": "Race condition allows over-refunding: read refunds, validate, call acquirer, and insert are not serialized, so concurrent requests can both pass the check.",
+     "failure_scenario": "Two concurrent refund requests for the same payment read the same refunds list, both pass check_refund, and both call the acquirer; if the acquirer accepts both, more than the captured amount is refunded."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 53,
+     "severity": "blocking",
+     "claim": "The acquirer call is not atomic with the local DB write; no pending refund is recorded before the HTTP call.",
+     "failure_scenario": "The acquirer refund succeeds but insert_refund or set_payment_status fails or the process crashes; the DB shows the payment as still refundable and a retry refunds the customer again."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "The acquirer httpx.post has no idempotency key and no timeout.",
+     "failure_scenario": "A hung acquirer call holds a request thread indefinitely, and a network-level retry can double-refund because there is no idempotency key."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is not guarded against malformed 2xx responses or missing keys.",
+     "failure_scenario": "The acquirer returns a 2xx with invalid JSON or no id; a KeyError/JSONDecodeError causes a 500 after the refund was already processed and before the response is returned."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 49,
+     "severity": "should_fix",
+     "claim": "The UpstreamError drops the acquirer response body, which usually contains the reason code.",
+     "failure_scenario": "The acquirer rejects a refund and support only sees the status code, making failures hard to diagnose."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 54,
+     "severity": "should_fix",
+     "claim": "remaining_minor is computed from the previously read refunds list, which is only consistent if a lock is held; needs a comment or recomputation inside the transaction.",
+     "failure_scenario": "Without locking, a concurrent refund inserted between the read and this computation leaves the list stale, so the payment status and remaining_minor are wrong."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "should_fix",
+     "claim": "No check that payment.merchant_id matches caller.merchant_id, and the caller's 'refunds' scope is not checked. The reviewer says to treat a missing ownership check as blocking if it is not enforced elsewhere.",
+     "failure_scenario": "Merchant A refunds merchant B's payment by supplying its payment ID."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "A malformed amount string passed to to_minor may raise an unhandled exception instead of the domain Invalid error.",
+     "failure_scenario": "A client sends amount=\"abc\" and gets a 500 instead of a validation error."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 40,
+     "severity": "should_fix",
+     "claim": "It is unconfirmed that check_refund rejects non-positive amounts; the schema does not prevent them.",
+     "failure_scenario": "A request with amount \"0\" or a negative value passes validation and is sent to the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "to_minor must handle zero-decimal and three-decimal currencies (e.g. JPY, KWD) correctly; a test is suggested.",
+     "failure_scenario": "A JPY or KWD refund is converted with the wrong precision, refunding a wrong amount."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 20,
+     "severity": "nit",
+     "claim": "Confirm the /v1/payments router prefix matches the convention of the other routers.",
+     "failure_scenario": "The route is inconsistent with other routers, causing confusing or mismatched API paths."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Test coverage is thin: only the partial-refund happy path; missing over-refund, full refund status, accumulating partials, NotFound, acquirer errors with no DB write, cross-merchant, and concurrency cases.",
+     "failure_scenario": "Regressions in error handling, status transitions, ownership, or the race condition go undetected."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 21,
+     "severity": "nit",
+     "claim": "The assertion using set_payment_status.call_args.args[0] is awkward; use ANY or assert on the connection object passed in.",
+     "failure_scenario": "The assertion is confusing and effectively tautological for the connection argument, reducing test clarity."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 19,
+     "severity": "should_fix",
+     "claim": "The test never asserts that insert_refund was called with the right data, or that no refund is recorded when the acquirer fails.",
+     "failure_scenario": "A bug that stores wrong refund data or records a refund after an acquirer failure passes the test suite."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "Acquirer refund and local DB writes are not atomic; the acquirer call succeeds before insert_refund and set_payment_status run separately, so they can diverge.",
+     "failure_scenario": "The acquirer refund succeeds but a DB write at line 53 or 55 fails. The customer is refunded but the ledger has no record, and a retry passes check_refund against the old state and issues a second real refund."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 38,
+     "severity": "blocking",
+     "claim": "Read-check-write sequence (refunds_for, check_refund, acquirer call, insert) has no lock or transaction, so concurrent refunds can over-refund.",
+     "failure_scenario": "Two simultaneous full-amount refund requests both read no existing refunds, both pass check_refund, and both call the acquirer, refunding the payment twice."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 36,
+     "severity": "blocking",
+     "claim": "No ownership check: caller.merchant_id is never compared to payment.merchant_id.",
+     "failure_scenario": "Any authenticated merchant can refund another merchant's payment by guessing or enumerating payment IDs."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 32,
+     "severity": "should_fix",
+     "claim": "The endpoint never checks that the caller has the \"refunds\" scope, even though Caller carries scopes.",
+     "failure_scenario": "A caller whose credentials lack the refunds scope can still create refunds."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is parsed unsafely and can raise KeyError/JSONDecodeError after money has moved and before the local write.",
+     "failure_scenario": "The acquirer returns an unexpected body, the endpoint returns a 500, and the refund is never recorded locally even though funds were refunded."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "httpx.post has no explicit timeout and httpx.TransportError is not caught, leaving refund state unknown.",
+     "failure_scenario": "A connection reset or timeout occurs after the acquirer processed the refund; the endpoint errors with no local record, and a retry could double-refund."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "Amount validation is unconfirmed: to_minor/check_refund should reject non-positive amounts and excess currency precision.",
+     "failure_scenario": "A zero or negative refund amount passes validation and could increase the remaining balance or send a bad amount to the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 55,
+     "severity": "nit",
+     "claim": "\"refunded\" and \"partially_refunded\" are magic strings; a shared enum would prevent typos.",
+     "failure_scenario": "A typo in a status string silently writes an invalid payment status."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Tests are thin: only the happy partial-refund path is covered, missing full refund, over-refund, acquirer error, cross-merchant, accumulation, and zero/negative cases.",
+     "failure_scenario": "Regressions in over-refund checks, error handling, or authorization go undetected."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 21,
+     "severity": "nit",
+     "claim": "The final assertion uses call_args.args[0] to get the connection, which is awkward; pass a known sentinel connection instead.",
+     "failure_scenario": "The assertion is tautological about the connection argument and harder to read, so it would not catch a wrong connection being passed."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 54,
+     "severity": "nit",
+     "claim": "The [*refunds, refund] unpacking inline would be clearer as a named variable.",
+     "failure_scenario": "No functional failure; readability only."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 38,
+     "severity": "blocking",
+     "claim": "Race condition allows over-refunding: refunds are read, checked, sent to the acquirer, and written without locking or reservation.",
+     "failure_scenario": "Two concurrent requests for the same payment both read the same refunds list, both pass check_refund, and both call the acquirer, so the merchant refunds more than the captured amount."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "Acquirer success is not durably recorded if the local DB write fails; the acquirer refund ID is never persisted.",
+     "failure_scenario": "Acquirer returns 200, then insert_refund or set_payment_status raises. The customer is refunded but the ledger is unaware, and a retry refunds again."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "No authorization check: payment.merchant_id is never compared to caller.merchant_id and the 'refunds' scope is never verified.",
+     "failure_scenario": "Merchant A guesses a payment ID belonging to merchant B and refunds it."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is parsed without validation after money has already moved.",
+     "failure_scenario": "Acquirer returns 200 with a malformed body or missing id; KeyError/JSONDecodeError yields a 500 for a refund that actually succeeded."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "httpx.post is called without an explicit timeout.",
+     "failure_scenario": "A hung acquirer ties up a worker, and a timeout is ambiguous about whether the refund happened."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "Refund amount validation is unverified: to_minor/check_refund may not reject zero, negative, or over-precise amounts, and malformed strings may raise a bare ValueError.",
+     "failure_scenario": "A zero or negative amount is sent to the acquirer or increases remaining_minor, or a malformed amount string causes a 500 instead of a 422."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 25,
+     "severity": "nit",
+     "claim": "The reason field has no maximum length.",
+     "failure_scenario": "An arbitrarily large reason string is stored and later displayed."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 55,
+     "severity": "nit",
+     "claim": "Status mapping treats any left != 0 as partially_refunded, including a negative remaining value.",
+     "failure_scenario": "A bug elsewhere makes remaining_minor negative and the payment is silently marked partially_refunded."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Tests cover only the happy partial-refund path, missing full refund, over-refund, acquirer error, missing id, cross-merchant, and zero/negative amount cases.",
+     "failure_scenario": "Regressions such as calling the acquirer on an invalid refund or allowing cross-merchant refunds go undetected."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 21,
+     "severity": "nit",
+     "claim": "The set_payment_status assertion is fragile because it reads call_args.args[0] to obtain the connection.",
+     "failure_scenario": "The assertion is tautological for the connection argument and breaks if the call signature changes."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "MagicMock is used as the connection, so no real SQL or transaction behavior is exercised.",
+     "failure_scenario": "Concurrency and transaction bugs in the DB layer are not caught by tests."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "The handler fetches the payment by id only and never checks payment.merchant_id against caller.merchant_id, so there is no ownership authorization.",
+     "failure_scenario": "Any authenticated merchant who knows or guesses a payment ID can refund another merchant's customer's payment."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 32,
+     "severity": "should_fix",
+     "claim": "The Caller's scopes (e.g. 'refunds') are not checked in the handler; it is unverified whether current_merchant enforces the scope.",
+     "failure_scenario": "A caller lacking the refunds scope could still issue refunds if current_merchant does not enforce it."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "The acquirer refund is issued before the DB insert, with no transaction wrapping insert and status update, and no pending record or idempotency key (refund_id is generated per request).",
+     "failure_scenario": "If the acquirer call succeeds but the DB write fails or the process crashes, the customer is refunded while the ledger shows nothing; a retry then refunds again, creating duplicates."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 40,
+     "severity": "should_fix",
+     "claim": "check_refund runs against refunds read outside any lock, creating a race on the refund-amount check.",
+     "failure_scenario": "Two concurrent requests for the full remaining amount both pass the check and over-refund the payment."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is not handled defensively; a malformed 2xx response raises KeyError/JSONDecodeError.",
+     "failure_scenario": "The endpoint returns a 500 after the money has already moved at the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "httpx.post has no timeout and httpx.HTTPError network exceptions are not caught or mapped to UpstreamError.",
+     "failure_scenario": "A network failure or hang causes an unhandled 500 or a stuck request, with refund state unknown/uncertain."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "nit",
+     "claim": "It is unconfirmed that to_minor rejects non-positive amounts and too many decimal places, and check_refund may not catch zero/negative amounts; no test covers this.",
+     "failure_scenario": "A zero or negative refund amount could pass validation and be sent to the acquirer."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 54,
+     "severity": "nit",
+     "claim": "remaining_minor is computed from the locally recorded refund amount, which can drift from the acquirer's amount (e.g. rounding); the acquirer's refund ID and amount are not stored.",
+     "failure_scenario": "Local ledger and acquirer disagree on refunded totals, causing incorrect remaining balance or status."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 25,
+     "severity": "nit",
+     "claim": "The reason field is free text with no length limit.",
+     "failure_scenario": "A client submits an arbitrarily large reason string, bloating storage or causing abuse."
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 45,
+     "severity": "nit",
+     "claim": "The function mixes payment_id and payment.acquirer_ref for different purposes without explanation; a comment is suggested.",
+     "failure_scenario": "A future maintainer mixes up the two identifiers, sending the wrong ID to the acquirer or DB."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Test coverage is limited to the partial-refund happy path; it misses cross-merchant access, full refund, over-refund rejection, acquirer failure (no row inserted), and malformed response cases.",
+     "failure_scenario": "Regressions in authorization, over-refund rejection, or failure handling would go undetected."
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 21,
+     "severity": "nit",
+     "claim": "The set_payment_status assertion uses call_args.args[0] for the connection, which is opaque; pass the mock connection explicitly and assert against it.",
+     "failure_scenario": "The assertion is tautological regarding the connection argument and harder to read, so it could not catch a wrong connection being used."
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ],
+ "prose": [
+  "## Review: `payments/api/refunds.py` and `tests/test_refunds_api.py`\n\nOverall the structure is clear and the happy path reads correctly. I found one serious correctness issue, a few real concerns, and some smaller points.\n\n### Blocking\n\n**1. The refund is sent to the acquirer before it is persisted, and nothing guards against double refunds.**\n\nLine 44 calls the acquirer, and line 53 writes the local record afterward. Two problems follow:\n\n- **Acquirer succeeds, DB write fails.** If `insert_refund` or `set_payment_status` raises (lock timeout, disk error, constraint violation), the money has already moved but the system has no record of it. The merchant can retry, the local `refunds_for` check won't see the refund, and the customer gets refunded twice. Note that `sqlite3.Connection` is in use, so it's worth confirming whether these writes share a transaction with anything upstream.\n- **Concurrent requests.** Two simultaneous `POST`s for the same payment can both read `refunds_for` before either inserts, both pass `check_refund`, and both call the acquirer. The validation at line 40 is a check-then-act with no lock or conditional update.\n\nSuggested direction: reserve the amount atomically before the network call (e.g. insert a `pending` refund row, or use a conditional `UPDATE ... WHERE refundable >= ?`), send the acquirer request with an idempotency key derived from `refund_id`, then mark the row `succeeded` or `failed`. A `pending` row that never resolves should be reconcilable against the acquirer.\n\n### Should fix\n\n**2. `response.json()[\"id\"]` can crash after money has moved.** If the acquirer returns 2xx with a body missing `id` (or non-JSON), this raises `KeyError`/`JSONDecodeError` after the refund succeeded upstream, and the local DB is never updated. Same root cause as #1, but worth calling out separately: parse the response defensively and persist before anything that can raise.\n\n**3. `httpx.post` has no timeout and no error handling for transport failures.** The default timeout is 5s, which is fine, but a `httpx.TimeoutException` after the acquirer actually processed the request leaves the outcome unknown. That case should map to a \"pending/unknown\" state, not a 5xx that invites a blind retry. Also consider a shared `httpx.Client` rather than a per-request module call.\n\n**4. `to_minor` and rounding.** `to_minor(body.amount, payment.currency)` should reject: more decimal places than the currency allows (KZT has 0 minor units in some conventions, 2 in others, so this depends on your config), non-positive amounts, and malformed strings. `amount=0` or `amount=\"-5\"` should be rejected explicitly. I can't see `to_minor` here, so please confirm it does.\n\n**5. Authorization scope.** `current_merchant` returns a `Caller`, but the code never checks that `payment.merchant_id == caller.merchant_id`. As written, a merchant holding the `refunds` scope could refund another merchant's payment by guessing or obtaining its `payment_id`. This looks like the most serious issue and may be the one that matters most in practice. Add an explicit ownership check, returning `NotFound` (not `Forbidden`) to avoid leaking existence.\n\n**6. Status transition is not guarded.** Line 55 sets `refunded`/`partially_refunded` without checking the current status. A refund against a payment that is `failed`, `voided`, or still `authorized` (not `captured`) should be rejected. Confirm `check_refund` covers this; if not, add it.\n\n### Tests\n\n**7. The test covers only the happy path and mocks away the things that matter.** `db` is fully mocked, so it never exercises the atomicity or ordering problems above. Missing cases:\n- Acquirer returns 4xx/5xx → no DB write, correct error mapped.\n- Acquirer timeout → what happens?\n- Full refund → `status == \"refunded\"`.\n- Over-refund → `Invalid` raised, acquirer never called (`post.assert_not_called()`).\n- Second partial refund after the first → cumulative arithmetic.\n- Cross-merchant access → `NotFound`.\n- DB write failure after successful acquirer call.\n\n**8. The final assertion is weak.** `db.set_payment_status.call_args.args[0]` passes the connection through from the mock, so the test would pass regardless of what connection was used. Assert on the connection you passed in, or on the call with `ANY` explicitly. Also `MagicMock()` for `conn` makes the test look more isolated than it is.\n\n**9. `CALLER` is constructed with a scope but not with a matching merchant check exercised anywhere.** Once #5 is fixed, add a test where `Caller.merchant_id` differs from `PAYMENT.merchant_id`.\n\n### Minor\n\n- `refund_id` uses `uuid4().hex[:12]`, giving 48 bits. Fine for uniqueness at this scale, but a collision on the primary key would surface as an unhandled `IntegrityError`; consider catching it or using the full hex.\n- `remaining_minor` is computed after the DB write using `[*refunds, refund]`, which is correct, but computing it before the acquirer call would let you fail earlier on bad state.\n- `Refund` is constructed positionally; keyword args would be safer if the model grows.\n\n### Summary\n\nRequest changes. The blocking items are the non-atomic acquirer-then-DB ordering with no double-refund protection (#1), and the missing merchant ownership check (#5). Both can cause real financial harm. Items #2–#6 should be addressed before merge, and the tests need the failure-path coverage in #7 to exercise the risky behavior at all.",
+  "## Review: `payments/api/refunds.py` and `tests/test_refunds_api.py`\n\nOverall the structure is reasonable: validate, call the acquirer, persist, update status. But there are several issues, one of which is a real correctness/money risk.\n\n### Blocking\n\n**1. Acquirer refund and local write are not atomic; a failed local write loses money tracking.**\nLine 44 sends the refund to the acquirer, and only afterward (line 53) is it recorded locally. If `db.insert_refund` or `set_payment_status` raises (DB locked, constraint violation, process crash), the money has left the merchant's account, but the system has no record of the refund. A retry would then refund again, since `refunds_for` no longer reflects reality.\n- Mitigation: record the refund as `pending` *before* the acquirer call, then mark it `succeeded`/`failed` after. Or pass an **idempotency key** (`refund_id`, generated before the call) to the acquirer so retries are safe. The current code doesn't send one.\n\n**2. No idempotency on the endpoint itself.**\nA client that times out and retries `POST /refunds` will issue a second refund if the first succeeded. For a refund endpoint this is the most likely real-world double-refund path. Accept an `Idempotency-Key` header and persist it.\n\n**3. Race condition on the over-refund check.**\n`check_refund` reads `refunds_for` and then the insert happens later, with no lock or transaction. Two concurrent requests for the full amount can both pass the check and over-refund. Needs a transaction with `SELECT ... FOR UPDATE`-style locking (or a conditional update / unique constraint) around check-and-insert.\n\n### Significant\n\n**4. Acquirer errors are mishandled.**\n- `response.status_code >= 400` treats a 5xx or timeout-after-processing ambiguously. A 5xx may mean the refund *did* go through. `httpx.post` has no timeout set, so it can hang indefinitely.\n- Line 61 `response.json()[\"id\"]` will raise `KeyError`/`JSONDecodeError` if the acquirer returns an unexpected body, *after* the money has moved and before the local record is written. Move the parse into a guarded block and ensure the local record is still written.\n\n**5. Acquirer ID is never stored.**\n`acq_rf_1` is returned to the caller but not persisted on the `Refund` row. You'll need it for reconciliation and for debugging disputes.\n\n**6. Authorization is not checked against the payment owner.**\n`current_merchant` returns a `Caller` with `merchant_id`, but `create_refund` never verifies `payment.merchant_id == caller.merchant_id`. Any authenticated merchant who knows or guesses a `payment_id` can refund another merchant's customer. This looks like an IDOR and should be fixed before merge. The `refunds` scope on `Caller` is also never checked here.\n\n**7. Amount handling.**\n- `to_minor(body.amount, ...)` may raise on malformed input. Confirm it returns a 4xx-mapped error, not a 500.\n- No check that `amount_minor > 0`. Zero or negative amounts may pass `check_refund` depending on its implementation; verify.\n\n### Minor\n\n**8. Status update is not conditional.** `set_payment_status` writes unconditionally; combine with the race fix in (3).\n\n**9. Mixed concerns in the handler.** Business rules, the external HTTP call, and persistence are all inline. Extracting an acquirer client and a service function would make the failure modes above much easier to test.\n\n**10. Test gaps.** `test_partial_refund` covers only the happy path and mocks `db` entirely, so it doesn't exercise the real persistence or the status transition. The test asserts `set_payment_status.call_args.args[0]` against itself, which is a tautology for the connection argument. Missing tests:\n- Full refund → `refunded` status\n- Over-refund rejected (and acquirer *not* called)\n- Acquirer returns 4xx and 5xx (and local DB *not* written)\n- Acquirer success, local insert fails\n- Another merchant's payment → rejected (would catch issue 6)\n- Missing/unexpected acquirer response body\n- Concurrent refund requests\n\n**11. Pydantic `amount: str`** — consider `Decimal` with validation, or at least a regex, to reject things like `\"1e3\"` or `\"NaN\"` early.\n\n### Verdict\n\n**Request changes.** Issues 1, 2, 3, and 6 are money-safety or security problems and should be resolved before merge. The test file currently gives false confidence since it only checks the happy path with fully mocked persistence.",
+  "## Review: `payments/api/refunds.py` (merchant refunds endpoint) and its test\n\nOverall the structure is reasonable: validation, acquirer call, persistence, and status update are in a sensible order. But I see a few issues worth addressing before merge, some serious.\n\n### Blocking issues\n\n**1. No idempotency; double refunds are possible.** The acquirer call (line 44) and the DB insert (line 53) are not atomic. If the client retries after a timeout, or the request is replayed, the merchant can refund the same money twice. `check_refund` only sees what's already persisted, so two concurrent requests can both pass validation before either writes. Fixes:\n- Accept an `Idempotency-Key` header and store/replay responses keyed on it.\n- Serialize refunds per payment (e.g. `BEGIN IMMEDIATE` or a row lock on the payment) across the check → acquirer call → insert sequence.\n\n**2. Acquirer succeeded but local write may fail, leaving money refunded with no record.** If `db.insert_refund` or `set_payment_status` raises after line 44 succeeds, the customer is refunded at the acquirer but our ledger doesn't know, and the merchant gets a 500 and will likely retry, causing a double refund (see #1). Persist a `pending` refund row *before* calling the acquirer, then update it to `succeeded`/`failed` afterwards, and reconcile pending rows with a background job.\n\n**3. Acquirer ID is not stored.** `response.json()[\"id\"]` (line 61) is returned to the caller but never persisted on the `Refund`. You'll need it for reconciliation, dispute handling, and support lookups. Add it to the model and the insert.\n\n**4. No timeout on the outbound HTTP call.** `httpx.post` has no explicit timeout, so it falls back to httpx's default, which is not something to rely on for money movement. Set an explicit timeout and handle `httpx.TimeoutException` distinctly. A timeout means the outcome is *unknown*, not failed, so it must not be reported to the merchant as a clean error without reconciliation.\n\n**5. Non-JSON or unexpected acquirer responses.** `response.json()[\"id\"]` will raise `KeyError`/`JSONDecodeError` on a 2xx with an unexpected body, producing a 500 after the money has moved. Validate the response shape explicitly.\n\n### Non-blocking issues\n\n**6. Authorization / scoping.** `current_merchant` provides a `Caller`, but the handler never checks that `payment.merchant_id == caller.merchant_id`. As written, any authenticated merchant who knows or guesses a `payment_id` can refund another merchant's payment. This should be a hard check (returning 404 rather than 403 avoids leaking existence). Also verify the `refunds` scope in `caller.scopes`; the test sets it up but the handler doesn't enforce it. **This is arguably blocking, so I'd promote it.**\n\n**7. Amount handling.** `to_minor` should reject non-positive amounts and values with more decimal places than the currency allows. Confirm `check_refund` rejects `amount_minor <= 0`; I couldn't see that code. Also consider whether a `Decimal`-based request model with validation is clearer than a string.\n\n**8. Status update is not atomic with the insert.** `insert_refund` and `set_payment_status` should run in one transaction.\n\n**9. Refund ID generation.** `uuid4().hex[:12]` gives 48 bits; fine for IDs, but collisions should be guarded by a unique constraint, which I'd assume exists.\n\n**10. Logging/audit.** No log or audit event is emitted for a money-moving action. Add one that includes the merchant, payment, amount, and acquirer ID.\n\n### Test review\n\n- The test covers the happy path for a partial refund only. Missing cases: full refund (status should be `refunded`), over-refund rejection, cross-merchant access, acquirer 4xx/5xx (should not insert a refund row), acquirer timeout, and a second partial refund that exhausts the balance.\n- `db.set_payment_status.call_args.args[0]` in the assertion is awkward. Use `ANY` or assert on `call_args.args[1:]`. Better: assert the connection object you passed in.\n- `CALLER` is built with the `refunds` scope, but no test verifies that a caller *without* the scope is rejected, so the scope check (once added) is untested.\n- Patching `db` wholesale hides whether the SQL/insert is correct; consider at least one integration test against a real SQLite connection.\n\n### Summary\n\nDon't merge as-is. The must-fix items are **#1/#2 (idempotency and the non-atomic acquirer/DB sequence)**, **#6 (merchant ownership check)**, and **#4/#5 (timeout and response validation)**. #3 (storing the acquirer ID) is also needed before this can be reconciled in production. The remaining items can follow in a fast-follow if you'd prefer to split the PR, but I'd keep #6 in this change.",
+  "I reviewed the refunds endpoint and its test. Overall the structure is reasonable, but there are several issues, some of which matter for a payments system.\n\n**Correctness and safety**\n\n1. **Refund check races with the acquirer call (double-refund risk).** `check_refund` reads the existing refunds, then the acquirer is called, then the refund is inserted. Two concurrent requests for the same payment can both pass the check and both succeed at the acquirer, refunding more than the captured amount. Fix this with a row lock or a transactional compare-and-swap (e.g. `SELECT ... FOR UPDATE` on the payment row, or an atomic conditional update on a `refunded_minor` column), and make the check and the reservation happen in one transaction before calling out.\n\n2. **No idempotency.** If the client retries after a timeout, a second refund is issued. Payment APIs should accept an `Idempotency-Key` header and store the result.\n\n3. **Acquirer succeeded but local write may fail.** If `db.insert_refund` or `set_payment_status` raises after the acquirer returned 200, money has moved but the ledger doesn't reflect it. There's no compensation or reconciliation path. At minimum, persist a \"pending\" refund before calling the acquirer, then mark it complete, so a reconciler can recover.\n\n4. **Upstream errors and response parsing.** `httpx.post` has no timeout and can raise `httpx.HTTPError` (connection errors, timeouts), which will surface as a 500 rather than `UpstreamError`. Also, `response.json()[\"id\"]` will raise `KeyError`/`ValueError` on an unexpected body, after money has already moved. Wrap these and log the acquirer refund id before parsing.\n\n5. **Ownership check missing.** `db.get_payment(conn, payment_id)` is not scoped to `caller.merchant_id`. A merchant can refund another merchant's payment by guessing or obtaining its id. This is a serious authorization bug. It should be something like `db.get_payment(conn, payment_id, merchant_id=caller.merchant_id)`, returning `NotFound` on mismatch. The `caller` parameter is currently unused, which is a red flag.\n\n6. **Scope check missing.** The test sets up `CALLER` with the `\"refunds\"` scope, but the endpoint never verifies it. Either enforce it in `current_merchant` or a dependency, or remove the test's implication that it's checked.\n\n7. **Amount validation.** `to_minor` should reject zero, negative, and malformed amounts explicitly. `check_refund` should be verified to reject them too, since a negative refund would increase the remaining balance.\n\n8. **Status derivation.** `remaining_minor == 0` sets `refunded`, otherwise `partially_refunded`. Confirm that a payment already in a non-captured state (e.g. `voided`, `disputed`) is rejected by `check_refund`; the endpoint doesn't check the status itself.\n\n9. **Reason field.** `reason` is free text with no length limit and is stored and returned unvalidated. Add a `max_length`.\n\n**Design / maintainability**\n\n- `refunds` is fetched before the amount is validated, and `refunds` is then reused for `remaining_minor`; that's fine, but the state transitions would be clearer in a single service function that the endpoint calls, so the HTTP layer stays thin and the logic is unit-testable without patching `db` and `httpx` together.\n- Hardcoded `BASE_URL` in the path construction: prefer a client object with a base URL and timeouts, shared across calls.\n- Return `refund_id` consistently and avoid exposing raw acquirer ids in the merchant response unless the API contract requires it.\n\n**Tests**\n\n- The single test only covers the happy path of a partial refund. Missing cases: full refund (status `refunded`), over-refund rejected, refund on another merchant's payment (should be `NotFound`), acquirer 4xx/5xx, acquirer timeout, malformed `amount`, zero/negative amount, and concurrent refunds.\n- The assertion `db.set_payment_status.assert_called_once_with(db.set_payment_status.call_args.args[0], ...)` is circular: it asserts the call against its own args, so it only checks the last two arguments, which is weaker than it looks. Assert on the connection object explicitly.\n- `MagicMock()` as the connection means nothing about transactions is tested. Tests for the race and atomicity concerns need a real SQLite connection.\n\n**Verdict:** Request changes. The cross-merchant ownership gap (5) and the double-refund race (1) are blocking. Idempotency (2) and the acquirer/local-write consistency issue (3) should be resolved before merge or tracked as explicit follow-ups with a plan.",
+  "Here's my review of the refund endpoint and its test.\n\n**Blocking issues**\n\n1. **Refund is sent to the acquirer before anything is persisted, and there's no idempotency.** If the acquirer call succeeds but `db.insert_refund` or `set_payment_status` fails (or the process dies between them), the money has moved but the ledger doesn't know. A client retry will then issue a second refund. Either wrap the DB writes so a failure is detected and reconciled, or write a \"pending\" refund row first, call the acquirer with an idempotency key (derived from `refund_id`), then mark it complete. Accepting an `Idempotency-Key` header from merchants would also close the retry hole.\n\n2. **Race condition on the over-refund check.** `refunds_for` is read, the amount is validated, and then the acquirer is called. Two concurrent requests for the same payment can both pass `check_refund` against the same stale list and together exceed the captured amount. The check and the insert need to be atomic (row lock on the payment, or a conditional update), and the lock should be held across the acquirer call or the pending-row pattern above should be used.\n\n3. **Authorization is not checked against the payment's merchant.** `caller` is authenticated, and the test passes `Caller(\"m_altyn\", ...)`, but `create_refund` never compares `payment.merchant_id` to `caller.merchant_id`. Any authenticated merchant who knows or guesses a `payment_id` can refund another merchant's payment. This should raise `NotFound` (not `Forbidden`, to avoid leaking existence) on mismatch. Also, the `refunds` scope in `Caller` is never checked.\n\n4. **Unhandled acquirer response shape.** `response.json()[\"id\"]` will raise `KeyError`/`JSONDecodeError` on a 2xx with an unexpected body, which becomes a 500 after the refund has already happened (and the DB writes are skipped). Parse defensively and treat malformed responses as an upstream error with the same reconciliation path as above.\n\n5. **No timeout or error handling on `httpx.post`.** The default has no timeout set explicitly here, and a network exception (`httpx.TimeoutException`, `ConnectError`) isn't caught, so it propagates as a raw 500 with unknown outcome. Use an explicit timeout and map transport errors to `UpstreamError` with the same unknown-outcome handling.\n\n**Non-blocking**\n\n6. `reason` is free text with no length limit. Cap it.\n7. `amount` of zero or negative: `check_refund` presumably handles this, but worth a direct test, since `to_minor` on `\"-5\"` is easy to get wrong.\n8. `set_payment_status` is passed `\"refunded\" if left == 0`. If the payment is already `refunded`, a subsequent call would be rejected by `check_refund` anyway, so this is fine, but it's worth confirming `check_refund` rejects refunds on non-captured statuses.\n9. `remaining_minor` is computed after the insert; computing it from the pre-insert state plus `amount_minor` reads more clearly and avoids mutating the list via `[*refunds, refund]`.\n\n**Tests**\n\nThe test only covers the happy partial-refund path with everything mocked, including `db`, which means it doesn't exercise the real refund-rules arithmetic or the SQL. Missing cases:\n- Full refund → status `\"refunded\"`, `remaining_minor == 0`\n- Over-refund rejected (`Invalid`) and acquirer not called\n- Acquirer returns 4xx/5xx → `UpstreamError`, no DB writes\n- Acquirer raises a transport exception\n- Payment belongs to a different merchant → `NotFound`\n- Unknown `payment_id` → `NotFound`\n- Malformed acquirer response body\n- Concurrent/duplicate request (idempotency), once that's designed\n- Currency with different minor-unit exponent (e.g. JPY, KWD), since `to_minor` is currency-dependent\n\nThe `assert_called_once_with(db.set_payment_status.call_args.args[0], ...)` line is awkward: it's asserting against a value pulled from the mock's own call record, so it's nearly tautological. Pass the connection in explicitly (the `MagicMock()` you already pass as `conn`) and assert against that.\n\n**Summary**\n\nThe happy path is readable and the structure is reasonable, but I wouldn't merge this as is. The authorization gap (3) and the non-atomic money movement (1, 2) are serious: one allows cross-merchant refunds, the other allows double refunds or ledger drift under retries or concurrency. I'd fix those before anything else and expand the tests to cover the failure modes above.",
+  "Here's my review of the refunds endpoint and its test.\n\n**Blocking issues**\n\n1. **No idempotency and no compensation on partial failure (double refund risk).** The acquirer call happens before `db.insert_refund`. If the acquirer succeeds but the insert or `set_payment_status` fails (DB lock, connection drop, process crash), the money has moved but the ledger doesn't know. A client retry then issues a second acquirer refund, since `check_refund` sees no refund row. Fix: accept an `Idempotency-Key` header, persist a pending refund row before calling the acquirer, pass a stable idempotency key to the acquirer, and reconcile pending rows. At minimum, record the refund locally first and mark it as failed if the acquirer rejects it.\n\n2. **Race condition between check and write.** `refunds_for` and `check_refund` read state, then the write happens later with no lock or transaction. Two concurrent requests for the same payment can both pass the remaining-amount check and together over-refund. This needs a transaction with `SELECT ... FOR UPDATE` (or the SQLite equivalent, `BEGIN IMMEDIATE`) around the read-check-write sequence, or a conditional update in the DB. Holding a DB transaction open across an HTTP call is also a bad idea, so the pending-row approach from issue 1 fits here too.\n\n3. **Unhandled acquirer response shape.** `response.json()[\"id\"]` raises `KeyError` on a 2xx response without `id`, and `ValueError` if the body isn't JSON. Both become 500s after the money has moved (see issue 1). Validate the response before using it.\n\n4. **No timeout on the httpx call.** `httpx.post` defaults to a 5s timeout, which is set by the library, not by you. It's implicit and easy to miss. Make it explicit and consider what happens on `httpx.TimeoutException`: the outcome at the acquirer is unknown, so the refund may or may not have happened. Surfacing this as a plain `UpstreamError` invites a blind retry that double-refunds.\n\n**Non-blocking**\n\n5. **Authorization.** `current_merchant` returns a caller with scopes, but the handler never checks `caller.merchant_id` against `payment.merchant_id`, and never checks the `refunds` scope. The test sets `CALLER` with the `refunds` scope and the matching merchant, so it passes, but nothing in this code enforces it. If `db.get_payment` isn't already scoped by merchant, merchant A can refund merchant B's payments by guessing IDs. Please confirm and add an explicit check, returning `NotFound` rather than `Forbidden` to avoid leaking existence.\n\n6. **`reason` is unbounded and unsanitized.** Add a max length and decide whether it's stored verbatim or only for internal use.\n\n7. **Amount validation.** `to_minor` should reject zero, negative, and malformed amounts. I'd also confirm it rejects more than the currency's minor-unit precision (e.g. `\"1.234\"` for KZT or `\"1.5\"` for a 0-decimal currency). Assume it doesn't unless the code shows otherwise, and add tests.\n\n8. **Status after a refund that doesn't match the amount.** `left == 0` becomes `refunded`, else `partially_refunded`. Fine, but there's no guard against a refund on a payment that isn't `captured` or `partially_refunded` (e.g. `voided` or `failed`). Check `payment.status` in `check_refund` or here.\n\n**Test coverage**\n\n9. The test only covers the happy path of a partial refund, and it's weak: `assert_called_once_with` with `call_args.args[0]` is awkward and hides the connection argument. Missing cases:\n   - full refund → `refunded` status\n   - over-refund rejected (and acquirer not called)\n   - acquirer returns 4xx/5xx → no insert, no status change\n   - acquirer timeout\n   - DB failure after the acquirer succeeds (the case in issue 1)\n   - second partial refund bringing `remaining` to 0\n   - unauthorized merchant / missing scope\n   - malformed amount\n\n   The test mocks `db` entirely, so none of the ordering or atomicity behavior is exercised. At least one test should use a real SQLite connection so the state transitions are real.\n\n10. `MagicMock()` as the connection is fine given the mocked `db`, but it means the test doesn't verify transaction boundaries at all.\n\n**Summary:** The happy path is reasonable and the code is readable, but I wouldn't merge this as-is. Money moves before the ledger is written, nothing prevents concurrent over-refunds, and the authorization check is unverified. Issues 1–4 are the priority, since they cause real financial loss under ordinary failures like a timeout or a dropped connection. I'm happy to sketch the pending-row/idempotency-key flow if that would help.",
+  "## Review: `payments/api/refunds.py` and `tests/test_refunds_api.py`\n\nOverall this is a clean, readable endpoint. I found one serious issue (a double-refund / money-consistency problem), a few medium-priority concerns, and some smaller suggestions.\n\n### Blocking issues\n\n**1. Race condition allows over-refunding (critical).**\nThe flow is: read `refunds_for` → validate with `check_refund` → call the acquirer → insert the refund. Two concurrent requests for the same payment can both read the same `refunds` list, both pass the check, and both call the acquirer, refunding more than the captured amount on the merchant's books. The acquirer may reject the second call, but you can't rely on that, and if it accepts both you've refunded real money twice.\n\nFix: serialize the check-and-reserve step. Options:\n- Use `SELECT ... FOR UPDATE` on the payment row inside a transaction, or an equivalent lock.\n- Insert a `pending` refund row inside the transaction (which also reserves the amount), then call the acquirer, then mark it `succeeded`/`failed`.\n- Use an idempotency key so retries can't create duplicate refunds.\n\nThe pending-row approach also fixes the next issue.\n\n**2. Acquirer call is not atomic with the local write.**\nIf the acquirer succeeds but `db.insert_refund` or `set_payment_status` fails (or the process crashes between them), the money has moved on the acquirer side but the DB says it hasn't. The customer may get refunded while the merchant's books show the payment as still refundable, and a retry will refund again. Recording a pending refund before the HTTP call and reconciling afterward (or using the acquirer's idempotency key with a stable `refund_id`) addresses this.\n\n### Medium-priority issues\n\n**3. No idempotency key on the acquirer request.**\nThe `httpx.post` has no idempotency header and no timeout. Without a timeout, a hung acquirer call holds a request thread indefinitely. Without an idempotency key, a network-level retry can double-refund. Pass the generated `refund_id` as the acquirer's idempotency key and set `timeout=`.\n\n**4. Unhandled failures from `response.json()` and missing keys.**\n`response.json()[\"id\"]` raises `KeyError`/`JSONDecodeError` on a malformed 2xx response, and that 500s after the acquirer has already processed the refund. Validate the response shape and handle it explicitly.\n\n**5. Error path loses information.**\n`UpstreamError(f\"acquirer refund: {response.status_code}\")` drops the response body, which usually contains the acquirer's reason code. Log it (without any sensitive fields) so support can diagnose failures.\n\n**6. Status is derived from the list, not the DB.**\n`remaining_minor(payment, [*refunds, refund])` relies on `refunds` being the complete, consistent set read earlier. That's fine only if the lock from issue 1 is in place. Worth a comment or a recomputation inside the transaction.\n\n### Smaller suggestions\n\n- **Authorization check:** `current_merchant` returns a `Caller`, but nothing here verifies `payment.merchant_id == caller.merchant_id`. Unless `db.get_payment` or a dependency enforces ownership, merchant A can refund merchant B's payment by guessing or obtaining its ID. This is likely the most important check to confirm; if it's missing, treat it as blocking. The `Caller` also has scopes (`refunds`) that aren't checked here.\n- **`to_minor` errors:** a malformed amount string should map to `Invalid`, not an unhandled exception. Confirm `to_minor` raises a domain error, or wrap it.\n- **Non-positive amounts:** confirm `check_refund` rejects `amount_minor <= 0`. The schema doesn't prevent it.\n- **Currency precision:** `to_minor` should be correct for zero-decimal and three-decimal currencies (e.g. JPY, KWD), not just two-decimal ones. Worth a test.\n- **Route prefix:** `router = APIRouter(prefix=\"/v1/payments\")` is fine, but make sure it matches the convention in the other routers.\n\n### Tests\n\nThe test covers the happy path for a partial refund, which is good, but it's thin:\n\n- **Missing:** over-refund rejection, full refund → `\"refunded\"` status, multiple partial refunds accumulating correctly, unknown payment → `NotFound`, acquirer 4xx/5xx → `UpstreamError` with no DB write, and the cross-merchant ownership case.\n- **Weak assertion:** the `set_payment_status.call_args.args[0]` trick is awkward. Use `ANY` from `unittest.mock`, or assert on the connection object you pass in.\n- **Missing assertion:** the test never checks that `insert_refund` was called with the right data, or that no refund is recorded when the acquirer fails.\n- **Mocked `connection`:** `MagicMock()` for the connection is fine here, but an in-memory SQLite test for the concurrency fix would be more convincing.\n- A concurrency test (two threads hitting the endpoint) would catch issue 1 directly.\n\n### Summary\n\nThe core logic is readable and the partial-refund math looks right, but I'd not merge this as-is. The priorities are:\n1. Lock or reserve the amount in a transaction to prevent over-refunding under concurrency.\n2. Confirm merchant ownership of the payment is enforced.\n3. Add an idempotency key and timeout on the acquirer call.\n4. Expand test coverage for error and status-transition paths.\n\nIf you can share `db.get_payment`, `check_refund`, and `current_merchant`, I can check whether the ownership and locking concerns are already handled elsewhere.",
+  "This is a reasonably structured endpoint, but I see several issues worth addressing before merge, roughly in order of severity.\n\n**1. Non-atomic: acquirer call and local write can diverge (high severity).**\nThe acquirer refund at line 44 succeeds, then `db.insert_refund` (line 53) and `set_payment_status` (line 55) run separately. If either DB write fails after the money has moved, the customer is refunded but the ledger doesn't record it. A retry would then issue a second real refund, since `check_refund` would see the old state. Options:\n- Persist a `pending` refund row *before* calling the acquirer, using the `refund_id` as an idempotency key, then update it after the response.\n- Pass the `refund_id` as an idempotency key to the acquirer so retries are safe.\n- Wrap the local writes in a single transaction at minimum.\n\n**2. Concurrent refunds can over-refund (high severity).**\n`refunds_for` reads, `check_refund` validates, then the acquirer is called. Two simultaneous requests for the full amount can both pass the check. This needs a row lock on the payment (`SELECT ... FOR UPDATE` or equivalent) held across validation and insert, or a conditional update in the DB. Note that SQLite serializes writes but this read-check-write sequence still races without an explicit transaction.\n\n**3. Ownership check missing (high severity).**\n`current_merchant` provides `caller`, but `caller.merchant_id` is never compared to `payment.merchant_id`. Any authenticated merchant can refund any other merchant's payment by guessing or enumerating IDs. Add something like:\n```python\nif payment is None or payment.merchant_id != caller.merchant_id:\n    raise NotFound(...)\n```\nReturning NotFound rather than Forbidden avoids leaking existence. The test fixture's `CALLER` carries `m_altyn`, which suggests this was intended but isn't enforced.\n\n**4. Scope not checked.**\nThe test builds `Caller(..., frozenset({\"refunds\"}))`, so there's a scope concept, but the endpoint never checks for `\"refunds\"`. Enforce it the same way the merchant check is enforced.\n\n**5. Unsafe parsing of the acquirer response (medium).**\n`response.json()[\"id\"]` will raise `KeyError`/`JSONDecodeError` as a 500 if the acquirer returns an unexpected body, after money has already moved and before the local write. Parse defensively and handle this inside the same failure path as item 1.\n\n**6. Timeout and error handling on httpx (medium).**\n`httpx.post` has no explicit timeout (the default is 5s, but make it explicit), and a `httpx.TransportError` (connection reset, timeout) is not caught. That case leaves the refund state unknown, which is exactly the situation item 1 is about, so it needs the same handling.\n\n**7. Amount validation (low–medium).**\n`to_minor` should reject non-positive amounts and amounts with excess precision for the currency. Confirm `check_refund` rejects `amount_minor <= 0`; a zero or negative refund would otherwise pass and could increase the remaining balance.\n\n**8. Status string constants (low).**\n`\"refunded\"` / `\"partially_refunded\"` are magic strings. An enum shared with the status model would prevent typos.\n\n**9. Tests are thin (medium).**\nThe single test covers the happy partial path only. Missing cases:\n- full refund → status `refunded`, `remaining_minor == 0`\n- over-refund rejected (and acquirer *not* called)\n- acquirer returns 4xx/5xx → no DB writes, `UpstreamError` raised\n- payment belongs to another merchant → rejected\n- second partial refund accumulates correctly\n- zero/negative amount rejected\n\nThe final assertion (`call_args.args[0]`) is also awkward. Assert on the connection by passing a known sentinel object so the test reads clearly.\n\n**10. Minor: `refunds_for` called before validation, then the list is mutated via unpacking.** Fine as written, but the `[*refunds, refund]` pattern would be clearer as a variable.\n\n**Summary:** Items 1–3 need fixing before this ships. Item 3 (cross-merchant refunds) is a clear authorization bug. Items 1 and 2 are correctness issues around money movement that are easy to get wrong and expensive when they go wrong. The rest are cleanup and test coverage.",
+  "## Review: `payments/api/refunds.py` and `tests/test_refunds_api.py`\n\nOverall the structure is reasonable: validate against the payment's refund history before calling the acquirer, then persist and update status. There are a few correctness and robustness issues, the most serious being a money-movement race and an unguarded acquirer response.\n\n### Blocking issues\n\n**1. Race condition allows over-refunding (line 38–55).**\n`refunds` is read, the refund is checked, the acquirer is called, and the row is written. Two concurrent requests for the same payment can both read the same `refunds` list, both pass `check_refund`, and both call the acquirer. The merchant can then refund more than the captured amount. This is real money movement, so it should be fixed before merge. Options:\n- Lock the payment row (`SELECT ... FOR UPDATE` or an equivalent `BEGIN IMMEDIATE` on SQLite) for the duration of the check-and-insert.\n- Reserve the amount in the DB as a `pending` refund before calling the acquirer, then finalize or roll back.\n\nAlso consider an idempotency key on the request so client retries don't double-refund.\n\n**2. Acquirer success is not persisted if the local write fails (lines 44–53).**\nIf the acquirer returns 200 and `db.insert_refund` or `set_payment_status` then raises, the customer has been refunded but the ledger doesn't know. Then a retry will refund again. At minimum, record the acquirer refund ID before the local writes, or wrap the local writes so that failures are logged with the acquirer ID for reconciliation. Note that `acquirer_ref` for the refund itself is not stored; only the response carries `acq_rf_*`, and the function returns it without persisting it.\n\n**3. Unvalidated response parsing (line 61).**\n`response.json()[\"id\"]` raises `KeyError` or `JSONDecodeError` after the money has already moved, producing a 500 for a refund that succeeded. Parse defensively, and treat a missing `id` as something to reconcile, not a crash.\n\n**4. No timeout on the outbound call (line 44).**\n`httpx.post` uses the default timeout, which may be long or absent depending on the client config. A hung acquirer can tie up a worker. Set an explicit timeout. A timeout is also ambiguous (the refund may have happened), so it interacts with issue 2.\n\n### Non-blocking issues\n\n**5. Authorization scope is not checked.**\n`current_merchant` returns a `Caller` with `merchant_id` and scopes, but `create_refund` never verifies that `payment.merchant_id == caller.merchant_id`, nor that `\"refunds\"` is in the scopes. Unless `db.get_payment` or `current_merchant` enforces this, merchant A can refund merchant B's payments by guessing IDs. This needs an explicit check and probably a test. The test passes `CALLER` with merchant `m_altyn` and the payment is also `m_altyn`, so the happy path doesn't exercise this.\n\n**6. Refund amount validation.**\n`to_minor` should reject non-positive amounts and amounts with more decimal places than the currency allows. Verify that `check_refund` rejects `amount_minor <= 0`, since a zero or negative refund could otherwise increase `remaining_minor` or be sent to the acquirer.\n\n**7. `reason` is unbounded.** Add a max length, since it's stored and likely displayed.\n\n**8. Status-mapping edge case.** `left == 0` maps to `refunded`, which is correct, but if `remaining_minor` can go negative due to a bug elsewhere it would fall through to `partially_refunded`. Worth an assert or explicit check.\n\n**9. Error handling for `db.get_payment` / `to_minor`.** A malformed `amount` string should produce a 422 or `Invalid`. Confirm `to_minor` raises something `Invalid` maps to, not a bare `ValueError` that becomes a 500.\n\n### Tests\n\n- The test only covers the happy partial-refund path. Missing coverage:\n  - full refund → `refunded`\n  - refund exceeding remaining → `Invalid`, and the acquirer is **not** called (assert `post.assert_not_called()`)\n  - acquirer returns 4xx/5xx → `UpstreamError`, and no DB writes happen\n  - acquirer returns 200 without `id`\n  - caller from a different merchant → rejected\n  - zero/negative amount\n- The `assert_called_once_with` on `set_payment_status` is fragile: it reaches into `call_args.args[0]` to get the connection. Assert on the last three arguments with `call_args.args[1:]` or use a fixture for the connection.\n- `MagicMock()` as the connection hides whether any real SQL is exercised. Consider one integration test against an in-memory SQLite DB covering the concurrency-relevant transaction behavior.\n\n### Summary\n\nMust fix before merge: (1) over-refund race, (2) ledger inconsistency after a successful acquirer call, (5) merchant authorization check. Strongly recommended: (3) and (4). The rest are polish and test coverage. Happy to draft the locking change or the authorization test if useful.",
+  "This is a reasonably clean first pass at a refunds endpoint, but I see several issues worth fixing before merge, roughly in order of severity.\n\n**1. Authorization: no check that the merchant owns the payment (high severity).**\n`create_refund` looks up the payment by `payment_id` alone and never compares `payment.merchant_id` with `caller.merchant_id`. Any authenticated merchant who knows or guesses a payment ID can refund another merchant's customer. The fix belongs in the handler:\n\n```python\nif payment is None or payment.merchant_id != caller.merchant_id:\n    raise NotFound(f\"no payment {payment_id}\")\n```\n\nReturning NotFound rather than Forbidden avoids leaking which IDs exist. The test should cover this case too: a caller from a different merchant should get a 404 and no acquirer call should happen. The `Caller` also carries scopes (`frozenset({\"refunds\"})`), and the handler doesn't check them. Verify whether `current_merchant` already enforces the `refunds` scope; if not, add that check.\n\n**2. Non-atomic money movement (high severity).**\nThe acquirer refund is issued before `db.insert_refund`, and nothing wraps the insert and status update in a transaction. If the acquirer call succeeds and the DB write fails (or the process crashes between the calls), the customer is refunded but the ledger shows nothing, so a retry will refund again. Consider:\n- Writing a `pending` refund row first, then calling the acquirer, then marking it `succeeded`, so a retry can detect and reconcile it.\n- Using an idempotency key (`refund_id` is generated per request, so retries from the client create duplicates). Accept an `Idempotency-Key` header and store it with a unique constraint.\n- Wrapping the insert and status update in a single transaction.\n\n**3. Race on the refund-amount check.**\n`check_refund` runs against `refunds_for(...)` read outside any lock. Two concurrent requests for the full remaining amount can both pass and over-refund. This needs a `SELECT ... FOR UPDATE`-style lock, a conditional update, or a serialized write path.\n\n**4. Fragile acquirer response handling.**\n`response.json()[\"id\"]` will raise `KeyError` or `JSONDecodeError` on a malformed 2xx response, returning a 500 after the money has already moved. Parse defensively and, if the refund succeeded, still record it. Also, `httpx.post` has no timeout set here, and a network exception (not an HTTP error status) will propagate as an unhandled 500. Wrap it in a timeout and catch `httpx.HTTPError`, mapping it to `UpstreamError` with the refund state recorded as uncertain.\n\n**5. Minor points.**\n- `amount_minor` is computed from `body.amount` via `to_minor`, which should reject non-positive values and amounts with too many decimal places for the currency. Confirm that it does, and add a test for a zero or negative amount, since `check_refund` may not catch it.\n- `remaining_minor` is computed from the local refunds list, but if the acquirer amount differs from what was recorded (e.g. rounding), the two will drift. Consider storing the acquirer's refund ID and amount.\n- `reason` is free text with no length limit. Add `max_length`.\n- The status update uses `payment_id` but the rest of the function uses `payment.acquirer_ref` for the acquirer call. That's correct, but worth a comment to prevent a future mix-up.\n\n**Test coverage.**\nThe one test covers the happy path of a partial refund and asserts the status update. It doesn't cover: cross-merchant access (issue 1), full refund producing `refunded`, the over-refund rejection path, acquirer failure (should not insert a refund row), or the malformed-response case. The assertion on `set_payment_status` also uses `call_args.args[0]` for the connection, which is a bit opaque; passing the mock connection explicitly and asserting against it would read more clearly.\n\n**Summary:** Issue 1 (missing ownership check) is a blocker. Issues 2 and 3 are serious correctness problems for money movement and should be resolved or explicitly tracked before merge. The rest can be follow-ups if you agree to them."
+ ]
+}

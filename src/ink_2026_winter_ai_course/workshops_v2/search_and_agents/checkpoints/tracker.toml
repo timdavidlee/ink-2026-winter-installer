@@ -1,0 +1,510 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab: a question and
+# the knowledge base through the two matchers (Part 1), then the agent that decides when to
+# search, its two tools, and the cap on its searches (Part 4), then one lane per stretch part in
+# stretch.py, each drawn as what goes in, your part, and what you measure. Part 7's lane differs:
+# it is each Part 7 function, then its use in `build_pipeline`. Three stretch lanes have a
+# shorter name than LAB.md's ("two patches", "a sub-agent", "build the index"), so the name
+# ends before the first box of its row.
+# Each [[node]] is one box. A node with no kind is given to you. The other boxes are:
+# - `functions`: yours to write. "Not started" while every function is still the stub (a body
+#   with no code: a docstring, then at most `raise NotImplementedError`, `pass`, or `...`),
+#   "part written" when some are, "written" once none is.
+# - `edits`: the top-level names a step changes in code that already works. In starter.py the
+#   tracker compares each name with checkpoints/ (`edit_state` in workshops/lab_status.py has
+#   the rule): "not started" while the name is as it was before the step, "written" once it
+#   differs. A name the step adds (MAX_SEARCHES) is "not started" until it is in the file.
+# - `mentions` goes with one `edits` name. The name is then "written" only once its code has
+#   that word (comments and docstrings do not count). `build_agent` needs one, because steps 4
+#   and 6 both edit it. So do the two Part 7 boxes that follow `build_pipeline`: stretch.py has
+#   no checkpoints to compare, so the word alone decides. The words hint at the answers, so the
+#   status API never returns them.
+# `step` is the steps.toml step that writes the node; `col` and `row` place it on the grid.
+# Step 7 is the whole stretch here (steps.toml); LAB.md and the lesson page name each stretch part
+# by its Part (2, 3, 5, 6, 7, 8 and 9), with no step number, then the open challenge.
+#
+# Steps with no box, because they change no top-level name. The "next step" card never stops on
+# a step with no box, so the page opens on step 2 and goes 2, 4, 6, 7. Click a step in the Steps
+# list to see its command.
+# - Step 1 predicts, then runs `recall`. The matchers and the recall count are given boxes.
+# - Step 3 runs `search` on a question with no answer.
+# - Step 5 runs `agent` on q24 and q25 and reads the two bills.
+#
+# Parts of a step with no box:
+# - Step 7, Part 2: `RRF_K = 60` is a constant in stretch.py, and a `constant` box must be in
+#   starter.py, the only file with checkpoints.
+#
+# One function in two boxes: `build_pipeline` is the Part 3 box (`functions`: is it still the
+# stub?) and the two Part 7 boxes "Rewrite in pipeline" and "Check in pipeline" (`edits` with
+# `mentions`: does it call the Part 7 function yet?).
+#
+# Boxes that can read "written" early:
+# - `rule` (step 6): any change to SYSTEM_PROMPT counts, so a prompt edit of your own before
+#   step 6 marks it. The rule is prose: no word marks the right one.
+# - `limit` (step 6): MAX_SEARCHES with any value counts, also before `build_agent` uses it.
+# - `cap` (step 6), `use_rewrite`, `use_check` (step 7): code that does the later step early
+#   (a step 4 agent that already has the limit middleware, a Part 3 pipeline that already calls
+#   the Part 7 functions) marks the box. That is the step done early, so the box is right.
+#
+# Boxes that can stay "not started" after the step is done. Step 6 then stays "part written"
+# and the "next step" card stays on it:
+# - `limit` (step 6): a cap with its number written in place and no MAX_SEARCHES name.
+# - `rule` (step 6): a rule added anywhere but SYSTEM_PROMPT, for example joined on inside
+#   `build_agent`.
+# And every box with `mentions`, when a correct answer leaves the word out. Each word is a name
+# the step cannot avoid, so this takes unusual code:
+# - `cap` (step 6): a cap that imports the middleware class under another name, or a cap you
+#   write yourself as a hook.
+# - `use_rewrite`, `use_check` (step 7): a pipeline that reaches `rewrite_query` or
+#   `needs_search` through a helper of your own defined outside `build_pipeline`.
+title = "Search and Agents"
+lesson = "search_and_agents.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["question", "keyword", ""],
+  ["question", "semantic", ""],
+  ["kb", "keyword", ""],
+  ["kb", "semantic", ""],
+  ["keyword", "explain", "one chunk"],
+  ["keyword", "recall", ""],
+  ["semantic", "recall", ""],
+  ["message", "agent", ""],
+  ["rule", "agent", ""],
+  ["limit", "cap", ""],
+  ["cap", "agent", "middleware"],
+  ["agent", "search_tool", ""],
+  ["agent", "article_tool", ""],
+  ["search_tool", "hybrid", ""],
+  ["article_tool", "full_article", ""],
+  ["two_lists", "fusion", ""],
+  ["fusion", "fused_recall", ""],
+  ["pipeline_message", "pipeline", ""],
+  ["pipeline", "slide3", ""],
+  ["candidates", "rerank", ""],
+  ["rerank", "reranked", ""],
+  ["article_text", "chunker", ""],
+  ["chunker", "chunk_recall", "live only"],
+  ["rewrite", "use_rewrite", "--rewrite"],
+  ["check", "use_check", "--check"],
+  ["sub_message", "subagent", ""],
+  ["subagent", "sub_answer", ""],
+  ["chunk_text", "tokenizer", ""],
+  ["tokenizer", "new_index", ""],
+]
+
+[[lane]]
+label = "Part 1: two matchers, head to head"
+row = 0
+rows = 3
+
+[[lane]]
+label = "Part 4: agentic search"
+row = 3
+rows = 3
+
+[[lane]]
+label = "Stretch Part 2: fuse and filter"
+row = 6
+rows = 1
+
+[[lane]]
+label = "Stretch Part 3: a fixed pipeline"
+row = 7
+rows = 1
+
+[[lane]]
+label = "Stretch Part 5: rerank"
+row = 8
+rows = 1
+
+[[lane]]
+label = "Stretch Part 6: chunking"
+row = 9
+rows = 1
+
+[[lane]]
+label = "Stretch Part 7: two patches"
+row = 10
+rows = 1
+
+[[lane]]
+label = "Stretch Part 8: a sub-agent"
+row = 11
+rows = 1
+
+[[lane]]
+label = "Stretch Part 9: build the index"
+row = 12
+rows = 1
+
+# Part 1: two matchers, head to head.
+
+[[node]]
+id = "keyword"
+label = "Keyword search"
+col = 1
+row = 0
+
+[[node]]
+id = "explain"
+label = "Score, word by word"
+step = 2
+file = "starter.py"
+functions = ["explain_keyword"]
+col = 2
+row = 0
+
+[[node]]
+id = "question"
+label = "Question"
+col = 0
+row = 1
+
+[[node]]
+id = "kb"
+label = "Knowledge base"
+col = 1
+row = 1
+
+[[node]]
+id = "recall"
+label = "Recall at 5"
+col = 2
+row = 1
+
+[[node]]
+id = "semantic"
+label = "Semantic search"
+col = 1
+row = 2
+
+# Part 4: agentic search.
+
+[[node]]
+id = "message"
+label = "Customer message"
+col = 0
+row = 3
+
+[[node]]
+id = "agent"
+label = "Agent"
+step = 4
+file = "starter.py"
+functions = ["build_agent"]
+col = 1
+row = 3
+
+[[node]]
+id = "search_tool"
+label = "Search tool"
+step = 4
+file = "starter.py"
+functions = ["search_kb"]
+col = 2
+row = 3
+
+[[node]]
+id = "hybrid"
+label = "Hybrid search"
+col = 3
+row = 3
+
+[[node]]
+id = "rule"
+label = "Prompt: search rule"
+step = 6
+file = "starter.py"
+edits = ["SYSTEM_PROMPT"]
+col = 0
+row = 4
+
+[[node]]
+id = "cap"
+label = "Cap middleware"
+step = 6
+file = "starter.py"
+edits = ["build_agent"]
+mentions = ["ToolCallLimitMiddleware"]
+col = 1
+row = 4
+
+[[node]]
+id = "article_tool"
+label = "Article tool"
+step = 4
+file = "starter.py"
+functions = ["get_article"]
+col = 2
+row = 4
+
+[[node]]
+id = "full_article"
+label = "Full article"
+col = 3
+row = 4
+
+[[node]]
+id = "limit"
+label = "Search cap"
+step = 6
+file = "starter.py"
+edits = ["MAX_SEARCHES"]
+col = 1
+row = 5
+
+# Stretch Part 2: fuse and filter.
+
+[[node]]
+id = "two_lists"
+label = "Two top 50 lists"
+col = 0
+row = 6
+
+[[node]]
+id = "fusion"
+label = "Rank fusion"
+step = 7
+file = "stretch.py"
+functions = ["fuse", "fused_search"]
+col = 1
+row = 6
+
+[[node]]
+id = "fused_recall"
+label = "Recall at 5 and 50"
+col = 2
+row = 6
+
+# Stretch Part 3: a fixed pipeline.
+
+[[node]]
+id = "pipeline_message"
+label = "Customer message"
+col = 0
+row = 7
+
+[[node]]
+id = "pipeline"
+label = "Fixed pipeline"
+step = 7
+file = "stretch.py"
+functions = ["build_pipeline"]
+col = 1
+row = 7
+
+[[node]]
+id = "slide3"
+label = "Slide 3 table"
+col = 2
+row = 7
+
+# Stretch Part 5: rerank.
+
+[[node]]
+id = "candidates"
+label = "30 candidates"
+col = 0
+row = 8
+
+[[node]]
+id = "rerank"
+label = "Rerank"
+step = 7
+file = "stretch.py"
+functions = ["rerank"]
+col = 1
+row = 8
+
+[[node]]
+id = "reranked"
+label = "Recall at 5"
+col = 2
+row = 8
+
+# Stretch Part 6: chunking.
+
+[[node]]
+id = "article_text"
+label = "Article text"
+col = 0
+row = 9
+
+[[node]]
+id = "chunker"
+label = "Chunker"
+step = 7
+file = "stretch.py"
+functions = ["chunk"]
+col = 1
+row = 9
+
+[[node]]
+id = "chunk_recall"
+label = "Semantic recall"
+col = 2
+row = 9
+
+# Stretch Part 7: patch the pipeline. Each Part 7 function, then its use in `build_pipeline`.
+
+[[node]]
+id = "rewrite"
+label = "Query rewrite"
+step = 7
+file = "stretch.py"
+functions = ["rewrite_query"]
+col = 0
+row = 10
+
+[[node]]
+id = "use_rewrite"
+label = "Rewrite in pipeline"
+step = 7
+file = "stretch.py"
+edits = ["build_pipeline"]
+mentions = ["rewrite_query"]
+col = 1
+row = 10
+
+[[node]]
+id = "check"
+label = "Search check"
+step = 7
+file = "stretch.py"
+functions = ["needs_search"]
+col = 2
+row = 10
+
+[[node]]
+id = "use_check"
+label = "Check in pipeline"
+step = 7
+file = "stretch.py"
+edits = ["build_pipeline"]
+mentions = ["needs_search"]
+col = 3
+row = 10
+
+# Stretch Part 8: a search sub-agent.
+
+[[node]]
+id = "sub_message"
+label = "Customer message"
+col = 0
+row = 11
+
+[[node]]
+id = "subagent"
+label = "Search sub-agent"
+step = 7
+file = "stretch.py"
+functions = ["build_subagent_agent"]
+col = 1
+row = 11
+
+[[node]]
+id = "sub_answer"
+label = "Answer and sources"
+col = 2
+row = 11
+
+# Stretch Part 9: build the index yourself.
+
+[[node]]
+id = "chunk_text"
+label = "Chunk text"
+col = 0
+row = 12
+
+[[node]]
+id = "tokenizer"
+label = "Split tokenizer"
+step = 7
+file = "stretch.py"
+functions = ["split_tokenize"]
+col = 1
+row = 12
+
+[[node]]
+id = "new_index"
+label = "Keyword index"
+col = 2
+row = 12
+
+
+# Commands you can run, and the nodes each needs written first. `agent` needs the step 4 boxes
+# only: the lab runs it before step 6 and again after.
+[[flow]]
+name = "recall"
+run = "uv run lab search_and_agents starter.py recall --offline"
+needs = []
+
+[[flow]]
+name = "explain"
+run = "uv run lab search_and_agents starter.py explain \"What does error E-4417 mean?\" \"HC-101#1\" --offline"
+needs = ["explain"]
+
+[[flow]]
+name = "search"
+run = "uv run lab search_and_agents starter.py search \"Can I rent a safe deposit box at a branch?\" --offline"
+needs = []
+
+[[flow]]
+name = "baseline"
+run = "uv run lab search_and_agents starter.py baseline --offline"
+needs = []
+
+[[flow]]
+name = "agent"
+run = "uv run lab search_and_agents starter.py agent --offline"
+needs = ["agent", "search_tool", "article_tool"]
+
+[[flow]]
+name = "agent, q24 and q25"
+run = "uv run lab search_and_agents starter.py agent --offline --case q24 --case q25"
+needs = ["agent", "search_tool", "article_tool"]
+
+[[flow]]
+name = "fuse"
+run = "uv run lab search_and_agents stretch.py fuse --offline"
+needs = ["fusion"]
+
+[[flow]]
+name = "filter"
+run = "uv run lab search_and_agents stretch.py filter --offline"
+needs = ["fusion"]
+
+[[flow]]
+name = "pipeline"
+run = "uv run lab search_and_agents stretch.py pipeline --offline"
+needs = ["pipeline"]
+
+[[flow]]
+name = "rerank"
+run = "uv run lab search_and_agents stretch.py rerank --offline"
+needs = ["rerank"]
+
+[[flow]]
+name = "chunks (live: needs a key)"
+run = "uv run lab search_and_agents stretch.py chunks --size 300"
+needs = ["chunker"]
+
+[[flow]]
+name = "pipeline, rewrite"
+run = "uv run lab search_and_agents stretch.py pipeline --rewrite --offline"
+needs = ["pipeline", "rewrite", "use_rewrite"]
+
+[[flow]]
+name = "pipeline, rewrite and check"
+run = "uv run lab search_and_agents stretch.py pipeline --rewrite --check --offline"
+needs = ["pipeline", "rewrite", "use_rewrite", "check", "use_check"]
+
+[[flow]]
+name = "subagent"
+run = "uv run lab search_and_agents stretch.py subagent --offline"
+needs = ["subagent"]
+
+[[flow]]
+name = "tokenizer"
+run = "uv run lab search_and_agents stretch.py tokenizer --offline"
+needs = ["tokenizer"]

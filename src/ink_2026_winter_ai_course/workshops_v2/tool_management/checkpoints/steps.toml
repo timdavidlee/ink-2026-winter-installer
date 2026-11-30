@@ -1,0 +1,82 @@
+# Hands-on steps from LAB.md. `start` is the checkpoint each step starts from.
+# Steps 1 to 4 are the core (Parts 1 to 3); 5 to 11 are stretch. Steps 5 to 11 work in their own
+# files (search.py, subagent.py, selector.py, first_step.py, usage_log.py), so starter.py stays as
+# step 4 left it.
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Part 1: read the baseline"
+start = "start.py"
+run = "uv run lab tool_management starter.py --offline --confusion"
+expect = "definition tokens/step 6,338 (85% of input), selection 88 of 100, pass rate 95 of 100; ticket_status calls get_ticket in 5 of 5 runs"
+
+[[step]]
+n = 2
+title = "Part 2: switch to the edited catalog"
+start = "start.py"
+run = "uv run lab tool_management starter.py --offline --confusion"
+expect = "after CATALOG = edited: 29 tools, 3,794 definition tokens per step, selection 95 of 100, pass rate 100 of 100, ticket_status 5 of 5"
+
+[[step]]
+n = 3
+title = "Part 3: a route per form category"
+start = "step_3.py"
+run = "uv run lab tool_management starter.py --offline --confusion"
+expect = "with the routes: 1,523 definition tokens per step, pass rate 90 of 100; who_is_my_manager and drive_access fail"
+
+[[step]]
+n = 4
+title = "Part 3: fix the route that hid a needed tool"
+start = "step_4.py"
+run = "uv run lab tool_management starter.py --offline --confusion"
+expect = "with hr_people in the access route: pass rate 100 of 100, 1,574 definition tokens per step"
+
+[[step]]
+n = 5
+title = "Stretch Part 4: tool search with a growing list"
+start = "step_5.py"
+run = "uv run lab tool_management search.py --offline --list grows --calls"
+expect = "before: 61 tools visible, 95% cached; with visible_tools: 11 tools at step 1, 86% cached, 19 of the 47 calls after the list grew read 0 from the cache"
+
+[[step]]
+n = 6
+title = "Stretch Part 4: tool search with a fixed list"
+start = "step_6.py"
+run = "uv run lab tool_management search.py --offline --list fixed --calls"
+expect = "before: call_tool is not written yet; with it: 93% cached, 13 tools on every call"
+
+[[step]]
+n = 7
+title = "Stretch Part 4: tell the model when to search"
+start = "step_7.py"
+run = "uv run lab tool_management search.py --offline --list fixed"
+expect = "new_phone_mfa 4 of 5 now; with the hint 5 of 5, pass rate 95 of 100"
+
+[[step]]
+n = 8
+title = "Stretch Part 5: a sub-agent for the HR tools"
+start = "step_8.py"
+run = "uv run lab tool_management subagent.py --offline"
+expect = "before: ask_hr is not written yet; with it: main-agent input 6,096 tokens, all input 7,429, p95 8.3 s"
+
+[[step]]
+n = 9
+title = "Stretch Part 6: the built-in tool selector"
+start = "step_9.py"
+run = "uv run lab tool_management selector.py --offline"
+expect = "before: the edited catalog, 2.35 model calls, 94% cached; with the selector: 4.99 calls, 45% cached"
+
+[[step]]
+n = 10
+title = "Stretch Part 7: force the first step"
+start = "step_10.py"
+run = "uv run lab tool_management first_step.py --offline"
+expect = "before: 2.35 model calls per request; with the forced lookup: 2.52"
+
+[[step]]
+n = 11
+title = "Stretch Part 8: a usage log"
+start = "step_11.py"
+run = "uv run lab tool_management usage_log.py"
+expect = "before: calls_per_tool returned nothing; then 31 of 60 never called, 2,964 definition tokens saved per call"

@@ -1,0 +1,543 @@
+{
+ "label": "plan-pr4",
+ "pr": 4,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 10,
+  "input_tokens": 10890,
+  "output_tokens": 10940,
+  "cost": 0.006559
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR description says the rules match the support console's check_refund, but the description gives no evidence that the API path calls check_refund or enforces its checks (refund cap against the original payment, already-refunded sum, payment status, currency). The changed file list does not show check_refund being reused.",
+     "failure_scenario": "A merchant sends repeated POSTs for the same payment_id with amounts that individually look valid. If the endpoint validates only the single amount and not the cumulative refunded total, refunds exceed the captured amount, and since the acquirer does not reverse refunds, the company loses money directly.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "Concurrency safety is not described. At about 2 refunds per second at peak, two simultaneous requests for the same payment can both pass the remaining-balance check before either writes its refund.",
+     "failure_scenario": "Two requests of 400.00 each arrive for a payment with 500.00 remaining. Both read 500.00 available, both pass, and 800.00 is refunded against a 500.00 remaining balance. The overpayment is unrecoverable.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "Authorization is not described. The context says the caller is a merchant's server using the merchant's API key, but the PR does not state that the endpoint checks that payment_id belongs to the authenticated merchant.",
+     "failure_scenario": "A merchant with a valid key submits a refund for a payment_id belonging to another merchant. Without an ownership check, money is refunded from another merchant's payment and the loss is direct.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "Idempotency is not described. Merchant servers retry on timeouts, and the PR does not mention an Idempotency-Key or equivalent deduplication.",
+     "failure_scenario": "A merchant's request times out after the refund is committed, and the merchant retries. A second 400.00 refund is issued for one customer return, and the duplicate money cannot be reclaimed.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The rollout is 'on for all merchants at release' with no flag, staged enablement, or kill switch mentioned, and the PR does not describe how to disable the endpoint if a defect appears.",
+     "failure_scenario": "A rules bug ships to every merchant at once; at 2 refunds per second the bad refunds are issued before anyone can stop them.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "Testing is limited to one partial refund. There is no evidence of tests for over-refund rejection, cumulative partial refunds, refunds on unpaid or already fully refunded payments, cross-merchant access, currency mismatch, or concurrent requests.",
+     "failure_scenario": "A bug in cumulative balance or cross-merchant access passes CI because only a single happy-path partial refund is covered, and it reaches production where wrong refunds are direct losses.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR description is brief and gives no request/response contract, error codes for rejected refunds, or audit logging details for money movement.",
+     "failure_scenario": "Merchants and support cannot tell why a refund was rejected, and disputes about refunds issued through the API cannot be traced to the caller.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR description says the rules match the support console's check_refund, but the description does not show that the endpoint actually calls check_refund or enforces the same checks (amount not exceeding refundable balance, payment state, prior refunds, currency). Nothing in the PR confirms the merchant path reuses the shared check.",
+     "failure_scenario": "A merchant calls the endpoint with a partial refund on a payment that is already fully refunded or whose amount is larger than the remaining balance; the endpoint accepts it and moves money back to card holders, a loss the acquirer will not reverse.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The description does not state how a merchant's API key is scoped to its own payments. The endpoint takes a payment_id in the path, and the PR does not show an ownership check that the payment belongs to the authenticated merchant.",
+     "failure_scenario": "A merchant holding a valid API key submits POST /v1/payments/{other_merchant_payment_id}/refunds and refunds another merchant's customer, moving money out of a payment they never accepted.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "Concurrency and idempotency are not addressed. At peak the endpoint handles about 2 refunds per second, and the description gives no idempotency key, no row lock or transaction around the refundable-balance check, and no protection against duplicate submission from merchant retries.",
+     "failure_scenario": "Two requests for the same payment arrive together (or a merchant retries after a timeout); both pass the balance check before either writes, and the payment is refunded twice, a direct loss at peak traffic.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The rollout is on for all merchants at release with no staged enablement or kill switch described, and the PR is not gated behind a feature flag.",
+     "failure_scenario": "A defect in the new endpoint affects every merchant at once on release, and each wrong refund is unrecoverable, so the blast radius is the entire merchant base from the first request.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The only test described is a single partial refund. There is no coverage stated for over-refund rejection, refund on an already fully refunded payment, cross-merchant access denial, currency or amount format validation, or duplicate requests.",
+     "failure_scenario": "A regression in the balance or ownership checks passes CI because no test exercises the rejection paths, and it ships to all merchants.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR description is brief and does not describe the response shape, error codes returned to merchants, audit logging of merchant-initiated refunds, or how the reason field is stored and validated.",
+     "failure_scenario": "Merchant back offices cannot reliably handle failures because error contracts are undefined, and support cannot trace who issued a refund because no audit trail is specified.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR description says the rules are the same as the support console's check_refund, but the description does not state how the endpoint authorises that a merchant owns the payment identified by payment_id, nor how it prevents a merchant's API key from refunding another merchant's payment.",
+     "failure_scenario": "A merchant with a valid API key calls POST /v1/payments/{payment_id}/refunds with the payment_id of another merchant's payment and refunds money to that merchant's card holders, causing a direct loss that the acquirer will not reverse.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The description does not state how refund amount limits are enforced for partial refunds, such as checking the sum of prior refunds against the original payment amount, or handling concurrent requests for the same payment.",
+     "failure_scenario": "At peak traffic of about 2 refunds a second, two concurrent requests for the same payment each pass the balance check before either commits, so the merchant refunds more than the original payment amount and the excess is an unrecoverable loss.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The rollout is on for all merchants at release, and the description does not mention a flag, staged rollout, or canary, nor any idempotency handling for the refund POST.",
+     "failure_scenario": "A client retries a timed-out POST and two refunds are issued for one payment on all merchants at once, with no staged rollout to catch the defect first.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The only test described is a single partial refund; the description names no tests for full refunds, over-refund rejection, refund on another merchant's payment, or repeated requests.",
+     "failure_scenario": "The over-refund and cross-merchant cases ship untested, so a regression that lets a merchant refund beyond the captured amount passes CI and reaches production.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The description is brief and does not say whether the endpoint writes an audit record of who initiated the refund via the API key, which the support console path presumably provides.",
+     "failure_scenario": "A merchant disputes a refund issued through the API and support cannot tell whether it came from the merchant's key or from an internal action, so the dispute cannot be resolved.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR says the endpoint uses the same rules as the support console's check_refund, but the description does not show that merchant-initiated refunds are scoped to the merchant's own payments or enforce the same amount ceiling, and the changed file list gives no evidence the shared check is actually called.",
+     "failure_scenario": "A merchant authenticated with its API key submits a refund for a payment_id belonging to another merchant, or a refund amount exceeding the captured amount minus prior refunds; the endpoint issues money back to card holders that the merchant was never entitled to refund, and the acquirer will not reverse it.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR description gives no account of idempotency, concurrency control, or duplicate-request handling for a money-moving POST endpoint.",
+     "failure_scenario": "A merchant's server retries POST /v1/payments/{id}/refunds after a timeout at peak load (about 2 per second); without an idempotency key or row lock, two refunds both pass the remaining-balance check and the payment is refunded twice.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The only test described is a single partial refund; there is no evidence of tests for cross-merchant access, over-refund rejection, full-refund-after-partial, or concurrent duplicate requests.",
+     "failure_scenario": "The partial-refund happy path passes while a merchant can refund another merchant's payment or exceed the refundable amount, and the change ships to all merchants at release with no test catching it.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not describe how the reason field is stored, validated, or length-limited, nor whether it is shown to card holders or exposed in reporting.",
+     "failure_scenario": "A merchant submits an arbitrary long or sensitive string as the reason, which is persisted and later rendered in a support or reporting view without escaping.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The rollout is on for all merchants at release with no staged enablement or kill switch described.",
+     "failure_scenario": "A defect in the new endpoint affects every merchant simultaneously and cannot be disabled per merchant without a redeploy, so wrong refunds accumulate across the whole base before anyone notices.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The PR description is brief and does not state the error responses for invalid amounts or refunds exceeding the limit.",
+     "failure_scenario": "Merchant integrators cannot tell whether a rejected refund returned a 4xx with a stable error code, leading to ambiguous retry behavior on their side.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR description says the endpoint applies the same rules as the support console's check_refund, but it does not say how the merchant's API key is scoped to a payment, so the endpoint may let one merchant refund another merchant's payment by guessing or enumerating payment_id.",
+     "failure_scenario": "Merchant A calls POST /v1/payments/{id}/refunds with the id of a payment belonging to merchant B; the ownership check is missing or skipped, a refund is issued, and money moves back to a card holder for a payment the caller never took. The acquirer does not reverse refunds, so the loss is direct.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The description does not say how the endpoint prevents refunding more than the remaining refundable amount across multiple partial refunds, or how it handles concurrent requests on the same payment.",
+     "failure_scenario": "At up to about 2 refunds a second, two requests for 400.00 on a 500.00 payment race past a non-atomic balance check and both succeed, refunding 800.00 in total; the excess is unrecoverable because the acquirer does not reverse refunds.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The only stated test is a partial refund. There is no evidence of tests for over-refund rejection, refunding a payment owned by another merchant, refunds on payments not in a refundable state, idempotency on retried requests, or the rule parity with check_refund.",
+     "failure_scenario": "A retried POST after a network timeout issues a second refund for the same amount, or a refund exceeding the captured amount is accepted; both move money to card holders with no reversal path, and the test suite would not catch either.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not say whether the endpoint is idempotent or accepts an Idempotency-Key header, though merchant servers commonly retry on timeout.",
+     "failure_scenario": "A merchant's server times out after the refund is committed and retries, producing a duplicate refund for the same payment.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The rollout is on for all merchants at release with no staged enablement or kill switch mentioned, so a defect reaches every merchant at once.",
+     "failure_scenario": "A rule-parity bug affects all merchants simultaneously on release day, and money is refunded wrongly across the whole merchant base before anyone notices.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The description is brief and does not state the error responses for rejected refunds, such as amount exceeding refundable balance or a payment not found for this merchant.",
+     "failure_scenario": "Merchant integrators cannot distinguish a rule rejection from a missing payment and may retry or report false bugs.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR says the endpoint uses the same rules as the support console's check_refund, but the description does not show that the endpoint calls check_refund or enforces the same limits, and the API path adds a merchant-scoped caller.",
+     "failure_scenario": "A merchant with an API key submits a refund for a payment that belongs to another merchant, or refunds more than the captured amount through the new endpoint, because the API path skips the ownership and cumulative-refund checks that the support console applies. Money leaves the account and the acquirer will not reverse it.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "No idempotency handling is described for POST /v1/payments/{payment_id}/refunds, although merchant servers retry requests on timeout.",
+     "failure_scenario": "A merchant server times out on the first request, retries, and both requests are processed, issuing two refunds for the same amount. Since a wrong refund is a direct loss and the acquirer does not reverse refunds, the duplicate money is lost.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The only test covered is a partial refund; the description gives no evidence of tests for full refund, over-refund rejection, cross-merchant access, cumulative partial refunds, or concurrent requests.",
+     "failure_scenario": "Two concurrent partial refunds each pass the remaining-balance check before either commits, so the total refunded exceeds the captured amount. The defect ships to all merchants at release because the rollout is on for everyone and the tests never exercised concurrency or the over-refund limit.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR description is brief and does not state the authorization model for merchant API keys on this route, the audit logging of refunds initiated via the API, or how the endpoint behaves with traffic near 2 refunds per second.",
+     "failure_scenario": "Reviewers and on-call staff cannot tell which merchant initiated a refund or whether a key scoped to one merchant can act on another, so a misuse investigation after a loss has no trail to follow.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR description says the endpoint applies the same rules as the support console's check_refund, but it does not state how the endpoint enforces merchant ownership of the payment_id, cumulative refunded amount versus original payment amount, or idempotency for retried requests.",
+     "failure_scenario": "A merchant calls POST /v1/payments/{payment_id}/refunds for a payment belonging to another merchant, or repeats partial refunds whose sum exceeds the captured amount, or retries a timed-out request and issues the refund twice. Each wrong refund moves money to card holders and the acquirer will not reverse it, which is a direct loss at about 2 requests per second at peak on all merchants at release.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The description does not say whether check_refund is reused as-is or copied, nor whether the API path uses the same authorization scope and API key checks as the support console path.",
+     "failure_scenario": "If the API path skips or diverges from check_refund's limit or state checks (for example a payment that is not captured, or a refund after a chargeback), a merchant API key can refund amounts the support console would reject. The rules are said to match, but nothing in the PR proves it.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The only test described is a single partial refund. There is no test for over-refund, refund on another merchant's payment, duplicate or retried request, refund of an uncaptured or already fully refunded payment, or a request with a malformed or negative amount.",
+     "failure_scenario": "The partial-refund test passes while an over-refund or cross-merchant refund gets through in production. Because the rollout is on for all merchants at release and a wrong refund is unrecoverable, the missing negative cases are blocking.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The description does not say how amounts are parsed. The example uses the string \"400.00\", but it does not state whether amounts are decimals with currency-specific precision or whether floats are rejected.",
+     "failure_scenario": "A float or a value with extra decimal places such as \"400.005\" is rounded or truncated differently from the support path, so the refunded amount differs by a cent from what the merchant requested.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The description does not say what the endpoint returns or how it signals a rejected refund, a duplicate, or a refund already in flight, so the merchant cannot tell whether money moved.",
+     "failure_scenario": "A merchant's server gets a timeout or an ambiguous error, retries, and cannot tell whether the first refund succeeded, which produces the duplicate-refund loss described above.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The reason field is free text with no stated maximum length or allowed characters.",
+     "failure_scenario": "An oversized or malformed reason string is stored unchecked and later breaks support tooling or reports.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR description says the rules match the support console's check_refund, but gives no evidence the endpoint actually calls check_refund or enforces its checks. The ticket asks for the same rules as support refunds.",
+     "failure_scenario": "If the endpoint re-implements the rules or skips check_refund, a merchant can refund more than the captured amount, refund an already fully refunded payment, or refund a payment that belongs to another merchant. Since refunds are a direct loss and the acquirer does not reverse them, each wrong refund is money lost and cannot be recovered.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The merchant must be authorized against the payment: the endpoint takes a payment_id from the URL and an API key, but nothing in the description states that the payment is checked to belong to the authenticated merchant.",
+     "failure_scenario": "A merchant holding a valid API key guesses or enumerates another merchant's payment_id and posts a refund, moving money back to that merchant's card holders and draining the other merchant's balance. Traffic is about 2 refunds per second at peak, so such requests are plausible and each success is a direct loss.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "Concurrency and idempotency are not addressed. The endpoint has no described idempotency key, and the description gives no lock or transaction around the check-then-refund sequence.",
+     "failure_scenario": "Two simultaneous POSTs for the same payment, or a client retry after a timeout, both pass the remaining-amount check before either records its refund, so the payment is refunded twice. At about 2 refunds per second at peak, this race and the retry case are realistic, and the acquirer will not reverse the second refund.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The rollout is on for all merchants at release, with no flag, staged rollout, or kill switch mentioned, so a defect in the new endpoint reaches every merchant at once.",
+     "failure_scenario": "If the endpoint has a bug in the amount check, all merchants can issue wrong refunds from the first minute after release, with no way to stop it short of a rollback, while each wrong refund is already a loss the acquirer will not reverse.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The only test described is a single partial refund. There is no evidence of tests for over-refunding, a second refund after full refund, cross-merchant access, a refund on an uncaptured or failed payment, or concurrent or repeated requests.",
+     "failure_scenario": "The partial-refund happy path passes while over-refund, cross-merchant, and duplicate-request bugs ship, and each of those produces an irreversible wrong refund for a merchant or card holder.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The description does not say how the amount string \"400.00\" is parsed, rounded, or validated (negative values, zero, more than two decimal places, currency mismatch).",
+     "failure_scenario": "A request with amount \"-400.00\" or \"0.001\" could be accepted and either credit the card holder with money the merchant never captured or cause a rounding error, a loss that the acquirer will not reverse.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The description gives no error contract: how a refund rejected by check_refund is reported to the merchant, and whether the rejection is logged for audit.",
+     "failure_scenario": "Merchants cannot distinguish a rejected refund from a failed one, so they retry, and without audit logs support cannot trace which merchant triggered which refund when a dispute arises.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The PR description is short and does not state the reason field's maximum length or whether it is stored and shown to the card holder.",
+     "failure_scenario": "An oversized or sensitive reason string gets stored or shown on the card holder's statement, causing a display or data-handling problem later.",
+     "context_field": "data"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR description says the rules match the support console's check_refund, but gives no evidence that the endpoint calls check_refund or enforces the same checks (ownership of the payment by the calling merchant, remaining refundable amount, currency, payment state).",
+     "failure_scenario": "A merchant's API key is used to refund a payment belonging to another merchant, or a partial refund pushes cumulative refunds above the captured amount. Because the acquirer does not reverse refunds and each wrong refund is a direct loss to Tulpar Pay, money leaves without the checks support applies.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The merchant-facing endpoint authenticates with a merchant API key, and nothing in the description says the handler scopes the payment lookup to the authenticated merchant.",
+     "failure_scenario": "A merchant with a valid key submits POST /v1/payments/{other_merchant_payment_id}/refunds and refunds a payment it does not own, moving money back to card holders on another merchant's account.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "Rollout is on for all merchants at release with no flag, staged enablement, or monitoring plan described, and the change is live for a money-moving endpoint at about 2 requests per second at peak.",
+     "failure_scenario": "A defect in the new endpoint affects every merchant at once from release, producing wrong refunds at peak traffic before anyone can detect and stop it, with losses the acquirer will not reverse.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "Idempotency is not addressed. The request body has only amount and reason, with no idempotency key described.",
+     "failure_scenario": "A merchant's server retries a timed-out POST and the same partial refund is issued twice, and each duplicate is a direct loss.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "Concurrency control on the refundable balance is not described. Two refund requests for the same payment arriving together at peak traffic could each read the same remaining balance.",
+     "failure_scenario": "Two concurrent partial refunds of 400.00 each on a 500.00 payment both pass the check, refunding 800.00 in total.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The description says only 'Tested with a partial refund'. The tests cover no full refund, no over-refund rejection, no cross-merchant access attempt, no duplicate or concurrent request, and no currency or amount-format validation.",
+     "failure_scenario": "The over-refund and cross-merchant paths ship untested, so a regression in either allows a wrong refund that cannot be reversed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The ticket and description give no link or spec for the support console rules, so reviewers cannot verify the claimed parity from the PR.",
+     "failure_scenario": "Reviewers accept the parity claim without checking check_refund, and a rule difference goes unnoticed.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR description says the endpoint applies the same rules as the support console's check_refund, but it does not state how the endpoint enforces them. Nothing in the description or ticket shows that merchant-initiated refunds check the payment's owning merchant against the API key, enforce the refundable balance including prior partial refunds, or reject amounts above the original payment.",
+     "failure_scenario": "A merchant key for merchant A posts a refund against a payment_id belonging to merchant B, or repeated partial refunds exceed the captured amount. The service moves money back to card holders beyond what is owed, and the acquirer will not reverse these refunds, so the loss is direct and permanent.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR has no described idempotency handling. Merchant servers retry on timeouts, and at roughly 2 refunds per second at peak, a retried POST can be processed twice.",
+     "failure_scenario": "A merchant's server times out on POST /v1/payments/{id}/refunds with amount 400.00, retries, and two 400.00 refunds are issued against one payment. Each refund moves money to a card holder and the acquirer does not reverse it.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The only test listed is a single partial refund. The description does not mention tests for over-refund, a second partial refund against the same payment, cross-merchant access with another merchant's key, or refund after a full refund.",
+     "failure_scenario": "The check_refund rules are bypassed on the API path in one of the cases above and the suite still passes, so a wrong refund reaches production for every merchant at release.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The description does not say how the endpoint behaves when the refund fails at the acquirer or the refund record is written but the acquirer call errors, nor how a merchant learns the final status.",
+     "failure_scenario": "The acquirer call times out after the refund is sent; the API returns an error, the merchant retries, and the state of the refund is unknown to both sides.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The PR description is brief and gives no link to the support check_refund logic it claims to reuse, so a reviewer cannot confirm the shared rule.",
+     "failure_scenario": "A future change to check_refund for support refunds silently changes merchant API behavior because the two paths are not clearly tied together.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ]
+}

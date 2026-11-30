@@ -1,0 +1,591 @@
+{
+ "label": "plan-pr3",
+ "pr": 3,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 10,
+  "input_tokens": 12630,
+  "output_tokens": 10883,
+  "cost": 0.006705
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The 5-minute per-replica status cache is a concrete design flaw for this service: capture and refund endpoints check status before moving money, so a cached status can be stale.",
+     "failure_scenario": "The acquirer refunds or charges back a payment from its own console. Within the 5-minute TTL, a capture or refund request lands on any of the 6 replicas, reads the cached 'captured' status from its local cache, and proceeds to move money on a payment that has already changed. Because each replica caches independently, one replica may hold a stale value while another has fresh data.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The cache is only in-process per replica, with no invalidation path, yet the context says requests land on any replica and the acquirer changes statuses externally.",
+     "failure_scenario": "Replica A caches status S at t=0. Replica B receives a refund at t=10s and calls the acquirer directly (cache miss) or hits its own stale entry. Replica A keeps serving S until t=300s, so the money-moving check on A and B disagree.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The batch endpoint GET /v1/dashboard/statuses is intended to reduce status calls, but the PR does not show that it bounds the number of IDs per request or the acquirer calls made per batch.",
+     "failure_scenario": "A dashboard requests a large page of ids; if each id still triggers one acquirer call on cache miss, a cold cache at deploy time produces bursts well above 50 calls/s, reproducing the 429s.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "Acquirer client changes are listed but the PR description does not say how 429 responses are handled (backoff, retry budget, or whether the cache fill path retries).",
+     "failure_scenario": "On a 429 during a cache refill, the code retries immediately, multiplying load on an already rate-limited acquirer and extending the 429 period for dashboards.",
+     "context_field": "urgency"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The tests listed do not cover the money-moving paths (capture and refund) with a status changed externally after caching, which is the failure the context describes.",
+     "failure_scenario": "Tests pass with a single replica and no external changes, while the production case of a refund issued from the acquirer console followed by a capture on another replica is never exercised.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "tests/test_dashboard.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "Dashboard tests appear to cover only the batch read path, not the cache TTL expiry or the 429 fallback.",
+     "failure_scenario": "A regression in TTL handling would go unnoticed until the dashboard shows outdated statuses.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR description states no direction for the approach: it is not argued why caching is right for capture and refund checks, versus keeping those reads uncached and caching only the dashboard path.",
+     "failure_scenario": "A reviewer or future maintainer applies the same cache to money-moving reads, reintroducing the stale-status risk.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The 5-minute per-replica status cache is applied to capture and refund checks, which read the same payment_status path, so a cached status can authorize money movement on a payment the acquirer has already changed.",
+     "failure_scenario": "A refund is issued from the acquirer's own console or a chargeback lands; the payment is no longer capturable, but the replica serving the capture call still holds the cached pre-change status for up to 5 minutes and lets the capture or refund proceed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The cache lives per API replica with no shared invalidation, while requests from one merchant can land on any of the 6 replicas.",
+     "failure_scenario": "Replica A caches status SUCCEEDED for payment X; the acquirer then marks X as refunded; a capture or refund request routed to replica A reads the stale SUCCEEDED value and acts on it, while replica B would have seen the change.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The new batch endpoint /v1/dashboard/statuses serves cached statuses and is the main path for the 120 reads/sec dashboard load, but the PR gives no way to bypass the cache for money-moving callers.",
+     "failure_scenario": "Capture and refund endpoints reuse the same status lookup as the dashboard, so there is no separate fresh-read path to fall back to when the status must be authoritative.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not show how the cache handles acquirer 429 responses or backoff; if refreshes still hit the acquirer on expiry, a cold cache for many payments at once can recreate the same burst.",
+     "failure_scenario": "After the 5-minute TTL expires for a page of payments, all dashboard polls miss together and issue concurrent acquirer status calls, exceeding 50/sec again.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The tests as described cover the cache hit and TTL behaviour but not the case where the acquirer changes a status out-of-band or where a money-moving endpoint reads through the cache.",
+     "failure_scenario": "Tests pass while a refund proceeds on a stale cached status after a chargeback, so the regression reaches production undetected.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "tests/test_dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "No test covers the batch endpoint returning correct results across multiple replicas or after a status change.",
+     "failure_scenario": "Batch responses mix stale and fresh statuses for different ids on the same page without any test catching it.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The PR description gives no rationale for choosing a 5-minute TTL over an event-driven or shared-store invalidation, and does not justify why this approach over reducing polling frequency on the dashboard client.",
+     "failure_scenario": "Reviewers and future maintainers cannot evaluate whether the chosen trade-off is safe for money-moving paths.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The 5-minute per-replica status cache is applied to all status reads, including the ones capture and refund use to decide whether to move money.",
+     "failure_scenario": "A refund issued from the acquirer's console at T+1 minute is not visible on this replica; a capture or refund call within the next 4 minutes reads the cached 'captured' or 'authorized' status and proceeds on a payment that has already changed. Because cache entries live separately on each of the 6 replicas, different replicas can also return different statuses for the same payment at the same time.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The PR does not separate the money-moving read path from the dashboard read path; the cache has no bypass for capture and refund checks.",
+     "failure_scenario": "Capture and refund call the same status function as the dashboard, so the cache is hit on every money-moving decision, including chargebacks and acquirer-side refunds that change status without any event reaching this service.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The cache is a local per-process store in payment_status, with no shared invalidation across the 6 replicas, and the PR does not describe any invalidation on status change.",
+     "failure_scenario": "After a capture succeeds on replica A, replica B still serves the pre-capture status for up to 5 minutes, so a second capture on B can be attempted against a payment already captured.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not show how the 429 is handled: no backoff, no retry bound, and no check that cache misses on a hot key cannot still exceed the 50/s acquirer limit.",
+     "failure_scenario": "At peak, cache expiry is synchronized across many payment ids on the dashboard page, so bursts of misses still reach the acquirer above 50 calls/s and the 429 rate continues.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The new batch endpoint GET /v1/dashboard/statuses has no stated limit on the number of ids per request.",
+     "failure_scenario": "A client sends a request with thousands of ids, fanning out into thousands of acquirer status calls in one request, which can exceed the acquirer limit and tie up the API replica.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The tests cover the cache hit path for the dashboard, but nothing shows that capture or refund still read a fresh status, and nothing tests cross-replica or acquirer-side status changes.",
+     "failure_scenario": "A capture after an acquirer-side refund passes the test suite while proceeding on a refunded payment in production.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "tests/test_dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The tests do not cover the 429 path or the case where the acquirer call fails during a batch request.",
+     "failure_scenario": "One failed acquirer call inside the batch fails the whole page or returns stale data silently with no error to the dashboard.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR description gives no reasoning for choosing 5 minutes as the TTL, and does not link the cache's staleness to what the business accepts for dashboard data.",
+     "failure_scenario": "Merchants see a payment marked 'authorized' for minutes after it was captured, and support receives tickets with no documented expectation to point to.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The PR does not state whether the cache survives a restart or how a cold replica behaves during deploy.",
+     "failure_scenario": "A cold replica receives a burst of dashboard traffic after a rolling deploy and sends a spike of status calls to the acquirer.",
+     "context_field": "rollout"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The 5-minute per-replica status cache is applied to the status read path that capture and refund use to decide whether to move money, but the PR does not say those callers bypass the cache.",
+     "failure_scenario": "A payment is refunded from the acquirer's console or charged back; a capture or refund request landing on a replica still holding a cached 'authorized' status for up to 5 minutes sends money movement on a payment that has already changed, and each of the 6 replicas holds its own cache so the staleness differs per request.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR adds a batch endpoint GET /v1/dashboard/statuses but does not state its auth scoping, max batch size, or how it guards against a merchant requesting ids belonging to other merchants.",
+     "failure_scenario": "A merchant passes arbitrary payment ids and receives statuses for payments it does not own, or a very large ids list fans out into a burst of acquirer calls that re-triggers the 429 limit.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not say how the 429 response from the acquirer is handled (backoff, retry, or surfacing to the caller) given the cache now sits in front of it.",
+     "failure_scenario": "On a cache miss during a burst, the acquirer returns 429 and the status call fails or retries in a tight loop, causing dashboard errors that persist despite the cache.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The test changes do not cover the case where the acquirer changes a status outside our system, nor the multi-replica case where replicas hold different cached values.",
+     "failure_scenario": "Tests pass against a single process with an always-fresh acquirer mock, while in production replica A reports 'authorized' and replica B reports 'refunded' for the same payment and capture proceeds on the stale one.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR description gives no rationale for choosing a 5-minute TTL, nor does it say whether the TTL can be shortened for money-moving callers or invalidated on our own refund/capture writes.",
+     "failure_scenario": "Our own capture writes a new status but the cache keeps the old one for up to 5 minutes, so the dashboard shows a payment as authorized after it was captured.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The description says statuses are 'read from the acquirer at most once every 5 minutes' but does not name the cache backend (in-process versus shared) that this sentence depends on.",
+     "failure_scenario": "An engineer assumes a shared cache and expects one acquirer call per payment across all 6 replicas, but an in-process cache yields up to 6 calls per payment per window, undercutting the rate-limit fix.",
+     "context_field": "rollout"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The 5-minute per-replica status cache is applied to all status reads, including the ones capture and refund use to decide whether to move money.",
+     "failure_scenario": "A payment is refunded from the acquirer's console, or charged back, within the 5-minute window. A refund request then reads the cached status, still shows the payment as capturable or refundable, and sends a second money movement on a payment that has already changed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The cache lives in each of 6 API replicas behind a load balancer, so the same payment can be read from different replicas with different cached values, and the design does not describe any invalidation or shared store.",
+     "failure_scenario": "Replica A cached PENDING 3 minutes ago, replica B cached it fresh as CAPTURED. A capture routed to A sees the stale PENDING and proceeds, or a dashboard shows inconsistent statuses for the same payment on consecutive refreshes.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The new batch endpoint GET /v1/dashboard/statuses returns cached statuses for a whole page, and the PR does not say whether it is restricted to the dashboard or is also callable by merchants.",
+     "failure_scenario": "Callers that need a current status, such as integrations or the capture path, get up to 5-minute-old data from a bulk call that looks authoritative, with no staleness marker in the response.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not show a bounded or backoff-aware path for the acquirer call on cache miss, so a page of many uncached ids can still produce a burst of acquirer calls.",
+     "failure_scenario": "A dashboard opens a page of 200 payments that are all past the 5-minute TTL, the batch endpoint fans out 200 acquirer calls at once, and the 50-per-second limit is exceeded again, so the 429s from PAY-611 return.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The tests cover the cache hit and TTL expiry on a single process but do not cover a status change at the acquirer during the TTL window, nor reads across replicas, nor the capture and refund paths.",
+     "failure_scenario": "The suite passes while a refund issued from the acquirer console inside the TTL still lets a capture through on a stale cached status; nothing in CI would catch that.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "tests/test_dashboard.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The dashboard tests do not assert anything about staleness or the cache age returned to the caller.",
+     "failure_scenario": "A dashboard showing an outdated status for a payment that changed minutes ago looks correct to the test suite and reaches merchants unnoticed.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The 5-minute per-replica status cache is applied to all status reads, including the ones capture and refund use to decide whether to move money.",
+     "failure_scenario": "The acquirer refunds or charges back a payment from its own console; a capture or refund call on any of the 6 replicas reads a cached 'captured' or 'authorized' status for up to 5 minutes and lets the money movement go ahead on a payment that has already changed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "Each of the 6 replicas holds its own in-process cache with no shared invalidation, so the same payment can show different statuses depending on which replica serves the request.",
+     "failure_scenario": "A merchant's dashboard request lands on a replica with a fresh status while a capture request lands on a replica whose cache still holds the old status, so the two disagree and the capture is decided on stale data.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not separate the cached read path for dashboards from the fresh read path required by capture and refund; the description says nothing about which callers get the cache.",
+     "failure_scenario": "Capture and refund keep calling the same cached read, so the stale-status risk above remains even if the dashboard alone is cached.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not show whether the acquirer's 429 responses are handled with backoff or retry, and the change does not add any metric for status call volume or cache hit rate.",
+     "failure_scenario": "After deploy nobody can confirm the 429 rate fell below the 50 calls per second limit, or detect a stale-read regression, because there is no measurement.",
+     "context_field": "urgency"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The tests as described do not cover acquirer-initiated status changes or cross-replica divergence, the two cases where the cache is wrong.",
+     "failure_scenario": "A test suite that only checks TTL expiry passes while a refund made in the acquirer console is still hidden by the cache.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The PR description does not state the maximum page size for the new batch endpoint GET /v1/dashboard/statuses?ids=..., so the URL length and batch cost are unbounded.",
+     "failure_scenario": "A dashboard sends a very large ids list, producing an oversized request or a burst of acquirer calls that still hits the rate limit.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The 5-minute per-replica status cache is not safe for the capture and refund endpoints, which read the status to decide whether to move money.",
+     "failure_scenario": "A payment is refunded from the acquirer's console or charged back at minute 1; a capture request arriving at minute 2 on a replica that cached the status at minute 0 still sees the old status and proceeds to capture money on an already-changed payment.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The cache lives in each of the 6 API replicas independently, so replicas disagree with each other about the same payment's status.",
+     "failure_scenario": "Replica A has cached 'authorized' while replica B has fetched 'refunded'; the load balancer sends the merchant's capture to A and it succeeds on a refunded payment.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not show that the capture and refund paths bypass the cache and read the acquirer directly; the description only covers the dashboard.",
+     "failure_scenario": "If capture or refund goes through the same status accessor, they inherit the 5-minute staleness and the money-moving guard silently uses cached data.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "Nothing in the change handles acquirer-initiated status changes (console refunds, chargebacks) as an invalidation signal, and the description gives no plan for them.",
+     "failure_scenario": "The acquirer refunds a payment from its own console; the cache keeps reporting the prior status to the dashboard for up to 5 minutes, showing merchants wrong data.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "The batch endpoint GET /v1/dashboard/statuses has no stated upper bound on the ids parameter, which may produce oversized acquirer call fan-out or long URLs.",
+     "failure_scenario": "A dashboard requests hundreds of ids in one call, fanning out into many acquirer calls at once and tripping the 50/s limit again.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The tests as listed cover only caching behavior for the dashboard; there is no test that a capture or refund sees a fresh status after an acquirer-side change.",
+     "failure_scenario": "The suite passes while the money-moving stale-status bug is present, so the regression ships unnoticed.",
+     "context_field": "if_it_fails"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The 5-minute per-replica status cache is applied to all status reads, including the ones capture and refund use to decide whether to move money.",
+     "failure_scenario": "A payment is refunded or charged back from the acquirer console; a capture or refund request landing on a replica that cached the old status within the last 5 minutes sees a stale status and moves money on a payment that has already changed.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The cache lives independently in each of the 6 API replicas with no shared invalidation, so replicas can disagree about the same payment's status.",
+     "failure_scenario": "Replica A has cached 'authorized' while replica B has fetched 'refunded' after the acquirer changed it; the same merchant request gets different answers depending on the load balancer, and capture on A proceeds.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "Nothing in the PR says money-moving paths bypass the cache. The description only says the cache is for dashboard polling, but the code applies it to the shared status read.",
+     "failure_scenario": "Capture and refund call the same status function and get cached data, so the guard they rely on is no longer a live check.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The batch endpoint GET /v1/dashboard/statuses has no stated limit on the number of ids per call.",
+     "failure_scenario": "A dashboard sends a page with hundreds of ids in one request, producing a burst of acquirer calls that can exceed the 50/s limit again and cause 429s for everyone.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "No change to acquirer.py is described as handling 429 responses, backoff, or a rate budget shared across replicas.",
+     "failure_scenario": "If the 5-minute cache misses in bursts (cold start, many new payments on screen), the replicas still hit the acquirer limit and the 429 errors continue unhandled.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The tests as described do not cover the money-moving case: a status changed on the acquirer side while a cached value exists, read through capture or refund.",
+     "failure_scenario": "The change passes CI, then a refund on a cached authorized payment goes through after the acquirer already refunded it.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR description is thin on the design: it does not explain why a dashboard-only cache is not separated from the status read used by money-moving paths, or what the cache key and invalidation are.",
+     "failure_scenario": "Reviewers and future maintainers cannot tell the cache is unsafe for capture and refund, and a later caller reuses the cached read.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The 5-minute per-replica status cache is applied to all status reads, including the reads that capture and refund use to decide whether to move money.",
+     "failure_scenario": "A payment is refunded or charged back on the acquirer's console. A capture or refund request lands on one of the 6 replicas whose cache still holds the old status, so it proceeds on a payment that has already changed, for up to 5 minutes.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The cache is local to each of the 6 replicas behind a load balancer, so replicas can disagree on a payment's status at the same time, and nothing invalidates entries when the acquirer changes a status itself.",
+     "failure_scenario": "Replica A has cached 'authorized' while replica B has fetched 'refunded'; a merchant's successive requests land on different replicas and see contradictory statuses, and a chargeback never evicts the cached value.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The batch endpoint GET /v1/dashboard/statuses takes a list of ids with no stated upper bound on how many are allowed per call.",
+     "failure_scenario": "A dashboard page with many payments sends a huge ids list; each uncached id is fetched from the acquirer, producing a burst of acquirer calls that can exceed the 50/s limit and trigger the 429s the change is meant to remove.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not show whether acquirer 429 responses are handled with backoff or retry, and cache misses still go straight to the acquirer.",
+     "failure_scenario": "At peak, cache misses on dashboard reads still exceed 50 calls/s, so 429s continue for uncached payments with no retry behaviour to absorb them.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The tests as listed cover caching of dashboard reads but do not show any test that a capture or refund path bypasses the cache and reads fresh status from the acquirer.",
+     "failure_scenario": "The cache is wired into the shared status read, the capture and refund guards start reading stale data, and CI passes because no test exercises a status change between cache fill and the money-moving call.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR description is brief and does not state how the 5-minute TTL was chosen, what the stale-read tolerance is for dashboards, or how this interacts with the acquirer's own status updates.",
+     "failure_scenario": "Reviewers and on-call cannot tell whether a 5-minute staleness window is acceptable for the dashboard, so a later incident about wrong displayed status has no documented intent to check against.",
+     "context_field": "data"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The 5-minute per-replica status cache is applied to all status reads, including the ones capture and refund use to decide whether to move money.",
+     "failure_scenario": "A payment is refunded from the acquirer's console or charged back. A capture or refund request lands on one of the 6 replicas whose cache still holds the old status from within the last 5 minutes, so the endpoint sees a status that no longer holds and lets the money movement go ahead on a changed payment.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The cache lives per replica in a behind-a-load-balancer deployment, so replicas can disagree about a payment's status for up to 5 minutes, and the PR does not say how this is invalidated or shared.",
+     "failure_scenario": "Replica A caches status SETTLED for payment P at t=0; the acquirer marks P as refunded at t=1; replica B fetches fresh and returns REFUNDED while replica A keeps returning SETTLED for the next 4 minutes, so the same merchant sees contradictory statuses depending on which replica answers.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The batch endpoint GET /v1/dashboard/statuses?ids=... takes an unbounded list and the PR does not state a maximum batch size or a per-call acquirer budget.",
+     "failure_scenario": "A dashboard requests 500 ids at once on a cold cache, which fans out to 500 acquirer status calls in one request and immediately exceeds the 50/s acquirer limit, reproducing the 429s this ticket is meant to fix.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/acquirer.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR does not describe how acquirer 429 responses are handled once the cache misses, for example backoff, retry, or serving stale data.",
+     "failure_scenario": "A cache miss during a burst gets a 429 from the acquirer and the code either retries immediately, adding more load, or returns an error for a capture check, so the dashboard keeps failing and the capture path may fail open.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_status.py",
+     "line": 1,
+     "severity": "blocking",
+     "claim": "The tests cover the cache hit path and the TTL, but there is no test where the acquirer changes a status while a cached value exists, and no test for capture or refund reading a cached status.",
+     "failure_scenario": "The suite passes while capture or refund still returns a cached status after an acquirer-side refund or chargeback, so the stale-status money-movement bug ships undetected.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/status.py",
+     "line": 1,
+     "severity": "should_fix",
+     "claim": "The PR description gives no rule for which callers may use the cache, so the cache is one shared path for both dashboard reads and money-movement checks.",
+     "failure_scenario": "A future caller uses the same helper for a refund check and gets a cached value with no way to opt out, repeating the stale-status risk.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ]
+}

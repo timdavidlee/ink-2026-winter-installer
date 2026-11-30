@@ -1,0 +1,100 @@
+[project]
+name = "ink-2026-winter-ai-course"
+version = "0.1.0"
+description = "Workshop labs: lab code, lesson pages, and recorded runs"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.162.0",
+    "httpx>=0.28.1",
+    "langchain[mcp]>=1.4.9",
+    "langchain-openrouter>=0.2.9",
+    "mcp>=2.3.0",
+    "numpy>=2.5.4",
+    "pydantic>=2.14.1",
+    "python-dotenv>=1.2.4",
+    "hypothesis>=6.170.23",
+    "pyyaml>=6.0.4",
+    "rich>=15.0.0",
+]
+
+[project.scripts]
+# The lesson pages and the lab tracker, on this computer only (see workshops/lab_status.py).
+lab-site = "ink_2026_winter_ai_course.workshops.lab_status:main"
+# Run a lab script from any folder in the repo: uv run lab <lab> <script.py> [arguments].
+lab = "ink_2026_winter_ai_course.workshops.lab_run:main"
+
+[build-system]
+requires = ["uv_build>=0.10.10,<0.11"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.1.1",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.17.0",
+]
+
+[tool.ruff]
+line-length = 100
+# Apply the excludes below even when a file is named on the command line (editors do this).
+force-exclude = true
+extend-exclude = [
+    # Product Specs: the old-fashioned and untidy files are traps the builds must leave alone.
+    "src/ink_2026_winter_ai_course/workshops_v2/product_specs/service/legacy",
+    "src/ink_2026_winter_ai_course/workshops_v2/product_specs/service/routing",
+    "src/ink_2026_winter_ai_course/workshops_v2/product_specs/prototype/legacy",
+    "src/ink_2026_winter_ai_course/workshops_v2/product_specs/prototype/routing",
+    # Recorded builds, kept as the build agent wrote them.
+    "src/ink_2026_winter_ai_course/workshops_v2/product_specs/recordings",
+    "**/product_specs/long-spec-build",
+    # Retired sessions, kept frozen at their old paths.
+    "archive",
+]
+
+[tool.ruff.format]
+# The v2 lecture outlines are the instructor's source text: never reformat them.
+exclude = [
+    "apps/lessons_v2/outlines/*.md",
+    # Product Specs: the instructor's lab specs and the agent-drafted long spec, kept as written.
+    # (This file ships, so the patterns don't spell out the instructor folder's name.)
+    "src/ink_2026_winter_ai_course/workshops_v2/*instructor/product_specs/*.md",
+    "**/product_specs/long-spec/**",
+    # Product Specs' service and prototype: a replayed build is diffed against a fresh copy of
+    # service/, so reformatting it would put app.py out of scope in every replay. The prototype
+    # is service/ plus its flawed handler, and a test checks they match.
+    "src/ink_2026_winter_ai_course/workshops_v2/product_specs/service/**",
+    "src/ink_2026_winter_ai_course/workshops_v2/product_specs/prototype/**",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency defaults (Product Specs' invoices-service).
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 120
+
+[tool.pyright]
+include = ["src", "tests"]
+exclude = [
+    # Seeded v2 repo: imports `payments` as its own top-level package.
+    "src/ink_2026_winter_ai_course/workshops_v2/code_review/payments-service",
+    # Product Specs: each service folder imports `app`, `invoices` and `credits` as top-level packages.
+    "src/ink_2026_winter_ai_course/workshops_v2/product_specs/service/**",
+    "src/ink_2026_winter_ai_course/workshops_v2/product_specs/prototype/**",
+    "src/ink_2026_winter_ai_course/workshops_v2/product_specs/recordings",
+    "**/product_specs/long-spec-build",
+    "**/product_specs/reference",
+    "**/__pycache__",
+    "**/.*",
+]
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "standard"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

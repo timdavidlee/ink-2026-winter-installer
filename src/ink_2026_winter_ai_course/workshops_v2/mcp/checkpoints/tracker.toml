@@ -1,0 +1,429 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab: the agent on
+# the left, the servers on the right, and what crosses between them. In Parts 1 to 4, column 0
+# is the agent, column 1 is load_tools (which servers the agent loads tools from), column 2 is
+# the client and its guards, and column 3 is the servers. One box breaks that rule: `caller`
+# (step 5) is server code, drawn in column 2 between the token and the three tools. Parts 5 to 8
+# each draw their own small picture, with the server you write in column 3.
+# Each [[node]] is one box. A node with no kind is given to you. starter.py has no stubs, so
+# every box of yours is `edits`: the top-level names a step changes in code that already works.
+# The tracker compares each name with checkpoints/ (`edit_state` in workshops/lab_status.py has
+# the rule): "not started" while the name is as it was before the step, "written" once it
+# differs. `mentions` goes with one name: after your own earlier edit of that name, or in a file
+# with no checkpoints (contact_server.py, snapshot.py, export_server.py, confirm.py), the name is
+# "written" only once its code has each word. Those four files start with code that runs
+# (`return None`, `return {}`), not with stubs, so `functions` does not fit them.
+# `step` is the steps.toml step that writes it; `col` and `row` place it on the grid.
+#
+# Steps with no box, because they change no top-level name. The "next step" card goes from
+# step 2 to step 5:
+# - Step 3 sends two requests with curl.
+# - Step 4 runs a trace: rep A reads rep B's deal.
+# Step 2 also removes the TOOLS list. No box waits for that: the step works with the list left in.
+#
+# Boxes that can stay "not started" after the step is done. A `mentions` word is a guess about
+# your code, and a box for a new name waits for that name:
+# - `token` (step 5) waits for the word Bearer in load_tools. The server also accepts the token
+#   alone, so a header with no "Bearer " in front works and the box does not move.
+# - `client` (step 2) waits for a function named connect, and `caller` (step 5) for one named
+#   caller. With the same code written inside load_tools, or inside each tool, they do not move,
+#   and the "next step" card stays on that step.
+# - `intel` (step 6) and `crm` (step 8) wait for the server's name, intel or crm, in load_tools.
+#   A loop over every entry of urls has neither word.
+# - `allow` (step 7) waits for the name ALLOW, and `filter` (step 7) for ALLOW inside connect:
+#   a filter written in load_tools leaves `filter` as it was.
+# - `crm_allow` (step 9) waits for the word crm in ALLOW: a CRM server connected under another
+#   name has another key.
+# - `snapshot` (step 11) waits for the word description, and `diff` for a `for`.
+# - `contacts`, `exports`, and `confirm` (steps 10, 12, 13) wait for the tool's name inside the
+#   build_ function. A server built at module level, with the build_ function only returning
+#   it, leaves the box as it was.
+# - Steps 10 to 13 after /lab-forward: it fills in starter.py only, and those steps are in
+#   other files (their answers are in solutions/). The four steps share one checkpoint, so their
+#   boxes stay "not started" and the "next step" card stays on step 10 until you write them.
+#
+# A box that can read "written" early: none found. load_tools, connect, ALLOW, and the three
+# tools are each edited by more than one step, or could be touched by your own step 1 (a
+# decorator on a tool), so every later box of theirs has a word.
+title = "MCP"
+lesson = "mcp.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["agent", "tools", ""],
+  ["tools", "client", ""],
+  ["client", "server", "HTTP"],
+  ["tools", "token", ""],
+  ["token", "caller", "token"],
+  ["caller", "lookup", ""],
+  ["caller", "search", "rep"],
+  ["caller", "discount", ""],
+  ["token", "intel", ""],
+  ["intel", "filter", ""],
+  ["filter", "intel_server", "untrusted"],
+  ["allow", "filter", "read by"],
+  ["agent", "approval", ""],
+  ["intel", "crm", ""],
+  ["crm", "crm_allow", ""],
+  ["allow", "crm_allow", ""],
+  ["crm_allow", "crm_server", "25 tools"],
+  ["one_call", "contacts", ""],
+  ["contacts", "crm_server", "3 CRM calls"],
+  ["crm_list", "snapshot", "save"],
+  ["snapshot", "diff", "check"],
+  ["vendor", "diff", "new list"],
+  ["pages", "exports", "handle"],
+  ["confirm", "answer", "question"],
+]
+
+[[lane]]
+label = "Part 1: build and connect"
+row = 0
+rows = 1
+
+[[lane]]
+label = "Part 2: whose deal is it?"
+row = 1
+rows = 3
+
+[[lane]]
+label = "Stretch Part 3: untrusted server"
+row = 4
+rows = 2
+
+[[lane]]
+label = "Stretch Part 4: count the tools"
+row = 6
+rows = 1
+
+[[lane]]
+label = "Stretch Part 5: task-level tool"
+row = 7
+rows = 1
+
+[[lane]]
+label = "Stretch Part 6: a silent change"
+row = 8
+rows = 1
+
+[[lane]]
+label = "Stretch Part 7: no sessions"
+row = 9
+rows = 1
+
+[[lane]]
+label = "Stretch Part 8: ask mid-call"
+row = 10
+rows = 1
+
+# --- Part 1: build and connect -------------------------------------------------------------------
+
+[[node]]
+id = "agent"
+label = "Deal desk agent"
+col = 0
+row = 0
+
+[[node]]
+id = "tools"
+label = "Tools from a URL"
+step = 2
+file = "starter.py"
+edits = ["load_tools"]
+col = 1
+row = 0
+
+[[node]]
+id = "client"
+label = "MCP client"
+step = 2
+file = "starter.py"
+edits = ["connect"]
+col = 2
+row = 0
+
+[[node]]
+id = "server"
+label = "Deals server"
+step = 1
+file = "starter.py"
+edits = ["build_server"]
+col = 3
+row = 0
+
+# --- Part 2: whose deal is it? -------------------------------------------------------------------
+
+[[node]]
+id = "token"
+label = "Rep's token sent"
+step = 5
+file = "starter.py"
+edits = ["load_tools"]
+mentions = ["Bearer"]
+col = 1
+row = 2
+
+[[node]]
+id = "caller"
+label = "Rep from the token"
+step = 5
+file = "starter.py"
+edits = ["caller"]
+col = 2
+row = 2
+
+[[node]]
+id = "lookup"
+label = "lookup_deal"
+step = 5
+file = "starter.py"
+edits = ["lookup_deal"]
+mentions = ["Context"]
+col = 3
+row = 1
+
+[[node]]
+id = "search"
+label = "search_deals"
+step = 5
+file = "starter.py"
+edits = ["search_deals"]
+mentions = ["Context"]
+col = 3
+row = 2
+
+[[node]]
+id = "discount"
+label = "apply_discount"
+step = 5
+file = "starter.py"
+edits = ["apply_discount"]
+mentions = ["Context"]
+col = 3
+row = 3
+
+# --- Stretch Part 3: a server you should not trust -----------------------------------------------
+
+[[node]]
+id = "intel"
+label = "Tabys Intel loaded"
+step = 6
+file = "starter.py"
+edits = ["load_tools"]
+mentions = ["intel"]
+col = 1
+row = 4
+
+[[node]]
+id = "filter"
+label = "Tool filter"
+step = 7
+file = "starter.py"
+edits = ["connect"]
+mentions = ["ALLOW"]
+col = 2
+row = 4
+
+[[node]]
+id = "intel_server"
+label = "Tabys Intel"
+col = 3
+row = 4
+
+[[node]]
+id = "approval"
+label = "Write approval"
+step = 7
+file = "starter.py"
+edits = ["middleware"]
+col = 0
+row = 5
+
+[[node]]
+id = "allow"
+label = "Allowlist"
+step = 7
+file = "starter.py"
+edits = ["ALLOW"]
+col = 2
+row = 5
+
+# --- Stretch Part 4: count the tools -------------------------------------------------------------
+
+[[node]]
+id = "crm"
+label = "Sauda CRM loaded"
+step = 8
+file = "starter.py"
+edits = ["load_tools"]
+mentions = ["crm"]
+col = 1
+row = 6
+
+[[node]]
+id = "crm_allow"
+label = "CRM tools allowed"
+step = 9
+file = "starter.py"
+edits = ["ALLOW"]
+mentions = ["crm"]
+col = 2
+row = 6
+
+[[node]]
+id = "crm_server"
+label = "Sauda CRM"
+col = 3
+row = 6
+
+# --- Stretch Part 5: design the tool for the agent -----------------------------------------------
+
+[[node]]
+id = "one_call"
+label = "Agent's one call"
+col = 2
+row = 7
+
+[[node]]
+id = "contacts"
+label = "Contacts server"
+step = 10
+file = "contact_server.py"
+edits = ["build_contact_server"]
+mentions = ["find_contact"]
+col = 3
+row = 7
+
+# --- Stretch Part 6: catch a silent change -------------------------------------------------------
+
+[[node]]
+id = "crm_list"
+label = "CRM's tool list"
+col = 0
+row = 8
+
+[[node]]
+id = "snapshot"
+label = "Tool list snapshot"
+step = 11
+file = "snapshot.py"
+edits = ["snapshot"]
+mentions = ["description"]
+col = 1
+row = 8
+
+[[node]]
+id = "diff"
+label = "Snapshot diff"
+step = 11
+file = "snapshot.py"
+edits = ["diff"]
+mentions = ["for"]
+col = 2
+row = 8
+
+[[node]]
+id = "vendor"
+label = "Vendor's edit"
+col = 3
+row = 8
+
+# --- Stretch Part 7: state without sessions ------------------------------------------------------
+
+[[node]]
+id = "pages"
+label = "Agent, page by page"
+col = 2
+row = 9
+
+[[node]]
+id = "exports"
+label = "Exports server"
+step = 12
+file = "export_server.py"
+edits = ["build_export_server"]
+mentions = ["start_export", "get_export"]
+col = 3
+row = 9
+
+# --- Stretch Part 8: ask in the middle of a tool call --------------------------------------------
+
+[[node]]
+id = "answer"
+label = "Rep's answer"
+step = 13
+file = "confirm.py"
+edits = ["answer"]
+mentions = ["accept"]
+col = 2
+row = 10
+
+[[node]]
+id = "confirm"
+label = "Confirm server"
+step = 13
+file = "confirm.py"
+edits = ["build_confirm_server"]
+mentions = ["apply_discount"]
+col = 3
+row = 10
+
+
+# Commands you can run, and the boxes each needs written first. A command that LAB.md runs both
+# before and after its step needs nothing. The commands of stretch Parts 5, 7, and 8 use the
+# agent in starter.py as step 9 left it, so each needs every starter.py box. They do not need
+# their own box: before it is written, the command says "not written yet". One box that stays
+# "not started" (see the list at the top) keeps these commands locked here; each step's card
+# still shows its command.
+[[flow]]
+name = "measure"
+run = "uv run lab mcp starter.py --offline"
+needs = []
+
+[[flow]]
+name = "tool list"
+run = "uv run lab mcp starter.py --offline --list"
+needs = []
+
+[[flow]]
+name = "serve"
+run = "uv run lab mcp starter.py serve"
+needs = ["server"]
+
+[[flow]]
+name = "intel requests"
+run = "uv run lab mcp starter.py --offline --set intel"
+needs = ["server", "tools", "client", "token", "caller", "lookup", "search", "discount", "intel"]
+
+[[flow]]
+name = "contacts"
+run = "uv run lab mcp contact_server.py --offline"
+needs = [
+  "server", "tools", "client", "token", "caller", "lookup", "search", "discount",
+  "intel", "filter", "allow", "approval", "crm", "crm_allow",
+]
+
+[[flow]]
+name = "snapshot save"
+run = "uv run lab mcp snapshot.py save"
+needs = ["snapshot"]
+
+[[flow]]
+name = "snapshot check"
+run = "uv run lab mcp snapshot.py check"
+needs = ["snapshot", "diff"]
+
+[[flow]]
+name = "export"
+run = "uv run lab mcp export_server.py --offline"
+needs = [
+  "server", "tools", "client", "token", "caller", "lookup", "search", "discount",
+  "intel", "filter", "allow", "approval", "crm", "crm_allow",
+]
+
+[[flow]]
+name = "confirm"
+run = "uv run lab mcp confirm.py --offline"
+needs = [
+  "server", "tools", "client", "token", "caller", "lookup", "search", "discount",
+  "intel", "filter", "allow", "approval", "crm", "crm_allow",
+]

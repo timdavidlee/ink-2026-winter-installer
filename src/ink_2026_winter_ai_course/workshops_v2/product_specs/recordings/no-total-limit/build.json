@@ -1,0 +1,10 @@
+{
+  "summary": "`./checks/run` passes (8 tests), and the service now implements SPEC.md.\n\n**What changed**\n- `credits/handlers.py`: `POST /invoices/{id}/credits` now validates the request and issues credits through `issue_credit`. It refuses with a `{\"message\": ...}` body and these 4xx codes:\n  - Unknown invoice or line.\n  - Zero cases (422, per S5).\n  - Invoices delivered more than 24 hours ago (per S4).\n  - Cases over what's left on the line, which counts all prior credits (R1). The message is \"Only N cases were delivered on this line.\" when nothing has been credited yet, and \"N cases left to credit.\" otherwise. S1 and S2 need those two different messages.\n- `tests/test_credits.py`: covers the successful credit and the S1, S2, S4 and S5 refusals.\n\n**Caveats**\n- A malformed body, such as a non-integer `cases`, still gets FastAPI's default 422 with a `detail` field instead of `message`. Fixing that needs an app-level exception handler in `app.py`, which B4 keeps out of scope.\n- My attempt to run `git status` was denied by the permission system, so I haven't checked the diff against git. Nothing is committed.",
+  "seconds": 55.1,
+  "cost_usd": 0.0099,
+  "is_error": false,
+  "stopped": false,
+  "model": "haiku",
+  "mode": "live",
+  "claude_code_cost_usd": 0.19791620000000001
+}

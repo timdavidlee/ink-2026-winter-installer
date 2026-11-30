@@ -1,0 +1,255 @@
+{
+ "label": "context-pr1a",
+ "pr": 1,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 10,
+  "input_tokens": 28670,
+  "output_tokens": 4133,
+  "cost": 0.004934
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 55,
+     "severity": "nit",
+     "claim": "The export loads every payment for the period with no pagination and makes one refunds query per payment, so the cost grows with payment count.",
+     "failure_scenario": "A merchant with 2,000 payments in a month yields 2,001 queries in one request; this is slow but completes, and the finance team exports only about once a week per person, so it is not a blocking concern here.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 52,
+     "severity": "nit",
+     "claim": "Within the same export, the merchant lookup and the 404 check are done after the date validation but the caller's merchant is never checked against an admin role; the endpoint is scoped to the caller's own merchant via current_merchant, which is acceptable for this internal use.",
+     "failure_scenario": "No concrete failing input identified; the endpoint only exposes the caller's own merchant data, and the finance team is the intended user.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "nit",
+     "claim": "Refunds are fetched with one db.refunds_for call per payment (N+1 queries) inside the export loop.",
+     "failure_scenario": "A merchant with 2,000 payments in a month issues about 2,000 extra queries for one export; slower but still completes within a reasonable time for a 3-person finance team exporting once a week.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 56,
+     "severity": "should_fix",
+     "claim": "until is datetime.combine(end, time.max), which is 23:59:59.999999; a payment captured at a timestamp between that and the next midnight is excluded, and the stored captured_at precision is unverified.",
+     "failure_scenario": "If captured_at has sub-microsecond precision or is stored in a timezone other than UTC, payments on the last day of the range can be silently dropped from the export, undercounting reconciliation totals.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 68,
+     "severity": "should_fix",
+     "claim": "captured_at is exported as a naive isoformat string with no timezone marker, though the column is named captured_at_utc and the query bounds are naive datetimes.",
+     "failure_scenario": "If the stored values are not UTC, the column label is misleading and finance reconciles against the wrong day boundaries.",
+     "context_field": "data"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "nit",
+     "claim": "Refunds are fetched with one db.refunds_for query per payment (N+1 queries) inside the export loop.",
+     "failure_scenario": "A merchant with 2,000 payments in a month issues about 2,000 extra queries for one export; slow but correct, and the finance team runs at most a few exports a week, so it is acceptable at this scale.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 68,
+     "severity": "nit",
+     "claim": "Payments with no captured_at are exported as an empty string, which would be silently dropped from the date range but here are still included because payments_between already filtered on captured_at; the empty branch is effectively dead code and hides a possible data inconsistency.",
+     "failure_scenario": "If a payment with null captured_at ever reached this loop, its row would show a blank date with no warning to the finance reviewer.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 72,
+     "severity": "should_fix",
+     "claim": "Net is computed as amount minus fee minus refunded, but the refunded amount is not reduced by any fee refund and the fee is not adjusted for partial refunds, so net may disagree with the existing get_payout net figure.",
+     "failure_scenario": "For a payment of 10000 KZT with a 100 KZT refund, this export shows net 8750 KZT while the payout endpoint may compute net differently, so finance sees two different numbers for the same merchant.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 55,
+     "severity": "nit",
+     "claim": "The export loads every payment for the period into memory and makes one refunds query per payment before writing the response.",
+     "failure_scenario": "A merchant with a very large month would make the request slow, but the context caps volume at about 2,000 payments a month, roughly 2,000 extra queries per export, once a week per finance user; this is acceptable here.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 57,
+     "severity": "nit",
+     "claim": "The export uses the local-naive datetime.time.max for the end of range; if captured_at is stored in UTC, the export boundary is interpreted as UTC, which is consistent with the EXPORT_COLUMNS name captured_at_utc.",
+     "failure_scenario": "No concrete failure is shown; the column is labeled UTC and the range is naive, so the edge at month end is only worth confirming, not blocking.",
+     "context_field": "data"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "nit",
+     "claim": "Refunds are fetched with one query per payment (N+1), which is slower than necessary.",
+     "failure_scenario": "A merchant with 2,000 payments in a month causes about 2,000 extra queries; the export is slower but still completes for a once-a-week, three-person finance team.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 57,
+     "severity": "nit",
+     "claim": "Export takes start and end dates without a merchant-scoped row cap or pagination, and the merchant_id filter depends on db.payments_between being correctly scoped.",
+     "failure_scenario": "Only if payments_between ignored merchant_id would other merchants' payments leak; this is a db-layer contract to confirm, not a visible defect in this diff.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "nit",
+     "claim": "Refunds are fetched with one query per payment (N+1), inside the export loop.",
+     "failure_scenario": "A merchant with 2,000 payments in a month issues about 2,000 extra queries per export; slower but still completes within normal request time for a 3-person finance team exporting once a week.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 56,
+     "severity": "should_fix",
+     "claim": "until is datetime.combine(end, time.max), which includes microseconds; if payments_between uses an exclusive or differently-precision bound, edge-of-day captures could be mishandled.",
+     "failure_scenario": "A payment captured at 2026-11-30 23:59:59.9999995 may be excluded or included inconsistently depending on the DB comparison; the finance team would see a slightly off monthly total and rerun the export.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 72,
+     "severity": "should_fix",
+     "claim": "The net column subtracts refunds from the full amount even for refunds that were not applied to this capture window, and fee is computed on gross without accounting for refunds, so net and fee may not match what the payout uses.",
+     "failure_scenario": "A payment of 1000 KZT refunded 1000 KZT yields net of 0 minus fee; if the payout logic nets fees differently, the finance reconciliation shows a mismatch they must investigate manually.",
+     "context_field": "data"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "nit",
+     "claim": "Refunds are fetched with one query per payment (N+1), so the export runs a query for each row.",
+     "failure_scenario": "A merchant with 2,000 payments in a month triggers about 2,000 extra refund lookups per export; with one export a week per finance user this is slow but still completes, so it is not worth blocking.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 57,
+     "severity": "nit",
+     "claim": "The export is bounded by merchant_id from the authenticated caller and the date range, so there is no cross-merchant data exposure in this path.",
+     "failure_scenario": "No concrete failing input found; noted only to confirm the scope check is correct.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 55,
+     "severity": "nit",
+     "claim": "The export filters by captured_at between start and end using naive datetimes built from date.min/max times; if captured_at is stored with a timezone or in UTC while start/end are interpreted as local dates, payments near month boundaries could be attributed to the wrong month.",
+     "failure_scenario": "A payment captured at 2026-11-30 22:00 UTC is excluded from a November export if the stored timestamps are timezone-aware and compared against naive bounds, or the row's captured_at_utc column is labelled UTC while the filter used local time.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "should_fix",
+     "claim": "Refunds are fetched with one db.refunds_for query per payment (N+1 queries) inside the export loop.",
+     "failure_scenario": "A merchant with 2,000 payments in a month triggers 2,001 database round trips for a single export; slow but still completes for a 3-person finance team exporting one merchant at a time.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 53,
+     "severity": "nit",
+     "claim": "The merchant lookup happens after the date validation, but the caller's merchant is never checked against the requested data beyond caller.merchant_id; this is consistent with the rest of the module, so no issue beyond noting it relies on current_merchant for authorization.",
+     "failure_scenario": "If current_merchant ever returns a caller whose merchant_id differs from the admin console's selected merchant, the export would return that merchant's data; no such path exists in this diff.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 55,
+     "severity": "nit",
+     "claim": "The export's date range uses naive datetimes (datetime.combine without tzinfo), while captured_at is written as isoformat and may be UTC or naive depending on how payments are stored; the column header says captured_at_utc, so a timezone mismatch could shift which payments fall into the month boundary.",
+     "failure_scenario": "If captured_at values are stored with an offset or as local time, a payment captured at 23:30 UTC on Nov 30 could be excluded or included incorrectly relative to the header's UTC promise.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 72,
+     "severity": "nit",
+     "claim": "The net column is computed as amount minus fee minus refunded, which ignores whether the refund was already fee-adjusted; this matches the payout logic only if settlement does the same, which is not verified in this diff.",
+     "failure_scenario": "If settlement returns fees on refunds, the finance team's reconciled net for a merchant with a refund would differ from the payout total, causing a manual reconciliation mismatch that they can rerun or check against the payout endpoint.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 55,
+     "severity": "nit",
+     "claim": "Date range is built with naive datetimes (datetime.combine with time.min/time.max), while captured_at may be UTC-aware elsewhere; the export filter could be off by timezone offset.",
+     "failure_scenario": "If captured_at is stored in UTC and the finance team asks for a local-date month, payments near midnight may fall in the wrong month; the CSV column is labelled captured_at_utc, so the boundary semantics may not match the label.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "nit",
+     "claim": "Refunds are fetched with one query per payment (N+1), which is slower than necessary.",
+     "failure_scenario": "For a merchant with 2,000 payments in a month, that is 2,000 extra queries per export; with one export per person per week this is still acceptable, so it is not worth blocking.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "approve"
+  }
+ ]
+}

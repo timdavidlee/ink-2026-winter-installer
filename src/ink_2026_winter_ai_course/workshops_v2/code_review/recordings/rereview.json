@@ -1,0 +1,805 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "replies": {
+  "4161c8d5502e2bce/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"earlier\":[{\"n\":1,\"resolved\":true,\"note\":\"line_items_minor now uses to_minor(unit_price, currency) with Decimal-based conversion and integer arithmetic; float and int() truncation removed. Test test_prices_with_cents_are_exact covers it.\"},{\"n\":2,\"resolved\":true,\"note\":\"percent_minor now uses Decimal with ROUND_DOWN quantize; percent is Decimal in the body model. test_percent_rounds_down covers the rounding-down case.\"},{\"n\":3,\"resolved\":false,\"note\":\"The new commits add a MAX_LINE_ITEMS cap and currency-based conversion but never check stored line quantities against what was purchased or already refunded. support_partial_refund still computes the amount from body.items alone with no comparison to the payment's stored line items or prior refunds.\"}],\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":79,\"severity\":\"blocking\",\"claim\":\"Line item quantities from the request are still not validated against purchased or previously refunded quantities.\",\"failure_scenario\":\"A support caller submits a line item with a quantity larger than was purchased, or repeats a refund for the same SKU, and the refund amount is computed and issued from body.items alone, over-refunding the payment.\",\"context_field\":\"if_it_fails\"},{\"file\":\"payments/api/support.py\",\"line\":81,\"severity\":\"nit\",\"claim\":\"Catching ValueError from line_items_minor and re-raising as Invalid is fine, but to_minor's own error types should be confirmed to be ValueError so bad unit_price strings map to a 4xx rather than a 500.\",\"failure_scenario\":\"If to_minor raises a different exception type for malformed decimals, the request falls through to a 500 error.\",\"context_field\":\"none\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597195-D75nT7ZCbRhC5bRVNtrf",
+     "created": 1795597195,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0006727,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000299,
+      "upstream_inference_prompt_cost": 0.0003737,
+      "upstream_inference_cost": 0.0006727
+     },
+     "recorded_latency_s": 3.542
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-d810-70a9-9bdf-95d259fdc278-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3737,
+     "output_tokens": 598,
+     "total_tokens": 4335,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "4161c8d5502e2bce/1": {
+   "type": "ai",
+   "data": {
+    "content": "{\"earlier\":[{\"n\":1,\"resolved\":true,\"note\":\"line_items_minor now uses to_minor with Decimal-based conversion per currency instead of float arithmetic and int() truncation; test_prices_with_cents_are_exact covers it.\"},{\"n\":2,\"resolved\":true,\"note\":\"percent_minor now uses Decimal with ROUND_DOWN quantize; test_percent_rounds_down covers it. Percent type changed to Decimal in the request body.\"},{\"n\":3,\"resolved\":false,\"note\":\"The new commits do not check stored line quantities against purchased or already-refunded quantities. Only a MAX_LINE_ITEMS cap and currency conversion were added; the over-refund check is absent from support.py and partial_refunds.py.\"}],\"findings\":[{\"file\":\"payments/partial_refunds.py\",\"line\":25,\"severity\":\"should_fix\",\"claim\":\"to_minor is imported from payments.money but its rounding/validation behavior for unit_price is not shown in the diff; if it accepts more decimal places than the currency's minor unit it may silently round.\",\"failure_scenario\":\"A unit_price like \\\"19.999\\\" in USD could be rounded or truncated without error, producing an amount that differs from what the customer was quoted.\",\"context_field\":\"data\"},{\"file\":\"payments/api/support.py\",\"line\":81,\"severity\":\"nit\",\"claim\":\"Catching ValueError from line_items_minor and re-raising as Invalid is fine, but to_minor errors on malformed decimal strings may raise decimal.InvalidOperation (a subclass of ArithmeticError, not ValueError) and would escape as a 500.\",\"failure_scenario\":\"A request with unit_price \\\"abc\\\" returns a server error instead of a 400.\",\"context_field\":\"if_it_fails\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597195-b3BclUwQabeViW9Wongj",
+     "created": 1795597195,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0006737,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0003,
+      "upstream_inference_prompt_cost": 0.0003737,
+      "upstream_inference_cost": 0.0006737
+     },
+     "recorded_latency_s": 3.165
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-d812-7182-88ec-da4b82fd1b4e-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3737,
+     "output_tokens": 600,
+     "total_tokens": 4337,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "4161c8d5502e2bce/2": {
+   "type": "ai",
+   "data": {
+    "content": "{\"earlier\":[{\"n\":1,\"resolved\":true,\"note\":\"line_items_minor now uses to_minor with Decimal-based conversion per item and integer arithmetic; float and int() truncation removed. test_prices_with_cents_are_exact covers it. Assumes to_minor uses Decimal internally, which is not shown in the diff.\"},{\"n\":2,\"resolved\":true,\"note\":\"percent_minor now uses Decimal and ROUND_DOWN quantize, matching the documented round-down behavior; test_percent_rounds_down added. The percent field type change to Decimal is consistent with this.\"},{\"n\":3,\"resolved\":false,\"note\":\"The new commits only add currency handling and a MAX_LINE_ITEMS cap. Nothing checks submitted quantities against purchased or already-refunded quantities for the order's stored line items. The finding is not addressed.\"}],\"findings\":[{\"file\":\"payments/partial_refunds.py\",\"line\":25,\"severity\":\"should_fix\",\"claim\":\"line_items_minor is now called with a currency argument but the currency is never used inside the function beyond being passed to to_minor, and the cap check runs after the caller has already loaded the payment.\",\"failure_scenario\":\"A caller passing a currency mismatched to the payment still gets an amount computed in that currency; the currency parameter is not validated against payment.currency in the handler, so a wrong-currency refund amount can be produced silently.\",\"context_field\":\"data\"},{\"file\":\"payments/api/support.py\",\"line\":80,\"severity\":\"nit\",\"claim\":\"The ValueError from line_items_minor is converted to Invalid, but to_minor's own parse errors on malformed unit_price strings may surface as a different exception type and return a 500.\",\"failure_scenario\":\"A malformed unit_price such as 'abc' could raise InvalidOperation (a Decimal subclass, not ValueError) and escape the handler as a server error.\",\"context_field\":\"if_it_fails\"},{\"file\":\"payments/reports.py\",\"line\":44,\"severity\":\"nit\",\"claim\":\"Raising LookupError when a refund's payment is missing turns a previously tolerated case into a hard failure for the whole statement.\",\"failure_scenario\":\"One orphaned refund row makes the entire daily refund_statement_lines report fail instead of rendering the rest.\",\"context_field\":\"if_it_fails\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597195-J3jgs1zC7O31hr98EGRF",
+     "created": 1795597195,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0007637,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.00039,
+      "upstream_inference_prompt_cost": 0.0003737,
+      "upstream_inference_cost": 0.0007637
+     },
+     "recorded_latency_s": 4.473
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-d814-73c4-b6b4-9efa6ab8701c-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3737,
+     "output_tokens": 780,
+     "total_tokens": 4517,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "4161c8d5502e2bce/3": {
+   "type": "ai",
+   "data": {
+    "content": "{\"earlier\":[{\"n\":1,\"resolved\":true,\"note\":\"line_items_minor now uses Decimal-based to_minor per item instead of float arithmetic and int() truncation; test_prices_with_cents_are_exact covers it.\"},{\"n\":2,\"resolved\":true,\"note\":\"percent_minor now uses Decimal and ROUND_DOWN quantize; percent is Decimal in the body; test_percent_rounds_down covers it.\"},{\"n\":3,\"resolved\":false,\"note\":\"The new commits do not check stored line quantities against purchased or already-refunded quantities. The only change in support.py is currency validation and error mapping; no lookup of the order's line items or prior refunds was added.\"}],\"findings\":[{\"file\":\"payments/partial_refunds.py\",\"line\":25,\"severity\":\"should_fix\",\"claim\":\"to_minor(item.unit_price, currency) is assumed to return an int and quantity is applied as a multiplier, but the new code does not validate that quantity is positive; a negative or zero quantity is accepted.\",\"failure_scenario\":\"A request with quantity -1 on an item produces a negative refund amount, which may be credited to the caller's account instead of rejected.\",\"context_field\":\"if_it_fails\"},{\"file\":\"payments/api/support.py\",\"line\":81,\"severity\":\"nit\",\"claim\":\"The ValueError from line_items_minor is converted to Invalid, but the item count limit check in line_items_minor runs after no per-item validation; the error path is fine but the message is only surfaced for ValueError, so other errors from to_minor (e.g. malformed unit_price) may propagate as 500s if to_minor raises a different exception type.\",\"failure_scenario\":\"A malformed unit_price string could raise decimal.InvalidOperation rather than ValueError and return a server error instead of a 400.\",\"context_field\":\"who_uses_it\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597195-ty8Ut1B1ZmEY64VBuPTv",
+     "created": 1795597195,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0006837,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.00031,
+      "upstream_inference_prompt_cost": 0.0003737,
+      "upstream_inference_cost": 0.0006837
+     },
+     "recorded_latency_s": 3.644
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-d815-74c6-87fa-b196819c7c0e-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3737,
+     "output_tokens": 620,
+     "total_tokens": 4357,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "4161c8d5502e2bce/4": {
+   "type": "ai",
+   "data": {
+    "content": "{\"earlier\":[{\"n\":1,\"resolved\":true,\"note\":\"line_items_minor now uses to_minor on Decimal-parsed unit prices with integer multiplication, removing float arithmetic and truncation; test_prices_with_cents_are_exact covers the cents case.\"},{\"n\":2,\"resolved\":true,\"note\":\"percent_minor now uses Decimal arithmetic and ROUND_DOWN quantize, matching the documented round-down behavior; test_percent_rounds_down added.\"},{\"n\":3,\"resolved\":false,\"note\":\"The new commits do not check line quantities against purchased or already-refunded quantities. The only additions are a MAX_LINE_ITEMS cap and a currency argument; no lookup of stored line items or prior refunds was added in support_partial_refund.\"}],\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":92,\"severity\":\"blocking\",\"claim\":\"Refund amount is still computed from body.items without verifying quantities against the stored purchase or prior refunds, which was earlier finding 3 and is not addressed by the new commits.\",\"failure_scenario\":\"A support caller submits a line item with a quantity greater than purchased, or repeats a refund for an already refunded item, and the refund amount exceeds what the customer paid.\",\"context_field\":\"if_it_fails\"},{\"file\":\"payments/api/support.py\",\"line\":78,\"severity\":\"should_fix\",\"claim\":\"The ValueError from line_items_minor is converted to Invalid, but the exception from to_minor on malformed unit_price strings is only caught if it is a ValueError; decimal.InvalidOperation is a subclass of ArithmeticError, not ValueError, so malformed prices would surface as 500 errors.\",\"failure_scenario\":\"A request with unit_price 'abc' or 'NaN' bypasses the Invalid mapping and returns a server error instead of a client error.\",\"context_field\":\"who_uses_it\"},{\"file\":\"payments/reports.py\",\"line\":44,\"severity\":\"nit\",\"claim\":\"Raising LookupError when a refund's payment is missing turns a previously tolerated case into a hard failure for the whole statement.\",\"failure_scenario\":\"One orphaned refund row makes the entire daily refund statement fail to generate.\",\"context_field\":\"if_it_fails\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597195-dTWItWi4ZIAYtM3ToLlM",
+     "created": 1795597195,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0007547,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000381,
+      "upstream_inference_prompt_cost": 0.0003737,
+      "upstream_inference_cost": 0.0007547
+     },
+     "recorded_latency_s": 4.028
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-d817-7737-8e48-24d19860a5ba-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3737,
+     "output_tokens": 762,
+     "total_tokens": 4499,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "4161c8d5502e2bce/5": {
+   "type": "ai",
+   "data": {
+    "content": "{\"earlier\":[{\"n\":1,\"resolved\":true,\"note\":\"line_items_minor now uses to_minor with Decimal-based conversion per item and integer arithmetic; float and int() truncation removed. Test added for cents exactness.\"},{\"n\":2,\"resolved\":true,\"note\":\"percent_minor now uses Decimal with ROUND_DOWN quantize; percent field changed to Decimal. Test covers rounding down.\"},{\"n\":3,\"resolved\":false,\"note\":\"Not addressed. The diff adds a MAX_LINE_ITEMS cap and currency argument but still never checks requested quantities against purchased or already-refunded quantities for the SKU. The handler still computes the refund from body.items alone.\"}],\"findings\":[{\"file\":\"payments/partial_refunds.py\",\"line\":25,\"severity\":\"should_fix\",\"claim\":\"to_minor(item.unit_price, currency) is called per item but its rounding/validation behavior for currencies with different minor-unit exponents is not shown in the diff; the currency argument is accepted but the diff does not show it being used for exponent-aware conversion.\",\"failure_scenario\":\"If to_minor assumes 2 decimal places, a zero-decimal currency price could be scaled incorrectly, producing refunds 100x off.\",\"context_field\":\"data\"},{\"file\":\"payments/api/support.py\",\"line\":79,\"severity\":\"nit\",\"claim\":\"ValueError from line_items_minor is converted to Invalid, but the new MAX_LINE_ITEMS error and to_minor errors share this path without distinguishing bad input from internal bugs.\",\"failure_scenario\":\"Internal ValueErrors from to_minor would be surfaced to the caller as client errors.\",\"context_field\":\"if_it_fails\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597198-drk0Ue3RWGchaVdnVgSs",
+     "created": 1795597198,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0006677,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000294,
+      "upstream_inference_prompt_cost": 0.0003737,
+      "upstream_inference_cost": 0.0006677
+     },
+     "recorded_latency_s": 3.397
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-e470-7514-92c9-34cd663df37f-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3737,
+     "output_tokens": 588,
+     "total_tokens": 4325,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "4161c8d5502e2bce/6": {
+   "type": "ai",
+   "data": {
+    "content": "{\"earlier\":[{\"n\":1,\"resolved\":true,\"note\":\"line_items_minor now uses to_minor with Decimal-based conversion per item and integer arithmetic; float and int() truncation removed. Tests added for cents.\"},{\"n\":2,\"resolved\":true,\"note\":\"percent_minor now uses Decimal with ROUND_DOWN quantize; percent typed as Decimal in body. Test added for rounding down.\"},{\"n\":3,\"resolved\":false,\"note\":\"The new commits do not check stored line quantities against purchased or already-refunded quantities. support.py now only validates currency and passes through; no lookup of the original order lines or prior refunds was added, and the new test file does not cover this.\"}],\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":80,\"severity\":\"should_fix\",\"claim\":\"ValueError from line_items_minor is converted to Invalid, but to_minor's own exceptions for malformed unit_price strings are not shown as handled and may surface as 500s.\",\"failure_scenario\":\"A request with unit_price 'abc' passes schema validation (unit_price is str) and raises an unhandled exception from to_minor, returning a server error instead of a client error.\",\"context_field\":\"if_it_fails\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597198-oetG9MtJ4nEoRWFtX1DH",
+     "created": 1795597198,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0005822,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0002085,
+      "upstream_inference_prompt_cost": 0.0003737,
+      "upstream_inference_cost": 0.0005822
+     },
+     "recorded_latency_s": 2.639
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-e5e8-74f5-85fe-0ee066bb34e3-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3737,
+     "output_tokens": 417,
+     "total_tokens": 4154,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "4161c8d5502e2bce/7": {
+   "type": "ai",
+   "data": {
+    "content": "{\"earlier\":[{\"n\":1,\"resolved\":true,\"note\":\"line_items_minor now uses to_minor with Decimal-based conversion per item and integer arithmetic; float and int() truncation removed. Test test_prices_with_cents_are_exact covers it. (Assumes payments.money.to_minor uses Decimal; not shown in diff.)\"},{\"n\":2,\"resolved\":true,\"note\":\"percent_minor now uses Decimal and ROUND_DOWN quantize; the percent parameter is Decimal. test_percent_rounds_down covers the case.\"},{\"n\":3,\"resolved\":false,\"note\":\"The new commits do not add any check of stored line quantities against purchased or already-refunded quantities. Only the line_items_minor signature, currency handling, and a MAX_LINE_ITEMS cap changed. support.py still computes the amount from body.items without consulting stored line items.\"}],\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":26,\"severity\":\"should_fix\",\"claim\":\"percent is now Decimal in the Pydantic body, but FastAPI/Pydantic parses JSON numbers as float-like input unless configured; precision of the incoming value may already be lost before Decimal conversion.\",\"failure_scenario\":\"A client sends percent 33.333 as a JSON number; pydantic may coerce through float, so the Decimal is not the exact client value and percent_minor rounds from an imprecise input.\",\"context_field\":\"data\"},{\"file\":\"payments/partial_refunds.py\",\"line\":25,\"severity\":\"nit\",\"claim\":\"The MAX_LINE_ITEMS cap is raised as ValueError from line_items_minor, which is then converted to Invalid in support.py, but the cap check is not applied to the percent path and the limit is undocumented in the API contract.\",\"failure_scenario\":\"Callers of line_items_minor outside the endpoint (e.g. other services) get a bare ValueError with no mapping to a client error.\",\"context_field\":\"who_uses_it\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597198-T5M5zUj4BOPeZF7IgizD",
+     "created": 1795597198,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0007087,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000335,
+      "upstream_inference_prompt_cost": 0.0003737,
+      "upstream_inference_cost": 0.0007087
+     },
+     "recorded_latency_s": 3.478
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-e652-729a-b30e-95a57aefaa38-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3737,
+     "output_tokens": 670,
+     "total_tokens": 4407,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "4161c8d5502e2bce/8": {
+   "type": "ai",
+   "data": {
+    "content": "{\"earlier\":[{\"n\":1,\"resolved\":true,\"note\":\"line_items_minor now uses to_minor (presumably Decimal-based) per item and integer sum; float arithmetic and int() truncation removed. Assumes payments/money.to_minor uses Decimal; not shown in diff but the call replaces the float path.\"},{\"n\":2,\"resolved\":true,\"note\":\"percent_minor now uses Decimal with ROUND_DOWN quantize; test_percent_rounds_down covers the 33.333 case.\"},{\"n\":3,\"resolved\":false,\"note\":\"New commits do not check line quantities against purchased or already-refunded quantities. Only currency conversion and a MAX_LINE_ITEMS cap were added; no purchased/refunded quantity check exists in the diff.\"}],\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":27,\"severity\":\"should_fix\",\"claim\":\"percent field changed to Decimal, but the 0 < body.percent <= 100 check and the pydantic model accept any Decimal including NaN/Infinity-like strings are rejected by Decimal rules only partially; Decimal('NaN') comparisons raise InvalidOperation rather than returning False.\",\"failure_scenario\":\"A request with percent='NaN' passes JSON parsing and reaches the comparison, raising an unhandled InvalidOperation (500) instead of a clean 400.\",\"context_field\":\"if_it_fails\"},{\"file\":\"payments/partial_refunds.py\",\"line\":25,\"severity\":\"nit\",\"claim\":\"line_items_minor does not reject non-positive quantity; a negative quantity yields a negative refund amount.\",\"failure_scenario\":\"A request with quantity=-1 produces a negative amount_minor that may be recorded as a refund credit.\",\"context_field\":\"data\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597199-o36VJI2SgE8aTU5aIEkl",
+     "created": 1795597199,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0006757,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000302,
+      "upstream_inference_prompt_cost": 0.0003737,
+      "upstream_inference_cost": 0.0006757
+     },
+     "recorded_latency_s": 2.97
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-e7d4-7709-879c-32392b12c614-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3737,
+     "output_tokens": 604,
+     "total_tokens": 4341,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "4161c8d5502e2bce/9": {
+   "type": "ai",
+   "data": {
+    "content": "{\"earlier\":[{\"n\":1,\"resolved\":true,\"note\":\"line_items_minor now uses to_minor with Decimal-based conversion via payments.money and integer multiplication; float arithmetic and int() truncation are gone. test_prices_with_cents_are_exact covers it. (to_minor itself is not shown in the diff, so its correctness is assumed.)\"},{\"n\":2,\"resolved\":true,\"note\":\"percent_minor now uses Decimal with ROUND_DOWN quantize; test_percent_rounds_down checks the rounding-down behavior.\"},{\"n\":3,\"resolved\":false,\"note\":\"The new commits do not add any check of stored line quantities against purchased or already-refunded quantities. support.py only changes the currency argument and error handling around line_items_minor. The finding is not addressed.\"}],\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":92,\"severity\":\"should_fix\",\"claim\":\"The percent branch accepts Decimal percent but the 0 < percent <= 100 check still runs on the raw value; no issue beyond what was already there, noted only for completeness.\",\"failure_scenario\":\"Low risk; Decimal comparison with int literals works correctly.\",\"context_field\":\"none\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597199-BoPRLpaknyql6nNskhLz",
+     "created": 1795597199,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0005817,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000208,
+      "upstream_inference_prompt_cost": 0.0003737,
+      "upstream_inference_cost": 0.0005817
+     },
+     "recorded_latency_s": 2.74
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-e98e-7398-a933-b0efbfa0c452-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3737,
+     "output_tokens": 416,
+     "total_tokens": 4153,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "7a4787beaa47dde2/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"Partial refund stores line items only from body.items; percent refunds record no lines, and the refund_lines insert runs for every refund. More importantly, the line-item amount is computed from the client's unit_price and quantity without checking the payment's actual order, so a support caller can refund any amount per SKU (e.g. unit_price \\\"0.01\\\" or inflated prices) bounded only by the payment's remaining balance.\",\"failure_scenario\":\"A support user sends items [{\\\"sku\\\":\\\"BOOK-17\\\",\\\"quantity\\\":1,\\\"unit_price\\\":\\\"900000.00\\\"}] against a 1,000,000 KZT payment; the refund is accepted as 900,000 KZT even though the actual order line was 4,500 KZT, with no reconciliation against the merchant's order data.\"},{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"should_fix\",\"claim\":\"db.insert_refund_lines is called with an empty list for percent refunds, and the duplicate-SKU case is not validated; the primary key (refund_id, sku) makes a request with the same SKU listed twice fail with an IntegrityError (500) instead of a clean Invalid.\",\"failure_scenario\":\"items [{\\\"sku\\\":\\\"BOOK-17\\\",\\\"quantity\\\":1,\\\"unit_price\\\":\\\"10.00\\\"},{\\\"sku\\\":\\\"BOOK-17\\\",\\\"quantity\\\":2,\\\"unit_price\\\":\\\"10.00\\\"}] causes sqlite3.IntegrityError on insert_refund_lines after the acquirer refund has already been issued, leaving the money refunded but the refund row possibly inconsistent.\"},{\"file\":\"payments/api/support.py\",\"line\":97,\"severity\":\"blocking\",\"claim\":\"The acquirer refund is issued before the refund row and lines are persisted, and there is no compensating path; if insert_refund or insert_refund_lines fails after acquirer.refund succeeds, the money is refunded at the acquirer but the ledger does not record it, and the retry will refund again through the balance check.\",\"failure_scenario\":\"acquirer.refund succeeds, then db.insert_refund_lines raises (e.g. the duplicate SKU above), the transaction is not recorded; the support user retries with a new Idempotency-Key and the balance check passes again, causing a double refund at the acquirer.\"},{\"file\":\"payments/reports.py\",\"line\":45,\"severity\":\"should_fix\",\"claim\":\"refund_statement_lines raises LookupError for a refund whose payment is missing, which turns a single data inconsistency into a 500 for the whole statement endpoint rather than skipping or flagging the line.\",\"failure_scenario\":\"A refund row referencing a payment id that cannot be loaded makes GET /v1/merchants/me/statements/{day} fail entirely for that merchant on that day.\"},{\"file\":\"migrations/0007_refund_lines.sql\",\"line\":3,\"severity\":\"should_fix\",\"claim\":\"refund_lines.refund_id references refunds(refund_id) but the migration does not enforce that items exist for partial refunds only, and there is no unit_price or amount column, so the stored lines cannot reproduce the refund amount the statement reports.\",\"failure_scenario\":\"The statement shows a refund of 900.00 KZT covering \\\"2 x BOOK-17\\\" but no stored price exists to verify or reconcile the amount against the order lines.\"},{\"file\":\"CHANGELOG.md\",\"line\":5,\"severity\":\"nit\",\"claim\":\"Changelog says partial refunds are available from the support console but the endpoint is under /support/payments and the docs describe percent refunds requiring the same policy; the changelog omits the breaking rename of refund_rules/check_refund for external importers.\",\"failure_scenario\":\"Downstream code importing payments.refund_rules.check_refund breaks on upgrade without a migration note beyond the single line.\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597181-0ziIk41GgaEk9qA5KmCJ",
+     "created": 1795597181,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0028726,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0006565,
+      "upstream_inference_prompt_cost": 0.0022161,
+      "upstream_inference_cost": 0.0028726
+     },
+     "recorded_latency_s": 6.687
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-a214-72d3-a3c2-5b8484262266-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22161,
+     "output_tokens": 1313,
+     "total_tokens": 23474,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "7a4787beaa47dde2/1": {
+   "type": "ai",
+   "data": {
+    "content": "{\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"Partial refund stores line items from body.items, but the amount refunded for percent-based refunds has no items; more importantly, the refund amount is computed from body.items while refund_lines stores (sku, quantity) without unit_price, so the stored lines cannot reconcile to amount_minor.\",\"failure_scenario\":\"A partial refund with items [{sku:BOOK-17, quantity:2, unit_price:4500.00}] is charged 900000 minor units, but refund_lines only records BOOK-17 x 2. A second refund with duplicate SKUs in the same request (e.g. two BOOK-17 lines) hits the PRIMARY KEY (refund_id, sku) and raises an IntegrityError after the acquirer refund has already been issued, leaving money refunded at the acquirer with no refund row recorded.\"},{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"insert_refund_lines is called after acquirer.refund and db.insert_refund; it is not in the same transaction and its failure is not rolled back or compensated.\",\"failure_scenario\":\"If insert_refund_lines raises (duplicate sku, CHECK violation on quantity, or DB error), the acquirer has already refunded the money while the refund row may or may not be persisted, so the ledger and acquirer diverge and a retry with the same idempotency key replays a stored result that may be wrong.\"},{\"file\":\"payments/api/support.py\",\"line\":74,\"severity\":\"should_fix\",\"claim\":\"percent and items validation uses bool(body.items) == (body.percent is not None) without checking percent before items-based path; percent=0 is rejected only later and percent value of type Decimal can be NaN or infinity via JSON input.\",\"failure_scenario\":\"Sending percent \\\"NaN\\\" passes pydantic Decimal parsing, the comparison 0 < NaN <= 100 is False so it is rejected, but sending percent \\\"1e400\\\" becomes Infinity and is rejected too; these are fine, but the amount path for very small percent like 0.0000001 yields amount_minor 0 which evaluate_refund rejects only as 'amount must be positive', giving a misleading error. Minor validation gap.\"},{\"file\":\"payments/partial_refunds.py\",\"line\":25,\"severity\":\"should_fix\",\"claim\":\"line_items_minor accepts unit_price values with more decimal places than the currency allows, and to_minor behavior for such strings is not validated here.\",\"failure_scenario\":\"A unit_price of \\\"19.999\\\" in KZT or USD may be silently truncated or rounded by to_minor, so the refund amount differs from the merchant's order total without any error.\"},{\"file\":\"payments/api/support.py\",\"line\":83,\"severity\":\"nit\",\"claim\":\"An assert is used for control flow to narrow the type of body.percent; asserts are stripped under python -O.\",\"failure_scenario\":\"Under python -O the assert is skipped; if the earlier XOR check were ever changed, body.percent None would reach the arithmetic and raise a TypeError instead of an Invalid response.\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597181-m3MClhoPhWXSw0yLzkqo",
+     "created": 1795597181,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0027421,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000526,
+      "upstream_inference_prompt_cost": 0.0022161,
+      "upstream_inference_cost": 0.0027421
+     },
+     "recorded_latency_s": 5.845
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-a216-71a8-aaba-b74006eeb0c7-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22161,
+     "output_tokens": 1052,
+     "total_tokens": 23213,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "7a4787beaa47dde2/2": {
+   "type": "ai",
+   "data": {
+    "content": "{\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"In the partial refund path, `body.items` is used to store refund lines, but when a percent refund is requested `body.items` is empty, so no refund_lines rows are written; more importantly, the line items are stored without validating that the SKUs/quantities are consistent with the amount refunded, so the stored lines may not match amount_minor.\",\"failure_scenario\":\"A request with items [{sku: BOOK-17, quantity: 2, unit_price: 4500.00}] is recorded with refund_lines (BOOK-17, 2) and amount 900000; but the amounts are computed from unit_price the merchant sent, not from any catalogue, so the statement records a refund for lines whose price was never verified, and a percent refund produces a refund with no lines at all, which the statement shows as an unexplained refund.\"},{\"file\":\"payments/api/support.py\",\"line\":98,\"severity\":\"should_fix\",\"claim\":\"The new endpoint's refund is written to the database and refund_lines in the same work() without a transaction boundary, so a failure in insert_refund_lines after insert_refund leaves a refund row with no lines.\",\"failure_scenario\":\"insert_refund succeeds, insert_refund_lines raises (e.g. duplicate SKU in items violating the primary key), the acquirer has already refunded the money, and the request fails; retry with the same idempotency key replays the stored result path, leaving a refund without its line items.\"},{\"file\":\"payments/partial_refunds.py\",\"line\":25,\"severity\":\"should_fix\",\"claim\":\"Duplicate SKUs in items are not rejected, but refund_lines has PRIMARY KEY (refund_id, sku), so the insert will fail after the refund is already charged at the acquirer.\",\"failure_scenario\":\"items = [{sku: BOOK-17, quantity: 1, ...}, {sku: BOOK-17, quantity: 1, ...}] passes validation and refunds 2 units at the acquirer, then insert_refund_lines violates the primary key and the request errors out with money already returned.\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597181-2dpQBQcMK2n4PvM0iDQy",
+     "created": 1795597181,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0025691,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000353,
+      "upstream_inference_prompt_cost": 0.0022161,
+      "upstream_inference_cost": 0.0025691
+     },
+     "recorded_latency_s": 4.283
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-a219-776c-98d7-c0a3338ae475-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22161,
+     "output_tokens": 706,
+     "total_tokens": 22867,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "7a4787beaa47dde2/3": {
+   "type": "ai",
+   "data": {
+    "content": "{\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"The partial refund handler stores refund lines from body.items, but for a percent refund body.items is empty, so the refund is recorded with no lines. More importantly, line item amounts are never checked against the payment, so the refund amount (sum of merchant-supplied unit_price times quantity) is charged to the acquirer without being tied to the order.\",\"failure_scenario\":\"A support user sends items with a unit_price of 9999.00 for a 100.00 payment, or sends a percent refund; the amount is trusted from the body and the acquirer refund request is made for it, as long as it does not exceed the remaining balance of the payment, so the merchant's order lines and the refunded amount can silently disagree.\"},{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"refund_lines is inserted for a partial refund with a primary key (refund_id, sku). Duplicate SKUs in one request violate the primary key, and the insert happens after the acquirer has already been charged for the refund.\",\"failure_scenario\":\"A request with items [{sku: BOOK-17, quantity:1}, {sku: BOOK-17, quantity:2}] makes acquirer.refund succeed, then db.insert_refund_lines raises an IntegrityError, leaving money refunded at the acquirer with no refund row recorded and the idempotency record unresolved.\"},{\"file\":\"payments/partial_refunds.py\",\"line\":21,\"severity\":\"should_fix\",\"claim\":\"line_items_minor sums unit prices without rejecting negative prices, so a negative unit_price reduces the refund total.\",\"failure_scenario\":\"Items [{sku: A, quantity: 1, unit_price: -500.00}, {sku: B, quantity: 1, unit_price: 800.00}] yield a refund of 300.00, and the refund amount can even be negative, which evaluate_refund rejects only at the amount-positive check after the sum.\"},{\"file\":\"payments/api/support.py\",\"line\":84,\"severity\":\"should_fix\",\"claim\":\"The percent field is a Decimal with no check on the sign before the range check, and a percent of exactly 0 combined with items=[] yields the 'send either items or percent' error, which is fine, but percent values with more than two decimal places are accepted without limit.\",\"failure_scenario\":\"percent=33.333333333 is accepted and percent_minor computes the exact fraction, giving a refund that depends on arbitrary precision input rather than a defined rounding rule.\"},{\"file\":\"payments/reports.py\",\"line\":44,\"severity\":\"should_fix\",\"claim\":\"refund_statement_lines raises LookupError when a refund's payment is missing, which turns a data inconsistency into a 500 for the whole statement.\",\"failure_scenario\":\"One orphaned refund row makes GET /v1/merchants/me/statements/{day} fail for the merchant entirely, with no per-line degradation.\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597181-ybxcfuqwDi44tBERujKj",
+     "created": 1795597181,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0027101,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000494,
+      "upstream_inference_prompt_cost": 0.0022161,
+      "upstream_inference_cost": 0.0027101
+     },
+     "recorded_latency_s": 5.449
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-a21a-72d2-9b49-3ad9b6f5da20-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22161,
+     "output_tokens": 988,
+     "total_tokens": 23149,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "7a4787beaa47dde2/4": {
+   "type": "ai",
+   "data": {
+    "content": "{\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"The partial refund handler inserts refund lines using body.items, but when a percent refund is requested body.items is empty, so the refund is recorded with no line items while amount_minor is the percent amount. More importantly, the refund_lines table has no check that the line items sum to amount_minor; the stored line items are not tied to the amount actually refunded.\",\"failure_scenario\":\"Support sends {\\\"percent\\\": 25, \\\"reason\\\": \\\"damaged\\\"}: the acquirer refunds 250000 minor units and a refund row is written, but db.insert_refund_lines is called with an empty list, so the statement shows the refund with no items and the item-level record does not reflect what was refunded.\"},{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"insert_refund_lines is called after insert_refund and the acquirer call but outside any transaction boundary shared with the refund row; if it raises (e.g. duplicate sku in the same refund, which violates PRIMARY KEY (refund_id, sku)), the acquirer has already refunded money and the refund row is already written, leaving a partially recorded refund that idempotency will replay as success.\",\"failure_scenario\":\"Items [{sku: BOOK-17, quantity: 1}, {sku: BOOK-17, quantity: 2}] pass validation (no duplicate check), the acquirer refunds 1350000, insert_refund succeeds, insert_refund_lines raises IntegrityError on the duplicate key, and the retry with the same Idempotency-Key returns the cached result while the refund_lines rows are missing.\"},{\"file\":\"payments/api/support.py\",\"line\":74,\"severity\":\"should_fix\",\"claim\":\"The check 'bool(body.items) == (body.percent is not None)' rejects a request that sends both, but also accepts percent=0 path logic inconsistently; combined with the later range check it is fine, but duplicate SKUs in items are never rejected even though refund_lines uses (refund_id, sku) as primary key.\",\"failure_scenario\":\"Two line items with the same sku in one request pass all checks and only fail later inside the database insert, producing a 500 instead of a 400.\"},{\"file\":\"payments/partial_refunds.py\",\"line\":21,\"severity\":\"should_fix\",\"claim\":\"line_items_minor does not reject negative or zero unit_price; to_minor on a negative string yields a negative amount that the policy check (amount_minor <= 0) catches only for the total, so a mix of a large positive and a negative line can net to a valid positive refund.\",\"failure_scenario\":\"Items [{sku: A, quantity: 1, unit_price: \\\"5000.00\\\"}, {sku: B, quantity: 1, unit_price: \\\"-100.00\\\"}] sum to 490000, which passes evaluate_refund and refunds the merchant's customer more than the sum of the valid lines.\"},{\"file\":\"payments/reports.py\",\"line\":43,\"severity\":\"should_fix\",\"claim\":\"refund_statement_lines raises LookupError when a refund's payment is missing, which turns a single data inconsistency into a 500 for the whole statement endpoint instead of skipping or reporting that line.\",\"failure_scenario\":\"One orphaned refund row makes GET /v1/merchants/me/statements/{day} fail entirely for the merchant for that day.\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597181-Oz8rqQCd7mf789NX3c0I",
+     "created": 1795597181,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0027816,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0005655,
+      "upstream_inference_prompt_cost": 0.0022161,
+      "upstream_inference_cost": 0.0027816
+     },
+     "recorded_latency_s": 6.207
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-a21c-75ab-9c5c-e6b2d6bede19-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22161,
+     "output_tokens": 1131,
+     "total_tokens": 23292,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "7a4787beaa47dde2/5": {
+   "type": "ai",
+   "data": {
+    "content": "{\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"Partial refund stores refund_lines by inserting (sku, quantity) rows but never checks that the line item SKUs/quantities are consistent with the amount; the amount comes from unit_price the merchant supplies, so refund_lines can record items that did not produce the refunded amount, and percent refunds record no lines at all while the body.items list is empty.\",\"failure_scenario\":\"A support user sends a percent refund of 25% with no items; insert_refund_lines is called with an empty list, which is fine, but a request with items where unit_price is wrong (e.g. 4500.00 claimed for a 100 KZT item) refunds 900000 minor units while the statement shows only the SKU, so the merchant statement cannot reconcile refunded amount against covered goods and any audit of refund_lines is misleading.\"},{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"Refund row is inserted and refund_lines are written, but the payment status is never updated to partially_refunded and the refund_lines insert shares no transaction with the acquirer call, so a crash after acquirer.refund leaves money refunded with no local record of the lines.\",\"failure_scenario\":\"acquirer.refund succeeds, the process dies before db.insert_refund_lines commits; idempotency.run_once has no stored result, a retry with the same Idempotency-Key re-calls acquirer.refund with the same key (acquirer dedupes) but the local refund_lines rows and statement are permanently missing for that refund.\"},{\"file\":\"payments/api/support.py\",\"line\":37,\"severity\":\"should_fix\",\"claim\":\"The Caller -> ApiCaller rename is applied to every import site in the diff, but the 'support' scope check and refund logic are duplicated between the two endpoints instead of sharing a helper.\",\"failure_scenario\":\"A future change to the scope rule updates only one of the two refund endpoints, leaving the partial-refund route accepting requests the full-refund route rejects.\"},{\"file\":\"payments/reports.py\",\"line\":43,\"severity\":\"should_fix\",\"claim\":\"refund_statement_lines raises LookupError when a refund's payment is missing, which turns the whole statement endpoint into a 500 for the merchant instead of skipping or reporting the bad row.\",\"failure_scenario\":\"One orphaned refund row (payment deleted or belonging to another merchant's import) makes GET /v1/merchants/me/statements/{day} fail entirely for that merchant every day it is queried.\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597185-qRUTKDPInbFk2XCvKNF0",
+     "created": 1795597185,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0026466,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0004305,
+      "upstream_inference_prompt_cost": 0.0022161,
+      "upstream_inference_cost": 0.0026466
+     },
+     "recorded_latency_s": 5.05
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-b2d5-7624-adf4-f75ab7bca796-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22161,
+     "output_tokens": 861,
+     "total_tokens": 23022,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "7a4787beaa47dde2/6": {
+   "type": "ai",
+   "data": {
+    "content": "{\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"Partial refund line items are not checked against the payment's order or the amounts charged; the refund amount is computed from merchant-supplied unit prices and written to the acquirer without validation.\",\"failure_scenario\":\"A support user with the support scope sends a partial refund with items [{sku:'BOOK-17', quantity:1, unit_price:'9999999.00'}] on a 10000.00 KZT payment; line_items_minor returns 999999900 and evaluate_refund rejects it only if above remaining balance, but a smaller inflated price (e.g. 'unit_price':'10000.00' with quantity 1 on a payment for a 4500.00 item) refunds more than the item cost, and nothing ties SKUs to the order.\"},{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"insert_refund_lines is called after the acquirer refund succeeds and the refund row is inserted, but both run inside work() with no transaction boundary shown; a failure here leaves a refund with no lines recorded.\",\"failure_scenario\":\"The acquirer refund succeeds, db.insert_refund commits, then insert_refund_lines raises (e.g. a duplicate sku primary key from items [{sku:'A',...},{sku:'A',...}]); the money is returned to the customer but the refund has no line record, and idempotency.run_once may cache the failure or retry and call the acquirer a second time.\"},{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"should_fix\",\"claim\":\"Duplicate SKUs in items are not rejected before the refund is made, yet refund_lines has PRIMARY KEY (refund_id, sku).\",\"failure_scenario\":\"items [{sku:'BOOK-17',quantity:1,...},{sku:'BOOK-17',quantity:2,...}] passes validation, the acquirer is refunded the full sum, then the insert violates the primary key and the request errors after money moved.\"},{\"file\":\"payments/api/support.py\",\"line\":83,\"severity\":\"should_fix\",\"claim\":\"The assert for body.percent is used as a runtime guard; with python -O it is stripped.\",\"failure_scenario\":\"If the earlier check is ever changed, running under -O with percent=None reaches percent_minor(payment, None) and crashes with a TypeError instead of a clean Invalid response.\"},{\"file\":\"payments/api/support.py\",\"line\":60,\"severity\":\"should_fix\",\"claim\":\"The partial endpoint hashes a request body that includes amount_minor but not the items or percent, so idempotency keys are not bound to the actual request content.\",\"failure_scenario\":\"The same Idempotency-Key is reused with different line items that happen to total the same amount; the second request returns the first refund's cached response, and its line items are never recorded.\"},{\"file\":\"payments/reports.py\",\"line\":48,\"severity\":\"should_fix\",\"claim\":\"refund_statement_lines raises LookupError when a refund's payment is missing, which makes the whole statement endpoint return a 500 for one bad row.\",\"failure_scenario\":\"A refund row references a payment that was deleted or belongs to another merchant's data load; GET /v1/merchants/me/statements/{day} fails for the entire day instead of reporting the anomaly.\"},{\"file\":\"payments/api/merchants.py\",\"line\":45,\"severity\":\"nit\",\"claim\":\"The statement endpoint lists payments and refunds in separate arrays while the docstring says one line per payment then one per refund; the ordering and formatting are not documented for API clients.\",\"failure_scenario\":\"Clients parsing the statement strings assume a fixed format but the refund line format ('rf_x  pay_x  -amt cur  items') is undocumented.\"},{\"file\":\"CHANGELOG.md\",\"line\":8,\"severity\":\"nit\",\"claim\":\"The changelog entry announces a rename of payments/refund_rules.py to refund_policy.py and Caller to ApiCaller but the 3.15.0 section does not mention the migration for external importers.\",\"failure_scenario\":\"Downstream code importing payments.auth.Caller or payments.refund_rules breaks at upgrade with no guidance in the changelog.\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597186-gSrxSUKxwpZcKWwIrufW",
+     "created": 1795597186,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0029171,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000701,
+      "upstream_inference_prompt_cost": 0.0022161,
+      "upstream_inference_cost": 0.0029171
+     },
+     "recorded_latency_s": 6.875
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-b765-735c-bacd-60909ab875ff-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22161,
+     "output_tokens": 1402,
+     "total_tokens": 23563,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "7a4787beaa47dde2/7": {
+   "type": "ai",
+   "data": {
+    "content": "{\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"The partial refund request body's `items` and the `percent` path: when refunding by percent, `body.items` is empty, so `db.insert_refund_lines` is called with an empty list (harmless), but when items are used, `amount_minor` comes from `line_items_minor` while the acquirer refund and refund row are recorded without validating that item SKUs belong to the payment's order, so the stored line items are not tied to the refunded amount.\",\"failure_scenario\":\"A support user submits items [{sku:'BAG-02', quantity:1, unit_price:'9999999.00'}] for a payment of 10000.00; the amount is checked against the remaining balance so it is refused, but a caller can submit line items whose SKUs and unit prices do not match what was actually paid, and the refund_lines record (SKUs/quantities) is persisted with no link to the refunded amount, so the statement shows items that do not reconcile with the refunded money.\"},{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"should_fix\",\"claim\":\"The refund_lines insert is performed after the acquirer refund call but outside any transaction with the refunds insert, and the idempotency wrapper has no rollback on failure.\",\"failure_scenario\":\"If db.insert_refund_lines raises (e.g. the CHECK quantity > 0 fails or a duplicate sku primary key collision occurs when the same SKU appears twice in items), the acquirer has already refunded the money and the refund row is inserted, but the refund_lines are missing or the request fails after money moved, leaving the statement inconsistent and inviting a retry that double-refunds.\"},{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"should_fix\",\"claim\":\"Duplicate SKUs in `items` are not rejected; `refund_lines` has PRIMARY KEY (refund_id, sku), so a second line for the same SKU causes an IntegrityError at insert time, after the acquirer has already been charged.\",\"failure_scenario\":\"Support submits items [{sku:'BOOK-17',quantity:1,...},{sku:'BOOK-17',quantity:1,...}]; the acquirer refund succeeds and then insert_refund_lines raises IntegrityError, returning a 500 even though money was refunded.\"},{\"file\":\"payments/reports.py\",\"line\":30,\"severity\":\"nit\",\"claim\":\"refund_lines_text docstring line exceeds the 100-character line length configured in ruff.\",\"failure_scenario\":\"ruff check fails with E501 in CI, blocking lint on the branch.\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597187-lVksfL9XFJ6BK0pxM6gr",
+     "created": 1795597187,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0026566,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0004405,
+      "upstream_inference_prompt_cost": 0.0022161,
+      "upstream_inference_cost": 0.0026566
+     },
+     "recorded_latency_s": 4.52
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-b8ed-7456-8cca-087e653d697f-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22161,
+     "output_tokens": 881,
+     "total_tokens": 23042,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "7a4787beaa47dde2/8": {
+   "type": "ai",
+   "data": {
+    "content": "{\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"The partial refund's line items are only stored in refund_lines when body.items is given, and the percent path inserts nothing, which is fine, but the items recorded are the raw body.items while the amount was computed from them; more importantly the refund and refund_lines writes are not in a transaction with the acquirer call, so a failure between db.insert_refund and db.insert_refund_lines leaves a refund row with no lines and the acquirer already refunded.\",\"failure_scenario\":\"insert_refund succeeds, then insert_refund_lines raises (e.g. duplicate sku in the same refund hitting the PRIMARY KEY (refund_id, sku) constraint for two lines with the same SKU); the money is refunded at the acquirer and the refund is recorded, but the request returns 500 and the retry with the same idempotency key replays a refund whose line items were never stored, or a duplicate-sku request fails after the acquirer already refunded.\"},{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"Duplicate SKUs in items are accepted and the amount sums both lines, but refund_lines has PRIMARY KEY (refund_id, sku), so the insert fails.\",\"failure_scenario\":\"A request with items [{sku:'BOOK-17',quantity:1,...},{sku:'BOOK-17',quantity:1,...}] computes the full amount, calls the acquirer to refund it, then insert_refund_lines raises an IntegrityError on the second row, leaving money refunded with no matching refund_lines record.\"},{\"file\":\"payments/partial_refunds.py\",\"line\":25,\"severity\":\"should_fix\",\"claim\":\"line_items_minor multiplies to_minor(unit_price) by quantity but the 50-item limit is enforced only here; the ValueError raised for too many items is caught in the endpoint, but to_minor's own Invalid/ValueError for a malformed unit_price is not caught the same way, so a bad price string may surface as an unhandled error.\",\"failure_scenario\":\"unit_price 'abc' passed to to_minor raises a non-Invalid exception and the API returns 500 instead of a 400 validation error.\"},{\"file\":\"payments/reports.py\",\"line\":45,\"severity\":\"should_fix\",\"claim\":\"refund_statement_lines raises LookupError when a refund's payment is missing, which will 500 the whole statement endpoint for a merchant rather than skipping or reporting the one bad row.\",\"failure_scenario\":\"One orphaned refund row for the day makes GET /v1/merchants/me/statements/{day} fail entirely for that merchant.\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597187-ofaJm8xuoh3dVpLyOyy9",
+     "created": 1795597187,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0026666,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0004505,
+      "upstream_inference_prompt_cost": 0.0022161,
+      "upstream_inference_cost": 0.0026666
+     },
+     "recorded_latency_s": 4.697
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-ba5d-7368-afd5-00fd81ead898-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22161,
+     "output_tokens": 901,
+     "total_tokens": 23062,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "7a4787beaa47dde2/9": {
+   "type": "ai",
+   "data": {
+    "content": "{\"findings\":[{\"file\":\"payments/api/support.py\",\"line\":96,\"severity\":\"blocking\",\"claim\":\"The partial refund handler stores refund_lines with (sku, quantity) for body.items, but when the refund was requested by percent, body.items is empty, so no lines are stored; more importantly, for line-item refunds the stored quantities are not validated against the amount computed, so the statement can show items that do not match the refunded amount.\",\"failure_scenario\":\"A refund of percent=10 is stored with no refund_lines rows, while a refund with items [{sku:'BOOK-17',quantity:2,unit_price:'4500.00'}] is stored with the sku line but the refund row itself does not record which lines it covered beyond sku/quantity, so a statement for a percent refund shows just the amount with no explanation, and a line-item refund whose unit_price differs from the merchant's real price is accepted without check.\"},{\"file\":\"payments/api/support.py\",\"line\":94,\"severity\":\"blocking\",\"claim\":\"The partial refund insert_refund and insert_refund_lines calls run inside work() after acquirer.refund but are not in the same transaction; if insert_refund_lines fails (e.g. the 50-item CHECK or a constraint error) after the acquirer has already refunded, the money has moved but the refund_lines write is lost.\",\"failure_scenario\":\"acquirer.refund succeeds for 900000 minor units, then db.insert_refund_lines raises an IntegrityError on a duplicate sku (items [{sku:'BOOK-17',...},{sku:'BOOK-17',...}]), the refund row is committed by insert_refund, and the retry with the same Idempotency-Key returns the cached result without ever writing the lines, leaving the refund unexplained on the statement.\"},{\"file\":\"payments/api/support.py\",\"line\":83,\"severity\":\"blocking\",\"claim\":\"The percent-of-payment path does not check that the refund does not exceed the amount still refundable; it relies only on evaluate_refund, which is fine, but line items are summed from unit_price without any cap relative to the order, so a support user can refund arbitrary amounts beyond the price of the goods.\",\"failure_scenario\":\"A support user sends items [{sku:'BOOK-17',quantity:1,unit_price:'999999.00'}] on a 10000.00 payment: evaluate_refund rejects it, but on a 1000000.00 payment the refund of 999999.00 is accepted and sent to the acquirer although the order line is much smaller, with no validation tying unit_price to the payment's order.\"},{\"file\":\"payments/reports.py\",\"line\":38,\"severity\":\"should_fix\",\"claim\":\"refund_statement_lines raises LookupError when a refund's payment is missing, which turns the whole statement endpoint into a 500 for one bad row.\",\"failure_scenario\":\"One orphaned refund row makes GET /v1/merchants/me/statements/{day} fail for the merchant entirely, hiding all other lines for that day.\"},{\"file\":\"payments/reports.py\",\"line\":45,\"severity\":\"should_fix\",\"claim\":\"refund_lines_text issues one query per refund (N+1) and refund_statement_lines issues a get_payment per refund, so the statement cost grows linearly with refunds per day.\",\"failure_scenario\":\"A merchant with 5,000 partial refunds in a day triggers about 10,000 extra queries on one request.\"},{\"file\":\"payments/partial_refunds.py\",\"line\":26,\"severity\":\"nit\",\"claim\":\"describe() is defined but never used in the diff; the statement uses refund_lines_text instead, so this is dead code.\",\"failure_scenario\":\"No runtime failure; the duplicate formatting logic may drift from reports.py.\"}],\"verdict\":\"request_changes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597188-fBEe4unvO3UyBc7zNu79",
+     "created": 1795597188,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0028306,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0006145,
+      "upstream_inference_prompt_cost": 0.0022161,
+      "upstream_inference_cost": 0.0028306
+     },
+     "recorded_latency_s": 7.114
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ee-bc34-757f-856c-42de69ed3093-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22161,
+     "output_tokens": 1229,
+     "total_tokens": 23390,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ }
+}

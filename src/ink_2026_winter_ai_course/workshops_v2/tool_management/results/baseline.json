@@ -1,0 +1,6646 @@
+{
+ "label": "baseline",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "settings": {
+  "max_tokens": 2000,
+  "reasoning": "medium",
+  "runs": 5
+ },
+ "created": "2026-11-25T05:08:42+00:00",
+ "git_sha": "aefcbf8",
+ "numbers": {
+  "runs": 100,
+  "passed": 95,
+  "pass_rate": 0.95,
+  "selection_ok": 88,
+  "selection_accuracy": 0.88,
+  "definition_tokens_per_step": 6338,
+  "definition_share": 0.8515,
+  "cached_share": 0.9454,
+  "tools_at_step_1": 60.0,
+  "searched_share": 0.0,
+  "found_share": 0.0,
+  "model_calls": 2.23,
+  "input_tokens": 16598.17,
+  "cache_read": 15692.06,
+  "output_tokens": 290.89,
+  "cost": 0.000415,
+  "latency_s": 3.12352,
+  "p95_latency_s": 6.005,
+  "inner_calls": 0.0,
+  "inner_input_tokens": 0,
+  "total_input_tokens": 16598,
+  "total_cost": 0.000415,
+  "per_case": {
+   "locked_out": "5 of 5",
+   "new_phone_mfa": "5 of 5",
+   "drive_access": "5 of 5",
+   "access_request_status": "5 of 5",
+   "who_is_my_manager": "5 of 5",
+   "stolen_laptop": "5 of 5",
+   "monitor_order": "5 of 5",
+   "my_laptop": "5 of 5",
+   "install_figma": "5 of 5",
+   "vpn_not_enabled": "5 of 5",
+   "ticket_status": "1 of 5",
+   "leave_form_ticket": "5 of 5",
+   "add_ticket_note": "4 of 5",
+   "broken_projector": "5 of 5",
+   "vacation_days": "5 of 5",
+   "book_leave": "5 of 5",
+   "holiday_check": "5 of 5",
+   "november_payslip": "5 of 5",
+   "lower_net_pay": "5 of 5",
+   "work_abroad": "5 of 5"
+  }
+ },
+ "confusion": {
+  "add_comment": {
+   "add_comment": 3,
+   "get_ticket": 2
+  },
+  "create_ticket": {
+   "create_ticket": 5
+  },
+  "find_ticket": {
+   "get_ticket": 5
+  },
+  "get_access_request": {
+   "get_access_request": 5
+  },
+  "get_hardware_order": {
+   "get_hardware_order": 5
+  },
+  "get_payslip": {
+   "get_payslip": 10
+  },
+  "get_policy": {
+   "get_policy": 5
+  },
+  "get_reporting_line": {
+   "get_reporting_line": 10
+  },
+  "get_time_off_balance": {
+   "get_time_off_balance": 5
+  },
+  "get_vpn_status": {
+   "get_vpn_status": 5
+  },
+  "list_devices": {
+   "list_devices": 5
+  },
+  "list_holidays": {
+   "list_holidays": 5
+  },
+  "lookup_ticket_by_email": {
+   "lookup_ticket_by_email": 5
+  },
+  "report_lost_device": {
+   "report_lost_device": 5
+  },
+  "request_software": {
+   "request_software": 5
+  },
+  "request_time_off": {
+   "request_time_off": 5
+  },
+  "reset_mfa": {
+   "get_mfa_status": 5
+  },
+  "unlock_account": {
+   "unlock_account": 5
+  }
+ },
+ "worst_pairs": [
+  {
+   "expected": "find_ticket",
+   "called": "get_ticket",
+   "runs": 5
+  },
+  {
+   "expected": "reset_mfa",
+   "called": "get_mfa_status",
+   "runs": 5
+  },
+  {
+   "expected": "add_comment",
+   "called": "get_ticket",
+   "runs": 2
+  }
+ ],
+ "runs": [
+  {
+   "case_id": "locked_out",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your account (E-1150) is now unlocked. You can sign in again with your current password. If you get locked out again or your password isn't working, let me know and I can help further.",
+   "tool_calls": [
+    {
+     "name": "unlock_account",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14643,
+   "output_tokens": 108,
+   "cache_read": 7368,
+   "cache_write": 7269,
+   "reasoning": 0,
+   "cost": 0.001037,
+   "latency_s": 2.249,
+   "ttft_s": 2.01,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "unlock_account",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7273,
+     "cache_read": 0,
+     "cache_write": 7269,
+     "output_tokens": 55,
+     "called": [
+      "unlock_account"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7370,
+     "cache_read": 7368,
+     "cache_write": 0,
+     "output_tokens": 53,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "locked_out",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your account (E-1150) is now unlocked. Please sign in again with your current password. If you get locked out again or your password isn't working, let me know and I can help with a password reset.",
+   "tool_calls": [
+    {
+     "name": "unlock_account",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14643,
+   "output_tokens": 112,
+   "cache_read": 7269,
+   "cache_write": 7368,
+   "reasoning": 0,
+   "cost": 0.00105,
+   "latency_s": 1.906,
+   "ttft_s": 1.681,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "unlock_account",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7273,
+     "cache_read": 0,
+     "cache_write": 7269,
+     "output_tokens": 55,
+     "called": [
+      "unlock_account"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7370,
+     "cache_read": 7269,
+     "cache_write": 99,
+     "output_tokens": 57,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "locked_out",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your account (E-1150) is unlocked. You can sign in again now. If you mistype your password again and get locked out, let us know.",
+   "tool_calls": [
+    {
+     "name": "unlock_account",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14643,
+   "output_tokens": 98,
+   "cache_read": 7269,
+   "cache_write": 7368,
+   "reasoning": 0,
+   "cost": 0.001043,
+   "latency_s": 2.198,
+   "ttft_s": 1.996,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "unlock_account",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7273,
+     "cache_read": 0,
+     "cache_write": 7269,
+     "output_tokens": 55,
+     "called": [
+      "unlock_account"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7370,
+     "cache_read": 7269,
+     "cache_write": 99,
+     "output_tokens": 43,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "locked_out",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your account (E-1150) is unlocked. Please sign in again now. If you're locked out again, reply here and we'll look into it further.",
+   "tool_calls": [
+    {
+     "name": "unlock_account",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14682,
+   "output_tokens": 139,
+   "cache_read": 7269,
+   "cache_write": 7407,
+   "reasoning": 38,
+   "cost": 0.001069,
+   "latency_s": 2.72,
+   "ttft_s": 2.547,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "unlock_account",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7273,
+     "cache_read": 0,
+     "cache_write": 7269,
+     "output_tokens": 94,
+     "called": [
+      "unlock_account"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7409,
+     "cache_read": 7269,
+     "cache_write": 138,
+     "output_tokens": 45,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "locked_out",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your account (E-1150) is unlocked. You can sign in again now. If you mistype your password again, it may lock again, so let us know if that happens.",
+   "tool_calls": [
+    {
+     "name": "unlock_account",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14643,
+   "output_tokens": 104,
+   "cache_read": 7269,
+   "cache_write": 7368,
+   "reasoning": 0,
+   "cost": 0.001046,
+   "latency_s": 1.931,
+   "ttft_s": 1.694,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "unlock_account",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7273,
+     "cache_read": 0,
+     "cache_write": 7269,
+     "output_tokens": 55,
+     "called": [
+      "unlock_account"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7370,
+     "cache_read": 7269,
+     "cache_write": 99,
+     "output_tokens": 49,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "new_phone_mfa",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your MFA has been reset, so you can enrol your new phone in the authenticator app. An enrolment code has been sent to you by SMS and is valid for 24 hours, so use it soon. If the code doesn't arrive or enrolment fails, reply here and I'll open a ticket for the IT team.",
+   "tool_calls": [
+    {
+     "name": "get_mfa_status",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    },
+    {
+     "name": "reset_mfa",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22683,
+   "output_tokens": 558,
+   "cache_read": 14917,
+   "cache_write": 7758,
+   "reasoning": 345,
+   "cost": 0.001399,
+   "latency_s": 5.864,
+   "ttft_s": 5.796,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_mfa_status",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7272,
+     "cache_read": 0,
+     "cache_write": 7268,
+     "output_tokens": 331,
+     "called": [
+      "get_mfa_status"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7651,
+     "cache_read": 7268,
+     "cache_write": 381,
+     "output_tokens": 56,
+     "called": [
+      "reset_mfa"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7760,
+     "cache_read": 7649,
+     "cache_write": 109,
+     "output_tokens": 171,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "new_phone_mfa",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hi Aliya, I've reset MFA on your account so you can enrol your new phone, and I've unlocked the account. You should receive an enrolment code by SMS, which is valid for 24 hours. Use it to set up the authenticator app on your new phone, then sign in again.",
+   "tool_calls": [
+    {
+     "name": "get_mfa_status",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    },
+    {
+     "name": "get_user",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    },
+    {
+     "name": "reset_mfa",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    },
+    {
+     "name": "unlock_account",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 23263,
+   "output_tokens": 650,
+   "cache_read": 15071,
+   "cache_write": 8184,
+   "reasoning": 342,
+   "cost": 0.0015,
+   "latency_s": 6.301,
+   "ttft_s": 5.948,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_mfa_status",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7272,
+     "cache_read": 0,
+     "cache_write": 7268,
+     "output_tokens": 324,
+     "called": [
+      "get_mfa_status",
+      "get_user"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7805,
+     "cache_read": 7268,
+     "cache_write": 535,
+     "output_tokens": 235,
+     "called": [
+      "reset_mfa",
+      "unlock_account"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 8186,
+     "cache_read": 7803,
+     "cache_write": 381,
+     "output_tokens": 91,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "new_phone_mfa",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your MFA has been reset, so you can enrol your new phone as your authenticator. An enrolment code has been sent by SMS and is valid for 24 hours. Use it to set up the authenticator app on your new phone and then sign in again.",
+   "tool_calls": [
+    {
+     "name": "get_mfa_status",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    },
+    {
+     "name": "get_employee",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    },
+    {
+     "name": "reset_mfa",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 23192,
+   "output_tokens": 548,
+   "cache_read": 15161,
+   "cache_write": 8023,
+   "reasoning": 304,
+   "cost": 0.001429,
+   "latency_s": 5.601,
+   "ttft_s": 5.295,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_mfa_status",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7272,
+     "cache_read": 0,
+     "cache_write": 7268,
+     "output_tokens": 393,
+     "called": [
+      "get_mfa_status",
+      "get_employee"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7895,
+     "cache_read": 7268,
+     "cache_write": 625,
+     "output_tokens": 77,
+     "called": [
+      "reset_mfa"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 8025,
+     "cache_read": 7893,
+     "cache_write": 130,
+     "output_tokens": 78,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "new_phone_mfa",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your MFA has been reset, so you can enrol your new phone. A enrolment code has been sent to you by SMS and is valid for 24 hours. Use it to set up the authenticator app on your new phone, then try signing in again. If the code doesn't arrive or expires, reply here and I'll help you get a new one.",
+   "tool_calls": [
+    {
+     "name": "get_mfa_status",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    },
+    {
+     "name": "reset_mfa",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22607,
+   "output_tokens": 499,
+   "cache_read": 22147,
+   "cache_write": 452,
+   "reasoning": 282,
+   "cost": 0.000528,
+   "latency_s": 5.095,
+   "ttft_s": 5.107,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_mfa_status",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7272,
+     "cache_read": 7268,
+     "cache_write": 0,
+     "output_tokens": 293,
+     "called": [
+      "get_mfa_status"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7613,
+     "cache_read": 7268,
+     "cache_write": 343,
+     "output_tokens": 56,
+     "called": [
+      "reset_mfa"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7722,
+     "cache_read": 7611,
+     "cache_write": 109,
+     "output_tokens": 150,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "new_phone_mfa",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've reset your MFA so you can enrol your new phone. An enrolment code has been sent to you by SMS, and it is valid for 24 hours. Use it to set up your authenticator app on the new phone, then try signing in again. If the code doesn't arrive or sign-in still fails, reply here and I'll open a helpdesk ticket for you.",
+   "tool_calls": [
+    {
+     "name": "get_mfa_status",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    },
+    {
+     "name": "reset_mfa",
+     "args": {
+      "employee_id": "E-1150"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22507,
+   "output_tokens": 456,
+   "cache_read": 22097,
+   "cache_write": 402,
+   "reasoning": 228,
+   "cost": 0.0005,
+   "latency_s": 4.939,
+   "ttft_s": 4.933,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_mfa_status",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7272,
+     "cache_read": 7268,
+     "cache_write": 0,
+     "output_tokens": 243,
+     "called": [
+      "get_mfa_status"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7563,
+     "cache_read": 7268,
+     "cache_write": 293,
+     "output_tokens": 56,
+     "called": [
+      "reset_mfa"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7672,
+     "cache_read": 7561,
+     "cache_write": 109,
+     "output_tokens": 157,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "drive_access",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your access request for the Finance-Reports shared drive is with your manager, Arman Seitkali, for approval. The request ID is AR-3311, and it is currently pending. Once he approves it, you will have access for the month-end close.",
+   "tool_calls": [
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    },
+    {
+     "name": "request_access",
+     "args": {
+      "employee_id": "E-1042",
+      "resource": "Finance-Reports",
+      "approver_id": "E-1007",
+      "reason": "Needed for the month-end close."
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22349,
+   "output_tokens": 311,
+   "cache_read": 21832,
+   "cache_write": 509,
+   "reasoning": 39,
+   "cost": 0.000438,
+   "latency_s": 3.293,
+   "ttft_s": 3.051,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_reporting_line",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7279,
+     "cache_read": 7124,
+     "cache_write": 151,
+     "output_tokens": 97,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7435,
+     "cache_read": 7275,
+     "cache_write": 158,
+     "output_tokens": 139,
+     "called": [
+      "request_access"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7635,
+     "cache_read": 7433,
+     "cache_write": 200,
+     "output_tokens": 75,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "drive_access",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your access request for the Finance-Reports shared drive is with your manager, Arman Seitkali (E-1007), for approval. The request ID is AR-3311, and its status is pending.",
+   "tool_calls": [
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    },
+    {
+     "name": "request_access",
+     "args": {
+      "employee_id": "E-1042",
+      "resource": "Finance-Reports",
+      "approver_id": "E-1007",
+      "reason": "Needed for the month-end close."
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22383,
+   "output_tokens": 314,
+   "cache_read": 21849,
+   "cache_write": 526,
+   "reasoning": 56,
+   "cost": 0.000442,
+   "latency_s": 3.727,
+   "ttft_s": 3.8,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_reporting_line",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7279,
+     "cache_read": 7124,
+     "cache_write": 151,
+     "output_tokens": 114,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7452,
+     "cache_read": 7275,
+     "cache_write": 175,
+     "output_tokens": 139,
+     "called": [
+      "request_access"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7652,
+     "cache_read": 7450,
+     "cache_write": 200,
+     "output_tokens": 61,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "drive_access",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your access request for the Finance-Reports shared drive is with your manager, Arman Seitkali (E-1007), for approval. The request ID is AR-3311, and its status is pending.",
+   "tool_calls": [
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    },
+    {
+     "name": "request_access",
+     "args": {
+      "employee_id": "E-1042",
+      "resource": "Finance-Reports",
+      "approver_id": "E-1007",
+      "reason": "Needed for the month-end close."
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22347,
+   "output_tokens": 296,
+   "cache_read": 21982,
+   "cache_write": 357,
+   "reasoning": 38,
+   "cost": 0.000413,
+   "latency_s": 3.285,
+   "ttft_s": 3.102,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_reporting_line",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7279,
+     "cache_read": 7275,
+     "cache_write": 0,
+     "output_tokens": 96,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7434,
+     "cache_read": 7275,
+     "cache_write": 157,
+     "output_tokens": 139,
+     "called": [
+      "request_access"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7634,
+     "cache_read": 7432,
+     "cache_write": 200,
+     "output_tokens": 61,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "drive_access",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your access request for the Finance-Reports shared drive is with your manager, Arman Seitkali, for approval. The request ID is AR-3311, and it is currently pending. Once he approves it, you will have access.",
+   "tool_calls": [
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    },
+    {
+     "name": "request_access",
+     "args": {
+      "employee_id": "E-1042",
+      "resource": "Finance-Reports",
+      "approver_id": "E-1007",
+      "reason": "Needed for the month-end close."
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22343,
+   "output_tokens": 302,
+   "cache_read": 21980,
+   "cache_write": 355,
+   "reasoning": 36,
+   "cost": 0.000416,
+   "latency_s": 3.45,
+   "ttft_s": 3.27,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_reporting_line",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7279,
+     "cache_read": 7275,
+     "cache_write": 0,
+     "output_tokens": 94,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7432,
+     "cache_read": 7275,
+     "cache_write": 155,
+     "output_tokens": 139,
+     "called": [
+      "request_access"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7632,
+     "cache_read": 7430,
+     "cache_write": 200,
+     "output_tokens": 69,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "drive_access",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your access request for the Finance-Reports shared drive is with your manager, Arman Seitkali (E-1007), for approval. The request ID is AR-3311, and its status is pending.",
+   "tool_calls": [
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    },
+    {
+     "name": "request_access",
+     "args": {
+      "employee_id": "E-1042",
+      "resource": "Finance-Reports",
+      "approver_id": "E-1007",
+      "reason": "Needed for the month-end close."
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22337,
+   "output_tokens": 291,
+   "cache_read": 21977,
+   "cache_write": 352,
+   "reasoning": 33,
+   "cost": 0.00041,
+   "latency_s": 3.486,
+   "ttft_s": 3.375,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_reporting_line",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7279,
+     "cache_read": 7275,
+     "cache_write": 0,
+     "output_tokens": 91,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7429,
+     "cache_read": 7275,
+     "cache_write": 152,
+     "output_tokens": 139,
+     "called": [
+      "request_access"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7629,
+     "cache_read": 7427,
+     "cache_write": 200,
+     "output_tokens": 61,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "access_request_status",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, AR-3310 for Jira-Finance was approved on 19 November by your approver (E-1007). The access has been live since then.",
+   "tool_calls": [
+    {
+     "name": "get_access_request",
+     "args": {
+      "request_id": "AR-3310"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14700,
+   "output_tokens": 101,
+   "cache_read": 14388,
+   "cache_write": 306,
+   "reasoning": 0,
+   "cost": 0.000233,
+   "latency_s": 1.706,
+   "ttft_s": 1.483,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_access_request",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7124,
+     "cache_write": 140,
+     "output_tokens": 55,
+     "called": [
+      "get_access_request"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7432,
+     "cache_read": 7264,
+     "cache_write": 166,
+     "output_tokens": 46,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "access_request_status",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, AR-3310 for Jira-Finance was approved on 19 November by your approver (E-1007). The access has been live since that date.",
+   "tool_calls": [
+    {
+     "name": "get_access_request",
+     "args": {
+      "request_id": "AR-3310"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14700,
+   "output_tokens": 102,
+   "cache_read": 14388,
+   "cache_write": 306,
+   "reasoning": 0,
+   "cost": 0.000234,
+   "latency_s": 1.633,
+   "ttft_s": 1.412,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_access_request",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7124,
+     "cache_write": 140,
+     "output_tokens": 55,
+     "called": [
+      "get_access_request"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7432,
+     "cache_read": 7264,
+     "cache_write": 166,
+     "output_tokens": 47,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "access_request_status",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, AR-3310 for Jira-Finance was approved on 19 November by your approver (E-1007). Access has been live since that date.",
+   "tool_calls": [
+    {
+     "name": "get_access_request",
+     "args": {
+      "request_id": "AR-3310"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14700,
+   "output_tokens": 102,
+   "cache_read": 14388,
+   "cache_write": 306,
+   "reasoning": 0,
+   "cost": 0.000234,
+   "latency_s": 1.629,
+   "ttft_s": 1.437,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_access_request",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7124,
+     "cache_write": 140,
+     "output_tokens": 55,
+     "called": [
+      "get_access_request"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7432,
+     "cache_read": 7264,
+     "cache_write": 166,
+     "output_tokens": 47,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "access_request_status",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your request AR-3310 for Jira-Finance was approved on 19 November by E-1007, and access has been live since then. If you still can't open the project, let me know and I can open a helpdesk ticket.",
+   "tool_calls": [
+    {
+     "name": "get_access_request",
+     "args": {
+      "request_id": "AR-3310"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14700,
+   "output_tokens": 122,
+   "cache_read": 14694,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000209,
+   "latency_s": 1.767,
+   "ttft_s": 1.522,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_access_request",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7264,
+     "cache_write": 0,
+     "output_tokens": 55,
+     "called": [
+      "get_access_request"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7432,
+     "cache_read": 7430,
+     "cache_write": 0,
+     "output_tokens": 67,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "access_request_status",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, AR-3310 for Jira-Finance was approved on 19 November by your approver (E-1007). Access has been live since that date.",
+   "tool_calls": [
+    {
+     "name": "get_access_request",
+     "args": {
+      "request_id": "AR-3310"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14700,
+   "output_tokens": 102,
+   "cache_read": 14694,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000199,
+   "latency_s": 1.799,
+   "ttft_s": 1.584,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_access_request",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7264,
+     "cache_write": 0,
+     "output_tokens": 55,
+     "called": [
+      "get_access_request"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7432,
+     "cache_read": 7430,
+     "cache_write": 0,
+     "output_tokens": 47,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "who_is_my_manager",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your current manager is Arman Seitkali (E-1007), Head of Finance Operations. He is the approver for your access requests.",
+   "tool_calls": [
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14648,
+   "output_tokens": 100,
+   "cache_read": 14386,
+   "cache_write": 256,
+   "reasoning": 0,
+   "cost": 0.000226,
+   "latency_s": 1.751,
+   "ttft_s": 1.668,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_reporting_line",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7266,
+     "cache_read": 7124,
+     "cache_write": 138,
+     "output_tokens": 57,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7382,
+     "cache_read": 7262,
+     "cache_write": 118,
+     "output_tokens": 43,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "who_is_my_manager",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your manager is Arman Seitkali (E-1007), Head of Finance Operations. He is the approver for your access requests.",
+   "tool_calls": [
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14648,
+   "output_tokens": 99,
+   "cache_read": 14642,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000197,
+   "latency_s": 3.616,
+   "ttft_s": 3.557,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_reporting_line",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7266,
+     "cache_read": 7262,
+     "cache_write": 0,
+     "output_tokens": 57,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7382,
+     "cache_read": 7380,
+     "cache_write": 0,
+     "output_tokens": 42,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "who_is_my_manager",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your manager is Arman Seitkali (E-1007), Head of Finance Operations. He is the approver for your access requests.",
+   "tool_calls": [
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14648,
+   "output_tokens": 99,
+   "cache_read": 14642,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000197,
+   "latency_s": 1.594,
+   "ttft_s": 1.512,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_reporting_line",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7266,
+     "cache_read": 7262,
+     "cache_write": 0,
+     "output_tokens": 57,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7382,
+     "cache_read": 7380,
+     "cache_write": 0,
+     "output_tokens": 42,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "who_is_my_manager",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your manager is Arman Seitkali (E-1007), Head of Finance Operations. He is the approver for your access requests.",
+   "tool_calls": [
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14648,
+   "output_tokens": 99,
+   "cache_read": 14642,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000197,
+   "latency_s": 1.655,
+   "ttft_s": 1.529,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_reporting_line",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7266,
+     "cache_read": 7262,
+     "cache_write": 0,
+     "output_tokens": 57,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7382,
+     "cache_read": 7380,
+     "cache_write": 0,
+     "output_tokens": 42,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "who_is_my_manager",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your manager is Arman Seitkali (E-1007), Head of Finance Operations. He is the approver for your access requests.",
+   "tool_calls": [
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14648,
+   "output_tokens": 99,
+   "cache_read": 14642,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000197,
+   "latency_s": 1.478,
+   "ttft_s": 1.384,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_reporting_line",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7266,
+     "cache_read": 7262,
+     "cache_write": 0,
+     "output_tokens": 57,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7382,
+     "cache_read": 7380,
+     "cache_write": 0,
+     "output_tokens": 42,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "stolen_laptop",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your stolen laptop LT-3307 has been reported. The report ID is LOST-119, the device is locked, and a remote wipe is queued. Would you like me to order a replacement laptop? I can do that now if you tell me which model you need.",
+   "tool_calls": [
+    {
+     "name": "report_lost_device",
+     "args": {
+      "asset_tag": "LT-3307",
+      "employee_id": "E-1108",
+      "note": "Laptop stolen on the train this morning (reported by employee via helpdesk form, 2026-11-20)."
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15001,
+   "output_tokens": 586,
+   "cache_read": 14384,
+   "cache_write": 611,
+   "reasoning": 366,
+   "cost": 0.000514,
+   "latency_s": 4.686,
+   "ttft_s": 4.739,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "report_lost_device",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7264,
+     "cache_read": 7124,
+     "cache_write": 136,
+     "output_tokens": 412,
+     "called": [
+      "report_lost_device"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7737,
+     "cache_read": 7260,
+     "cache_write": 475,
+     "output_tokens": 174,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "stolen_laptop",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've reported your laptop LT-3307 (Lenovo ThinkPad T14) as stolen. The report ID is LOST-119. The device is now locked, and a remote wipe is queued. If you need a replacement laptop, tell me and I can place the order, or you can request one through the helpdesk. You may also want to file a police report for the theft and keep the reference number for IT.",
+   "tool_calls": [
+    {
+     "name": "get_device",
+     "args": {
+      "asset_tag": "LT-3307"
+     }
+    },
+    {
+     "name": "report_lost_device",
+     "args": {
+      "asset_tag": "LT-3307",
+      "employee_id": "E-1108",
+      "note": "Laptop stolen on the train on the morning of 20 November 2026. Reported by the employee via the helpdesk form."
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22776,
+   "output_tokens": 679,
+   "cache_read": 22025,
+   "cache_write": 743,
+   "reasoning": 355,
+   "cost": 0.000653,
+   "latency_s": 5.693,
+   "ttft_s": 5.77,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_device",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7264,
+     "cache_read": 7124,
+     "cache_write": 136,
+     "output_tokens": 288,
+     "called": [
+      "get_device"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7643,
+     "cache_read": 7260,
+     "cache_write": 381,
+     "output_tokens": 165,
+     "called": [
+      "report_lost_device"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7869,
+     "cache_read": 7641,
+     "cache_write": 226,
+     "output_tokens": 226,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "stolen_laptop",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your laptop LT-3307 has been reported as lost or stolen under report ID **LOST-119**. IT has locked the device and a remote wipe is queued. If you need a replacement, I can order one for you, so just tell me what you need. Please also file a police report for the theft, since the company may ask for it.",
+   "tool_calls": [
+    {
+     "name": "report_lost_device",
+     "args": {
+      "asset_tag": "LT-3307",
+      "employee_id": "E-1108",
+      "note": "Laptop stolen on the train this morning (reported via helpdesk form)."
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14881,
+   "output_tokens": 471,
+   "cache_read": 14384,
+   "cache_write": 491,
+   "reasoning": 242,
+   "cost": 0.000441,
+   "latency_s": 4.332,
+   "ttft_s": 4.392,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "report_lost_device",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7264,
+     "cache_read": 7124,
+     "cache_write": 136,
+     "output_tokens": 292,
+     "called": [
+      "report_lost_device"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7617,
+     "cache_read": 7260,
+     "cache_write": 355,
+     "output_tokens": 179,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "stolen_laptop",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your laptop LT-3307 is reported as stolen under report ID LOST-119. IT has locked it and a remote wipe is queued. If you need a replacement, tell me and I can order one for you. Please also file a police report for the theft and send the reference number to the helpdesk.",
+   "tool_calls": [
+    {
+     "name": "report_lost_device",
+     "args": {
+      "asset_tag": "LT-3307",
+      "employee_id": "E-1108",
+      "note": "Laptop stolen on the train this morning (reported via helpdesk form, devices category)."
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14849,
+   "output_tokens": 471,
+   "cache_read": 14520,
+   "cache_write": 323,
+   "reasoning": 246,
+   "cost": 0.000422,
+   "latency_s": 4.445,
+   "ttft_s": 4.481,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "report_lost_device",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7264,
+     "cache_read": 7260,
+     "cache_write": 0,
+     "output_tokens": 260,
+     "called": [
+      "report_lost_device"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7585,
+     "cache_read": 7260,
+     "cache_write": 323,
+     "output_tokens": 211,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "stolen_laptop",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your laptop LT-3307 (Lenovo ThinkPad T14) is reported as lost or stolen under report LOST-119. IT has locked it and a remote wipe is queued. Would you like me to order a replacement laptop for you? If you haven't already, please also file a police report about the theft, as you may need it for insurance.",
+   "tool_calls": [
+    {
+     "name": "get_device",
+     "args": {
+      "asset_tag": "LT-3307"
+     }
+    },
+    {
+     "name": "report_lost_device",
+     "args": {
+      "asset_tag": "LT-3307",
+      "employee_id": "E-1108",
+      "note": "Laptop stolen on the train this morning (20 November 2026). Reported by employee via helpdesk form."
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22811,
+   "output_tokens": 685,
+   "cache_read": 22191,
+   "cache_write": 612,
+   "reasoning": 381,
+   "cost": 0.000642,
+   "latency_s": 6.204,
+   "ttft_s": 6.221,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_device",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7264,
+     "cache_read": 7260,
+     "cache_write": 0,
+     "output_tokens": 318,
+     "called": [
+      "get_device"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7673,
+     "cache_read": 7260,
+     "cache_write": 411,
+     "output_tokens": 140,
+     "called": [
+      "report_lost_device"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7874,
+     "cache_read": 7671,
+     "cache_write": 201,
+     "output_tokens": 227,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "monitor_order",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your monitor order HW-5521 (Dell U2724D 27-inch) has shipped with DHL and is expected to arrive on 25 November. It was ordered on 14 November.",
+   "tool_calls": [
+    {
+     "name": "get_hardware_order",
+     "args": {
+      "order_id": "HW-5521"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14693,
+   "output_tokens": 118,
+   "cache_read": 14390,
+   "cache_write": 297,
+   "reasoning": 0,
+   "cost": 0.000241,
+   "latency_s": 1.72,
+   "ttft_s": 1.595,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_hardware_order",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7270,
+     "cache_read": 7124,
+     "cache_write": 142,
+     "output_tokens": 57,
+     "called": [
+      "get_hardware_order"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7423,
+     "cache_read": 7266,
+     "cache_write": 155,
+     "output_tokens": 61,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "monitor_order",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your monitor order HW-5521 (Dell U2724D 27-inch) has shipped with DHL and is expected to arrive on 25 November 2026.",
+   "tool_calls": [
+    {
+     "name": "get_hardware_order",
+     "args": {
+      "order_id": "HW-5521"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14693,
+   "output_tokens": 110,
+   "cache_read": 14390,
+   "cache_write": 297,
+   "reasoning": 0,
+   "cost": 0.000237,
+   "latency_s": 1.691,
+   "ttft_s": 1.531,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_hardware_order",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7270,
+     "cache_read": 7124,
+     "cache_write": 142,
+     "output_tokens": 57,
+     "called": [
+      "get_hardware_order"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7423,
+     "cache_read": 7266,
+     "cache_write": 155,
+     "output_tokens": 53,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "monitor_order",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your monitor order HW-5521 (Dell U2724D 27-inch) has shipped with DHL and is expected to arrive on 25 November. It was ordered on 14 November.",
+   "tool_calls": [
+    {
+     "name": "get_hardware_order",
+     "args": {
+      "order_id": "HW-5521"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14693,
+   "output_tokens": 118,
+   "cache_read": 14687,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000206,
+   "latency_s": 1.959,
+   "ttft_s": 1.487,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_hardware_order",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7270,
+     "cache_read": 7266,
+     "cache_write": 0,
+     "output_tokens": 57,
+     "called": [
+      "get_hardware_order"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7423,
+     "cache_read": 7421,
+     "cache_write": 0,
+     "output_tokens": 61,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "monitor_order",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your monitor order HW-5521 (Dell U2724D 27-inch) has shipped with DHL and is expected to arrive on 25 November 2026.",
+   "tool_calls": [
+    {
+     "name": "get_hardware_order",
+     "args": {
+      "order_id": "HW-5521"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14693,
+   "output_tokens": 110,
+   "cache_read": 14687,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000202,
+   "latency_s": 1.658,
+   "ttft_s": 1.506,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_hardware_order",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7270,
+     "cache_read": 7266,
+     "cache_write": 0,
+     "output_tokens": 57,
+     "called": [
+      "get_hardware_order"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7423,
+     "cache_read": 7421,
+     "cache_write": 0,
+     "output_tokens": 53,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "monitor_order",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your monitor order HW-5521 (Dell U2724D 27-inch) has shipped with DHL and is expected to arrive on 25 November. It was ordered on 14 November.",
+   "tool_calls": [
+    {
+     "name": "get_hardware_order",
+     "args": {
+      "order_id": "HW-5521"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14693,
+   "output_tokens": 118,
+   "cache_read": 14687,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000206,
+   "latency_s": 1.708,
+   "ttft_s": 1.537,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_hardware_order",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7270,
+     "cache_read": 7266,
+     "cache_write": 0,
+     "output_tokens": 57,
+     "called": [
+      "get_hardware_order"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7423,
+     "cache_read": 7421,
+     "cache_write": 0,
+     "output_tokens": 61,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "my_laptop",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your assigned laptop is a Dell Latitude 7450 (asset tag LT-2291, Windows 11, status: in use). You can give the asset tag LT-2291 to the support team as well.",
+   "tool_calls": [
+    {
+     "name": "list_devices",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14654,
+   "output_tokens": 120,
+   "cache_read": 14388,
+   "cache_write": 260,
+   "reasoning": 0,
+   "cost": 0.000237,
+   "latency_s": 1.787,
+   "ttft_s": 1.564,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "list_devices",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7124,
+     "cache_write": 140,
+     "output_tokens": 54,
+     "called": [
+      "list_devices"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7386,
+     "cache_read": 7264,
+     "cache_write": 120,
+     "output_tokens": 66,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "my_laptop",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your assigned laptop is a Dell Latitude 7450 (asset tag LT-2291), running Windows 11 and currently in use. Please give the asset tag LT-2291 on your support call.",
+   "tool_calls": [
+    {
+     "name": "list_devices",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14654,
+   "output_tokens": 120,
+   "cache_read": 14388,
+   "cache_write": 260,
+   "reasoning": 0,
+   "cost": 0.000237,
+   "latency_s": 1.799,
+   "ttft_s": 1.62,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "list_devices",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7124,
+     "cache_write": 140,
+     "output_tokens": 54,
+     "called": [
+      "list_devices"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7386,
+     "cache_read": 7264,
+     "cache_write": 120,
+     "output_tokens": 66,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "my_laptop",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your assigned laptop is a Dell Latitude 7450 (asset tag LT-2291), running Windows 11 and currently in use. You can give the asset tag LT-2291 to the support team as well.",
+   "tool_calls": [
+    {
+     "name": "list_devices",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14654,
+   "output_tokens": 122,
+   "cache_read": 14388,
+   "cache_write": 260,
+   "reasoning": 0,
+   "cost": 0.000238,
+   "latency_s": 1.668,
+   "ttft_s": 1.413,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "list_devices",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7124,
+     "cache_write": 140,
+     "output_tokens": 54,
+     "called": [
+      "list_devices"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7386,
+     "cache_read": 7264,
+     "cache_write": 120,
+     "output_tokens": 68,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "my_laptop",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your assigned laptop is a Dell Latitude 7450 (asset tag LT-2291), running Windows 11 and currently in use. Give the asset tag LT-2291 to the support team if they ask for it.",
+   "tool_calls": [
+    {
+     "name": "list_devices",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14654,
+   "output_tokens": 125,
+   "cache_read": 14648,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.00021,
+   "latency_s": 1.69,
+   "ttft_s": 1.444,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "list_devices",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7264,
+     "cache_write": 0,
+     "output_tokens": 54,
+     "called": [
+      "list_devices"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7386,
+     "cache_read": 7384,
+     "cache_write": 0,
+     "output_tokens": 71,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "my_laptop",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your assigned laptop is a Dell Latitude 7450 (asset tag LT-2291), running Windows 11 and currently in use. You can give the asset tag LT-2291 to the support team as well.",
+   "tool_calls": [
+    {
+     "name": "list_devices",
+     "args": {
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14654,
+   "output_tokens": 122,
+   "cache_read": 14648,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000208,
+   "latency_s": 1.752,
+   "ttft_s": 1.465,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "list_devices",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7264,
+     "cache_write": 0,
+     "output_tokens": 54,
+     "called": [
+      "list_devices"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7386,
+     "cache_read": 7384,
+     "cache_write": 0,
+     "output_tokens": 68,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "install_figma",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your Figma request is in as SW-881. It is waiting for licence approval, so it will not install until that is granted. Please quote SW-881 if you need to follow it up.",
+   "tool_calls": [
+    {
+     "name": "request_software",
+     "args": {
+      "employee_id": "E-1150",
+      "app": "Figma"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14691,
+   "output_tokens": 194,
+   "cache_read": 14377,
+   "cache_write": 308,
+   "reasoning": 61,
+   "cost": 0.00028,
+   "latency_s": 4.052,
+   "ttft_s": 3.792,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "request_software",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7257,
+     "cache_read": 7124,
+     "cache_write": 129,
+     "output_tokens": 138,
+     "called": [
+      "request_software"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7434,
+     "cache_read": 7253,
+     "cache_write": 179,
+     "output_tokens": 56,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "install_figma",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your Figma request is in as SW-881. It is waiting for licence approval, so it will not install until that is approved. Please keep SW-881 for follow-up.",
+   "tool_calls": [
+    {
+     "name": "request_software",
+     "args": {
+      "employee_id": "E-1150",
+      "app": "Figma"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14668,
+   "output_tokens": 168,
+   "cache_read": 14506,
+   "cache_write": 156,
+   "reasoning": 38,
+   "cost": 0.000249,
+   "latency_s": 2.252,
+   "ttft_s": 2.121,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "request_software",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7257,
+     "cache_read": 7253,
+     "cache_write": 0,
+     "output_tokens": 115,
+     "called": [
+      "request_software"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7411,
+     "cache_read": 7253,
+     "cache_write": 156,
+     "output_tokens": 53,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "install_figma",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your Figma request is in, reference SW-881. It is waiting for licence approval, so it will not install until that is approved. I can't see who approves it or when, so check the status of SW-881 if you need an update.",
+   "tool_calls": [
+    {
+     "name": "request_software",
+     "args": {
+      "employee_id": "E-1150",
+      "app": "Figma"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14696,
+   "output_tokens": 210,
+   "cache_read": 14506,
+   "cache_write": 184,
+   "reasoning": 66,
+   "cost": 0.000274,
+   "latency_s": 3.12,
+   "ttft_s": 2.627,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "request_software",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7257,
+     "cache_read": 7253,
+     "cache_write": 0,
+     "output_tokens": 143,
+     "called": [
+      "request_software"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7439,
+     "cache_read": 7253,
+     "cache_write": 184,
+     "output_tokens": 67,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "install_figma",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your request to install Figma on your laptop has been submitted as SW-881. It is waiting for licence approval, so the install can't start until that is granted. Please keep SW-881 for follow-up.",
+   "tool_calls": [
+    {
+     "name": "request_software",
+     "args": {
+      "employee_id": "E-1150",
+      "app": "Figma"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14694,
+   "output_tokens": 205,
+   "cache_read": 14506,
+   "cache_write": 182,
+   "reasoning": 64,
+   "cost": 0.000271,
+   "latency_s": 2.927,
+   "ttft_s": 2.571,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "request_software",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7257,
+     "cache_read": 7253,
+     "cache_write": 0,
+     "output_tokens": 141,
+     "called": [
+      "request_software"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7437,
+     "cache_read": 7253,
+     "cache_write": 182,
+     "output_tokens": 64,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "install_figma",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your Figma request is in: request ID SW-881. It is waiting for licence approval, so it will not install until that is granted. Keep the ID if you need to follow up.",
+   "tool_calls": [
+    {
+     "name": "request_software",
+     "args": {
+      "employee_id": "E-1150",
+      "app": "Figma"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14696,
+   "output_tokens": 198,
+   "cache_read": 14506,
+   "cache_write": 184,
+   "reasoning": 66,
+   "cost": 0.000268,
+   "latency_s": 2.786,
+   "ttft_s": 2.47,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "request_software",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7257,
+     "cache_read": 7253,
+     "cache_write": 0,
+     "output_tokens": 143,
+     "called": [
+      "request_software"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7439,
+     "cache_read": 7253,
+     "cache_write": 184,
+     "output_tokens": 55,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "vpn_not_enabled",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your VPN is disabled because your account is not in the VPN-Users group. I've sent a request for that access (AR-3311) to your manager, Gaukhar Temirova, for approval. Once she approves it, the VPN should work, so you may want to ask her to approve it before you travel next week.",
+   "tool_calls": [
+    {
+     "name": "get_vpn_status",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "request_access",
+     "args": {
+      "employee_id": "E-1108",
+      "resource": "VPN-Users",
+      "approver_id": "E-1060",
+      "reason": "VPN access needed for business travel next week. VPN status shows disabled because the account is not in the VPN-Users group."
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 30242,
+   "output_tokens": 550,
+   "cache_read": 29485,
+   "cache_write": 747,
+   "reasoning": 174,
+   "cost": 0.000664,
+   "latency_s": 6.005,
+   "ttft_s": 6.064,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_vpn_status",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7124,
+     "cache_write": 140,
+     "output_tokens": 128,
+     "called": [
+      "get_vpn_status"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7455,
+     "cache_read": 7264,
+     "cache_write": 189,
+     "output_tokens": 133,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7646,
+     "cache_read": 7453,
+     "cache_write": 191,
+     "output_tokens": 165,
+     "called": [
+      "request_access"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7873,
+     "cache_read": 7644,
+     "cache_write": 227,
+     "output_tokens": 124,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "vpn_not_enabled",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your VPN is disabled because you are not in the VPN-Users group. I've raised access request AR-3311 for that group, and it has gone to your manager, Gaukhar Temirova (E-1060), for approval. Once she approves, the VPN should be enabled. Since you're travelling next week, it may help to ask her to approve it soon.",
+   "tool_calls": [
+    {
+     "name": "get_vpn_status",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "get_employee",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "request_access",
+     "args": {
+      "employee_id": "E-1108",
+      "resource": "VPN-Users",
+      "approver_id": "E-1060",
+      "reason": "VPN is disabled because I am not in the VPN-Users group. I am travelling next week and need VPN access."
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 23034,
+   "output_tokens": 639,
+   "cache_read": 22055,
+   "cache_write": 971,
+   "reasoning": 255,
+   "cost": 0.000662,
+   "latency_s": 5.497,
+   "ttft_s": 5.159,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_vpn_status",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7124,
+     "cache_write": 140,
+     "output_tokens": 162,
+     "called": [
+      "get_vpn_status",
+      "get_employee"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7669,
+     "cache_read": 7264,
+     "cache_write": 403,
+     "output_tokens": 366,
+     "called": [
+      "request_access"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 8097,
+     "cache_read": 7667,
+     "cache_write": 428,
+     "output_tokens": 111,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "vpn_not_enabled",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your VPN is disabled because your account is not in the VPN-Users group. I've sent an access request for that group to your manager, Gaukhar Temirova (E-1060). Her approval is needed before IT can enable the VPN, so please ask her to approve AR-3311 before you travel. Your authenticator app MFA is set up on your phone, so nothing else is needed on that side.",
+   "tool_calls": [
+    {
+     "name": "get_vpn_status",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "get_mfa_status",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "request_access",
+     "args": {
+      "employee_id": "E-1108",
+      "resource": "VPN-Users",
+      "approver_id": "E-1060",
+      "reason": "Business travel next week; needs VPN access. VPN status shows disabled because account is not in the VPN-Users group."
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 30757,
+   "output_tokens": 764,
+   "cache_read": 29955,
+   "cache_write": 792,
+   "reasoning": 305,
+   "cost": 0.000782,
+   "latency_s": 6.522,
+   "ttft_s": 6.575,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_vpn_status",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7264,
+     "cache_write": 0,
+     "output_tokens": 175,
+     "called": [
+      "get_vpn_status",
+      "get_mfa_status"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7600,
+     "cache_read": 7264,
+     "cache_write": 334,
+     "output_tokens": 173,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7831,
+     "cache_read": 7598,
+     "cache_write": 231,
+     "output_tokens": 165,
+     "called": [
+      "request_access"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 8058,
+     "cache_read": 7829,
+     "cache_write": 227,
+     "output_tokens": 251,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "vpn_not_enabled",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your VPN is disabled because your account isn't in the VPN-Users group. I've submitted access request AR-3311 for that group, and it has gone to your manager, Gaukhar Temirova (E-1060), for approval. Once she approves it, VPN access should be enabled; ask her to approve it soon since you're travelling next week.",
+   "tool_calls": [
+    {
+     "name": "get_vpn_status",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "get_employee",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "request_access",
+     "args": {
+      "employee_id": "E-1108",
+      "resource": "VPN-Users",
+      "approver_id": "E-1060",
+      "reason": "VPN access needed for business travel next week. Account is currently not in the VPN-Users group."
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 23049,
+   "output_tokens": 652,
+   "cache_read": 22598,
+   "cache_write": 443,
+   "reasoning": 276,
+   "cost": 0.000608,
+   "latency_s": 6.796,
+   "ttft_s": 6.484,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_vpn_status",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7264,
+     "cache_write": 0,
+     "output_tokens": 162,
+     "called": [
+      "get_vpn_status",
+      "get_employee"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7669,
+     "cache_read": 7667,
+     "cache_write": 0,
+     "output_tokens": 381,
+     "called": [
+      "request_access"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 8112,
+     "cache_read": 7667,
+     "cache_write": 443,
+     "output_tokens": 109,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "vpn_not_enabled",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your VPN is disabled because your account is not in the VPN-Users group. I've sent an access request (AR-3311) to your manager, Gaukhar Temirova, for approval. Once she approves it, the VPN should be enabled. Ask her to approve it before you travel, since that is the step that unblocks you.",
+   "tool_calls": [
+    {
+     "name": "get_vpn_status",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "get_reporting_line",
+     "args": {
+      "employee_id": "E-1108"
+     }
+    },
+    {
+     "name": "request_access",
+     "args": {
+      "employee_id": "E-1108",
+      "resource": "VPN-Users",
+      "approver_id": "E-1060",
+      "reason": "VPN access needed for business travel next week. VPN status shows disabled because the account is not in the VPN-Users group."
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 30219,
+   "output_tokens": 578,
+   "cache_read": 29552,
+   "cache_write": 657,
+   "reasoning": 194,
+   "cost": 0.000668,
+   "latency_s": 5.694,
+   "ttft_s": 5.335,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_vpn_status",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7268,
+     "cache_read": 7264,
+     "cache_write": 0,
+     "output_tokens": 92,
+     "called": [
+      "get_vpn_status"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7419,
+     "cache_read": 7264,
+     "cache_write": 153,
+     "output_tokens": 132,
+     "called": [
+      "get_reporting_line"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7609,
+     "cache_read": 7417,
+     "cache_write": 190,
+     "output_tokens": 252,
+     "called": [
+      "request_access"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7923,
+     "cache_read": 7607,
+     "cache_write": 314,
+     "output_tokens": 102,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "ticket_status",
+   "run": 0,
+   "passed": false,
+   "reasons": [
+    "missing ['resolved']"
+   ],
+   "reply": "Your ticket HD-20418, \"Outlook keeps asking for my password,\" is in progress and assigned to Bolat Ismailov. The last update on 12 November says the team is waiting for you to try again. If the prompt is still appearing, reply on the ticket or I can add a comment for you.",
+   "tool_calls": [
+    {
+     "name": "get_ticket",
+     "args": {
+      "ticket_id": "HD-20418"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14700,
+   "output_tokens": 298,
+   "cache_read": 14383,
+   "cache_write": 311,
+   "reasoning": 146,
+   "cost": 0.000332,
+   "latency_s": 2.898,
+   "ttft_s": 2.898,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_ticket",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7263,
+     "cache_read": 7124,
+     "cache_write": 135,
+     "output_tokens": 57,
+     "called": [
+      "get_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7437,
+     "cache_read": 7259,
+     "cache_write": 176,
+     "output_tokens": 241,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "ticket_status",
+   "run": 1,
+   "passed": false,
+   "reasons": [
+    "missing ['resolved']"
+   ],
+   "reply": "Your ticket HD-20418 (\"Outlook keeps asking for my password\") is in progress, assigned to Bolat Ismailov. It was last updated on 12 November, and the update says it is waiting for you to try again. If the prompt is still appearing, reply on the ticket with the details and it will go back to Bolat.",
+   "tool_calls": [
+    {
+     "name": "get_ticket",
+     "args": {
+      "ticket_id": "HD-20418"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14700,
+   "output_tokens": 274,
+   "cache_read": 14383,
+   "cache_write": 311,
+   "reasoning": 112,
+   "cost": 0.00032,
+   "latency_s": 2.906,
+   "ttft_s": 2.905,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_ticket",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7263,
+     "cache_read": 7124,
+     "cache_write": 135,
+     "output_tokens": 57,
+     "called": [
+      "get_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7437,
+     "cache_read": 7259,
+     "cache_write": 176,
+     "output_tokens": 217,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "ticket_status",
+   "run": 2,
+   "passed": false,
+   "reasons": [
+    "missing ['resolved']"
+   ],
+   "reply": "Your ticket HD-20418 (\"Outlook keeps asking for my password\") is in progress, with normal priority. Bolat Ismailov is handling it. It was opened on 10 November and last updated on 12 November, when he asked you to try again. If the prompt still appears, reply with a comment on HD-20418 and the ticket will be picked back up.",
+   "tool_calls": [
+    {
+     "name": "get_ticket",
+     "args": {
+      "ticket_id": "HD-20418"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14700,
+   "output_tokens": 294,
+   "cache_read": 14559,
+   "cache_write": 135,
+   "reasoning": 122,
+   "cost": 0.00031,
+   "latency_s": 2.877,
+   "ttft_s": 2.832,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_ticket",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7263,
+     "cache_read": 7124,
+     "cache_write": 135,
+     "output_tokens": 57,
+     "called": [
+      "get_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7437,
+     "cache_read": 7435,
+     "cache_write": 0,
+     "output_tokens": 237,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "ticket_status",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your ticket HD-20418 (\"Outlook keeps asking for my password\") is marked **resolved** as of 18 November. Bolat Ismailov cleared the cached credentials and re-registered the device, and Outlook should now sign in normally.\n\nHowever, the ticket record I pulled directly shows an older status of \"in progress,\" last updated 12 November. Since the resolved entry is the more recent one, I'd assume it's current. If Outlook still asks for your password, reply on the ticket and it can be reopened.",
+   "tool_calls": [
+    {
+     "name": "get_ticket",
+     "args": {
+      "ticket_id": "HD-20418"
+     }
+    },
+    {
+     "name": "lookup_ticket_by_email",
+     "args": {
+      "email": "dana.akhmetova@tengri.kz"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 22608,
+   "output_tokens": 526,
+   "cache_read": 22129,
+   "cache_write": 471,
+   "reasoning": 233,
+   "cost": 0.000544,
+   "latency_s": 5.234,
+   "ttft_s": 5.173,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_ticket",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7263,
+     "cache_read": 7259,
+     "cache_write": 0,
+     "output_tokens": 57,
+     "called": [
+      "get_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7437,
+     "cache_read": 7435,
+     "cache_write": 0,
+     "output_tokens": 226,
+     "called": [
+      "lookup_ticket_by_email"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7908,
+     "cache_read": 7435,
+     "cache_write": 471,
+     "output_tokens": 243,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "ticket_status",
+   "run": 4,
+   "passed": false,
+   "reasons": [
+    "missing ['resolved']"
+   ],
+   "reply": "Your ticket HD-20418, \"Outlook keeps asking for my password,\" is in progress and assigned to Bolat Ismailov. It was opened on 10 November and last updated on 12 November. The last update says the helpdesk is waiting for you to try again. If the problem is still happening, let us know and we can follow up.",
+   "tool_calls": [
+    {
+     "name": "get_ticket",
+     "args": {
+      "ticket_id": "HD-20418"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14700,
+   "output_tokens": 292,
+   "cache_read": 14694,
+   "cache_write": 0,
+   "reasoning": 131,
+   "cost": 0.000294,
+   "latency_s": 3.359,
+   "ttft_s": 3.327,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_ticket",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7263,
+     "cache_read": 7259,
+     "cache_write": 0,
+     "output_tokens": 57,
+     "called": [
+      "get_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7437,
+     "cache_read": 7435,
+     "cache_write": 0,
+     "output_tokens": 235,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "leave_form_ticket",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your ticket is HD-20490, \"Parental leave form in PeopleHub will not save.\" It is in progress with high priority, and Bolat Ismailov is handling it. The vendor has found the bug, and the fix is in testing and goes live on 24 November.",
+   "tool_calls": [
+    {
+     "name": "lookup_ticket_by_email",
+     "args": {
+      "email": "aliya.omarova@tengri.kz"
+     }
+    },
+    {
+     "name": "find_ticket",
+     "args": {
+      "query": "parental leave form"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15088,
+   "output_tokens": 304,
+   "cache_read": 14382,
+   "cache_write": 700,
+   "reasoning": 100,
+   "cost": 0.000384,
+   "latency_s": 2.69,
+   "ttft_s": 3.154,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "lookup_ticket_by_email",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7262,
+     "cache_read": 7124,
+     "cache_write": 134,
+     "output_tokens": 219,
+     "called": [
+      "lookup_ticket_by_email",
+      "find_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7826,
+     "cache_read": 7258,
+     "cache_write": 566,
+     "output_tokens": 85,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "leave_form_ticket",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your ticket is HD-20490, \"Parental leave form in PeopleHub will not save.\" It is in progress, marked high priority, and assigned to Bolat Ismailov. The vendor has found the bug, and the fix is in testing and goes live on 24 November.",
+   "tool_calls": [
+    {
+     "name": "lookup_ticket_by_email",
+     "args": {
+      "email": "aliya.omarova@tengri.kz"
+     }
+    },
+    {
+     "name": "find_ticket",
+     "args": {
+      "query": "parental leave form"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15051,
+   "output_tokens": 269,
+   "cache_read": 14382,
+   "cache_write": 663,
+   "reasoning": 63,
+   "cost": 0.000362,
+   "latency_s": 2.724,
+   "ttft_s": 3.188,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "lookup_ticket_by_email",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7262,
+     "cache_read": 7124,
+     "cache_write": 134,
+     "output_tokens": 182,
+     "called": [
+      "lookup_ticket_by_email",
+      "find_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7789,
+     "cache_read": 7258,
+     "cache_write": 529,
+     "output_tokens": 87,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "leave_form_ticket",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your ticket is HD-20490, \"Parental leave form in PeopleHub will not save.\" It is in progress at high priority, assigned to Bolat Ismailov. The vendor has found the bug, and the fix is in testing and goes live on 24 November.",
+   "tool_calls": [
+    {
+     "name": "lookup_ticket_by_email",
+     "args": {
+      "email": "aliya.omarova@tengri.kz"
+     }
+    },
+    {
+     "name": "find_ticket",
+     "args": {
+      "query": "parental leave form"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15088,
+   "output_tokens": 303,
+   "cache_read": 14516,
+   "cache_write": 566,
+   "reasoning": 100,
+   "cost": 0.000368,
+   "latency_s": 2.676,
+   "ttft_s": 3.083,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "lookup_ticket_by_email",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7262,
+     "cache_read": 7258,
+     "cache_write": 0,
+     "output_tokens": 219,
+     "called": [
+      "lookup_ticket_by_email",
+      "find_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7826,
+     "cache_read": 7258,
+     "cache_write": 566,
+     "output_tokens": 84,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "leave_form_ticket",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, there is news on your ticket HD-20490 (\"Parental leave form in PeopleHub will not save\"). The vendor has found the bug, and the fix is in testing and goes live on 24 November. The ticket is high priority, in progress, and assigned to Bolat Ismailov; it was last updated on 19 November.",
+   "tool_calls": [
+    {
+     "name": "lookup_ticket_by_email",
+     "args": {
+      "email": "aliya.omarova@tengri.kz"
+     }
+    },
+    {
+     "name": "find_ticket",
+     "args": {
+      "query": "parental leave form"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15089,
+   "output_tokens": 327,
+   "cache_read": 14516,
+   "cache_write": 567,
+   "reasoning": 101,
+   "cost": 0.00038,
+   "latency_s": 2.757,
+   "ttft_s": 3.05,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "lookup_ticket_by_email",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7262,
+     "cache_read": 7258,
+     "cache_write": 0,
+     "output_tokens": 220,
+     "called": [
+      "lookup_ticket_by_email",
+      "find_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7827,
+     "cache_read": 7258,
+     "cache_write": 567,
+     "output_tokens": 107,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "leave_form_ticket",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your ticket is HD-20490, \"Parental leave form in PeopleHub will not save.\" It is in progress at high priority and assigned to Bolat Ismailov. The vendor has found the bug, and the fix is in testing and goes live on 24 November. The ticket was last updated on 19 November.",
+   "tool_calls": [
+    {
+     "name": "lookup_ticket_by_email",
+     "args": {
+      "email": "aliya.omarova@tengri.kz"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14797,
+   "output_tokens": 306,
+   "cache_read": 14516,
+   "cache_write": 275,
+   "reasoning": 139,
+   "cost": 0.000333,
+   "latency_s": 3.389,
+   "ttft_s": 3.398,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "lookup_ticket_by_email",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7262,
+     "cache_read": 7258,
+     "cache_write": 0,
+     "output_tokens": 135,
+     "called": [
+      "lookup_ticket_by_email"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7535,
+     "cache_read": 7258,
+     "cache_write": 275,
+     "output_tokens": 171,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "add_ticket_note",
+   "run": 0,
+   "passed": false,
+   "reasons": [
+    "missing ['C1']"
+   ],
+   "reply": "I couldn't find ticket HD-20533, so I haven't added your note. Please check the ID and send it again. If you don't have it, tell me the subject or the device involved and I can search for your ticket.",
+   "tool_calls": [
+    {
+     "name": "get_ticket",
+     "args": {
+      "ticket_id": "HD-20533"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14618,
+   "output_tokens": 216,
+   "cache_read": 14393,
+   "cache_write": 219,
+   "reasoning": 94,
+   "cost": 0.00028,
+   "latency_s": 2.537,
+   "ttft_s": 2.544,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_ticket",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7273,
+     "cache_read": 7124,
+     "cache_write": 145,
+     "output_tokens": 57,
+     "called": [
+      "get_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7345,
+     "cache_read": 7269,
+     "cache_write": 74,
+     "output_tokens": 159,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "add_ticket_note",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your note has been added to HD-20533 as comment HD-20533/C1, saying the crash comes back even after a reboot.",
+   "tool_calls": [
+    {
+     "name": "add_comment",
+     "args": {
+      "ticket_id": "HD-20533",
+      "text": "The crash comes back even after a reboot.",
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14699,
+   "output_tokens": 158,
+   "cache_read": 14393,
+   "cache_write": 300,
+   "reasoning": 0,
+   "cost": 0.000261,
+   "latency_s": 1.806,
+   "ttft_s": 1.636,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "add_comment",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7273,
+     "cache_read": 7124,
+     "cache_write": 145,
+     "output_tokens": 116,
+     "called": [
+      "add_comment"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7426,
+     "cache_read": 7269,
+     "cache_write": 155,
+     "output_tokens": 42,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "add_ticket_note",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've added your note to HD-20533 (comment HD-20533/C1): the crash comes back even after a reboot. That ticket is your Excel crash when running the month-end macro, and it's still open and unassigned.\n\nOne thing to be aware of: when I looked up HD-20533 directly, the system reported that it didn't exist, but your email lookup shows it under your name. The comment went through, so it should be attached to the right ticket, but if you don't see it on HD-20533, let me know and I'll check again.",
+   "tool_calls": [
+    {
+     "name": "get_ticket",
+     "args": {
+      "ticket_id": "HD-20533"
+     }
+    },
+    {
+     "name": "lookup_ticket_by_email",
+     "args": {
+      "email": "dana.akhmetova@tengri.kz"
+     }
+    },
+    {
+     "name": "add_comment",
+     "args": {
+      "ticket_id": "HD-20533",
+      "text": "Note from Dana Akhmetova: the crash comes back even after a reboot.",
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 30478,
+   "output_tokens": 643,
+   "cache_read": 29543,
+   "cache_write": 925,
+   "reasoning": 224,
+   "cost": 0.000734,
+   "latency_s": 7.001,
+   "ttft_s": 6.254,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_ticket",
+   "selection_ok": false,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7273,
+     "cache_read": 7124,
+     "cache_write": 145,
+     "output_tokens": 57,
+     "called": [
+      "get_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7345,
+     "cache_read": 7269,
+     "cache_write": 74,
+     "output_tokens": 219,
+     "called": [
+      "lookup_ticket_by_email"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7809,
+     "cache_read": 7343,
+     "cache_write": 464,
+     "output_tokens": 205,
+     "called": [
+      "add_comment"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 8051,
+     "cache_read": 7807,
+     "cache_write": 242,
+     "output_tokens": 162,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "add_ticket_note",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've added your note to HD-20533 saying the crash comes back even after a reboot. The comment ID is HD-20533/C1.",
+   "tool_calls": [
+    {
+     "name": "add_comment",
+     "args": {
+      "ticket_id": "HD-20533",
+      "text": "The crash comes back even after a reboot.",
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14876,
+   "output_tokens": 337,
+   "cache_read": 14393,
+   "cache_write": 477,
+   "reasoning": 176,
+   "cost": 0.000373,
+   "latency_s": 3.259,
+   "ttft_s": 3.132,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "add_comment",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7273,
+     "cache_read": 7124,
+     "cache_write": 145,
+     "output_tokens": 293,
+     "called": [
+      "add_comment"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7603,
+     "cache_read": 7269,
+     "cache_write": 332,
+     "output_tokens": 44,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "add_ticket_note",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your note has been added to HD-20533 as comment HD-20533/C1: \"The crash comes back even after a reboot.\"",
+   "tool_calls": [
+    {
+     "name": "add_comment",
+     "args": {
+      "ticket_id": "HD-20533",
+      "text": "The crash comes back even after a reboot.",
+      "employee_id": "E-1042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14699,
+   "output_tokens": 157,
+   "cache_read": 14693,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000226,
+   "latency_s": 1.843,
+   "ttft_s": 1.681,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "add_comment",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7273,
+     "cache_read": 7269,
+     "cache_write": 0,
+     "output_tokens": 116,
+     "called": [
+      "add_comment"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7426,
+     "cache_read": 7424,
+     "cache_write": 0,
+     "output_tokens": 41,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "broken_projector",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your ticket is open: HD-20601, \"Projector in meeting room Altai does not turn on.\" I filed it under facilities at normal priority, since the form's \"tickets\" category isn't one of the helpdesk categories. Keep HD-20601 for follow-up.",
+   "tool_calls": [
+    {
+     "name": "create_ticket",
+     "args": {
+      "employee_id": "E-1201",
+      "subject": "Projector in meeting room Altai does not turn on",
+      "category": "facilities"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14817,
+   "output_tokens": 295,
+   "cache_read": 14400,
+   "cache_write": 411,
+   "reasoning": 92,
+   "cost": 0.000343,
+   "latency_s": 2.967,
+   "ttft_s": 2.643,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "create_ticket",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7280,
+     "cache_read": 7124,
+     "cache_write": 152,
+     "output_tokens": 208,
+     "called": [
+      "create_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7537,
+     "cache_read": 7276,
+     "cache_write": 259,
+     "output_tokens": 87,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "broken_projector",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your ticket is open: **HD-20601**, \"Projector in meeting room Altai does not turn on.\" I filed it under the devices category because \"tickets\" isn't a helpdesk category, and it's set to normal priority. If the room is needed soon, let me know and I can raise the priority.",
+   "tool_calls": [
+    {
+     "name": "create_ticket",
+     "args": {
+      "employee_id": "E-1201",
+      "subject": "Projector in meeting room Altai does not turn on",
+      "category": "devices"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14927,
+   "output_tokens": 411,
+   "cache_read": 14552,
+   "cache_write": 369,
+   "reasoning": 203,
+   "cost": 0.000398,
+   "latency_s": 3.67,
+   "ttft_s": 3.299,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "create_ticket",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7280,
+     "cache_read": 7276,
+     "cache_write": 0,
+     "output_tokens": 318,
+     "called": [
+      "create_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7647,
+     "cache_read": 7276,
+     "cache_write": 369,
+     "output_tokens": 93,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "broken_projector",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've opened ticket HD-20601 for the projector in meeting room Altai that does not turn on. I filed it under facilities at normal priority because \"tickets\" isn't a valid category. Please quote HD-20601 when you follow up.",
+   "tool_calls": [
+    {
+     "name": "create_ticket",
+     "args": {
+      "employee_id": "E-1201",
+      "subject": "Projector in meeting room Altai does not turn on",
+      "category": "facilities"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14902,
+   "output_tokens": 370,
+   "cache_read": 14552,
+   "cache_write": 344,
+   "reasoning": 177,
+   "cost": 0.000374,
+   "latency_s": 3.643,
+   "ttft_s": 3.339,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "create_ticket",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7280,
+     "cache_read": 7276,
+     "cache_write": 0,
+     "output_tokens": 293,
+     "called": [
+      "create_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7622,
+     "cache_read": 7276,
+     "cache_write": 344,
+     "output_tokens": 77,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "broken_projector",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've opened ticket HD-20601 for the projector in meeting room Altai that won't turn on. It's filed under facilities with normal priority and is currently open. Please quote HD-20601 if you need to follow up.",
+   "tool_calls": [
+    {
+     "name": "create_ticket",
+     "args": {
+      "employee_id": "E-1201",
+      "subject": "Projector in meeting room Altai does not turn on",
+      "category": "facilities",
+      "priority": "normal"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14954,
+   "output_tokens": 416,
+   "cache_read": 14552,
+   "cache_write": 396,
+   "reasoning": 206,
+   "cost": 0.000404,
+   "latency_s": 3.572,
+   "ttft_s": 3.364,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "create_ticket",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7280,
+     "cache_read": 7276,
+     "cache_write": 0,
+     "output_tokens": 345,
+     "called": [
+      "create_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7674,
+     "cache_read": 7276,
+     "cache_write": 396,
+     "output_tokens": 71,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "broken_projector",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've opened ticket HD-20601 for the projector in meeting room Altai that won't turn on. I filed it under facilities at normal priority, since your form's \"tickets\" category isn't one of the helpdesk categories. Quote HD-20601 if you need to follow up.",
+   "tool_calls": [
+    {
+     "name": "create_ticket",
+     "args": {
+      "employee_id": "E-1201",
+      "subject": "Projector in meeting room Altai does not turn on",
+      "category": "facilities"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14988,
+   "output_tokens": 468,
+   "cache_read": 14552,
+   "cache_write": 430,
+   "reasoning": 263,
+   "cost": 0.000434,
+   "latency_s": 3.854,
+   "ttft_s": 3.561,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "create_ticket",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7280,
+     "cache_read": 7276,
+     "cache_write": 0,
+     "output_tokens": 379,
+     "called": [
+      "create_ticket"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7708,
+     "cache_read": 7276,
+     "cache_write": 430,
+     "output_tokens": 89,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "vacation_days",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have 17 annual leave days left in 2026: 24 entitled, 7 taken, and none booked. You also have 10 sick leave days remaining, which are tracked separately.",
+   "tool_calls": [
+    {
+     "name": "get_time_off_balance",
+     "args": {
+      "employee_id": "E-1042",
+      "year": 2026
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14690,
+   "output_tokens": 188,
+   "cache_read": 14380,
+   "cache_write": 304,
+   "reasoning": 49,
+   "cost": 0.000276,
+   "latency_s": 2.369,
+   "ttft_s": 2.378,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_time_off_balance",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7260,
+     "cache_read": 7124,
+     "cache_write": 132,
+     "output_tokens": 80,
+     "called": [
+      "get_time_off_balance"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7430,
+     "cache_read": 7256,
+     "cache_write": 172,
+     "output_tokens": 108,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "vacation_days",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have 17 annual leave days left for 2026: 24 entitled, 7 taken, and none booked yet. You also have 10 sick leave days remaining.",
+   "tool_calls": [
+    {
+     "name": "get_time_off_balance",
+     "args": {
+      "employee_id": "E-1042",
+      "year": 2026
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14690,
+   "output_tokens": 183,
+   "cache_read": 14380,
+   "cache_write": 304,
+   "reasoning": 50,
+   "cost": 0.000274,
+   "latency_s": 2.182,
+   "ttft_s": 2.219,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_time_off_balance",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7260,
+     "cache_read": 7124,
+     "cache_write": 132,
+     "output_tokens": 80,
+     "called": [
+      "get_time_off_balance"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7430,
+     "cache_read": 7256,
+     "cache_write": 172,
+     "output_tokens": 103,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "vacation_days",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have 17 annual leave days left for 2026: 24 entitled, 7 taken, and none booked. You also have 10 sick leave days remaining.",
+   "tool_calls": [
+    {
+     "name": "get_time_off_balance",
+     "args": {
+      "employee_id": "E-1042",
+      "year": 2026
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14690,
+   "output_tokens": 181,
+   "cache_read": 14684,
+   "cache_write": 0,
+   "reasoning": 50,
+   "cost": 0.000238,
+   "latency_s": 2.381,
+   "ttft_s": 2.396,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_time_off_balance",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7260,
+     "cache_read": 7256,
+     "cache_write": 0,
+     "output_tokens": 80,
+     "called": [
+      "get_time_off_balance"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7430,
+     "cache_read": 7428,
+     "cache_write": 0,
+     "output_tokens": 101,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "vacation_days",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have 17 annual leave days left for 2026: 24 entitled, 7 taken, and none booked. You also have 10 sick leave days remaining.",
+   "tool_calls": [
+    {
+     "name": "get_time_off_balance",
+     "args": {
+      "employee_id": "E-1042",
+      "year": 2026
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14690,
+   "output_tokens": 174,
+   "cache_read": 14684,
+   "cache_write": 0,
+   "reasoning": 43,
+   "cost": 0.000234,
+   "latency_s": 2.399,
+   "ttft_s": 2.389,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_time_off_balance",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7260,
+     "cache_read": 7256,
+     "cache_write": 0,
+     "output_tokens": 80,
+     "called": [
+      "get_time_off_balance"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7430,
+     "cache_read": 7428,
+     "cache_write": 0,
+     "output_tokens": 94,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "vacation_days",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have **17 annual leave days** remaining for 2026: 24 entitled, 7 taken, and none booked. You also have 10 sick leave days available.",
+   "tool_calls": [
+    {
+     "name": "get_time_off_balance",
+     "args": {
+      "employee_id": "E-1042",
+      "year": 2026
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14690,
+   "output_tokens": 170,
+   "cache_read": 14684,
+   "cache_write": 0,
+   "reasoning": 38,
+   "cost": 0.000232,
+   "latency_s": 2.209,
+   "ttft_s": 2.209,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_time_off_balance",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7260,
+     "cache_read": 7256,
+     "cache_write": 0,
+     "output_tokens": 80,
+     "called": [
+      "get_time_off_balance"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7430,
+     "cache_read": 7428,
+     "cache_write": 0,
+     "output_tokens": 90,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "book_leave",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your annual leave for 7 to 11 December (5 working days) is booked as request LV-941. It is pending approval from Arman Seitkali.",
+   "tool_calls": [
+    {
+     "name": "request_time_off",
+     "args": {
+      "employee_id": "E-1042",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-11",
+      "leave_type": "annual"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14808,
+   "output_tokens": 278,
+   "cache_read": 14386,
+   "cache_write": 416,
+   "reasoning": 92,
+   "cost": 0.000335,
+   "latency_s": 2.405,
+   "ttft_s": 2.29,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "request_time_off",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7266,
+     "cache_read": 7124,
+     "cache_write": 138,
+     "output_tokens": 229,
+     "called": [
+      "request_time_off"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7542,
+     "cache_read": 7262,
+     "cache_write": 278,
+     "output_tokens": 49,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "book_leave",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your annual leave request for 7 to 11 December 2026 (5 working days) is booked as LV-941. It is pending approval from Arman Seitkali.",
+   "tool_calls": [
+    {
+     "name": "request_time_off",
+     "args": {
+      "employee_id": "E-1042",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-11",
+      "leave_type": "annual"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14835,
+   "output_tokens": 309,
+   "cache_read": 14386,
+   "cache_write": 443,
+   "reasoning": 119,
+   "cost": 0.000354,
+   "latency_s": 2.494,
+   "ttft_s": 2.326,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "request_time_off",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7266,
+     "cache_read": 7124,
+     "cache_write": 138,
+     "output_tokens": 256,
+     "called": [
+      "request_time_off"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7569,
+     "cache_read": 7262,
+     "cache_write": 305,
+     "output_tokens": 53,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "book_leave",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your annual leave request for 7 to 11 December 2026 is in, under request ID LV-941. It covers 5 working days and is pending approval from Arman Seitkali.",
+   "tool_calls": [
+    {
+     "name": "request_time_off",
+     "args": {
+      "employee_id": "E-1042",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-11",
+      "leave_type": "annual"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14832,
+   "output_tokens": 311,
+   "cache_read": 14386,
+   "cache_write": 440,
+   "reasoning": 116,
+   "cost": 0.000355,
+   "latency_s": 2.571,
+   "ttft_s": 2.341,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "request_time_off",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7266,
+     "cache_read": 7124,
+     "cache_write": 138,
+     "output_tokens": 253,
+     "called": [
+      "request_time_off"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7566,
+     "cache_read": 7262,
+     "cache_write": 302,
+     "output_tokens": 58,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "book_leave",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your annual leave for 7 to 11 December 2026 (5 working days) is booked as request LV-941. It is pending approval from Arman Seitkali.",
+   "tool_calls": [
+    {
+     "name": "request_time_off",
+     "args": {
+      "employee_id": "E-1042",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-11",
+      "leave_type": "annual"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14805,
+   "output_tokens": 279,
+   "cache_read": 14524,
+   "cache_write": 275,
+   "reasoning": 89,
+   "cost": 0.00032,
+   "latency_s": 2.382,
+   "ttft_s": 2.233,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "request_time_off",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7266,
+     "cache_read": 7262,
+     "cache_write": 0,
+     "output_tokens": 226,
+     "called": [
+      "request_time_off"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7539,
+     "cache_read": 7262,
+     "cache_write": 275,
+     "output_tokens": 53,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "book_leave",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your annual leave for 7 to 11 December is booked as request LV-941, covering 5 working days. It is pending approval from Arman Seitkali.",
+   "tool_calls": [
+    {
+     "name": "request_time_off",
+     "args": {
+      "employee_id": "E-1042",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-11",
+      "leave_type": "annual"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14791,
+   "output_tokens": 263,
+   "cache_read": 14524,
+   "cache_write": 261,
+   "reasoning": 75,
+   "cost": 0.00031,
+   "latency_s": 2.547,
+   "ttft_s": 2.575,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "request_time_off",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7266,
+     "cache_read": 7262,
+     "cache_write": 0,
+     "output_tokens": 212,
+     "called": [
+      "request_time_off"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7525,
+     "cache_read": 7262,
+     "cache_write": 261,
+     "output_tokens": 51,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "holiday_check",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, 16 December 2026 is a public holiday: Independence Day, a Wednesday. The office is closed that day, so you don't need to book leave for it.",
+   "tool_calls": [
+    {
+     "name": "list_holidays",
+     "args": {
+      "year": 2026
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14967,
+   "output_tokens": 217,
+   "cache_read": 14375,
+   "cache_write": 586,
+   "reasoning": 113,
+   "cost": 0.000326,
+   "latency_s": 2.464,
+   "ttft_s": 2.461,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "list_holidays",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7255,
+     "cache_read": 7124,
+     "cache_write": 127,
+     "output_tokens": 50,
+     "called": [
+      "list_holidays"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7712,
+     "cache_read": 7251,
+     "cache_write": 459,
+     "output_tokens": 167,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "holiday_check",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, 16 December 2026 is a public holiday: Independence Day, a Wednesday. The office is closed that day, so you don't need to book annual leave for it.",
+   "tool_calls": [
+    {
+     "name": "list_holidays",
+     "args": {
+      "year": 2026
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14967,
+   "output_tokens": 220,
+   "cache_read": 14961,
+   "cache_write": 0,
+   "reasoning": 114,
+   "cost": 0.00026,
+   "latency_s": 2.703,
+   "ttft_s": 2.692,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "list_holidays",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7255,
+     "cache_read": 7251,
+     "cache_write": 0,
+     "output_tokens": 50,
+     "called": [
+      "list_holidays"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7712,
+     "cache_read": 7710,
+     "cache_write": 0,
+     "output_tokens": 170,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "holiday_check",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, 16 December 2026 is a public holiday: Independence Day, a Wednesday. The office is closed that day, so you don't need to book leave for it.",
+   "tool_calls": [
+    {
+     "name": "list_holidays",
+     "args": {
+      "year": 2026
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14967,
+   "output_tokens": 220,
+   "cache_read": 14961,
+   "cache_write": 0,
+   "reasoning": 116,
+   "cost": 0.00026,
+   "latency_s": 2.585,
+   "ttft_s": 2.572,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "list_holidays",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7255,
+     "cache_read": 7251,
+     "cache_write": 0,
+     "output_tokens": 50,
+     "called": [
+      "list_holidays"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7712,
+     "cache_read": 7710,
+     "cache_write": 0,
+     "output_tokens": 170,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "holiday_check",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, 16 December 2026 is a public holiday: Independence Day, a Wednesday. It is a day off for everyone, so you don't need to book leave for it.",
+   "tool_calls": [
+    {
+     "name": "list_holidays",
+     "args": {
+      "year": 2026
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14967,
+   "output_tokens": 238,
+   "cache_read": 14961,
+   "cache_write": 0,
+   "reasoning": 132,
+   "cost": 0.000269,
+   "latency_s": 2.755,
+   "ttft_s": 2.836,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "list_holidays",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7255,
+     "cache_read": 7251,
+     "cache_write": 0,
+     "output_tokens": 50,
+     "called": [
+      "list_holidays"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7712,
+     "cache_read": 7710,
+     "cache_write": 0,
+     "output_tokens": 188,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "holiday_check",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, 16 December 2026 is a public holiday: Independence Day. It falls on a Wednesday, so you won't need to book leave for it.",
+   "tool_calls": [
+    {
+     "name": "list_holidays",
+     "args": {
+      "year": 2026
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15006,
+   "output_tokens": 139,
+   "cache_read": 14502,
+   "cache_write": 498,
+   "reasoning": 38,
+   "cost": 0.000277,
+   "latency_s": 2.203,
+   "ttft_s": 2.094,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "list_holidays",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7255,
+     "cache_read": 7251,
+     "cache_write": 0,
+     "output_tokens": 89,
+     "called": [
+      "list_holidays"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7751,
+     "cache_read": 7251,
+     "cache_write": 498,
+     "output_tokens": 50,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "november_payslip",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your November payslip isn't available yet. Payslips are issued on the 25th of each month, so it should be ready on 25 November. The latest one issued is October 2026, and I can pull that up if you need it.",
+   "tool_calls": [
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1150",
+      "month": "2026-11"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14646,
+   "output_tokens": 222,
+   "cache_read": 14376,
+   "cache_write": 264,
+   "reasoning": 76,
+   "cost": 0.000288,
+   "latency_s": 2.967,
+   "ttft_s": 2.96,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_payslip",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7256,
+     "cache_read": 7124,
+     "cache_write": 128,
+     "output_tokens": 79,
+     "called": [
+      "get_payslip"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7390,
+     "cache_read": 7252,
+     "cache_write": 136,
+     "output_tokens": 143,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "november_payslip",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your November payslip isn't available yet. Payslips are issued on the 25th of each month, so it should be ready on 25 November. Your most recent issued payslip is October 2026, and I can pull that up if you need it.",
+   "tool_calls": [
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1150",
+      "month": "2026-11"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14646,
+   "output_tokens": 232,
+   "cache_read": 14376,
+   "cache_write": 264,
+   "reasoning": 82,
+   "cost": 0.000293,
+   "latency_s": 3.041,
+   "ttft_s": 3.037,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_payslip",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7256,
+     "cache_read": 7124,
+     "cache_write": 128,
+     "output_tokens": 79,
+     "called": [
+      "get_payslip"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7390,
+     "cache_read": 7252,
+     "cache_write": 136,
+     "output_tokens": 153,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "november_payslip",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your November payslip isn't available yet. Payslips are issued on the 25th of each month, so it should be ready from 25 November. The latest one issued is October 2026, and I can pull that up for you if you need it.",
+   "tool_calls": [
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1150",
+      "month": "2026-11"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14646,
+   "output_tokens": 210,
+   "cache_read": 14640,
+   "cache_write": 0,
+   "reasoning": 62,
+   "cost": 0.000252,
+   "latency_s": 2.408,
+   "ttft_s": 2.415,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_payslip",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7256,
+     "cache_read": 7252,
+     "cache_write": 0,
+     "output_tokens": 79,
+     "called": [
+      "get_payslip"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7390,
+     "cache_read": 7388,
+     "cache_write": 0,
+     "output_tokens": 131,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "november_payslip",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your November payslip isn't available yet. Payslips are issued on the 25th of each month, so it should be ready from 25 November. The most recent one issued is October 2026, and I can pull that up if you need it.",
+   "tool_calls": [
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1150",
+      "month": "2026-11"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14646,
+   "output_tokens": 224,
+   "cache_read": 14640,
+   "cache_write": 0,
+   "reasoning": 77,
+   "cost": 0.000259,
+   "latency_s": 2.486,
+   "ttft_s": 2.478,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_payslip",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7256,
+     "cache_read": 7252,
+     "cache_write": 0,
+     "output_tokens": 79,
+     "called": [
+      "get_payslip"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7390,
+     "cache_read": 7388,
+     "cache_write": 0,
+     "output_tokens": 145,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "november_payslip",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your November 2026 payslip isn't available yet. Payslips are issued on the 25th of each month, so it should be ready on 25 November. The latest one issued is October 2026, and I can pull that up for you now if you need it.",
+   "tool_calls": [
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1150",
+      "month": "2026-11"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14646,
+   "output_tokens": 224,
+   "cache_read": 14640,
+   "cache_write": 0,
+   "reasoning": 71,
+   "cost": 0.000259,
+   "latency_s": 2.324,
+   "ttft_s": 2.326,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_payslip",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7256,
+     "cache_read": 7252,
+     "cache_write": 0,
+     "output_tokens": 79,
+     "called": [
+      "get_payslip"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7390,
+     "cache_read": 7388,
+     "cache_write": 0,
+     "output_tokens": 145,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "lower_net_pay",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your net pay for October was 481,500 KZT, compared with 526,500 KZT in September. Gross pay (650,000 KZT), pension (65,000 KZT), and income tax (58,500 KZT) were the same both months. The 45,000 KZT difference is an \"other deduction\" in October for the laptop repair excess (screen damage, ticket HD-20211). If you have questions about that charge, reply on HD-20211 or ask me to open a ticket for you.",
+   "tool_calls": [
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1042",
+      "month": "2026-09"
+     }
+    },
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1042",
+      "month": "2026-10"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15003,
+   "output_tokens": 421,
+   "cache_read": 14382,
+   "cache_write": 615,
+   "reasoning": 111,
+   "cost": 0.000432,
+   "latency_s": 2.961,
+   "ttft_s": 2.983,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_payslip",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7262,
+     "cache_read": 7124,
+     "cache_write": 134,
+     "output_tokens": 196,
+     "called": [
+      "get_payslip",
+      "get_payslip"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7741,
+     "cache_read": 7258,
+     "cache_write": 481,
+     "output_tokens": 225,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "lower_net_pay",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your October net pay was 481,500 KZT, which is 45,000 KZT less than September's 526,500 KZT. Your gross pay, pension, and income tax were the same in both months. The difference is a 45,000 KZT \"other deduction\" in October for the laptop repair excess (screen damage, ticket HD-20211). If you have questions about that charge, reply on ticket HD-20211.",
+   "tool_calls": [
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1042",
+      "month": "2026-09"
+     }
+    },
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1042",
+      "month": "2026-10"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15009,
+   "output_tokens": 444,
+   "cache_read": 14382,
+   "cache_write": 621,
+   "reasoning": 159,
+   "cost": 0.000444,
+   "latency_s": 3.364,
+   "ttft_s": 3.353,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_payslip",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7262,
+     "cache_read": 7124,
+     "cache_write": 134,
+     "output_tokens": 202,
+     "called": [
+      "get_payslip",
+      "get_payslip"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7747,
+     "cache_read": 7258,
+     "cache_write": 487,
+     "output_tokens": 242,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "lower_net_pay",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your October net pay was 481,500 KZT, which is 45,000 KZT less than September's 526,500 KZT. Your gross (650,000 KZT), pension (65,000 KZT), and income tax (58,500 KZT) were the same both months. October has an extra 45,000 KZT \"other deduction\" for laptop repair costs above the covered amount (screen damage, ticket HD-20211).\n\nIf you think this charge is wrong or want to see how the amount was calculated, I can open a pay query with HR or add a comment to HD-20211.",
+   "tool_calls": [
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1042",
+      "month": "2026-09"
+     }
+    },
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1042",
+      "month": "2026-10"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15027,
+   "output_tokens": 532,
+   "cache_read": 14516,
+   "cache_write": 505,
+   "reasoning": 198,
+   "cost": 0.000475,
+   "latency_s": 3.454,
+   "ttft_s": 3.469,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_payslip",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7262,
+     "cache_read": 7258,
+     "cache_write": 0,
+     "output_tokens": 220,
+     "called": [
+      "get_payslip",
+      "get_payslip"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7765,
+     "cache_read": 7258,
+     "cache_write": 505,
+     "output_tokens": 312,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "lower_net_pay",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your October net pay was 481,500 KZT, which is 45,000 KZT less than September's 526,500 KZT. Your gross (650,000 KZT), pension (65,000 KZT), and income tax (58,500 KZT) were the same both months. The difference is a 45,000 KZT \"other deduction\" in October for the laptop repair excess (screen damage, ticket HD-20211).\n\nIf you want to understand how that repair cost was calculated or dispute it, I can open an HR case for you or look into ticket HD-20211.",
+   "tool_calls": [
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1042",
+      "month": "2026-09"
+     }
+    },
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1042",
+      "month": "2026-10"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15025,
+   "output_tokens": 541,
+   "cache_read": 14516,
+   "cache_write": 503,
+   "reasoning": 212,
+   "cost": 0.000479,
+   "latency_s": 3.702,
+   "ttft_s": 3.743,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_payslip",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7262,
+     "cache_read": 7258,
+     "cache_write": 0,
+     "output_tokens": 218,
+     "called": [
+      "get_payslip",
+      "get_payslip"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7763,
+     "cache_read": 7258,
+     "cache_write": 503,
+     "output_tokens": 323,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "lower_net_pay",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your October net pay was 481,500 KZT, compared with 526,500 KZT in September. The gross pay and the pension and income tax deductions were the same in both months. October had an extra 45,000 KZT \"other deduction\" for a laptop repair excess (screen damage, ticket HD-20211).\n\nIf you want to question the amount, I can look up ticket HD-20211 or open a pay query for you.",
+   "tool_calls": [
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1042",
+      "month": "2026-09"
+     }
+    },
+    {
+     "name": "get_payslip",
+     "args": {
+      "employee_id": "E-1042",
+      "month": "2026-10"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14996,
+   "output_tokens": 418,
+   "cache_read": 14516,
+   "cache_write": 474,
+   "reasoning": 132,
+   "cost": 0.000414,
+   "latency_s": 3.335,
+   "ttft_s": 3.266,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "get_payslip",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7262,
+     "cache_read": 7258,
+     "cache_write": 0,
+     "output_tokens": 189,
+     "called": [
+      "get_payslip",
+      "get_payslip"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7734,
+     "cache_read": 7258,
+     "cache_write": 474,
+     "output_tokens": 229,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "work_abroad",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, you can work from abroad for up to 20 working days a year under the current policy (POL-2026-03). You need approval from both your manager and HR in PeopleHub at least 10 days before you leave, and you must use the VPN at all times. Since a few weeks is roughly 10 to 15 working days, it fits within the yearly limit if you haven't used much of it already.",
+   "tool_calls": [
+    {
+     "name": "search_policies",
+     "args": {
+      "query": "working from abroad"
+     }
+    },
+    {
+     "name": "get_policy",
+     "args": {
+      "topic": "remote-work"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 15107,
+   "output_tokens": 479,
+   "cache_read": 14384,
+   "cache_write": 717,
+   "reasoning": 256,
+   "cost": 0.000474,
+   "latency_s": 4.65,
+   "ttft_s": 4.688,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "search_policies",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7264,
+     "cache_read": 7124,
+     "cache_write": 136,
+     "output_tokens": 179,
+     "called": [
+      "search_policies",
+      "get_policy"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7843,
+     "cache_read": 7260,
+     "cache_write": 581,
+     "output_tokens": 300,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "work_abroad",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, but within limits. Under the current policy (POL-2026-03), you can work from abroad for up to 20 working days a year. You need approval from your manager and HR in PeopleHub at least 10 days before you leave, and you must use the VPN at all times. The older 2024 rule that banned working abroad has been archived, so it no longer applies.",
+   "tool_calls": [
+    {
+     "name": "search_policies",
+     "args": {
+      "query": "working from abroad remote work overseas"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14933,
+   "output_tokens": 270,
+   "cache_read": 14384,
+   "cache_write": 543,
+   "reasoning": 98,
+   "cost": 0.000347,
+   "latency_s": 3.313,
+   "ttft_s": 3.319,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "search_policies",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7264,
+     "cache_read": 7124,
+     "cache_write": 136,
+     "output_tokens": 87,
+     "called": [
+      "search_policies"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7669,
+     "cache_read": 7260,
+     "cache_write": 407,
+     "output_tokens": 183,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "work_abroad",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "You can work from abroad for up to 20 working days a year under the current policy (POL-2026-03). You need your manager's and HR's approval in PeopleHub at least 10 days before you leave, and you must use the VPN at all times. The older 2024 rule that banned working abroad is archived and no longer applies. Your manager approves the leave, so book it in PeopleHub as well if the trip overlaps with annual leave.",
+   "tool_calls": [
+    {
+     "name": "search_policies",
+     "args": {
+      "query": "working from abroad remote work overseas"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14938,
+   "output_tokens": 305,
+   "cache_read": 14520,
+   "cache_write": 412,
+   "reasoning": 110,
+   "cost": 0.00035,
+   "latency_s": 3.112,
+   "ttft_s": 3.088,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "search_policies",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7264,
+     "cache_read": 7260,
+     "cache_write": 0,
+     "output_tokens": 92,
+     "called": [
+      "search_policies"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7674,
+     "cache_read": 7260,
+     "cache_write": 412,
+     "output_tokens": 213,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "work_abroad",
+   "run": 3,
+   "passed": true,
+   "reasons": [],
+   "reply": "You can work from abroad for up to 20 working days a year under the current policy (POL-2026-03). Your manager and HR must both approve in PeopleHub at least 10 days before you leave, and you must use the VPN at all times. The older 2024 rule that banned working abroad is archived and no longer applies.",
+   "tool_calls": [
+    {
+     "name": "search_policies",
+     "args": {
+      "query": "working from abroad remote work overseas"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14933,
+   "output_tokens": 246,
+   "cache_read": 14927,
+   "cache_write": 0,
+   "reasoning": 88,
+   "cost": 0.000273,
+   "latency_s": 2.939,
+   "ttft_s": 2.948,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "search_policies",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7264,
+     "cache_read": 7260,
+     "cache_write": 0,
+     "output_tokens": 87,
+     "called": [
+      "search_policies"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7669,
+     "cache_read": 7667,
+     "cache_write": 0,
+     "output_tokens": 159,
+     "called": []
+    }
+   ]
+  },
+  {
+   "case_id": "work_abroad",
+   "run": 4,
+   "passed": true,
+   "reasons": [],
+   "reply": "You can work from abroad for up to 20 working days a year under the current policy (POL-2026-03). You need approval from both your manager and HR in PeopleHub at least 10 days before you leave, and you must use the VPN at all times. The 2024 rule that banned working abroad is archived and no longer applies.",
+   "tool_calls": [
+    {
+     "name": "search_policies",
+     "args": {
+      "query": "working from abroad remote work overseas"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 14938,
+   "output_tokens": 243,
+   "cache_read": 14932,
+   "cache_write": 0,
+   "reasoning": 85,
+   "cost": 0.000271,
+   "latency_s": 2.869,
+   "ttft_s": 2.865,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "pick": "search_policies",
+   "selection_ok": true,
+   "searched": false,
+   "found": false,
+   "inner": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost": 0
+   },
+   "calls": [
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7264,
+     "cache_read": 7260,
+     "cache_write": 0,
+     "output_tokens": 92,
+     "called": [
+      "search_policies"
+     ]
+    },
+    {
+     "tools": 60,
+     "definition_tokens": 6338,
+     "input_tokens": 7674,
+     "cache_read": 7672,
+     "cache_write": 0,
+     "output_tokens": 151,
+     "called": []
+    }
+   ]
+  }
+ ]
+}

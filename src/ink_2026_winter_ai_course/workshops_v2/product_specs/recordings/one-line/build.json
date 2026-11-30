@@ -1,0 +1,10 @@
+{
+  "summary": "`./checks/run` passes: 10 tests, the 3 original smoke tests plus 7 new ones. I left the changes uncommitted.\n\n- **Endpoint** (`credits/handlers.py`): `POST /invoices/{id}/credits` now issues a credit through `issue_credit`, for up to the line's shortfall (ordered minus delivered, less cases already credited). It returns `{\"credited\": cents, \"cases_left\": n}`. Refusals are 4xx with a `message`: unknown invoice or line (404), zero cases or more than is left (422).\n- **Malformed bodies** (`app.py`): a handler now turns FastAPI's default validation error into a `{\"message\": ...}` 422, so every refusal has the shape the interface promises.\n- **Tests** (`tests/test_partial_credits.py`): cover partial credits, the shortfall cap, refusals, and the credit appearing on the invoice.\n\nSPEC.md is a single line, so I inferred the rules from the interface docstring and the seed data. Two things to confirm:\n- **Shortfall as the creditable basis:** I credit ordered minus delivered, since that's the only basis the data supports. If damaged-but-delivered cases should also be creditable, the cap changes.\n- **No time window:** the seed has an invoice delivered 25 hours ago, but nothing in the repo says credits expire, so I didn't add a window. If there is a rule, tell me the length and I'll add it.",
+  "seconds": 54.0,
+  "cost_usd": 0.0124,
+  "is_error": false,
+  "stopped": false,
+  "model": "haiku",
+  "mode": "live",
+  "claude_code_cost_usd": 0.2488631
+}

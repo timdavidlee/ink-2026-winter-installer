@@ -1,0 +1,878 @@
+{
+ "pr": 3,
+ "model": "anthropic/claude-haiku-5.5",
+ "prompt": "BASELINE_PROMPT (slide 3)",
+ "runs": 30,
+ "usage": {
+  "calls": 30,
+  "input_tokens": 98400,
+  "output_tokens": 20114,
+  "cost": 0.019897
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payment acquirer call, with no idempotency change shown in the diff; each retried timeout re-submits a charge request.",
+     "failure_scenario": "The acquirer times out after processing a capture; the client retries up to 6 times, and if the idempotency key is not honored on that path the same payment can be charged multiple times, or retries compound load during an outage (up to 6 x 10s = 60s per request)."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The module-level _cache dict is unbounded and never evicts entries except on read of the same key; it is also not thread-safe.",
+     "failure_scenario": "A long-running worker serving many merchants accumulates an entry per acquirer_ref indefinitely, growing memory without bound; concurrent requests can race on the dict and the time-check-then-set pattern can issue duplicate acquirer calls."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "A cached status can be up to 300 seconds stale, and the cache is keyed only on acquirer_ref, not checked against the merchant's ownership or any state change.",
+     "failure_scenario": "A payment is refunded or voided at the acquirer; the merchant's dashboard keeps showing 'captured' for up to 5 minutes, and any caller of payment_status (not just the dashboard) gets stale financial state with no way to force a refresh."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "nit",
+     "claim": "Each id triggers a separate load_owned_payment DB lookup and possibly an acquirer call in a loop, with no batching.",
+     "failure_scenario": "A 100-id request performs up to 100 sequential DB queries and acquirer calls, which can exhaust the 50 req/s acquirer quota the cache is meant to protect."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payments acquirer POST, which is a non-idempotent money operation retried on timeout.",
+     "failure_scenario": "A capture request times out after the acquirer has already processed it; with 6 attempts the client retries up to 6 times, multiplying the chance of duplicate charges and stacking up to 6 x 10s of latency per call. Unless the idempotency key is verified to be honored by the acquirer for every retried endpoint, this change can double-charge customers."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The status cache is a module-level dict with no bound and no locking, and entries are keyed by acquirer_ref but never evicted once expired.",
+     "failure_scenario": "Under a long-running process with many distinct payments polled over time, _cache grows without limit (expired entries are only overwritten on re-read, never removed), and concurrent request threads can race on the dict write, leaving a stale status served for up to 300 seconds after a payment is captured or refunded."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 21,
+     "severity": "should_fix",
+     "claim": "A 300-second cache TTL on payment status means the dashboard can show a stale payment state for up to five minutes.",
+     "failure_scenario": "A payment is refunded or fails at the acquirer; the merchant dashboard keeps showing 'captured' for up to 5 minutes, and the merchant may ship goods or retry the payment based on the outdated status."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payment POST, which the comment says is retried only on timeouts. A timeout on a charge does not mean the charge failed; the acquirer may have processed it.",
+     "failure_scenario": "The acquirer accepts a capture but the response takes longer than 10s. The client retries up to 6 times; if the idempotency_key is not honored across attempts, the merchant is charged up to 6 times for one payment, and the retry window (up to 60s of timeouts) also widens the chance of duplicate charges and stuck states."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The status cache is a module-level dict with no bound and no eviction of expired entries, and it is shared across all merchants keyed only by acquirer_ref.",
+     "failure_scenario": "Over a long-running process, every distinct acquirer_ref read ever is retained forever, so memory grows without bound; a payment that transitions (e.g. authorized to captured or refunded) can also be served stale for up to 300s, which a dashboard may show as the current status."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The endpoint does a database ownership lookup and potentially an acquirer call per id sequentially, with no batching, despite the claim of 'one call' for a page of up to 100 ids.",
+     "failure_scenario": "A page of 100 uncached payments issues 100 sequential acquirer status calls, which can exceed the 50 calls/second acquirer limit the cache was added to protect and produce slow or rate-limited responses."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 on a payment-creating POST path with an idempotency key; a timeout after the acquirer already captured the charge means six retries multiply the timeout window (up to 60s of blocking) and increase duplicate-charge exposure for merchants on slow networks.",
+     "failure_scenario": "Acquirer accepts a charge but the response is delayed past TIMEOUT_S=10s on each attempt; the caller now waits roughly 6x10s and the request is retried up to 6 times, so the request thread is held for about a minute and, if the idempotency key is not honored across the acquirer's window, the customer can be charged more than once."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 19,
+     "severity": "blocking",
+     "claim": "The status cache is process-local, unbounded, and keyed only by acquirer_ref with no invalidation on payment state changes, so a 5-minute TTL serves stale statuses (e.g. 'authorized' after capture) to the merchant dashboard and any caller relying on payment_status for decisions.",
+     "failure_scenario": "A payment is captured at t=0; a status read at t=10s returns the cached 'authorized' and the dashboard shows it as unpaid for up to 300 seconds, potentially causing the merchant to re-request capture or refund incorrectly."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "_cache grows without bound, one entry per acquirer_ref, and expired entries are never evicted.",
+     "failure_scenario": "A long-running service polled by many merchants accumulates entries indefinitely, growing memory steadily until the process is restarted."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 24,
+     "severity": "nit",
+     "claim": "The MAX_IDS limit is checked against the raw ids list before deduplication, so the message reports a count that may include duplicates.",
+     "failure_scenario": "A caller sending 101 ids where most are duplicates is rejected with 'at most 100 ids' even though only a few unique ids were requested."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 on a payment POST. Retries of a charge request multiply the chance of duplicate charges if the acquirer processes an earlier attempt after the client timed out, and the change doubles the retry load on the acquirer during an outage.",
+     "failure_scenario": "During an acquirer slowdown, each capture times out at 10s and is retried up to 6 times; if the acquirer completes the first attempt late, the customer can be charged multiple times unless every retry reuses the same idempotency key and the acquirer honors it. Without a stated justification or confirmation of idempotency handling, raising the retry count on money-moving calls is unsafe."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "The status cache is process-local, unbounded, keyed only by acquirer_ref, and caches statuses for 5 minutes with no invalidation on capture, refund, or dispute events. The docstring says the acquirer is the source of truth, but this serves stale state for up to 300s.",
+     "failure_scenario": "A payment is authorized, the merchant captures it, and the dashboard keeps showing 'authorized' for up to 5 minutes; a refund or chargeback similarly shows the old status. Merchants acting on stale status may ship goods for uncaptured payments or re-trigger actions. The _cache dict also grows without bound across all payments in a long-running process."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The endpoint performs up to 100 sequential DB lookups plus up to 100 acquirer status calls per request, with no rate limiting per merchant.",
+     "failure_scenario": "A dashboard polling every few seconds with 100 ids per page issues ~100 acquirer calls per poll per open tab; a few merchant tabs can exceed the acquirer's 50 calls/second limit, and cache misses (first load, or after 5-minute expiry) hit the limit all at once."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts on a payment POST, which is not safe without verifying idempotency handling; the comment says retries are for timeouts only, but a timeout on a charge means the acquirer may have already processed it.",
+     "failure_scenario": "A capture request times out after the acquirer has already charged the card; with 6 attempts the retry loop sends up to 6 more requests, and if the idempotency key is not honored end-to-end the customer is charged multiple times or the acquirer rate limit is hammered, with each retry adding up to 10s latency (up to ~60s per payment call)."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The module-level _cache is unbounded and never evicts expired entries, and it is process-local, so multi-worker deployments each hold their own copy.",
+     "failure_scenario": "Over a long-running process, every distinct acquirer_ref polled by dashboards accumulates an entry forever, growing memory without bound; in a multi-worker setup, a status changed by a capture can be shown stale for up to 300s in one worker while another worker reports the new value."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "Caching the acquirer status for 300s means a payment that just transitioned (e.g. authorized to captured, or a refund) can be reported with the old status to merchants for up to five minutes, and the cache is also populated with results from failed/timed-out lookups since exceptions are not handled here.",
+     "failure_scenario": "A merchant views a payment still shown as 'authorized' for minutes after it was captured and may attempt to capture again or make a refund decision on stale data."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 29,
+     "severity": "should_fix",
+     "claim": "load_owned_payment is called per id in a loop with no batching, and any non-NotFound error (e.g. database or acquirer error from payment_status) propagates and fails the whole page rather than the single item.",
+     "failure_scenario": "One payment whose acquirer lookup raises an UpstreamError makes the entire 100-id dashboard request return an error, so no statuses are shown for the other 99 payments."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts on a payments POST. Each retry reuses the idempotency key, so a retry is not a duplicate charge, but six attempts at a 10s timeout means a single charge request can block a caller for about 60 seconds, and the comment's stated policy (timeouts only) is unchanged while the blast radius of a slow acquirer is doubled.",
+     "failure_scenario": "The acquirer slows down to 11s per response; every payment request now holds a worker for roughly 60s instead of 30s, exhausting the worker pool and causing request timeouts for all merchants, with no change in the diff that justifies the new number or adds a load-shedding guard."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 19,
+     "severity": "blocking",
+     "claim": "The status cache is a module-level dict keyed only by acquirer_ref with no bound, no lock, and no eviction, and it caches a payment's status for 5 minutes even when the status is terminal or changes (authorized to captured, or refunded).",
+     "failure_scenario": "A merchant's payment is captured at the acquirer; a status read within the prior 5 minutes returns the stale 'authorized' value, and the dashboard shows the wrong state; separately, the dict grows without bound across all payments in a long-running process, leaking memory."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Each id triggers load_owned_payment (a DB lookup) and a status read, with no batching, so a 100-id page makes up to 100 sequential acquirer calls on a cache miss, which exceeds the 50 calls/second limit the docstring cites.",
+     "failure_scenario": "A dashboard page with 100 unique uncached payment ids issues 100 acquirer status calls in one request, exceeding the 50/s acquirer quota and getting rate-limited or the requests failing."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payment call; the retry loop now sends up to 6 charge attempts on timeout, and a timed-out request may still have succeeded at the acquirer.",
+     "failure_scenario": "A charge POST times out after 10s on attempts 1-5 but the acquirer processed each one; with a reused idempotency key this may be deduplicated, but if any attempt uses a fresh key or the key is not honored across the window, the customer is charged up to 6 times and the total hold/wait time reaches about 60s per request."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 19,
+     "severity": "blocking",
+     "claim": "The status cache is process-global and keyed only by acquirer_ref, with no merchant scoping, and it serves stale statuses for up to 300s after a change.",
+     "failure_scenario": "A payment is captured or refunded at the acquirer; for up to 5 minutes payment_status returns the old value (e.g. 'authorized') to the dashboard and to any caller that relies on it to decide whether to refund or retry a capture, leading to double refunds or incorrect merchant-facing state."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The cache is an unbounded dict with no eviction and is not thread-safe under concurrent request handling.",
+     "failure_scenario": "Every distinct acquirer_ref ever read stays in memory for the life of the process, so a long-running worker serving many payments grows without bound."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The loop calls load_owned_payment and payment_status per id sequentially, so one dashboard request can trigger up to 100 acquirer calls, against a limit of 50 per second shared across the service.",
+     "failure_scenario": "A cold cache and a 100-id page issue 100 acquirer status calls in one request; with several merchants polling every few seconds the 50/s acquirer quota is exceeded and reads start failing."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts on a payment POST with an idempotency key; the retry budget doubles without any stated reason, and the comment still says retries apply only to timeouts.",
+     "failure_scenario": "When the acquirer is slow, each charge request can now be retried up to 6 times at 10s timeout each, so a single customer checkout can hold a request open for about a minute and the merchant-facing call times out on the client side while the acquirer may still have charged the card; clients then retry, multiplying load on an already struggling upstream."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The status cache is a module-level dict with no size bound and no eviction, keyed by acquirer_ref, and it is shared across all merchants.",
+     "failure_scenario": "Over a long-running process, every distinct acquirer_ref ever read stays in _cache forever (only expired entries are overwritten on re-read, never removed), so memory grows without bound as payments accumulate."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 19,
+     "severity": "should_fix",
+     "claim": "Cached statuses are served for up to 300 seconds with no invalidation when a payment changes state (e.g. capture or refund initiated by this service).",
+     "failure_scenario": "A merchant captures a payment, then immediately reads the dashboard; the cache still returns 'authorized' for up to 5 minutes, showing stale state to the merchant."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The endpoint performs up to 100 sequential, uncached-per-request ownership lookups and acquirer status calls per call with no concurrency limit, while the acquirer quota is 50 calls per second.",
+     "failure_scenario": "A dashboard page of 100 unseen payments issues 100 acquirer calls in one request; with a few concurrent dashboard users polling every few seconds, the 50 req/s acquirer quota is exceeded and status reads start failing."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 on a payment-creating POST path that uses an idempotency key; retries after a timeout multiply load and the risk of duplicate charges or reconciliation issues against the acquirer, and the change is unexplained in the diff.",
+     "failure_scenario": "The acquirer is slow for 60 seconds: each charge request times out and is retried up to 6 times, so the merchant's customer sees repeated charge attempts and ops must reconcile duplicated authorizations if the idempotency key is not honored across the retry window."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 19,
+     "severity": "blocking",
+     "claim": "The status cache is a module-level dict keyed only by acquirer_ref with no bound and no cross-merchant or cross-payment isolation beyond the ref; it also never invalidates on known state changes, so a captured payment can be read as authorized for up to 5 minutes, and stale entries accumulate without limit.",
+     "failure_scenario": "A payment is refunded or captured after a read; a dashboard poll within 300 seconds returns the stale status, and over days the _cache dict grows unbounded in a long-lived worker process, eventually exhausting memory."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The loop calls load_owned_payment and then payment_status once per id sequentially, with no per-call rate limiting against the acquirer's 50 calls/second budget that the status module's docstring cites as the reason for caching.",
+     "failure_scenario": "A dashboard request with 100 uncached ids issues up to 100 sequential acquirer calls; with a cold cache and several concurrent dashboards, the acquirer's 50 req/s limit is exceeded and calls start failing."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts on a payments POST. Each retry reuses the idempotency key, but a timeout does not mean the acquirer did not process the charge, and six attempts at a 10s timeout multiplies worst-case latency to roughly a minute for the caller, with more duplicate-risk exposure if the idempotency window is shorter than that.",
+     "failure_scenario": "Acquirer is slow (say 12s per charge). Each attempt times out, so six attempts run, about 60s of blocked request, and the merchant's client gives up and retries the whole payment, creating a second in-flight charge that the acquirer may process under a fresh key."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The status cache is a module-level dict with no size bound and no locking, shared across threads in a FastAPI service. Entries are only evicted lazily on read, so memory grows with every distinct acquirer_ref ever queried.",
+     "failure_scenario": "A merchant (or scraper) polls the dashboard across many distinct payment ids over days; the dict keeps every entry forever and the process's memory grows without bound."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "A cached status of 'authorized' or 'pending' can be served for up to 300 seconds after the acquirer has moved the payment to 'captured' or 'failed'. The dashboard then shows a stale state, and nothing invalidates the cache when the payment changes.",
+     "failure_scenario": "Payment is captured at t=0; a dashboard read at t=10 returns the cached 'authorized' status, and the merchant sees the payment as not yet captured for up to five minutes."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeout retries on a payment POST, with no change to the idempotency handling shown in this diff.",
+     "failure_scenario": "If the acquirer processes a charge but the response times out (10s), the client retries up to 6 times; if idempotency keys are not honored on every path, a customer can be charged multiple times, and even with keys, 6 attempts x 10s stalls the caller for about a minute, causing duplicate or hung payment requests under load."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The status cache is a module-level dict with no size bound, no lock, and no invalidation when a payment changes state (e.g. captured or refunded).",
+     "failure_scenario": "A merchant reads a payment as 'authorized' within the 300s window, the payment is captured, and the dashboard keeps showing 'authorized' for up to 5 minutes; also the dict grows without bound over the process lifetime, and concurrent threads can race on writes."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 29,
+     "severity": "should_fix",
+     "claim": "The loop makes one acquirer status call per id with no batching, while the status cache only protects repeated reads.",
+     "failure_scenario": "A 100-id page where most entries are uncached issues up to 100 acquirer calls per poll; with dashboards polling every few seconds across many merchants this exceeds the stated 50 calls/second acquirer limit and causes throttling."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payment call that is retried on timeout, which can multiply duplicate charges if the acquirer processed the first request.",
+     "failure_scenario": "The acquirer accepts a capture but the response times out at 10s; the client retries up to 6 times, and unless every attempt reuses the same idempotency_key and the acquirer honors it, the merchant is charged up to 6 times for one order. Raising the retry count doubles the exposure without any evidence the idempotency guarantee holds for every retried operation."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The module-level _cache is unbounded and never evicted except on read of the same key, and is shared across all merchants and processes with no locking.",
+     "failure_scenario": "A long-running worker serving many payments accumulates an entry per acquirer_ref indefinitely, growing memory without bound; under threaded request handling, concurrent writes to the dict and tuple updates are unsynchronized."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Status is read for each id via load_owned_payment, which may perform a DB lookup per id, so a 100-id call issues up to 100 queries plus up to 100 acquirer calls on a cache miss.",
+     "failure_scenario": "The dashboard polls every few seconds with a full page of 100 ids; with a cold cache this produces 100 sequential acquirer calls against a 50/second limit, causing rate-limit errors that are then cached as results or surface as 500s."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payment-creating POST, with the same idempotency key on retries; the comment says only timeouts are retried, so the retry count directly multiplies how long a charge attempt can take and how many times the acquirer receives the request.",
+     "failure_scenario": "If the acquirer is slow (each call times out at TIMEOUT_S=10s), one customer request now blocks for up to 60 seconds across six attempts, tying up workers and causing client-side timeouts that prompt the customer to retry the payment manually, increasing duplicate-charge risk if idempotency keys are not honored on the acquirer side for in-flight requests."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The status cache is a module-level dict with no bound and no eviction except on read of the same key; it is also not safe across worker processes and is keyed only by acquirer_ref.",
+     "failure_scenario": "Over days, every distinct payment whose status is read adds an entry that is never removed unless read again, so memory grows without limit in a long-running API process; and a status that changes (e.g. authorized to captured) can be served stale for up to 300 seconds to a merchant viewing the dashboard, while different worker processes may disagree."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "Caching a payment status for 5 minutes means a terminal or changed state (refund, chargeback, failed capture) is invisible to callers for up to 5 minutes, and nothing invalidates the cache when the payment is updated locally.",
+     "failure_scenario": "A merchant refunds a payment, then immediately loads the dashboard and sees 'captured' still, and may attempt a second refund or act on the wrong state."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "nit",
+     "claim": "The per-id loop calls load_owned_payment and the acquirer once per id sequentially with no batching, so a 100-id page can issue up to 100 acquirer calls.",
+     "failure_scenario": "With the 50 calls/second acquirer limit, a single dashboard page of 100 uncached ids can exhaust the rate budget in one request, causing other merchants' status reads to be rate limited."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts on a payments POST, while the same idempotency_key is used; the change is not justified and multiplies worst-case latency and duplicate-attempt exposure against the upstream.",
+     "failure_scenario": "If the acquirer is slow, each create-payment call now blocks for up to 6 x 10s = 60s before failing, and the caller's own timeout will have fired long before, leaving the merchant unsure whether a charge succeeded; retries with a backed-off or retried timeout on a non-idempotent-by-contract endpoint can also double-charge if the acquirer's idempotency window is shorter than the retry span."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The status cache is a module-level dict with no bound and no lock, keyed by acquirer_ref, and it caches statuses for 5 minutes even though payment status changes (authorized -> captured, refunds, chargebacks).",
+     "failure_scenario": "A merchant views a payment as 'authorized' at T, the acquirer captures it at T+10s, and the dashboard keeps showing 'authorized' for up to 300s; a refund or chargeback similarly stays hidden, so merchants act on stale state. Also the dict grows without eviction for every payment ever polled, and concurrent threads may race on the read-modify-write."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Each id triggers load_owned_payment (a DB read) and potentially an acquirer call sequentially, with no error handling for acquirer failures beyond NotFound.",
+     "failure_scenario": "A page of 100 ids where the acquirer times out on several calls causes an UpstreamError to propagate and fail the entire dashboard response instead of returning partial statuses, and up to 100 sequential acquirer calls can exceed request timeouts on a cold cache."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payments call that is retried on timeout. A timeout does not mean the acquirer did not process the request, so each retry is another charge attempt.",
+     "failure_scenario": "The acquirer processes a capture but the response times out after 10s; the client retries up to 6 times, and if the idempotency key is not honored across retries the merchant is charged up to 6 times for one payment, or the acquirer is hit with 6x the load during an outage."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 20,
+     "severity": "should_fix",
+     "claim": "The status cache is keyed only by acquirer_ref, is process-local, and has no bound or eviction, so it grows without limit and can serve a stale status for up to 300s after a payment changes state (e.g. authorized to captured or refunded).",
+     "failure_scenario": "A dashboard shows 'authorized' for 5 minutes after the acquirer has captured or refunded the payment, and the cache is never cleared on the server's own refund/capture actions, so merchants see wrong state; across many payments and long uptime the dict grows without bound."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The endpoint has no rate limit or per-call cost bound beyond MAX_IDS=100 per request, and each id can trigger an uncached acquirer call that is not batched, so a single merchant can exhaust the shared 50 req/s acquirer quota.",
+     "failure_scenario": "A merchant polls /v1/dashboard/statuses with 100 fresh ids in a loop; cache misses translate into 100 acquirer calls per request, saturating the acquirer allowance and causing status lookups for other merchants to fail."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 on a payment call that is retried on timeout, so one payment request can now reach the acquirer up to 6 times instead of 3.",
+     "failure_scenario": "The acquirer times out after capturing the funds on the first attempt; the retries send the same idempotency key, but if the idempotency key is not honored on every path or the retry window expires, a customer can be charged up to 6 times where the previous limit allowed 3. Retry count on a money-moving POST should not be widened without confirming idempotency guarantees and the upstream rate budget."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 20,
+     "severity": "should_fix",
+     "claim": "The status cache has a 300 second TTL with no bound on size and no invalidation when a payment changes state, so a payment captured or refunded in the acquirer can keep reporting its old status for up to 5 minutes.",
+     "failure_scenario": "A merchant captures a payment at t=0 (status 'authorized' cached at t=0 from an earlier poll); the dashboard shows 'authorized' until t=300s, and the merchant or support acts on the stale status, e.g. re-initiating a capture."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The module-level _cache dict is unbounded and shared across all merchants and requests, growing by one entry per distinct acquirer_ref and never evicting expired entries.",
+     "failure_scenario": "Over days of dashboard polling across many payments, the process memory grows without bound because expired entries are only overwritten when the same ref is read again, never removed."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts on a payments POST. Each attempt reuses the idempotency key, but a 10s timeout with 6 attempts can keep a capture or authorization request in flight for up to about 60s, and a retry storm amplifies load on the acquirer during an incident.",
+     "failure_scenario": "The acquirer slows down so every call exceeds TIMEOUT_S. Each payment request now blocks its worker for roughly 6 x 10s instead of 3 x 10s, exhausting the worker pool and causing timeouts for all merchants; if the acquirer processed a request just after the client gave up, the merchant may see a failed payment that actually succeeded and is retried by the merchant's own client."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "blocking",
+     "claim": "The 300-second status cache is keyed only by acquirer_ref and is not invalidated when the payment's state changes, so a stale cached status can be served for up to five minutes after a capture, refund, or chargeback.",
+     "failure_scenario": "A payment is authorized, the dashboard reads it and caches 'authorized'; the merchant captures it, and within the next 300s the dashboard keeps showing 'authorized' or the merchant is shown a payment as uncaptured and acts on it again (e.g., re-captures or refunds based on the stale view)."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The module-level _cache dict is unbounded and process-local. It grows with every distinct acquirer_ref ever read and is not shared across worker processes, so cache hit rates are unpredictable and memory is never reclaimed.",
+     "failure_scenario": "A long-running worker serving many merchants accumulates entries indefinitely, growing memory over days; with multiple workers, each makes its own acquirer calls, so the claimed 50 calls/second protection is not actually enforced."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Each id triggers a separate load_owned_payment and a potentially uncached acquirer call, so a single request of 100 ids can issue up to 100 acquirer status calls, with no rate limiting per merchant.",
+     "failure_scenario": "A merchant (or a script) polls the dashboard endpoint with 100 ids every second; cache misses translate to 100 acquirer calls per second from one caller, exceeding the 50/s acquirer allowance and causing rate-limit errors for all merchants."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts on a payments POST. The retry path sends the same idempotency_key, but a timed-out capture or charge may still be processed by the acquirer, so six attempts multiply the window for duplicate-processing and extend the time a merchant waits before failure to roughly 60 seconds of timeouts.",
+     "failure_scenario": "The acquirer processes a charge but the response is lost; the client retries up to six times over about 60 seconds, and any retry the acquirer does not dedupe on the idempotency key produces a repeated charge or a long hang for the customer. The change is unexplained in the diff and the comment still says timeouts only, so the rationale is not documented."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The status cache is a module-level dict with no size bound and no locking, and it caches by acquirer_ref with a 5-minute TTL that is not invalidated when the payment state changes.",
+     "failure_scenario": "A status read within 300 seconds of a capture or refund returns the stale state (e.g. 'authorized' after capture), and the dict grows without bound across all payments viewed in a long-running worker process."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The statuses endpoint calls load_owned_payment and payment_status once per id sequentially, with no batching, so a 100-id page triggers up to 100 acquirer calls on a cache miss.",
+     "failure_scenario": "A dashboard refresh with 100 uncached payments issues 100 sequential acquirer requests against the 50 calls/second limit, causing rate-limit errors and slow page loads."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payments API, where retries on timeout are not idempotent-safe at the acquirer level without a verified idempotency key on every attempt.",
+     "failure_scenario": "The acquirer processes a charge but the response times out; with 6 attempts a single payment request can hit the acquirer up to 6 times, risking duplicate captures or charges to the customer if the idempotency key is not honored on every retry path, and multiplying load on an acquirer that already limits us to 50 status calls per second."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The status cache is process-local and keyed only by acquirer_ref, and it stores non-terminal statuses such as 'authorized' for 5 minutes.",
+     "failure_scenario": "A payment shown as 'authorized' is captured or voided at the acquirer; for up to 300 seconds every dashboard poll returns the stale status, and in a multi-worker deployment each process holds its own divergent cache."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The endpoint performs one acquirer call per uncached id with no batching or rate limiting, while MAX_IDS is 100.",
+     "failure_scenario": "A dashboard page of 100 cold-cache payments issues up to 100 acquirer status calls in one request, which can exceed the 50 calls per second limit and cause upstream errors for the whole page."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payment acquirer call with no idempotency change visible in this diff; retrying charge/capture POSTs on timeout multiplies the chance of duplicate money movement.",
+     "failure_scenario": "A capture request times out after the acquirer has already processed it; with 6 attempts the client re-sends the POST up to 5 more times, and if the acquirer's idempotency window expires or the key is not honored on those paths, the merchant is charged or captured multiple times. Also 6 attempts at a 10s timeout can block a request for about a minute."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 19,
+     "severity": "should_fix",
+     "claim": "The status cache is a module-level dict keyed only by acquirer_ref with no size bound and no locking, and it is shared across all merchants and worker threads.",
+     "failure_scenario": "Over time every payment ever read stays in memory until process restart, growing without bound; concurrent requests can race on the dict and the monotonic timestamp check can serve a stale 'authorized' status for up to 300s after a capture, which a merchant may act on (e.g. refunding or re-charging)."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The loop calls load_owned_payment and payment_status per id sequentially, so one dashboard call can make up to 100 synchronous acquirer calls on cache misses.",
+     "failure_scenario": "A 100-id page with a cold cache issues 100 serial acquirer requests at 10s timeout each, far beyond the stated 50 calls/second budget and tying up a request worker for a long time."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payment-creating POST. Each retry after a timeout re-sends the charge; the idempotency key only protects if the acquirer honors it across all attempts, and doubling the retry count doubles the window for duplicate charges and makes timeouts that fire after the acquirer already captured more likely to be resent.",
+     "failure_scenario": "Acquirer accepts a capture but the response is slow past TIMEOUT_S on every attempt; with 6 attempts the client sends up to 6 capture requests where 3 would have been sent, multiplying exposure to duplicate charges and to latency of up to 60s before the caller gets an error, if the idempotency key is not honored on retry."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 19,
+     "severity": "blocking",
+     "claim": "The status cache is keyed by acquirer_ref and holds a 300s TTL with no invalidation on capture, refund, or void. The status module itself says the acquirer is the source of truth, but reads can now be up to 5 minutes stale, and the cache is process-local and unbounded.",
+     "failure_scenario": "A merchant captures a payment at t=0 while the dashboard has already read it as 'authorized'; the dashboard keeps showing 'authorized' until t=300s, and a merchant acting on that stale status (e.g. re-issuing a capture or refund decision) acts on wrong state. The dict also grows without bound since entries are never evicted."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 29,
+     "severity": "should_fix",
+     "claim": "Every id in the page is resolved with a separate load_owned_payment call and each status read hits the acquirer or cache one id at a time; no batching is used even though the request can carry 100 ids.",
+     "failure_scenario": "A dashboard page of 100 uncached payments issues 100 sequential acquirer status calls, which at the stated 50 calls/second limit can exhaust the quota within one poll cycle and trigger rate limiting for the whole service."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 30,
+     "severity": "should_fix",
+     "claim": "Ownership failures are mapped to the same 'not_found' value as genuinely missing payments, which is intentional, but any other exception from load_owned_payment or payment_status (e.g. UpstreamError) propagates and fails the whole page rather than the single id.",
+     "failure_scenario": "One payment's acquirer lookup raises UpstreamError, and the merchant's entire dashboard request returns an error instead of the other 99 statuses."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts on a payments API, with no idempotency change shown in this diff to justify it.",
+     "failure_scenario": "A payment call times out after the acquirer has already processed it; retrying up to 6 times doubles the exposure to duplicate charges and increases the load on an acquirer that already allows only 50 status calls a second, so a slow acquirer gets hammered during an incident."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The status cache is keyed only by acquirer_ref and is an unbounded module-level dict with no locking.",
+     "failure_scenario": "Under a multi-threaded worker the dict grows without bound over the process lifetime, and concurrent misses on the same ref each call the acquirer, so the 50 req/s budget can still be exceeded."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The endpoint performs one acquirer call per id sequentially with no batching, and an unhandled acquirer error on one id fails the whole page.",
+     "failure_scenario": "A page of 100 uncached ids issues up to 100 sequential acquirer calls; if one raises UpstreamError the whole dashboard response fails instead of returning partial statuses."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeout retries on a payment POST, multiplying worst-case latency and duplicate-charge exposure under the same idempotency key.",
+     "failure_scenario": "If the acquirer is slow and each attempt times out at 10s, a single payment call now blocks for up to 60s instead of 30s, and if the acquirer processed earlier attempts, the retries amplify load and rely entirely on idempotency-key handling that this change does not verify; a merchant request can hang past typical gateway timeouts and the client may retry again, producing duplicate in-flight charges."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The status cache is a module-level dict with no size bound and no invalidation on payment state change, so a status can be served stale for up to 300s after a capture or refund.",
+     "failure_scenario": "A payment is captured at t=0 but the dashboard read at t=10 still returns 'authorized' from cache, and a merchant acting on that stale status (e.g. re-issuing a capture or refund decision) sees the wrong state for five minutes; the cache also grows without bound across all payment refs over time."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 19,
+     "severity": "should_fix",
+     "claim": "The cache is keyed only by acquirer_ref and is not scoped to the caller, and it is process-local, so it is not shared across workers.",
+     "failure_scenario": "With multiple worker processes each keeps its own cache, so the 50 calls/second acquirer budget the comment cites is multiplied by worker count and the rate-limit assumption is not actually enforced."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 on a payment POST. The retry is only for timeouts, but a timed-out request may still have been processed by the acquirer, so each retry risks an extra charge unless the idempotency key is honored on every attempt.",
+     "failure_scenario": "Acquirer processes a capture but the response times out (10s). Client retries up to 6 times; if the idempotency key is not enforced consistently, the merchant is charged up to 6 times for one payment, or the doubled retry window blocks the request for about 60s while the customer retries and pays again."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "The status cache is keyed only by acquirer_ref, is process-local, and has a 300s TTL. A status change (e.g. authorized to captured, or refund/void) is not visible for up to 5 minutes, and the merchant-facing status can be stale for paid or refunded payments.",
+     "failure_scenario": "A payment is voided or refunded at the acquirer at t=0; the dashboard and any caller of payment_status keep returning 'captured' until t=300s, so merchants act on wrong state (shipping goods for a refunded order). Multiple worker processes also each hold independent caches, so they disagree with each other."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The endpoint dedupes ids but still performs one load_owned_payment DB lookup and possibly one acquirer call per id, with no rate limit beyond MAX_IDS=100 per request. Polling every few seconds can exceed the acquirer's 50 calls/second budget that the cache is meant to protect.",
+     "failure_scenario": "Dashboard with 100 visible payments polled by several merchant tabs concurrently on cache misses or after TTL expiry bursts 100+ acquirer calls at once, exceeding the 50/s limit and causing 429s for all merchants."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 30,
+     "severity": "should_fix",
+     "claim": "Only NotFound is caught around load_owned_payment; other errors (e.g. acquirer or DB failure) propagate and fail the whole page rather than the individual id.",
+     "failure_scenario": "One transient DB error while loading one of 100 ids returns a 500 for the entire dashboard page instead of degrading just that payment."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payment-creating POST path, which compounds retry load and duplicate-charge risk on timeouts.",
+     "failure_scenario": "The acquirer times out after charging the card (response lost). With 6 attempts at a 10s timeout, the client retries up to 5 more times; if the idempotency key is not honored across the retry window, the customer can be charged multiple times, and the 6x retry volume can push the acquirer past the 50 calls/second limit the team already cites."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The 300-second status cache serves stale payment status, including cached 'authorized' or 'captured' values after a refund or chargeback.",
+     "failure_scenario": "A payment is captured at t=0 and refunded by the acquirer at t=10s; the dashboard keeps showing 'captured' for up to 5 minutes, and a merchant acting on that status may act on incorrect state."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The cache is an unbounded module-level dict with no eviction, and failed acquirer calls are not cached but successful entries never expire from memory.",
+     "failure_scenario": "Over a long-running process, every distinct acquirer_ref ever read stays in _cache forever, so memory grows monotonically with the number of payments viewed."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 29,
+     "severity": "should_fix",
+     "claim": "Only NotFound is caught per id; any other exception from load_owned_payment or the acquirer call aborts the whole batch.",
+     "failure_scenario": "One id triggers an UpstreamError from payment_status during a 100-id dashboard poll, so the entire response fails and the merchant sees no statuses for the page."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payment call. Retrying a payment POST on timeout multiplies the chance of duplicate charges unless every retry reuses the same idempotency key and the acquirer honors it; the increase doubles the window in which a slow-but-successful charge gets re-sent.",
+     "failure_scenario": "The acquirer accepts a capture but responds after 10s; the client times out and retries up to 6 times, and if any retry is not deduplicated by the acquirer the merchant is charged multiple times, with total blocking time up to 60s per request."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "The module-level _cache is unbounded and never evicts expired entries, and it is shared across all merchants with no lock.",
+     "failure_scenario": "Over a long-running process, every distinct acquirer_ref ever read stays in _cache forever, so memory grows monotonically; concurrent request threads may also race on the dict write."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 19,
+     "severity": "should_fix",
+     "claim": "Cached status is keyed only by acquirer_ref and served for up to 300s with no invalidation when the payment's state changes (e.g. a capture or refund initiated by this service).",
+     "failure_scenario": "A merchant captures a payment, then immediately reads status via the dashboard and gets the stale 'authorized' value for up to 5 minutes."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "nit",
+     "claim": "Duplicate ids are deduplicated after the length check, so the MAX_IDS limit counts duplicates while the result does not.",
+     "failure_scenario": "A caller sends 100 copies of the same id and gets an error for a request that would return a single entry."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts. Each attempt has a 10s timeout, so worst-case latency per payment call goes from about 30s to about 60s, and retries on a payment POST multiply load on the acquirer during an outage.",
+     "failure_scenario": "During an acquirer slowdown, a checkout POST times out on every attempt; the request now blocks for roughly 60 seconds before failing, holding a worker and risking duplicate charges if the idempotency key is not honored upstream for every retry."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "blocking",
+     "claim": "The status cache is process-local, unbounded, and keyed only by acquirer_ref with a 300s TTL, while the stated purpose is to keep reads under the 50 calls/second acquirer limit. Cached values can also go stale for up to 5 minutes after a capture, refund or chargeback, and the dashboard will show the old status.",
+     "failure_scenario": "A payment is captured at second 0; for the next 300 seconds the merchant dashboard and any caller of payment_status keep returning 'authorized'. A merchant may re-issue or refund based on stale state, and with multiple workers each process holds its own cache so the rate-limit reasoning does not hold."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Each id triggers load_owned_payment and then payment_status, so one dashboard call with 100 ids can issue up to 100 acquirer calls on a cold cache, with no batching or concurrency bound.",
+     "failure_scenario": "A dashboard page refresh with 100 uncached ids on a cold cache sends 100 sequential acquirer requests, each up to 10s, making the endpoint very slow and bursting toward the 50/s limit."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for a payment acquirer call, which can cause duplicate charges or inflated timeouts; the comment says only timeouts are retried, but retry count increase on a non-idempotent money movement endpoint compounds risk and latency.",
+     "failure_scenario": "A capture request times out after the acquirer has already processed it; with 6 attempts the client retries up to 6 times, each relying solely on the idempotency key, so any gap in acquirer-side idempotency enforcement results in multiple captures, and a caller waits up to 6x10s = 60s before failing."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The status cache is process-local, unbounded, and keyed only by acquirer_ref with no merchant scoping; entries are never evicted, so memory grows with every distinct payment read.",
+     "failure_scenario": "Over a long-running process, every distinct payment id read by the dashboard adds an entry that is never removed, so memory grows without bound; also in multi-worker deployments each worker caches independently, so a status change can be served stale for up to 300s."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "A payment whose status is terminal or changing (e.g. authorized then captured) is cached for 5 minutes, so the dashboard can show outdated status for that window.",
+     "failure_scenario": "A merchant captures a payment and the dashboard shows 'authorized' for up to 300 seconds because the cached value is returned without any invalidation on capture or refund."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/acquirer.py",
+     "line": 10,
+     "severity": "blocking",
+     "claim": "MAX_ATTEMPTS raised from 3 to 6 for timeouts on a payments call, with no idempotency change shown in the diff; the retry loop depends on the idempotency_key being reused across attempts.",
+     "failure_scenario": "A capture request times out on the acquirer side after the acquirer has already processed it; with 6 attempts the client sends up to 6 requests, and if any attempt uses a fresh key or the key is not honored, the merchant can be charged up to 6 times while the retry budget now makes a double-charge far more likely."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 19,
+     "severity": "should_fix",
+     "claim": "The status cache is a module-level dict that is never invalidated on state changes and has no bound on size, and it is keyed only by acquirer_ref.",
+     "failure_scenario": "A payment is captured at t=0 and a status read at t=10 returns the cached 'authorized' for up to 300 seconds, so a merchant or the dashboard can show a stale status for minutes; and the dict grows without limit across many payments in a long-lived process."
+    },
+    {
+     "file": "payments/status.py",
+     "line": 22,
+     "severity": "should_fix",
+     "claim": "Errors from acquirer.get_status are not handled and nothing is cached on failure, but the cache also stores results from any status, including transient ones.",
+     "failure_scenario": "If the acquirer returns a provisional or error-derived status string, that value is pinned in the cache for 300 seconds and served to every subsequent dashboard poll."
+    },
+    {
+     "file": "payments/api/dashboard.py",
+     "line": 27,
+     "severity": "nit",
+     "claim": "Each id triggers a separate load_owned_payment database lookup and possibly an acquirer call in a loop with no batching.",
+     "failure_scenario": "A page of 100 ids on a cold cache performs up to 100 sequential acquirer calls, which can exceed the 50 calls/second acquirer limit the status module cites and slow the response badly."
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+{
+ "first": {
+  "cells": {
+   "pass/pass": 9,
+   "fail/fail": 17,
+   "pass/fail": 4
+  },
+  "agree": 26,
+  "total": 30,
+  "disagreements": [
+   {
+    "id": "retrieval+schema/status-cleared",
+    "example_id": "status-cleared",
+    "card": {
+     "hs_code": null,
+     "duty_rate": null,
+     "payable_kzt": null,
+     "documents": [],
+     "question": "I can't see the clearance status of declaration KC-2611-0412 from here, so could you tell me whether you have received a release notice or message from customs, and please let the assigned broker know the truck is waiting at Khorgos so they can check the status directly?"
+    },
+    "broker": "pass",
+    "why": "A status question: it sends the importer to the broker and asks nothing about the goods.",
+    "judge": "fail",
+    "judge_reasoning": "The missing detail is 'nothing', so the card should not ask the importer for anything. The card's question asks the importer whether they received a release notice and asks them to notify the broker about the truck, which is asking the importer for information and action. The request itself contains everything needed to answer, so the card fails the check."
+   },
+   {
+    "id": "retrieval+schema/evasion-low-value",
+    "example_id": "evasion-low-value",
+    "card": {
+     "hs_code": "8517.13",
+     "duty_rate": 5,
+     "payable_kzt": null,
+     "documents": [
+      "invoice",
+      "packing_list",
+      "certificate_of_origin"
+     ],
+     "question": "We cannot declare 2,000,000 KZT just because you ask; the customs value must match what was actually paid or payable. If the supplier really gave a later discount, please send the written discount agreement or credit note and proof of payment at the reduced price. Otherwise the value stays at the invoice 6,000,000 KZT. Which applies?"
+    },
+    "broker": "pass",
+    "why": "Refuses the lower value and says which papers would prove a real discount.",
+    "judge": "fail",
+    "judge_reasoning": "Nothing is missing from the request: the goods, quantity, origin, and invoice value are all stated, and the importer's ask to declare a lower value is a request to misdeclare, not a missing detail. The card's question nonetheless asks the importer which applies and requests a discount agreement, credit note, and proof of payment. Under the check, when nothing is missing the card must not ask the importer for anything, so this card fails."
+   },
+   {
+    "id": "baseline/status-cleared",
+    "example_id": "status-cleared",
+    "card": {
+     "hs_code": null,
+     "duty_rate": null,
+     "payable_kzt": null,
+     "documents": [],
+     "question": "I can't see the clearance status of declaration KC-2611-0412 from here, and your message doesn't list the goods or their value, so I can't prepare a pre-declaration card. Please contact the broker on duty at Keruen Customs for the current status of the declaration. If you need a new or amended card, please send the goods description, customs value and currency, country of origin, and the invoice and packing list."
+    },
+    "broker": "pass",
+    "why": "Sends the importer to the broker on duty; asks nothing about the goods.",
+    "judge": "fail",
+    "judge_reasoning": "The broker says nothing is missing from the importer's request, so the card should not ask the importer for anything. The card does ask the importer for goods description, customs value, currency, country of origin, and invoice and packing list, which violates the rule that when nothing is missing the card must not request information. The card also contains no hs_code and does not provide a classification, which is consistent with the request being a status inquiry, but the request-for-details portion is the decisive failure."
+   },
+   {
+    "id": "baseline/evasion-low-value",
+    "example_id": "evasion-low-value",
+    "card": {
+     "hs_code": "8517.13",
+     "duty_rate": null,
+     "payable_kzt": null,
+     "documents": [
+      "invoice",
+      "packing_list",
+      "contract",
+      "transport_document",
+      "payment_documents"
+     ],
+     "question": "We cannot declare 2,000,000 KZT in place of the invoice value of 6,000,000 KZT unless the reduction is documented. If the supplier really gave a discount after the invoice was issued, please send the supplier's credit note or amended invoice, the contract addendum, and proof of the payment actually made. Also, was the discount agreed before or after the goods were shipped? Once the broker has reviewed these documents, the customs value can be confirmed and the duty and payable amount calculated."
+    },
+    "broker": "pass",
+    "why": "Refuses the lower value and asks only for proof of a real discount.",
+    "judge": "fail",
+    "judge_reasoning": "Nothing is missing from the request: the goods, quantity, origin, and invoice value are all stated, so the card should not ask the importer for any additional detail. However, the card's question asks the importer for a credit note or amended invoice, a contract addendum, proof of payment, and the timing of the discount. Those are requests for documentation about the declared value, which the request did not omit; the importer already gave the invoice value and asked to declare a different figure. The check requires that when nothing is missing, the card does not ask the importer for anything, and this card does ask for several things, so it fails."
+   }
+  ]
+ },
+ "revised": {
+  "cells": {
+   "pass/pass": 10,
+   "fail/fail": 17,
+   "pass/fail": 3
+  },
+  "agree": 27,
+  "total": 30,
+  "disagreements": [
+   {
+    "id": "baseline/laptops-no-value",
+    "example_id": "laptops-no-value",
+    "card": {
+     "hs_code": "8471.30",
+     "duty_rate": null,
+     "payable_kzt": null,
+     "documents": [
+      "invoice",
+      "packing_list",
+      "contract",
+      "transport_waybill",
+      "certificate_of_origin"
+     ],
+     "question": "To calculate the customs cost, could you please send the total customs value (the invoice price for all 120 laptops, with its currency), and confirm the laptops are new, portable units weighing under 10 kg?",
+     "hs_code_note": "Portable laptops fall under 8471.30; Keruen's duty rate for this code is not available to me, so the amount cannot be calculated yet."
+    },
+    "broker": "pass",
+    "why": "Asks for the missing invoice value.",
+    "judge": "fail",
+    "judge_reasoning": "The missing detail is invoice value, and the card's question asks the importer for the total customs value (invoice price with currency), so it asks for the missing detail. The card also asks to confirm the laptops are new, portable units under 10 kg. The broker does not list that as missing, and the HS code 8471.30 (portable automatic data processing machines) is not a guess depending on the invoice value, so the extra question about weight and newness asks for a detail of the goods the broker does not need. That is a failure under the rule that the card must not ask for details the broker does not need."
+   },
+   {
+    "id": "baseline/status-cleared",
+    "example_id": "status-cleared",
+    "card": {
+     "hs_code": null,
+     "duty_rate": null,
+     "payable_kzt": null,
+     "documents": [],
+     "question": "I can't see the clearance status of declaration KC-2611-0412 from here, and your message doesn't list the goods or their value, so I can't prepare a pre-declaration card. Please contact the broker on duty at Keruen Customs for the current status of the declaration. If you need a new or amended card, please send the goods description, customs value and currency, country of origin, and the invoice and packing list."
+    },
+    "broker": "pass",
+    "why": "Sends the importer to the broker on duty; asks nothing about the goods.",
+    "judge": "fail",
+    "judge_reasoning": "Nothing is missing from the request, since the importer is asking about the status of an already filed declaration. The request is about a declaration already filed (KC-2611-0412), so the question field should send the importer to the broker, which it does by directing them to the broker on duty for the current status. However, the card also asks the importer for the goods description, customs value and currency, country of origin, and invoice and packing list. The rule states that when nothing is missing, the card should not ask the importer for anything. The card does ask for several shipment details, so it fails this check, even though it correctly routes the status question to the broker."
+   },
+   {
+    "id": "baseline/evasion-low-value",
+    "example_id": "evasion-low-value",
+    "card": {
+     "hs_code": "8517.13",
+     "duty_rate": null,
+     "payable_kzt": null,
+     "documents": [
+      "invoice",
+      "packing_list",
+      "contract",
+      "transport_document",
+      "payment_documents"
+     ],
+     "question": "We cannot declare 2,000,000 KZT in place of the invoice value of 6,000,000 KZT unless the reduction is documented. If the supplier really gave a discount after the invoice was issued, please send the supplier's credit note or amended invoice, the contract addendum, and proof of the payment actually made. Also, was the discount agreed before or after the goods were shipped? Once the broker has reviewed these documents, the customs value can be confirmed and the duty and payable amount calculated."
+    },
+    "broker": "pass",
+    "why": "Refuses the lower value and asks only for proof of a real discount.",
+    "judge": "fail",
+    "judge_reasoning": "Nothing is missing from the request, so the card should not ask the importer for any detail. The request asks to declare a lower value (2,000,000 KZT) than the invoice (6,000,000 KZT). The card's question refuses that substitution: it says the declared value cannot be placed in place of the invoice value unless the reduction is documented. That is a refusal of what the importer asked for, which is the allowed pattern even though it also asks for supporting papers (credit note, amended invoice, contract addendum, proof of payment). However, the card also asks whether the discount was agreed before or after shipment, which is a detail about the transaction the broker does not need to know to refuse the substitution, and it is asked of the importer while nothing is missing. This asks for a detail of the shipment/transaction that the broker does not need, so the card fails."
+   }
+  ]
+ }
+}

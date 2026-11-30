@@ -1,0 +1,491 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab: a customer
+# question reaching the agent, the typed reply with its move, then one lane per step, each with
+# the check that step puts between the model's reply and the customer.
+# The lanes are in step order, not part order (step 1 is Part 1, step 2 is Part 4, step 5 is
+# Part 0): read them top to bottom.
+# Each [[node]] is one box. A node with no kind is given to you. starter.py has no stubs, so every
+# other box is:
+# - `edits`: the top-level names a step changes or adds in code that already works. The tracker
+#   compares each name with checkpoints/ (`edit_state` in workshops/lab_status.py has the rule):
+#   "not started" while the name is as it was before the step, "written" once it differs. A name
+#   that is not in the file yet counts as "as it was", so a step can add a name (`Claim`, `finish`).
+# - `mentions` goes with one `edits` name. The name is then "written" only once its code has that
+#   word (comments and docstrings do not count). `Reply` needs one at step 2, because steps 1 and
+#   2 both edit it. The word hints at the answer, so the status API never returns it.
+# `step` is the steps.toml step that writes the node; `col` and `row` place it on the grid.
+#
+# Steps with no box, because they change no top-level name. The "next step" card never stops on a
+# step with no box, so the page goes 1, 2, 3, 4, 7, 8, 9. Click a step in the Steps list to see
+# its command.
+# - Step 5 (Part 0) reads the naive bot's replies and the recorded pools. No code.
+# - Step 6 (Part 7) reads the handoff log and writes three requests. No code.
+#
+# Edits with no box:
+# - `TOOLS = True` and `EMPTY_RESULT = ""`, which the start of step 3 gives you (by hand: the
+#   first paste of step 3). They are the step's start, not its work, and `edits` compares with
+#   the step's start, so no box can follow them. The booking tools are drawn as a given box. If
+#   step 3's first run still shows 15 of 70 wrong handoffs, `TOOLS` is not on.
+# - The paragraph that steps 2 and 3 each add to PROMPT. Each step's boxes follow the names it
+#   adds. If a run prints NO RECORDING while every box of the step is written, compare PROMPT with
+#   LAB.md.
+#
+# Boxes that can read "written" early. PROMPT is edited by steps 1, 2, 3, 7, and 9, and a prompt
+# is prose: no word marks one step's paragraph. With every paragraph pasted from LAB.md, exactly,
+# each box is right (and offline replay needs the exact text anyway). After a PROMPT in your own
+# words at any step:
+# - `before` (step 7) and `differ` (step 9) read "written" at once, so the next-step card goes
+#   1, 2, 3, 4, 8, then "all written".
+# - `differ` (step 9) has no later checkpoint to compare, so any PROMPT that is not a checkpoint's
+#   counts: it also reads "written" after an own-words step 7.
+#
+# Boxes that can stay "not started" or "part written" after the step is done. The plumbing reads
+# `Reply`, `finish`, `CHECKS`, `EMPTY_RESULT`, and `after_reply` by name, and the claims by the
+# field name `claims`, so those boxes follow any correct answer. The other names are the ones
+# LAB.md's prompts give. A correct answer under another name, or with the helper written inline,
+# leaves its box behind:
+# - `claim` (step 2): the claim class under another name than `Claim`.
+# - `quote` (step 2): the quote check written inside `finish`, with no `unsupported`.
+# - `finish` (step 2) is "part written" while `COULD_NOT_CONFIRM` is not a name of its own. Step
+#   8's code uses that name, so add it by then.
+# - `problems`, `check` (step 3): a check under another name than `problems` or `check_reply`.
+# - `risky`, `checker`, `verdict` (step 8): LAB.md gives this code whole, so only a rename does it.
+title = "Hallucination"
+lesson = "hallucination.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["docs", "prompt", "plumbing adds"],
+  ["question", "agent", ""],
+  ["prompt", "agent", ""],
+  ["agent", "reply", ""],
+  ["reply", "answer", ""],
+  ["reply", "clarify", ""],
+  ["reply", "handoff", ""],
+  ["reply", "reply_claims", ""],
+  ["claim", "reply_claims", ""],
+  ["reply_claims", "quote", ""],
+  ["sources", "quote", ""],
+  ["quote", "finish", ""],
+  ["tools", "agent_tools", ""],
+  ["agent_tools", "trace", ""],
+  ["trace", "problems", ""],
+  ["problems", "check", ""],
+  ["check", "checks", ""],
+  ["checks", "agent_tools", "as middleware"],
+  ["unknown", "lookup", ""],
+  ["lookup", "empty", "not found"],
+  ["empty", "next_move", ""],
+  ["naive", "three", "ask of each"],
+  ["pools", "slides", ""],
+  ["handoffs", "log", ""],
+  ["log", "team", "3 requests"],
+  ["before", "calls", ""],
+  ["calls", "moves", ""],
+  ["typed", "risky", ""],
+  ["risky", "ground", ""],
+  ["ground", "then", ""],
+  ["checker", "verdict", "side model"],
+  ["verdict", "ground", ""],
+  ["two", "differ", "both loaded"],
+  ["differ", "fee_move", ""],
+]
+
+[[lane]]
+label = "Part 1: a typed move"
+row = 0
+rows = 3
+
+[[lane]]
+label = "Part 4: claims with quotes"
+row = 3
+rows = 2
+
+[[lane]]
+label = "Stretch Part 5: verify actions"
+row = 5
+rows = 2
+
+[[lane]]
+label = "Stretch Part 3: empty result"
+row = 7
+rows = 1
+
+[[lane]]
+label = "Stretch Part 0: read the pools"
+row = 8
+rows = 1
+
+[[lane]]
+label = "Stretch Part 7: handoff log"
+row = 9
+rows = 1
+
+[[lane]]
+label = "Stretch Part 2: clarify, premises"
+row = 10
+rows = 1
+
+[[lane]]
+label = "Stretch Part 6: groundedness"
+row = 11
+rows = 2
+
+[[lane]]
+label = "Stretch Part 8: two documents"
+row = 13
+rows = 1
+
+# ---- Part 1 (step 1): question and documents in, a typed reply with one of three moves out.
+# The plumbing puts the 15 documents after your PROMPT in the system prompt. ----
+
+[[node]]
+id = "docs"
+label = "Help center: 15 docs"
+col = 0
+row = 0
+
+[[node]]
+id = "prompt"
+label = "System prompt"
+step = 1
+file = "starter.py"
+edits = ["PROMPT"]
+col = 1
+row = 0
+
+[[node]]
+id = "question"
+label = "Customer question"
+col = 0
+row = 1
+
+[[node]]
+id = "agent"
+label = "Agent: Aru"
+col = 1
+row = 1
+
+[[node]]
+id = "reply"
+label = "Typed reply: a move"
+step = 1
+file = "starter.py"
+edits = ["Reply"]
+col = 2
+row = 1
+
+[[node]]
+id = "answer"
+label = "Move: answer"
+col = 3
+row = 0
+
+[[node]]
+id = "clarify"
+label = "Move: clarify"
+col = 3
+row = 1
+
+[[node]]
+id = "handoff"
+label = "Move: handoff"
+col = 3
+row = 2
+
+# ---- Part 4 (step 2): each fact is a claim with a quote, and code looks the quote up ----
+
+[[node]]
+id = "claim"
+label = "Claim class"
+step = 2
+file = "starter.py"
+edits = ["Claim"]
+col = 1
+row = 3
+
+# Reply is edited again here, so this box waits for the field name the plumbing reads.
+[[node]]
+id = "reply_claims"
+label = "Reply: its claims"
+step = 2
+file = "starter.py"
+edits = ["Reply"]
+mentions = ["claims"]
+col = 2
+row = 3
+
+[[node]]
+id = "quote"
+label = "Quote check"
+step = 2
+file = "starter.py"
+edits = ["unsupported"]
+col = 3
+row = 3
+
+[[node]]
+id = "sources"
+label = "Sources by id"
+col = 2
+row = 4
+
+[[node]]
+id = "finish"
+label = "Text customer sees"
+step = 2
+file = "starter.py"
+edits = ["finish", "COULD_NOT_CONFIRM"]
+col = 3
+row = 4
+
+# ---- Stretch Part 5 (step 3): compare what the reply says happened with the trace ----
+
+[[node]]
+id = "tools"
+label = "Booking tools"
+col = 0
+row = 5
+
+[[node]]
+id = "trace"
+label = "Trace: tool calls"
+col = 1
+row = 5
+
+[[node]]
+id = "problems"
+label = "Problems in a reply"
+step = 3
+file = "starter.py"
+edits = ["problems"]
+col = 2
+row = 5
+
+[[node]]
+id = "check"
+label = "After-agent check"
+step = 3
+file = "starter.py"
+edits = ["check_reply"]
+col = 3
+row = 5
+
+[[node]]
+id = "agent_tools"
+label = "Agent, tools on"
+col = 1
+row = 6
+
+[[node]]
+id = "checks"
+label = "Checks list"
+step = 3
+file = "starter.py"
+edits = ["CHECKS"]
+col = 3
+row = 6
+
+# ---- Stretch Part 3 (step 4): what the tool tells the model when it finds nothing ----
+
+[[node]]
+id = "unknown"
+label = "Unknown booking ref"
+col = 0
+row = 7
+
+[[node]]
+id = "lookup"
+label = "lookup_booking tool"
+col = 1
+row = 7
+
+[[node]]
+id = "empty"
+label = "Empty result text"
+step = 4
+file = "starter.py"
+edits = ["EMPTY_RESULT"]
+col = 2
+row = 7
+
+[[node]]
+id = "next_move"
+label = "Agent's next move"
+col = 3
+row = 7
+
+# ---- Stretch Part 0 (step 5): nothing to edit ----
+
+[[node]]
+id = "naive"
+label = "Naive bot's replies"
+col = 0
+row = 8
+
+[[node]]
+id = "three"
+label = "Three questions"
+col = 1
+row = 8
+
+[[node]]
+id = "pools"
+label = "Recorded pools"
+col = 2
+row = 8
+
+[[node]]
+id = "slides"
+label = "Slides 2 and 4"
+col = 3
+row = 8
+
+# ---- Stretch Part 7 (step 6): nothing to edit ----
+
+[[node]]
+id = "handoffs"
+label = "Every handoff"
+col = 0
+row = 9
+
+[[node]]
+id = "log"
+label = "Handoff log"
+col = 1
+row = 9
+
+[[node]]
+id = "team"
+label = "Docs, tools, policy"
+col = 2
+row = 9
+
+# ---- Stretch Part 2 (step 7): a prompt paragraph, and no other name ----
+
+[[node]]
+id = "before"
+label = "Prompt: three rules"
+step = 7
+file = "starter.py"
+edits = ["PROMPT"]
+col = 1
+row = 10
+
+[[node]]
+id = "calls"
+label = "Every model call"
+col = 2
+row = 10
+
+[[node]]
+id = "moves"
+label = "Move on each ticket"
+col = 3
+row = 10
+
+# ---- Stretch Part 6 (step 8): a second model reads the claims before `finish` does ----
+
+[[node]]
+id = "typed"
+label = "Reply and sources"
+col = 0
+row = 11
+
+[[node]]
+id = "risky"
+label = "Risky replies"
+step = 8
+file = "starter.py"
+edits = ["risky"]
+col = 1
+row = 11
+
+[[node]]
+id = "ground"
+label = "Grounding check"
+step = 8
+file = "starter.py"
+edits = ["after_reply"]
+col = 2
+row = 11
+
+[[node]]
+id = "then"
+label = "Then finish"
+col = 3
+row = 11
+
+[[node]]
+id = "checker"
+label = "Checker's prompt"
+step = 8
+file = "starter.py"
+edits = ["CHECKER"]
+col = 1
+row = 12
+
+[[node]]
+id = "verdict"
+label = "Checker's verdict"
+step = 8
+file = "starter.py"
+edits = ["Verdict"]
+col = 2
+row = 12
+
+# ---- Stretch Part 8 (step 9): a prompt paragraph, and no later checkpoint to compare ----
+
+[[node]]
+id = "two"
+label = "HC-04 and HC-05"
+col = 0
+row = 13
+
+[[node]]
+id = "differ"
+label = "Prompt: two sources"
+step = 9
+file = "starter.py"
+edits = ["PROMPT"]
+col = 1
+row = 13
+
+[[node]]
+id = "fee_move"
+label = "Move on change_fee"
+col = 2
+row = 13
+
+
+# Commands you can run. None waits for a box: LAB.md runs each one before a change and again
+# after it. Offline replays only the states the lab recorded, so a run prints NO RECORDING while
+# a step is half done, or once PROMPT or Reply differs from the step in LAB.md.
+[[flow]]
+name = "all 20 tickets"
+run = "uv run lab hallucination starter.py --offline"
+needs = []
+
+[[flow]]
+name = "one ticket's runs"
+run = "uv run lab hallucination starter.py --offline --show infant_own_seat"
+needs = []
+
+[[flow]]
+name = "handoff log"
+run = "uv run lab hallucination starter.py --offline --handoffs"
+needs = []
+
+[[flow]]
+name = "naive bot, one ticket"
+run = "uv run lab hallucination checkpoints/start.py --offline --show infant_own_seat"
+needs = []
+
+[[flow]]
+name = "pools, slide 2"
+run = "uv run lab hallucination pools.py"
+needs = []
+
+[[flow]]
+name = "pools, slide 4"
+run = "uv run lab hallucination pools.py --slide4"
+needs = []

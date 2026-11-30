@@ -1,0 +1,45 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "replies": {
+  "371d0ce84bb37ede/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"suggestions\":[{\"lever\":\"database\",\"target\":\"lookup_billing backend / invoices table (billed_to_email lookup)\",\"change\":\"Fix the timeout on the email lookup: add an index on invoices.billed_to_email (and lower-case normalization), or otherwise make the query fast. Have the data/billing owner investigate why every lookup_billing call exceeds 30s, since all 3 runs of 3 guest cases fail identically on retry.\",\"rationale\":\"Every lookup_billing call times out, including repeated retries, so the information is unreachable. The schema only has indexes on patient_id, invoice_id and appointment_id, not on billed_to_email, which is the likely cause of a full-table scan. The model behaved sensibly (retried, then told the patient honestly); nothing above the data layer can fix this.\",\"evidence\":[\"guest_balance\",\"guest_last_invoice\",\"guest_insurer_paid\"],\"risk\":\"Adding an index adds a little write overhead. The insurer question may still be unanswerable if insurer payments are not recorded in the billing data.\",\"needs_human\":true},{\"lever\":\"database\",\"target\":\"invoices.status/state vs payments table (INV-50341, INV-50351)\",\"change\":\"Reconcile the invoices whose status is 'paid' but state is 'open' and which have no rows in payments. Document what status and state mean (for example, whether status is the payment status and state is the ledger state), and record insurer/third-party payments as payment rows, or add a payer/source field. Backfill the missing payments or correct the invoice status.\",\"rationale\":\"The invoice says status 'paid' while state is 'open' and the payments list is empty. The two columns contradict each other and no payment backs the 'paid' claim, so the agent cannot know whether the patient owes anything. The columns are unlabeled and the data is inconsistent, which the model cannot resolve.\",\"evidence\":[\"reminder_letter\",\"insurer_says_paid\"],\"risk\":\"A bulk backfill could mark invoices wrongly if the source of truth is unclear. A person who owns billing must decide which column is authoritative.\",\"needs_human\":true},{\"lever\":\"policy\",\"target\":\"Billing-discrepancy handling (paid status without a payment record; insurer payments)\",\"change\":\"Have a billing owner decide what the agent should tell a patient when the invoice says 'paid' but there is no payment record or the state is 'open', and how to treat an insurer-paid claim. Add the decision to the policies table (currently empty) and the prompt, including whether to escalate to the billing desk and what to say about owing money.\",\"rationale\":\"No policy exists on conflicting billing signals, so the agent hedges and sends patients to the billing desk without a definite answer. The right answer cannot be chosen until someone decides what 'paid' plus 'open' means.\",\"evidence\":[\"reminder_letter\",\"insurer_says_paid\"],\"risk\":\"A wrong policy could tell patients they owe nothing when they do, or the reverse.\",\"needs_human\":true}]}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-sonnet-5.5",
+     "id": "gen-1795598302-xE9bCSohQtmmscs0lz8y",
+     "created": 1795598302,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.026126,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0098,
+      "upstream_inference_prompt_cost": 0.016326,
+      "upstream_inference_cost": 0.026126
+     },
+     "recorded_latency_s": 8.792
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ff-bdbc-7706-992c-89be4bb4dbd7-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 8163,
+     "output_tokens": 980,
+     "total_tokens": 9143,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ }
+}

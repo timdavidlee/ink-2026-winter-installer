@@ -1,0 +1,45 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "replies": {
+  "04a11f4b2099e19e/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"suggestions\":[{\"lever\":\"fix_eval\",\"target\":\"reminder_letter and insurer_says_paid expected answers\",\"change\":\"Review the expected answers. Invoices INV-50341 and INV-50351 have status=paid, state=open, and no rows in list_payments. The status/state columns and the empty payments list contradict each other, and nothing in the prompt, tools, or policies says which one is authoritative. The expected answer (probably 'paid, you owe nothing') may be unsupported by the data. Have a billing owner confirm what status=paid with state=open means (for example, paid by an insurer outside the payments ledger, versus a data error). Then fix the expected answer, or fix the data and define the semantics in a policy.\",\"rationale\":\"All runs read the same contradictory record and hedged identically, sending the patient to the billing desk. The model did not misuse a tool. The ground truth for these records is unclear, and the policies table is empty, so no one has defined what the columns mean.\",\"evidence\":[\"reminder_letter\",\"insurer_says_paid\"],\"risk\":\"If the data is wrong and the eval is changed to match it, a real billing error stays hidden and patients may be told they owe nothing when they do.\",\"needs_human\":true},{\"lever\":\"policy\",\"target\":\"billing: invoice status vs state, and insurer payments\",\"change\":\"A billing owner should write and load a policy covering (a) what status and state mean and which one decides whether a patient owes money, (b) whether insurer payments appear in list_payments, and (c) what to tell a patient when status=paid but there are no payments. After that, add the rule to the prompt or the policies table.\",\"rationale\":\"The policies table is empty and the prompt only says 'never guess'. The agent correctly refuses to guess when the columns conflict. Insurer-paid questions also can't be answered, because the records may not hold insurer payments at all.\",\"evidence\":[\"reminder_letter\",\"insurer_says_paid\",\"guest_insurer_paid\"],\"risk\":\"A wrong policy would make the agent state confidently that patients owe nothing or owe money. It needs review by the billing owner.\",\"needs_human\":true},{\"lever\":\"flow\",\"target\":\"lookup_billing timeout handling for signed-out patients\",\"change\":\"Have the billing database team look at the lookup_billing query, for example by indexing invoices.billed_to_email. In the meantime, add a flow fallback that retries the lookup with backoff once, then hands the request to a human billing queue with the patient's email and question, and tells the patient someone will reply.\",\"rationale\":\"Every lookup_billing call timed out after 30 seconds, in all three guest cases. The invoices table is indexed only on patient_id, so an email lookup likely scans the whole table. The model had no way to get the data, and its replies were reasonable.\",\"evidence\":[\"guest_balance\",\"guest_last_invoice\",\"guest_insurer_paid\"],\"risk\":\"A handoff queue adds staff workload. Retries can add load to an already slow database.\",\"needs_human\":true}]}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-sonnet-5.5",
+     "id": "gen-1795598323-1olzu0aeZtmrFoNzrLXT",
+     "created": 1795598323,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.026106,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.00979,
+      "upstream_inference_prompt_cost": 0.016316,
+      "upstream_inference_cost": 0.026106
+     },
+     "recorded_latency_s": 10.11
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21200-0d6b-76cb-9878-871ce03a7356-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 8158,
+     "output_tokens": 979,
+     "total_tokens": 9137,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ }
+}

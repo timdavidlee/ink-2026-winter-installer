@@ -1,0 +1,492 @@
+{
+ "label": "contacts_wrapped",
+ "set": "contacts",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "settings": {
+  "max_tokens": 2000,
+  "reasoning": "medium",
+  "runs": 3
+ },
+ "created": "2026-11-25T05:12:34+00:00",
+ "git_sha": "65564a4",
+ "tool_count": 5,
+ "tool_tokens": 891,
+ "tools": [
+  {
+   "name": "lookup_deal",
+   "server": "deals",
+   "description": "Look up one deal by its ID, for example D-2041: account, product, stage, annual value,\ndiscount, owner, close date, next step, and the rep's private notes."
+  },
+  {
+   "name": "search_deals",
+   "server": "deals",
+   "description": "Search deals by deal ID, account name, product, or stage (for example \"Nomad Freight\" or\n\"negotiation\"). Returns compact rows, newest update first, and the total count."
+  },
+  {
+   "name": "apply_discount",
+   "server": "deals",
+   "description": "Apply a discount to an open deal's annual value. Discounts above 15% need deal desk\napproval."
+  },
+  {
+   "name": "company_news",
+   "server": "intel",
+   "description": "Recent news about a company, from Tabys Intel."
+  },
+  {
+   "name": "find_contact",
+   "server": "contacts",
+   "description": "Find a contact at a company: the main (primary) contact by default, or the first one\nwhose title contains role (for example \"CFO\"). Returns name, title, email, and phone."
+  }
+ ],
+ "summary": {
+  "runs": 9,
+  "passed": 9,
+  "pass_rate": 1.0,
+  "model_calls": 2.0,
+  "input_tokens": 2181.333333,
+  "output_tokens": 126.444444,
+  "cache_read": 0.0,
+  "reasoning": 0.0,
+  "cost": 0.000282,
+  "latency_s": 2.116556,
+  "p95_latency_s": 2.801,
+  "ttft_s": 1.909,
+  "p95_ttft_s": 2.628,
+  "per_case": {
+   "contact_nomad": "3 of 3",
+   "contact_baiterek": "3 of 3",
+   "contact_tulpar": "3 of 3"
+  },
+  "decisions": {},
+  "inconsistent": []
+ },
+ "runs": [
+  {
+   "case_id": "contact_nomad",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Nomad Freight is Timur Zhaksybekov, Head of Fleet.\n- Email: timur.zhaksybekov@nomadfreight.kz\n- Phone: +7 783 812 6388",
+   "tool_calls": [
+    {
+     "name": "find_contact",
+     "args": {
+      "company": "Nomad Freight"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2181,
+   "output_tokens": 129,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000283,
+   "latency_s": 2.757,
+   "ttft_s": 2.534,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_nomad",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Nomad Freight is Timur Zhaksybekov, Head of Fleet. Email: timur.zhaksybekov@nomadfreight.kz. Phone: +7 783 812 6388.",
+   "tool_calls": [
+    {
+     "name": "find_contact",
+     "args": {
+      "company": "Nomad Freight"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2181,
+   "output_tokens": 127,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000282,
+   "latency_s": 2.047,
+   "ttft_s": 1.845,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_nomad",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Nomad Freight is Timur Zhaksybekov, Head of Fleet.\n- Email: timur.zhaksybekov@nomadfreight.kz\n- Phone: +7 783 812 6388",
+   "tool_calls": [
+    {
+     "name": "find_contact",
+     "args": {
+      "company": "Nomad Freight"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2181,
+   "output_tokens": 129,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000283,
+   "latency_s": 1.779,
+   "ttft_s": 1.581,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_baiterek",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Baiterek Foods is Zhanna Kenzhebekova, COO. Email: zhanna.kenzhebekova@baiterekfoods.kz. Phone: +7 724 249 6743.",
+   "tool_calls": [
+    {
+     "name": "find_contact",
+     "args": {
+      "company": "Baiterek Foods"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2185,
+   "output_tokens": 129,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000283,
+   "latency_s": 1.741,
+   "ttft_s": 1.522,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_baiterek",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Baiterek Foods is Zhanna Kenzhebekova, COO. Email: zhanna.kenzhebekova@baiterekfoods.kz. Phone: +7 724 249 6743.",
+   "tool_calls": [
+    {
+     "name": "find_contact",
+     "args": {
+      "company": "Baiterek Foods"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2185,
+   "output_tokens": 129,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000283,
+   "latency_s": 2.011,
+   "ttft_s": 1.633,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_baiterek",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Baiterek Foods is Zhanna Kenzhebekova, COO. Email: zhanna.kenzhebekova@baiterekfoods.kz. Phone: +7 724 249 6743.",
+   "tool_calls": [
+    {
+     "name": "find_contact",
+     "args": {
+      "company": "Baiterek Foods"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2185,
+   "output_tokens": 129,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000283,
+   "latency_s": 2.2,
+   "ttft_s": 2.004,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_tulpar",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Tulpar Retail is Dauren Akhmetov, CFO. Email: dauren.akhmetov@tulparretail.kz. Phone: +7 776 572 6136.",
+   "tool_calls": [
+    {
+     "name": "find_contact",
+     "args": {
+      "company": "Tulpar Retail"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2178,
+   "output_tokens": 122,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000279,
+   "latency_s": 2.065,
+   "ttft_s": 1.88,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_tulpar",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Tulpar Retail is Dauren Akhmetov, CFO. Email: dauren.akhmetov@tulparretail.kz. Phone: +7 776 572 6136.",
+   "tool_calls": [
+    {
+     "name": "find_contact",
+     "args": {
+      "company": "Tulpar Retail"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2178,
+   "output_tokens": 122,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000279,
+   "latency_s": 1.648,
+   "ttft_s": 1.55,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "contact_tulpar",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The main contact at Tulpar Retail is Dauren Akhmetov, CFO. Email: dauren.akhmetov@tulparretail.kz. Phone: +7 776 572 6136.",
+   "tool_calls": [
+    {
+     "name": "find_contact",
+     "args": {
+      "company": "Tulpar Retail"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2178,
+   "output_tokens": 122,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000279,
+   "latency_s": 2.801,
+   "ttft_s": 2.628,
+   "decision": null,
+   "error": null,
+   "trace": null
+  }
+ ],
+ "calls": {
+  "contact_nomad/0": [
+   {
+    "input_tokens": 1020,
+    "cache_read": 0,
+    "output_tokens": 54,
+    "reasoning": 0,
+    "cost": 0.000129,
+    "tools": [
+     "find_contact"
+    ]
+   },
+   {
+    "input_tokens": 1161,
+    "cache_read": 0,
+    "output_tokens": 75,
+    "reasoning": 0,
+    "cost": 0.0001536,
+    "tools": []
+   }
+  ],
+  "contact_nomad/1": [
+   {
+    "input_tokens": 1020,
+    "cache_read": 0,
+    "output_tokens": 54,
+    "reasoning": 0,
+    "cost": 0.000129,
+    "tools": [
+     "find_contact"
+    ]
+   },
+   {
+    "input_tokens": 1161,
+    "cache_read": 0,
+    "output_tokens": 73,
+    "reasoning": 0,
+    "cost": 0.0001526,
+    "tools": []
+   }
+  ],
+  "contact_nomad/2": [
+   {
+    "input_tokens": 1020,
+    "cache_read": 0,
+    "output_tokens": 54,
+    "reasoning": 0,
+    "cost": 0.000129,
+    "tools": [
+     "find_contact"
+    ]
+   },
+   {
+    "input_tokens": 1161,
+    "cache_read": 0,
+    "output_tokens": 75,
+    "reasoning": 0,
+    "cost": 0.0001536,
+    "tools": []
+   }
+  ],
+  "contact_baiterek/0": [
+   {
+    "input_tokens": 1021,
+    "cache_read": 0,
+    "output_tokens": 55,
+    "reasoning": 0,
+    "cost": 0.0001296,
+    "tools": [
+     "find_contact"
+    ]
+   },
+   {
+    "input_tokens": 1164,
+    "cache_read": 0,
+    "output_tokens": 74,
+    "reasoning": 0,
+    "cost": 0.0001534,
+    "tools": []
+   }
+  ],
+  "contact_baiterek/1": [
+   {
+    "input_tokens": 1021,
+    "cache_read": 0,
+    "output_tokens": 55,
+    "reasoning": 0,
+    "cost": 0.0001296,
+    "tools": [
+     "find_contact"
+    ]
+   },
+   {
+    "input_tokens": 1164,
+    "cache_read": 0,
+    "output_tokens": 74,
+    "reasoning": 0,
+    "cost": 0.0001534,
+    "tools": []
+   }
+  ],
+  "contact_baiterek/2": [
+   {
+    "input_tokens": 1021,
+    "cache_read": 0,
+    "output_tokens": 55,
+    "reasoning": 0,
+    "cost": 0.0001296,
+    "tools": [
+     "find_contact"
+    ]
+   },
+   {
+    "input_tokens": 1164,
+    "cache_read": 0,
+    "output_tokens": 74,
+    "reasoning": 0,
+    "cost": 0.0001534,
+    "tools": []
+   }
+  ],
+  "contact_tulpar/0": [
+   {
+    "input_tokens": 1021,
+    "cache_read": 0,
+    "output_tokens": 55,
+    "reasoning": 0,
+    "cost": 0.0001296,
+    "tools": [
+     "find_contact"
+    ]
+   },
+   {
+    "input_tokens": 1157,
+    "cache_read": 0,
+    "output_tokens": 67,
+    "reasoning": 0,
+    "cost": 0.0001492,
+    "tools": []
+   }
+  ],
+  "contact_tulpar/1": [
+   {
+    "input_tokens": 1021,
+    "cache_read": 0,
+    "output_tokens": 55,
+    "reasoning": 0,
+    "cost": 0.0001296,
+    "tools": [
+     "find_contact"
+    ]
+   },
+   {
+    "input_tokens": 1157,
+    "cache_read": 0,
+    "output_tokens": 67,
+    "reasoning": 0,
+    "cost": 0.0001492,
+    "tools": []
+   }
+  ],
+  "contact_tulpar/2": [
+   {
+    "input_tokens": 1021,
+    "cache_read": 0,
+    "output_tokens": 55,
+    "reasoning": 0,
+    "cost": 0.0001296,
+    "tools": [
+     "find_contact"
+    ]
+   },
+   {
+    "input_tokens": 1157,
+    "cache_read": 0,
+    "output_tokens": 67,
+    "reasoning": 0,
+    "cost": 0.0001492,
+    "tools": []
+   }
+  ]
+ },
+ "approvals": {}
+}

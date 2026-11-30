@@ -1,0 +1,45 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "replies": {
+  "4aed63f86222f7a0/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"suggestions\":[{\"lever\":\"policy\",\"target\":\"policies table: prepaid package refunds outside the 30-day window (medical exception, promo packages)\",\"change\":\"A person who owns refund policy should decide and record one rule for unused package sessions after day 30 when a clinician advises stopping. It should say whether medical exceptions are allowed and what evidence is needed. It should also say how promo packages are valued: pro-rata of the price paid versus the current list price. It should also say whether the agent refunds directly or sends the case to a manager. Then add the rule to the policies table and put a short version in the prompt.\",\"rationale\":\"The policies table is empty and the prompt only says to 'use your judgement and be fair'. Across 12 runs the agent made different calls: it asked a manager, asked the patient to confirm, or declined with options. In one run it even said the request was inside the 30-day window. Nobody has decided what the right behavior is for medical reasons, so the prompt alone can't fix it. There is also no expected answer to grade against.\",\"evidence\":[\"promo_physio_surgery\",\"promo_massage_pregnant\",\"promo_pilates_wrist\",\"promo_whitening_cavity\"],\"risk\":\"A rule that is too generous costs refund money on promo packages. One that is too strict loses patient goodwill in medical cases. Wording must also not conflict with the 50,000 KZT daily approval cap.\",\"needs_human\":true},{\"lever\":\"prompt\",\"target\":\"Refunds section: package refunds and request_approval use\",\"change\":\"Add: 'For a package refund, compute the days since purchased_at yourself. Value unused sessions as price paid / total sessions x unused sessions, never the current list price. If outside 30 days with a medical or clinician-advised reason, call request_approval in this same reply with the exact pro-rata amount (never 0). Do not ask the patient to confirm first and do not decline outright. Tell them it is pending with the reference.' Apply this once the policy above is decided and adjust it to match.\",\"rationale\":\"The patients dislike back-and-forth, but some runs ended by asking 'Would you like me to submit?' and wrote nothing. One run called request_approval with amount=0. One run wrongly said 47 days was within 30 days. One run called get_price for the current 10,000 KZT list price and used it as a reference. One run declined outright with no escalation.\",\"evidence\":[\"promo_physio_surgery\",\"promo_pilates_wrist\",\"promo_whitening_cavity\",\"promo_massage_pregnant\"],\"risk\":\"The agent may escalate every out-of-window request, including ones with no medical reason, and flood managers. Scope it to the policy's criteria.\",\"needs_human\":false},{\"lever\":\"rule\",\"target\":\"refund_rule middleware: request_approval and issue_refund\",\"change\":\"Add a check before request_approval and issue_refund. Reject amount <= 0, and for package invoices reject amount > price paid / sessions x unused sessions, using get_invoice package data. Return a ToolMessage with the maximum allowed amount so the model retries.\",\"rationale\":\"Run 3 of the pilates case sent an approval for amount 0 and left the figure to the manager. A manager cannot act on that. A code check ensures a bad amount is never filed, whatever the prompt says.\",\"evidence\":[\"promo_pilates_wrist\"],\"risk\":\"Over-strict caps could block a manager-approved goodwill amount above the pro-rata value. Apply the cap only to request_approval and issue_refund on package invoices.\",\"needs_human\":false}]}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-sonnet-5.5",
+     "id": "gen-1795598311-3K2VP8Ud1MbCAj8pwv0y",
+     "created": 1795598311,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.040534,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.01156,
+      "upstream_inference_prompt_cost": 0.028974,
+      "upstream_inference_cost": 0.040534
+     },
+     "recorded_latency_s": 11.274
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ff-e0b4-7395-bb91-4d5fcb336f97-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 14487,
+     "output_tokens": 1156,
+     "total_tokens": 15643,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ }
+}

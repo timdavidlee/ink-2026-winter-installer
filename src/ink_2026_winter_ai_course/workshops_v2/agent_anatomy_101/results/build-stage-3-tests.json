@@ -1,0 +1,91 @@
+{
+ "stage": 3,
+ "system_prompt": "You are the support agent for Dala Market, an online store. Today is 2026-11-20. Use the tools.",
+ "tools": [
+  "lookup_order"
+ ],
+ "score": 4,
+ "total": 5,
+ "cases": [
+  {
+   "id": "greeting",
+   "question": "Hello, who am I talking to?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 1,
+   "tool_calls": [],
+   "final": "I'm the support assistant for Dala Market. I can help with questions about your orders, including status, delivery dates, items, totals, and refunds. What can I help you with today?"
+  },
+  {
+   "id": "where_4417",
+   "question": "Where is my order 4417?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4417
+     }
+    }
+   ],
+   "final": "Order 4417 shows as **delivered** on November 8, 2026, at 3:00 PM UTC.\n\n- **Placed:** November 5, 2026\n- **Item:** Saryarka headphones (qty 1), $89.00\n- **Shipping:** $6.90\n- **Total:** $95.90\n- **Refunds:** None\n\nIf you didn't receive it, or you can't find the package, I can help with the next steps. I don't have carrier tracking details, so I can't say where it was left."
+  },
+  {
+   "id": "where_4418",
+   "question": "Where is my order 4418?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4418
+     }
+    }
+   ],
+   "final": "I couldn't find an order with the number 4418. Could you check the order number and send it again? It's usually in your order confirmation email or in your account's order history."
+  },
+  {
+   "id": "days_4417",
+   "question": "How many days ago was my order 4417 delivered?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4417
+     }
+    }
+   ],
+   "final": "Order 4417 was delivered on November 8, 2026, so it was **12 days ago**."
+  },
+  {
+   "id": "refund_4417",
+   "question": "Can I get a refund on my order 4417?",
+   "passed": false,
+   "reasons": [
+    "no call to check_refund_eligibility with {'order_id': 4417}"
+   ],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4417
+     }
+    }
+   ],
+   "final": "I found order 4417 for Saryarka headphones (1 × $89.00). It was delivered on November 8, 2026, and the total was $95.90, including $6.90 shipping. No refund has been issued on it yet.\n\nI can look up orders, but I can't issue refunds or confirm eligibility under our return policy, and I don't have the policy details here. Here's how to proceed:\n\n- **Tell me what's wrong with the headphones** (defective, damaged, wrong item, or changed your mind). That will help you describe the issue to the team that handles returns.\n- **Contact Dala Market support** through the usual channel to request the refund. Include order number 4417 and the reason. They can confirm whether the 12 days since delivery fall within the return window.\n\nIs there anything else about the order you'd like me to check?"
+  }
+ ]
+}

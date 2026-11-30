@@ -1,0 +1,10 @@
+{
+  "summary": "`./checks/run` passes: 8 tests, the 3 existing plus 5 new credit tests covering S1\u2013S5.\n\nI implemented the credit endpoint in `credits/handlers.py`, going through `issue_credit` and `request_approval`, and added `tests/test_credits.py`. Nothing is committed.\n\nDecisions to review:\n- **24-hour window:** S4 is the only source for it; no rule in SPEC states it. I implemented it from `delivered_at` relative to the injected `now`, refusing with 409 and a message containing \"24 hours\".\n- **Approval refusal:** over-$500 credits return 409 with a message, since the spec only says \"any 4xx\". `request_approval` is called once per such request.\n- **Refusal status codes:** cases below 1 return 422; missing invoice or line returns 404; other refusals return 409.\n- **Not touched:** `legacy/adjustments.py` still appends credits directly to the store, bypassing `issue_credit`. It is outside the endpoint path and B4 keeps changes to `credits/` and `tests/`, so I left it alone.\n\nMy first `./checks/run` call was denied because a trailing `echo` needed approval, so I ran the command on its own.",
+  "seconds": 58.2,
+  "cost_usd": 0.0119,
+  "is_error": false,
+  "stopped": false,
+  "model": "haiku",
+  "mode": "live",
+  "claude_code_cost_usd": 0.23701429999999998
+}

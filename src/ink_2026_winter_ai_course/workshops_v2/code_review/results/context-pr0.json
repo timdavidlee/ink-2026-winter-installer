@@ -1,0 +1,107 @@
+{
+ "label": "context-pr0",
+ "pr": 0,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 10,
+  "input_tokens": 13470,
+  "output_tokens": 1459,
+  "cost": 0.002077
+ },
+ "reviews": [
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "UZS is added with 100 minor units per major unit, but the real ISO 4217 exponent for UZS is 2 (tiyin), which is what this uses; no issue with the value itself. The change only adds a currency to the allowlist.",
+     "failure_scenario": "No concrete failing input from this line alone; a merchant enabling UZS would be processed with 100 minor units per som, consistent with the test added.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "UZS is added with 100 minor units, but the real ISO 4217 exponent for UZS is 2 (tiyin), so the mapping is consistent with the stated intent; no correctness issue, but the change is a currency enablement with no rollout gate in code.",
+     "failure_scenario": "No concrete failure: a UZS payment is only accepted once a merchant enables it, and amounts are integers in minor units, so the new entry does not alter existing KZT/USD/EUR behavior.",
+     "context_field": "rollout"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "UZS is added with 100 minor units, but the Uzbek som is conventionally treated as having no minor unit in ISO 4217 (exponent 2 is correct for UZS in ISO, though some systems use 0). The added value and the test assume exponent 2; this should be confirmed against the currency reference the rest of the service uses.",
+     "failure_scenario": "If the processor or merchant expects UZS amounts as whole soms, a 12500 UZS payment would be sent as 1250000 and charged 100x too much. Nothing in this diff is wrong for a currency that is unused until a merchant enables it, so this is a confirmation request, not a merge blocker.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "UZS is added with 100 minor units per major unit, but the real Uzbek som is conventionally quoted in whole units (no subunits in common use). Using 100 is a plausible internal convention, but it should be confirmed against the processor's currency exponent for UZS.",
+     "failure_scenario": "If the processor expects UZS with exponent 0, a 12500.00 UZS charge would be sent as 1250000 minor units and be 100x overcharged or rejected.",
+     "context_field": "data"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "UZS is added with 100 minor units, but the real ISO 4217 minor unit for UZS is 2 decimal places only in some representations; the diff does not show whether UZS amounts are actually transacted in tiyin-style subunits. The added test asserts 12500.00 UZS -> 1250000, which is internally consistent but unverified against the acquirer's currency spec.",
+     "failure_scenario": "If the acquirer treats UZS as a zero-decimal currency, a merchant sending 12500 UZS would be charged 125000000 minor units, a 100x overcharge; the context says a new currency is unused until a merchant enables it, so this only bites once enabled.",
+     "context_field": "rollout"
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "UZS is added with 100 minor units, but the Uzbek som is commonly treated as having 2 decimal places in ISO 4217 terms only nominally; the real question is whether the processor expects UZS at exponent 2. The test asserts 12500.00 UZS maps to 1250000, which is consistent with the table, so the change is internally coherent.",
+     "failure_scenario": "If the downstream processor or acquirer treats UZS with exponent 0, amounts sent as minor units would be inflated 100x; this cannot be confirmed from the diff alone.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "approve"
+  }
+ ]
+}

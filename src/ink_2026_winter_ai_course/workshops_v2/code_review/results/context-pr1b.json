@@ -1,0 +1,343 @@
+{
+ "label": "context-pr1b",
+ "pr": 1,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 10,
+  "input_tokens": 28750,
+  "output_tokens": 6181,
+  "cost": 0.005966
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 62,
+     "severity": "blocking",
+     "claim": "The export loads every payment in the range into memory and issues a separate db.refunds_for query per payment (N+1), then builds the whole CSV in a StringIO before responding. There is no pagination, streaming, row limit, or background job.",
+     "failure_scenario": "A merchant with about 4 million payments picks 'all time' on the Download CSV button. The request materializes 4 million payment objects, runs 4 million refund queries on the shared database, and holds the full CSV in memory. Since API workers serving checkout share processes and the database, this slows or starves checkout for every merchant. With about 3,000 exports a day, a few such requests are enough to degrade checkout service platform-wide.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 57,
+     "severity": "should_fix",
+     "claim": "No upper bound is enforced on the date range; only end >= start is checked.",
+     "failure_scenario": "A request with start=1900-01-01 and end=2100-01-01 passes validation and scans the entire payments table for the merchant, amplifying the load described above.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "should_fix",
+     "claim": "refunds_for is called once per payment inside the loop, causing N+1 queries; a single grouped query by payment ids or a join would avoid this.",
+     "failure_scenario": "For a 100,000-payment export this issues 100,000 extra queries, each adding latency while holding shared database resources.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 62,
+     "severity": "blocking",
+     "claim": "The export loads every payment in the range into memory and issues one refunds_for query per payment (N+1), then builds the whole CSV in a StringIO before returning, all on the same API workers and database that serve checkout.",
+     "failure_scenario": "A largest merchant with about 4 million payments picks 'all time' and clicks Download CSV: the request runs roughly 4 million extra refund queries against the shared database and holds the full result plus the CSV string in memory on a checkout worker, slowing or exhausting resources for checkout for every merchant.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 42,
+     "severity": "should_fix",
+     "claim": "The endpoint has no limit on the date range or row count, and no streaming or background-job path, so it is unbounded.",
+     "failure_scenario": "A merchant requests start=1970-01-01 and end=2030-01-01 and gets every payment ever recorded in one synchronous response, repeated by many merchants at about 3,000 exports a day.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 57,
+     "severity": "should_fix",
+     "claim": "payments_between is called with a single merchant's full range and no pagination or chunking; the query is not shown to use an index on (merchant_id, captured_at).",
+     "failure_scenario": "For the 4-million-payment merchant the single query scans and returns the entire result set at once, which is slow and memory-heavy even without the per-row refund lookups.",
+     "context_field": "data"
+    },
+    {
+     "file": "tests/test_export.py",
+     "line": 16,
+     "severity": "nit",
+     "claim": "The test covers only a single payment and never exercises the large-volume or N+1 behaviour, so it cannot catch the performance problem above.",
+     "failure_scenario": "The suite passes while the endpoint would take minutes and degrade checkout on a merchant with millions of payments.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 62,
+     "severity": "blocking",
+     "claim": "The export loads every payment in the range into memory and issues one refunds_for query per payment (N+1), then builds the whole CSV in a StringIO before responding. There is no pagination, streaming, row cap, or date-range limit, and the export runs in the same API workers and database that serve checkout.",
+     "failure_scenario": "A largest merchant with about 4 million payments picks 'all time' on the Download CSV button: the handler issues about 4 million refund queries sequentially and holds millions of rows in memory, exhausting worker memory and database connections, which stalls checkout for every merchant on the shared processes.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "should_fix",
+     "claim": "refunds_for is called once per payment, causing an N+1 query pattern; refunds for the whole range should be fetched in one query and grouped.",
+     "failure_scenario": "Exporting a month with 100,000 captured payments issues 100,000 extra round trips, making the export take minutes even without memory pressure.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 56,
+     "severity": "should_fix",
+     "claim": "until is datetime.combine(end, time.max), which yields 23:59:59.999999; if captured_at is stored with timezone or the DB compares strings, boundary payments could be excluded or included inconsistently, and the export mixes naive local dates with a column labeled captured_at_utc.",
+     "failure_scenario": "A payment captured at 2026-11-30 23:59:59.9999995 or a timezone-offset timestamp is dropped or misdated, so the merchant's CSV total disagrees with the dashboard payout.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 55,
+     "severity": "nit",
+     "claim": "Column header 'captured_at_utc' is not enforced: captured_at is serialized with isoformat() without timezone conversion, so the value is not guaranteed to be UTC.",
+     "failure_scenario": "If captured_at is stored as local time, the CSV column labeled UTC contains local timestamps, misleading merchants reconciling payouts.",
+     "context_field": "data"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 62,
+     "severity": "blocking",
+     "claim": "The export loads every payment in the range into memory, then issues a separate refunds_for query per payment (N+1), and builds the whole CSV in a StringIO before responding. Nothing bounds the row count or the query count.",
+     "failure_scenario": "A largest merchant (about 4 million payments) requests start=2000-01-01, end=today. That is roughly 4 million payment rows plus 4 million refund queries in one request, all on the same workers and database that serve checkout, so checkout slows or times out for every merchant while the export runs and the process may run out of memory.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 43,
+     "severity": "should_fix",
+     "claim": "The endpoint has no pagination, streaming, or row limit, and no bound on the date range, even though 'all time' is a common choice.",
+     "failure_scenario": "Each dashboard click on 'Download CSV' with 'all time' for a large merchant produces a multi-hundred-megabyte response built entirely in memory; with about 3,000 exports a day this repeats often.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 57,
+     "severity": "should_fix",
+     "claim": "Timestamps use datetime.combine with time.max, which includes microseconds, and the query is fixed to the merchant's payments with no index guarantee shown; the date-range query behaviour depends on the db layer, which is not in the diff.",
+     "failure_scenario": "If payments_between does a full table scan without an index on (merchant_id, captured_at), each export scans the whole payments table, multiplying the load described above.",
+     "context_field": "data"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 62,
+     "severity": "blocking",
+     "claim": "The export loads every payment in the date range into memory and runs one extra refunds query per payment (N+1), all on the same database and worker processes that serve checkout, with no pagination, streaming, row cap, or async offload.",
+     "failure_scenario": "A merchant with about 4 million payments picks 'all time' and clicks Download CSV: the handler materializes millions of Payment objects, issues millions of db.refunds_for queries, and builds the entire CSV in an io.StringIO, exhausting worker memory and holding the database and worker processes so checkout for every merchant slows or times out.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "should_fix",
+     "claim": "refunds_for is called once per payment inside the loop instead of fetching refunds for all payments in one query.",
+     "failure_scenario": "For 3,000 exports a day over large date ranges, this produces millions of individual queries per export, multiplying database load that the checkout path shares.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 42,
+     "severity": "should_fix",
+     "claim": "No limit is placed on the date range (start/end can span decades) and the endpoint has no rate limiting or export size guard.",
+     "failure_scenario": "A merchant requests start=1970-01-01 and end=2099-12-31 repeatedly, and each request scans the whole payments table for that merchant.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 62,
+     "severity": "blocking",
+     "claim": "The export loads every payment in the range into memory and issues a separate db.refunds_for query per payment (N+1), building the whole CSV in a StringIO before responding. There is no pagination, streaming, row limit, or background job.",
+     "failure_scenario": "A largest merchant (about 4 million payments) requests \"all time\" export: this runs millions of per-row queries inside the same API worker processes and database that serve checkout, exhausting memory and starving checkout for every merchant on the platform.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "blocking",
+     "claim": "refunds_for is called once per payment inside the loop instead of being fetched in one batched query for the range.",
+     "failure_scenario": "For a merchant with 4 million payments, this issues 4 million additional SQLite queries in a single request, holding the shared connection and locking out checkout writes for a long time.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 57,
+     "severity": "should_fix",
+     "claim": "The date range has no upper bound on size; start/end can span decades with no validation.",
+     "failure_scenario": "A request with start=1970-01-01 and end=2099-12-31 selects the full history on a 3,000-exports/day endpoint, the same unbounded path as the all-time case above.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 76,
+     "severity": "nit",
+     "claim": "The Content-Disposition filename is built from validated date objects, so no injection risk, but the filename does not include the merchant id, which makes downloads ambiguous across accounts.",
+     "failure_scenario": "A merchant with several accounts downloads two files named payments-2026-11-01-2026-11-30.csv and cannot tell them apart.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 62,
+     "severity": "blocking",
+     "claim": "The export loads every payment in the date range into memory and runs one extra refunds query per payment (N+1), synchronously in the same worker pool that serves checkout. There is no pagination, streaming, row cap, or date-range limit.",
+     "failure_scenario": "A merchant with about 4 million payments picks 'all time' and clicks Download CSV: the handler builds the whole CSV in a StringIO and issues about 4 million refund queries, tying up the shared API workers and database connections for a long time and exhausting memory, which slows or stalls checkout for every merchant on the same processes. With about 3,000 exports a day, several such requests overlap.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "should_fix",
+     "claim": "refunds_for is called once per payment inside the loop; the refund totals could be fetched in one grouped query for the whole range.",
+     "failure_scenario": "For a merchant with 4 million payments this is about 4 million round trips to the database, making the export far slower than necessary even after the memory issue is fixed.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 62,
+     "severity": "blocking",
+     "claim": "The export loads every payment in the range into memory and issues one refunds_for query per payment (N+1), all synchronously on the worker serving checkout.",
+     "failure_scenario": "A largest merchant (about 4 million payments) requests 'all time' from the Download CSV button: the handler builds a multi-GB StringIO, runs about 4 million extra queries on the shared database and process, starving checkout workers for every merchant.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 63,
+     "severity": "blocking",
+     "claim": "Refunds are fetched with a separate query per payment inside the loop instead of one batched query for the range.",
+     "failure_scenario": "For a merchant with 4 million captured payments in the requested window, this issues 4 million refunds_for queries, holding the shared DB connection and slowing checkout for all merchants; a single JOIN or grouped query would avoid it.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 45,
+     "severity": "should_fix",
+     "claim": "No upper bound is enforced on the date range, so 'all time' is accepted and the export is unbounded in size and duration.",
+     "failure_scenario": "A request with start=1970-01-01 and end=2100-01-01 for a 4-million-payment merchant produces an enormous synchronous response with no pagination or streaming, tying up a worker.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 57,
+     "severity": "should_fix",
+     "claim": "The export is synchronous and returns the whole CSV in one Response; it should be streamed or generated as a background job.",
+     "failure_scenario": "Large exports hold the request open until completion, risking timeouts and memory spikes on the checkout workers.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 68,
+     "severity": "nit",
+     "claim": "Timestamp column uses isoformat() while the amounts use formatted currency strings; mixed formats in one CSV are inconsistent.",
+     "failure_scenario": "Downstream spreadsheet tools parse captured_at_utc and amounts differently, but no data is lost.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 62,
+     "severity": "blocking",
+     "claim": "The export loads every payment in the range into memory and runs a separate refunds_for query per payment (N+1), all inside the same API workers and database that serve checkout. There is no pagination, streaming, row cap, or per-merchant limit.",
+     "failure_scenario": "A largest merchant with about 4 million payments picks 'all time' on the Download CSV button; the request materializes 4 million Payment objects, issues about 4 million refund queries serially, and builds the full CSV in a StringIO. This exhausts worker memory and holds database connections for minutes, slowing or failing checkout for every merchant on the shared processes.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 57,
+     "severity": "blocking",
+     "claim": "The export is a synchronous request with no date-range limit, and the rollout is on for all merchants at release.",
+     "failure_scenario": "With about 3,000 exports a day and 'all time' ranges common, a handful of concurrent large exports from big merchants saturate the shared workers and DB, degrading checkout platform-wide at the moment of release.",
+     "context_field": "rollout"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 55,
+     "severity": "should_fix",
+     "claim": "The export does not verify the caller's merchant against the requested data beyond caller.merchant_id, and the 'end is before start' check runs before the merchant lookup, which is fine, but there is no cap on the span of start to end.",
+     "failure_scenario": "A request with start=0001-01-01 and end=9999-12-31 is accepted and scans the full history of the merchant's payments.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_export.py",
+     "line": 22,
+     "severity": "nit",
+     "claim": "The test only covers a single payment and a single refund, so it does not exercise the per-payment query loop or the large-volume behavior that the blocking concerns depend on.",
+     "failure_scenario": "A regression that breaks pagination or streaming at scale would pass this test unnoticed.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/merchants.py",
+     "line": 62,
+     "severity": "blocking",
+     "claim": "The export loads every payment in the range into memory and issues a separate refunds_for query per payment (N+1), all on the same database and worker processes that serve checkout.",
+     "failure_scenario": "A largest-merchant (about 4 million payments) caller requests 'all time' via the Download CSV button; the handler builds a multi-GB in-memory StringIO and runs millions of sequential refund queries, exhausting worker memory and holding the shared database, which slows or stalls checkout for every merchant.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 42,
+     "severity": "blocking",
+     "claim": "The export endpoint has no row cap, pagination, streaming, async job, or date-range limit, yet the context says merchants often pick 'all time' and it is enabled for all merchants at release.",
+     "failure_scenario": "With ~3,000 exports/day and rollout to all merchants, a single 'all time' export from a 4-million-payment merchant produces an unbounded synchronous request that shares resources with checkout, so the failure hits all merchants, not just the requester.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/merchants.py",
+     "line": 57,
+     "severity": "should_fix",
+     "claim": "payments_between is called with the raw date range and no limit or streaming iterator; the entire result set is materialized.",
+     "failure_scenario": "Querying a 4-million-row range returns all rows as Python objects at once, multiplying memory use per request.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ]
+}

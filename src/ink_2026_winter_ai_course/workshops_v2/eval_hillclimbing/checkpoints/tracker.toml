@@ -1,0 +1,456 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab: the hillclimbing
+# loop on top (measure, read the failures, pick a lever, change it, measure again), then one lane
+# per part, each with its lever and the place where the lever acts.
+# Each [[node]] is one box. A node with no kind is given to you. starter.py has no stubs, so the
+# other boxes are:
+# - `edits`: the top-level names a step changes in code that already works. The tracker compares
+#   each name with checkpoints/ (`edit_state` in workshops/lab_status.py has the rule): "not
+#   started" while the name is as it was before the step, "written" once it differs.
+# - `constant`: "written" once its value differs from checkpoints/start.py. SYSTEM_PROMPT and
+#   OWNER_CHANGES. (EVAL_FIXES and EXTRA_TOOLS have a type after their name, so they are `edits`.)
+# - `mentions` goes with one `edits` name. The name is then "written" only once its code has
+#   that word (comments and docstrings do not count). `refund_rule` needs one, because steps 5
+#   and 6 both edit it. So does every box in database.py, policy.py, and proposer.py: those files
+#   have no checkpoints to compare, so the word alone decides. The words hint at the answers, so
+#   the status API never returns them.
+# `step` is the steps.toml step that writes the node; `col` and `row` place it on the grid.
+#
+# Steps with no box, because they change no top-level name in a Python file. The "next step" card
+# never stops on a step with no box, so the page opens on step 3 and goes 3, 5, 6, 7, 9, 10, 12,
+# 14, 15, 16. Click a step in the Steps list to see its command.
+# - Steps 1 and 2 read the baseline and the traces, and write CHANGELOG.md and notes.md.
+# - Step 4 runs checkpoints/_prompt_rule.py and step 8 runs checkpoints/_specific.py: recorded
+#   side files, drawn as given boxes. Nothing in starter.py changes.
+# - Step 11 runs proposer.py and writes the two hand-offs into notes.md.
+# - Step 13 (take-home) scores the holdout and reviews the changelog. The holdout is drawn as
+#   given boxes.
+#
+# Steps whose box covers only a part of the step:
+# - Step 16 has three items. Its box follows item 2 alone, `leaks_eval`; items 1 and 3 only run
+#   commands.
+#
+# Boxes that can read "written" early:
+# - `prompt` (step 7): any change to SYSTEM_PROMPT counts, so a prompt edit of your own before
+#   step 7 marks it. A prompt edit is prose: no word marks the right one.
+# - `rule2` (step 6): a step 5 rule of your own that already calls both of step 6's helpers
+#   marks it. That rule is step 6 done early, so the box is right.
+# - `entries` (step 15): it waits for the status every working entry has, so it reads "written"
+#   after the first of the two entries.
+#
+# Boxes that can stay "not started" or "part written" after the step is done: every box with
+# `mentions`, when a correct answer leaves the word out. Each word is one the step cannot avoid
+# (a helper from the plumbing, a column, a view, or a field name), so this takes unusual code:
+# - `rule2` (step 6): a rule that counts today's refunds without `refunded_today_to`, or reads
+#   what was paid on the invoice without `paid`.
+# - `index`, `view` (step 14): SQL that never names the column or the view the billing tools read.
+# - `lookup` (step 15): a tool that reads the table without `current_store`.
+# - `leak` (step 16): a check that reads the suggestion without naming its `change` field.
+# And one box with no word:
+# - `lookups` (step 9) is "part written" while only one of the two tools is edited. A correct
+#   fix that edits one tool alone stays there.
+title = "Eval Hillclimbing"
+lesson = "eval_hillclimbing.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["dev", "agent", ""],
+  ["agent", "score", ""],
+  ["score", "accept", "keep or revert"],
+  ["score", "traces", ""],
+  ["traces", "questions", "each group"],
+  ["questions", "fixes", "question 1"],
+  ["fixes", "dev", ""],
+  ["prompt_line", "loop", "recorded"],
+  ["loop", "rule1", "tool call"],
+  ["rule1", "refund", "allowed"],
+  ["rule1", "rule2", ""],
+  ["rule2", "refusal", "refused"],
+  ["refusal", "loop", ""],
+  ["prompt", "model", ""],
+  ["specific", "model", "recorded"],
+  ["lookups", "tools", ""],
+  ["extra", "tools", ""],
+  ["proposer", "owners", "hand-offs"],
+  ["owners", "switch", "they ship"],
+  ["switch", "owner_db", ""],
+  ["holdout", "holdout_score", "score only"],
+  ["index", "your_db", ""],
+  ["view", "your_db", ""],
+  ["entries", "table", ""],
+  ["table", "lookup", "read by"],
+  ["suggestions", "leak", ""],
+]
+
+[[lane]]
+label = "Part 1: the baseline"
+row = 0
+rows = 1
+
+[[lane]]
+label = "Part 2: the failures"
+row = 1
+rows = 1
+
+[[lane]]
+label = "Part 5: the refund rule"
+row = 2
+rows = 2
+
+[[lane]]
+label = "Stretch Part 3: the prompt"
+row = 4
+rows = 1
+
+[[lane]]
+label = "Stretch Part 4: the tools"
+row = 5
+rows = 1
+
+[[lane]]
+label = "Stretch Part 6: the owners"
+row = 6
+rows = 1
+
+[[lane]]
+label = "Stretch Part 7: the holdout"
+row = 7
+rows = 1
+
+[[lane]]
+label = "Stretch Part 8: database.py"
+row = 8
+rows = 1
+
+[[lane]]
+label = "Stretch Part 9: policy.py"
+row = 9
+rows = 1
+
+[[lane]]
+label = "Stretch Part 10: proposer.py"
+row = 10
+rows = 1
+
+# ---- Parts 1 and 2 (steps 1 to 3): the loop. Measure on the top row, read on the row below. ----
+
+[[node]]
+id = "dev"
+label = "Dev set: 40 cases"
+col = 0
+row = 0
+
+[[node]]
+id = "agent"
+label = "Agent, 3 runs a case"
+col = 1
+row = 0
+
+[[node]]
+id = "score"
+label = "Baseline pass rate"
+col = 2
+row = 0
+
+[[node]]
+id = "accept"
+label = "Acceptance rule"
+col = 3
+row = 0
+
+[[node]]
+id = "fixes"
+label = "Eval fixes"
+step = 3
+file = "starter.py"
+edits = ["EVAL_FIXES"]
+col = 0
+row = 1
+
+[[node]]
+id = "questions"
+label = "Five questions"
+col = 1
+row = 1
+
+[[node]]
+id = "traces"
+label = "Failing traces"
+col = 2
+row = 1
+
+# ---- Part 5 (steps 4 to 6): the rule sits between the loop's tool call and the tool ----
+
+[[node]]
+id = "prompt_line"
+label = "Rule as prompt line"
+col = 0
+row = 2
+
+[[node]]
+id = "loop"
+label = "Agent loop"
+col = 1
+row = 2
+
+[[node]]
+id = "rule1"
+label = "Rule: first version"
+step = 5
+file = "starter.py"
+edits = ["refund_rule"]
+col = 2
+row = 2
+
+[[node]]
+id = "refund"
+label = "issue_refund tool"
+col = 3
+row = 2
+
+[[node]]
+id = "refusal"
+label = "Refusal message"
+col = 1
+row = 3
+
+# refund_rule is edited again here, so this box waits for two helpers that only step 6 calls:
+# one for each of the two checks the step replaces.
+[[node]]
+id = "rule2"
+label = "Rule: second version"
+step = 6
+file = "starter.py"
+edits = ["refund_rule"]
+mentions = ["refunded_today_to", "paid"]
+col = 2
+row = 3
+
+# ---- Stretch Part 3 (steps 7 and 8) ----
+
+[[node]]
+id = "prompt"
+label = "System prompt"
+step = 7
+file = "starter.py"
+constant = "SYSTEM_PROMPT"
+col = 1
+row = 4
+
+[[node]]
+id = "model"
+label = "Every model call"
+col = 2
+row = 4
+
+[[node]]
+id = "specific"
+label = "Edit naming cases"
+col = 3
+row = 4
+
+# ---- Stretch Part 4 (steps 9 and 10) ----
+
+[[node]]
+id = "lookups"
+label = "Appointment tools"
+step = 9
+file = "starter.py"
+edits = ["get_appointment", "get_appointment_events"]
+col = 1
+row = 5
+
+[[node]]
+id = "tools"
+label = "The agent's tools"
+col = 2
+row = 5
+
+# The box follows the list, not the tool: a tool of any name must be in EXTRA_TOOLS to count.
+[[node]]
+id = "extra"
+label = "Tools you add"
+step = 10
+file = "starter.py"
+edits = ["EXTRA_TOOLS"]
+col = 3
+row = 5
+
+# ---- Stretch Part 6 (steps 11 and 12) ----
+
+[[node]]
+id = "proposer"
+label = "Proposer"
+col = 0
+row = 6
+
+[[node]]
+id = "owners"
+label = "Data, policy owners"
+col = 1
+row = 6
+
+[[node]]
+id = "switch"
+label = "Owner changes on"
+step = 12
+file = "starter.py"
+constant = "OWNER_CHANGES"
+col = 2
+row = 6
+
+[[node]]
+id = "owner_db"
+label = "Each run's database"
+col = 3
+row = 6
+
+# ---- Stretch Part 7 (step 13, take-home): nothing to edit ----
+
+[[node]]
+id = "holdout"
+label = "Holdout: 20 cases"
+col = 0
+row = 7
+
+[[node]]
+id = "holdout_score"
+label = "Holdout pass rate"
+col = 1
+row = 7
+
+# ---- Stretch Part 8 (step 14): database.py has working code and no checkpoints ----
+
+[[node]]
+id = "index"
+label = "Index SQL"
+step = 14
+file = "database.py"
+edits = ["INDEX_SQL"]
+mentions = ["billed_to_email"]
+col = 0
+row = 8
+
+[[node]]
+id = "your_db"
+label = "Run's database copy"
+col = 1
+row = 8
+
+[[node]]
+id = "view"
+label = "View SQL"
+step = 14
+file = "database.py"
+edits = ["VIEW_SQL"]
+mentions = ["invoice_balances"]
+col = 2
+row = 8
+
+[[node]]
+id = "workaround"
+label = "Workaround switch"
+step = 14
+file = "database.py"
+edits = ["WORKAROUND"]
+mentions = ["True"]
+col = 3
+row = 8
+
+# ---- Stretch Part 9 (step 15): policy.py, the same case ----
+
+[[node]]
+id = "entries"
+label = "Policy entries"
+step = 15
+file = "policy.py"
+edits = ["ENTRIES"]
+mentions = ["active"]
+col = 0
+row = 9
+
+[[node]]
+id = "table"
+label = "Policies table"
+col = 1
+row = 9
+
+[[node]]
+id = "lookup"
+label = "lookup_policy tool"
+step = 15
+file = "policy.py"
+edits = ["lookup_policy"]
+mentions = ["current_store"]
+col = 2
+row = 9
+
+# ---- Stretch Part 10 (step 16): proposer.py, the same case ----
+
+[[node]]
+id = "suggestions"
+label = "Suggestions"
+col = 0
+row = 10
+
+[[node]]
+id = "leak"
+label = "Leak check"
+step = 16
+file = "proposer.py"
+edits = ["leaks_eval"]
+mentions = ["change"]
+col = 1
+row = 10
+
+
+# Commands you can run, and the nodes each needs written first. Offline replays only the states
+# the lab recorded, so a command with `needs` prints NO RECORDING until those boxes are written.
+# database.py and policy.py run the agent that starter.py describes, and their runs were recorded
+# with starter.py as step 10 left it: they need those boxes too, not only their own.
+# The proposer.py commands (steps 11 and 16) are long, so each is in its step's card and not in
+# this list. Step 11's prints the step's suggestions only with starter.py as step 10 left it;
+# at the start it prints the suggestions for the shipped agent.
+[[flow]]
+name = "dev set"
+run = "uv run lab eval_hillclimbing starter.py --offline"
+needs = []
+
+[[flow]]
+name = "failing traces"
+run = "uv run lab eval_hillclimbing traces.py --offline"
+needs = []
+
+[[flow]]
+name = "rule as a prompt line"
+run = "uv run lab eval_hillclimbing checkpoints/_prompt_rule.py --offline --case part5 --runs 20"
+needs = []
+
+[[flow]]
+name = "refund cases, 20 runs"
+run = "uv run lab eval_hillclimbing starter.py --offline --case part5 --runs 20"
+needs = ["rule1"]
+
+[[flow]]
+name = "edit naming cases"
+run = "uv run lab eval_hillclimbing checkpoints/_specific.py --offline"
+needs = []
+
+[[flow]]
+name = "holdout"
+run = "uv run lab eval_hillclimbing holdout.py --offline"
+needs = []
+
+[[flow]]
+name = "owners ship"
+run = "uv run lab eval_hillclimbing apply_owner_changes.py"
+needs = []
+
+[[flow]]
+name = "database fix"
+run = "uv run lab eval_hillclimbing database.py --offline"
+needs = ["rule2", "prompt", "lookups", "extra", "index", "view", "workaround"]
+
+[[flow]]
+name = "policy lever"
+run = "uv run lab eval_hillclimbing policy.py --offline"
+needs = ["rule2", "prompt", "lookups", "extra", "entries", "lookup"]

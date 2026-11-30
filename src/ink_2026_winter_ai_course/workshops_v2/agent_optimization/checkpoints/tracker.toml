@@ -1,0 +1,340 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab: the path of one
+# request through the claims desk agent, and where each step's change sits on it.
+# Each [[node]] is one box. A node with no kind is given to you. starter.py has no stubs, so almost
+# every box here is `edits`: the top-level names a step changes in code that already works. The
+# tracker compares each name with checkpoints/ (`edit_state` in workshops/lab_status.py has the
+# rule): "not started" while the name is as it was before the step, "written" once it differs.
+# `mentions` goes with one name: after your own earlier edit, or in a file with no checkpoints
+# (streaming.py, ask.py, long_session.py), the name is "written" only once its code has that word.
+# policy_tool.py has a real stub, so its box is `functions`.
+# `step` is the steps.toml step that writes it; `col` and `row` place it on the grid.
+#
+# Steps, or halves of steps, with no box, because no top-level name marks them:
+# - Step 4 puts the time in the first prompt block and takes it out again, so system_prompt ends
+#   as step 3 left it. The clock it uses is drawn as a given box. The "next step" card goes from
+#   step 3 to step 5.
+# - Step 6, second half: SYNONYMS is in no checkpoint (step_7.py is the file before that fix).
+# - Step 7, first half: `--reasoning low` is a flag on the command line, not an edit.
+#
+# A box that can read "written" early:
+# - `order` (step 3): the step only reorders system_prompt, so no word marks it. Exact after
+#   /lab-forward; after your own step 2 that differs from step_3.py, it reads "written" at once.
+#
+# Boxes that can stay "not started" after the step is done: every box with `mentions`, when a
+# correct answer leaves the word out.
+# - `ask_rule` (step 8) is the likely one: the rule is prose. "claim" is in the sentence LAB.md
+#   gives; a rule in your own words without that whole word stays "not started".
+title = "Agent Optimization"
+lesson = "agent_optimization.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["handbook", "marker", ""],
+  ["marker", "order", ""],
+  ["clock", "order", "step 4"],
+  ["order", "loop", "every call"],
+  ["request", "loop", ""],
+  ["loop", "reply", ""],
+  ["claims", "list_out", ""],
+  ["claims", "sql_limit", ""],
+  ["list_out", "loop", ""],
+  ["sql_limit", "loop", ""],
+  ["payout", "extra_pay", ""],
+  ["extra_pay", "loop", ""],
+  ["index", "search", ""],
+  ["search", "extra_search", ""],
+  ["extra_search", "extra_pay", ""],
+  ["progress", "screen", ""],
+  ["approval", "issue_payout", ""],
+  ["wording", "policy", ""],
+  ["session", "clear", ""],
+]
+
+[[lane]]
+label = "Part 2: cut the input bill"
+row = 0
+rows = 4
+
+[[lane]]
+label = "Stretch Part 4: a procedure"
+row = 4
+rows = 1
+
+[[lane]]
+label = "Stretch Part 3: search"
+row = 5
+rows = 1
+
+[[lane]]
+label = "Stretch Part 5: the wait"
+row = 6
+rows = 1
+
+[[lane]]
+label = "Stretch Part 6: ask, approve"
+row = 7
+rows = 1
+
+[[lane]]
+label = "Stretch Part 7: small model"
+row = 8
+rows = 1
+
+[[lane]]
+label = "Stretch Part 8: long sessions"
+row = 9
+rows = 1
+
+# ---- Part 2 (steps 1 to 4): the system prompt on top, the tools' output below ----
+
+[[node]]
+id = "handbook"
+label = "Handbook"
+col = 0
+row = 0
+
+# Step 2 also adds CACHE, but a marker written in place needs no such name, so the box follows
+# system_prompt alone and waits for the one word every marker has.
+[[node]]
+id = "marker"
+label = "Cache marker"
+step = 2
+file = "starter.py"
+edits = ["system_prompt"]
+mentions = ["cache_control"]
+col = 1
+row = 0
+
+[[node]]
+id = "order"
+label = "Prompt order"
+step = 3
+file = "starter.py"
+edits = ["system_prompt"]
+col = 2
+row = 0
+
+[[node]]
+id = "clock"
+label = "Lab clock"
+col = 3
+row = 0
+
+[[node]]
+id = "request"
+label = "Request"
+col = 1
+row = 1
+
+[[node]]
+id = "loop"
+label = "Agent loop"
+col = 2
+row = 1
+
+[[node]]
+id = "reply"
+label = "Reply"
+col = 3
+row = 1
+
+[[node]]
+id = "claims"
+label = "Claims store"
+col = 0
+row = 2
+
+[[node]]
+id = "list_out"
+label = "list_claims output"
+step = 1
+file = "starter.py"
+edits = ["list_claims"]
+col = 1
+row = 2
+
+[[node]]
+id = "sql_limit"
+label = "run_sql row limit"
+step = 1
+file = "starter.py"
+edits = ["SQL_ROW_LIMIT"]
+col = 1
+row = 3
+
+# ---- Stretch Part 4 (step 5) ----
+
+[[node]]
+id = "payout"
+label = "Payout total"
+step = 5
+file = "starter.py"
+edits = ["payout_total"]
+col = 1
+row = 4
+
+# extra_tools is edited again in step 6, so each of its two boxes waits for its own word.
+[[node]]
+id = "extra_pay"
+label = "Extra tools: payout"
+step = 5
+file = "starter.py"
+edits = ["extra_tools"]
+mentions = ["payout_total"]
+col = 2
+row = 4
+
+# ---- Stretch Part 3 (step 6) ----
+
+[[node]]
+id = "index"
+label = "Keyword index"
+col = 0
+row = 5
+
+[[node]]
+id = "search"
+label = "Claim search"
+step = 6
+file = "starter.py"
+edits = ["search_claims"]
+col = 1
+row = 5
+
+[[node]]
+id = "extra_search"
+label = "Extra tools: search"
+step = 6
+file = "starter.py"
+edits = ["extra_tools"]
+mentions = ["search_claims"]
+col = 2
+row = 5
+
+[[node]]
+id = "drop"
+label = "Tools taken away"
+step = 6
+file = "starter.py"
+edits = ["DROP_TOOLS"]
+col = 3
+row = 5
+
+# ---- Stretch Part 5 (step 7): streaming.py has working code and no checkpoints ----
+
+[[node]]
+id = "progress"
+label = "Progress lines"
+step = 7
+file = "streaming.py"
+edits = ["answer"]
+mentions = ["stream"]
+col = 2
+row = 6
+
+[[node]]
+id = "screen"
+label = "Policyholder screen"
+col = 3
+row = 6
+
+# ---- Stretch Part 6 (step 8): ask.py, the same case ----
+
+[[node]]
+id = "ask_rule"
+label = "Ask rule"
+step = 8
+file = "ask.py"
+edits = ["ASK_RULE"]
+mentions = ["claim"]
+col = 1
+row = 7
+
+[[node]]
+id = "approval"
+label = "Payout approval"
+step = 8
+file = "ask.py"
+edits = ["approval"]
+mentions = ["issue_payout"]
+col = 2
+row = 7
+
+[[node]]
+id = "issue_payout"
+label = "issue_payout tool"
+col = 3
+row = 7
+
+# ---- Stretch Part 7 (step 9): policy_tool.py has a stub ----
+
+[[node]]
+id = "wording"
+label = "Policy wording"
+col = 0
+row = 8
+
+[[node]]
+id = "policy"
+label = "Policy question tool"
+step = 9
+file = "policy_tool.py"
+functions = ["answer_policy_question"]
+col = 1
+row = 8
+
+# ---- Stretch Part 8 (step 10): long_session.py, working code and no checkpoints ----
+
+[[node]]
+id = "session"
+label = "15-turn session"
+col = 1
+row = 9
+
+[[node]]
+id = "clear"
+label = "Clear old results"
+step = 10
+file = "long_session.py"
+edits = ["context_edits"]
+mentions = ["ContextEditingMiddleware"]
+col = 2
+row = 9
+
+
+# Commands you can run, and the nodes each needs written first. Every command but the policy
+# tool's runs before its step too: LAB.md has you measure first, then change, then measure again.
+[[flow]]
+name = "all 10 requests"
+run = "uv run lab agent_optimization starter.py --offline"
+needs = []
+
+[[flow]]
+name = "every model call"
+run = "uv run lab agent_optimization starter.py --offline --calls"
+needs = []
+
+[[flow]]
+name = "the wait"
+run = "uv run lab agent_optimization streaming.py --offline"
+needs = []
+
+[[flow]]
+name = "ask"
+run = "uv run lab agent_optimization ask.py --offline"
+needs = []
+
+[[flow]]
+name = "policy tool"
+run = "uv run lab agent_optimization policy_tool.py --offline"
+needs = ["policy"]
+
+[[flow]]
+name = "policy tool in the agent"
+run = "uv run lab agent_optimization policy_tool.py --offline --agent"
+needs = ["policy"]
+
+[[flow]]
+name = "long session"
+run = "uv run lab agent_optimization long_session.py --offline"
+needs = []

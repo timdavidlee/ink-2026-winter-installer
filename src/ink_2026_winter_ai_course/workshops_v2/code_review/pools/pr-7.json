@@ -1,0 +1,822 @@
+{
+ "pr": 7,
+ "model": "anthropic/claude-haiku-5.5",
+ "prompt": "BASELINE_PROMPT (slide 3)",
+ "runs": 30,
+ "usage": {
+  "calls": 30,
+  "input_tokens": 68880,
+  "output_tokens": 20219,
+  "cost": 0.016997
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller (the payment capture path, which uses the minor-unit fee to post ledger entries) was not updated, so it now receives a tenge amount where minor units are expected.",
+     "failure_scenario": "A merchant with fee_basis_points=250 captures a 10,000.00 KZT payment (amount_minor=1_000_000). merchant_fee now returns Decimal('250.00') instead of 25_000; the ledger subtracts 250 minor units (2.50 KZT) as the fee, under-collecting the fee by 100x and recording a wrong settlement amount to the merchant."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 15,
+     "severity": "should_fix",
+     "claim": "The fee is quantized to 0.01 with ROUND_HALF_UP after the minor-unit computation, which for currencies with MINOR_UNITS other than 100 may silently lose precision or round differently than percent_of's own rounding.",
+     "failure_scenario": "For a currency with 3 minor-unit decimals, a fee of 12_345 minor units becomes Decimal('12.35') in major units, so converting back yields 12_350 minor units, a 5-unit discrepancy versus the fee actually charged."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns major units (Decimal tenge) but its only other consumer, the ledger/capture path that previously used the int minor-unit result, was not updated; the function's contract silently changed from minor to major units.",
+     "failure_scenario": "Any existing caller doing arithmetic with the fee as minor units (e.g. subtracting it from amount_minor when settling a capture of 1_000_000 minor) now gets 250.00 instead of 25_000 and mis-settles the merchant by a factor of 100, or compares it against MIN_FEE_MINOR incorrectly."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Converting to major units with Decimal(minor) / MINOR_UNITS[currency] and then quantizing to 0.01 loses precision for currencies with a different minor-unit scale (e.g. 0 or 3 decimal places) because the quantize is hardcoded to two decimals.",
+     "failure_scenario": "For a currency with MINOR_UNITS of 1000 and minor=12_345 the result is quantized to 12.35 instead of the exact 12.345, so the quoted fee does not match the amount actually charged."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint passes the request's `currency` to to_minor but merchant_fee is called with it too without validating that the currency is in MINOR_UNITS, so an unsupported currency raises a KeyError rather than a client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=EUR (if EUR is not in MINOR_UNITS) produces an unhandled KeyError and a 500 response instead of a 400."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other production caller (the charge/capture path that records the fee) still expects minor units from the old int contract; the change silently alters the unit of a monetary value on any existing caller not updated in this diff.",
+     "failure_scenario": "A capture of 1,000,000 minor units (10,000 KZT) with a 250 basis-point fee: the old code recorded 25,000 minor units; the new code returns Decimal('250.00'). If the ledger/capture code stores this value as minor units, the recorded fee becomes 250.00 tenge-as-minor (0.025 KZT stored as 250 minor), or if it is multiplied again, it is inflated 100x, corrupting merchant settlement amounts."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The pricing endpoint passes currency straight into MINOR_UNITS[currency] with no validation, so an unsupported currency produces an unhandled KeyError (500) rather than a client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=100&currency=EUR where EUR is not a key in MINOR_UNITS raises KeyError inside merchant_fee, returning a server error instead of a 400."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 15,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller in the payment path (captures/settlement that expects minor units, e.g. the refund_fee_credit and ledger postings) still treats the result as integer minor units; the signature and semantics change silently for existing callers.",
+     "failure_scenario": "A capture of 1,000,000 minor units at 250 bps: merchant_fee previously returned 25000 (int, minor) and is now Decimal('250.00'); any caller doing ledger arithmetic or comparing against minor-unit balances, e.g. fee = merchant_fee(m, amt); ledger.add(-fee), will post 250.00 where 25000 minor units were expected, a 100x mismatch in fee accounting."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "MINOR_UNITS[currency] lookup raises KeyError for currencies not in the table and the default 'KZT' path is not validated against to_minor's currency handling.",
+     "failure_scenario": "Calling merchant_fee(merchant, amt, 'EUR') when EUR is absent from MINOR_UNITS raises an unhandled KeyError (500) instead of a clean validation error."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint passes the caller-supplied amount through to_minor and fee computation without validating that amount is positive or finite; the currency query param is also unvalidated.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=-5 or amount=abc yields a negative or exception-driven fee quote; a currency value not in MINOR_UNITS causes a KeyError surfaced as a server error."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its existing callers in the payment capture path still expect minor-unit integers. The diff changes the return contract of a shared function without updating those callers.",
+     "failure_scenario": "A captured payment of 1,000,000 minor units (10,000 KZT) at 250 bps: merchant_fee now returns Decimal('250.00') instead of 25000; any caller that stores or subtracts this as minor units records a fee 100x too small (or mixes units when added to amounts in minor units), so Tulpar Pay under-collects fees or ledger totals become inconsistent."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "Dividing by MINOR_UNITS[currency] mixes units: the fee is computed in the payment currency's minor units, but the test expects USD fees to be quoted in dollars while the same function signature is used for KZT amounts, and the currency default ('KZT') silently applies if a caller forgets the argument.",
+     "failure_scenario": "Calling merchant_fee(merchant, 400_000) without a currency for a USD payment uses KZT scaling and returns the fee in the wrong major unit, e.g. a USD fee quoted as tenge-scale values."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint returns str(fee) of a Decimal, but the amount is echoed back as the raw input string with no normalization, and the fee is quantized to 2 decimals even for currencies with 0 minor units.",
+     "failure_scenario": "For a 0-decimal currency, a quote of amount '1000' returns fee '250.00' formatted with cents that the currency does not have, which the pricing page may display incorrectly."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 11,
+     "severity": "should_fix",
+     "claim": "MIN_FEE_MINOR is still defined as 5000 minor units regardless of currency, but the new test asserts a 50.00 major-unit minimum; the minimum is only correct for KZT.",
+     "failure_scenario": "For a USD payment with a tiny amount, the minimum fee is computed as 5000 cents = 50 USD instead of the intended 50 KZT-equivalent, overcharging the merchant."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns major units (Decimal tenge) but its only other caller contract still expects minor units; the function's return type silently changed meaning and any caller that uses the result as minor units (e.g. to build a ledger entry or pass to refund math) will be off by a factor of 100.",
+     "failure_scenario": "Any existing call site that does `fee_minor = merchant_fee(merchant, amount)` and writes that into a minor-unit ledger column will record 250 instead of 25000 for a 1,000,000-tiyn payment, under-charging the fee by 100x; the diff only updates test_fees.py and the new pricing endpoint, so unmodified callers are not shown to be migrated."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The minimum fee floor MIN_FEE_MINOR is a KZT-denominated constant applied before currency conversion, so for USD it is 50 USD rather than the intended 50 KZT-equivalent, and the floor is not documented per currency.",
+     "failure_scenario": "merchant_fee(merchant, 100, 'USD') returns Decimal('50.00') USD, charging a $50 minimum on a $1 payment, while the same merchant in KZT pays only the 50-tenge floor."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint passes the raw `currency` query parameter straight to to_minor and merchant_fee, which index MINOR_UNITS[currency] with no validation, so an unsupported currency raises an unhandled KeyError (500) instead of a client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=EUR (if EUR is not in MINOR_UNITS) returns an internal server error rather than a 400 explaining the currency is unsupported."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 15,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller (the charge/capture path that records the fee) still expects minor-unit ints; the diff does not update those callers, so the fee recorded on captured payments changes units by a factor of 100 (or the comparison/arithmetic breaks).",
+     "failure_scenario": "A capture of 10,000.00 KZT (1_000_000 minor) with a 2.5% fee previously recorded 25_000 minor; after this change merchant_fee returns Decimal('250.00'), which is then stored/subtracted as minor units, so the ledger records 250 minor (2.50 KZT) of fee instead of 25,000 minor, or a Decimal is passed where an int is expected and raises or corrupts the ledger."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The MIN_FEE_MINOR floor is applied in minor units before conversion, but the function's return contract silently changed to major units; refund_fee_credit still returns minor units, so the two functions in the same module now disagree on units.",
+     "failure_scenario": "A merchant refund of 1_000_000 minor returns 25_000 (minor) from refund_fee_credit while merchant_fee for the same amount returns Decimal('250.00') (major); netting one against the other produces a credit 100x too large or too small."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "fee is now a Decimal in major units, but the response is built with str(fee) and returned alongside the caller-supplied amount string without normalising the amount, so the API output format changes from prior behaviour and the currency's minor-unit precision is not reflected for zero-decimal currencies.",
+     "failure_scenario": "Quoting amount='1000' in a zero-decimal currency returns fee '50.00' which is inconsistent with the same currency's other quoted formats, and the pricing page may display a precision the currency does not have."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "nit",
+     "claim": "to_minor(amount, currency) is called before the currency is validated against MINOR_UNITS, so an unsupported currency raises a KeyError in merchant_fee instead of a clean client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=100&currency=XXX yields a 500 from a KeyError on MINOR_UNITS rather than a 400."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller path (refund/fee accounting and capture code that subtracts the fee from minor-unit balances) still expects an int in minor units; the signature change silently breaks any caller that was not updated.",
+     "failure_scenario": "A capture of 1,000,000 minor units for a merchant with fee_basis_points=250: the old code deducted 25,000 minor units from the ledger; the new code returns Decimal('250.00'), which if subtracted from the minor-unit ledger deducts 250 minor units (0.025% effective), or raises TypeError when mixed with int arithmetic, so merchant payouts are miscalculated."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "Decimal(minor) / MINOR_UNITS[currency] uses a currency lookup that raises KeyError for unknown currencies, and the function now mixes units without any guard against being used in the capture path.",
+     "failure_scenario": "merchant_fee(merchant, 100000, 'EUR') with EUR absent from MINOR_UNITS raises KeyError inside the payment path, failing a capture that previously succeeded."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint converts the amount with to_minor(amount, currency) but the currency parameter is not validated against supported currencies before the fee lookup.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=XYZ reaches MINOR_UNITS['XYZ'] and returns a 500 instead of a 400 validation error."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other production caller (the payment capture/ledger path that consumes fees in minor units) was not updated; the signature and return unit changed silently for existing callers.",
+     "failure_scenario": "A capture of 1_000_000 minor units for a merchant with 250 bps: the ledger code that expects an int in minor units receives Decimal('250.00') and either crashes on arithmetic with int or records a fee 100x too small, e.g. subtracting 250 minor units instead of 25_000 from the merchant payout."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 12,
+     "severity": "should_fix",
+     "claim": "The fee is quantized to 2 decimal places regardless of currency, but MINOR_UNITS may be 0 or 3 for some currencies, so the quantize step does not match the currency's precision.",
+     "failure_scenario": "For a zero-decimal currency (MINOR_UNITS=1) the fee of 25_000 minor units is returned as Decimal('25000.00') while the amount is quoted as whole units, producing a displayed fee with spurious cents."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint passes `amount` through to_minor and then returns `fee` as str(Decimal) while echoing the raw input `amount` string, so the response format is not normalized and may show inconsistent precision.",
+     "failure_scenario": "Request amount='10' returns amount '10' and fee '50.00', and amount '10.5' returns fee computed from to_minor but echoed unnormalized, making client-side reconciliation of quote vs. charge error-prone."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller path (payment capture and ledger code that treats the fee as minor units, e.g. refund_fee_credit and fee deduction from settlement) was not changed; the return type change silently breaks any caller that expects an int in minor units.",
+     "failure_scenario": "A capture flow calls merchant_fee(merchant, 1_000_000) expecting 25_000 minor units to subtract from the settlement amount; it now receives Decimal('250.00'), so the ledger either raises a TypeError on int arithmetic or books the fee at 1/100 of its real value, under-collecting or mis-recording fees on every payment."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The fee is computed with the caller's currency, but merchant_fee's MIN_FEE_MINOR floor is hard-coded as 50 KZT in minor units, so for non-KZT currencies the minimum fee is wrong.",
+     "failure_scenario": "A USD quote of amount '0.10' yields a minimum fee of 50 minor units interpreted as 0.50 USD, while the pricing page is documented as a 50 KZT minimum; the displayed fee does not match what is actually charged."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "MINOR_UNITS[currency] raises KeyError for an unsupported currency, and the API passes the user-supplied currency straight through with no validation.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=XXX raises an unhandled KeyError and returns a 500 instead of a 4xx validation error."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller (the capture/settlement path, not in this diff) and refund_fee_credit still treat the result as minor units. Changing the return type of a shared fee function silently breaks any caller that expects an int in minor units.",
+     "failure_scenario": "A payment of 1_000_000 minor units is captured; the settlement code computes merchant_fee(...) expecting 25_000 but receives Decimal('250.00'), so the ledger debit is wrong by a factor of 100 or raises a TypeError when mixed with int minor-unit arithmetic."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The minimum fee MIN_FEE_MINOR is applied in KZT minor units regardless of currency, but the new path divides by MINOR_UNITS[currency] without checking currency is supported, so an unknown currency raises KeyError instead of a clean error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=EUR where EUR is not in MINOR_UNITS raises an unhandled KeyError and returns a 500."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint returns str(fee) of a Decimal and the response amount echoes the raw input string, with no validation that amount is a positive number before to_minor is called.",
+     "failure_scenario": "amount='-5' or amount='abc' passes into to_minor, producing a negative or exception-driven response with inconsistent error shape instead of a 422."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller, the capture/ledger path, still treats the return value as minor units; the signature change is not propagated to all call sites in this diff.",
+     "failure_scenario": "A captured payment of 1,000,000 minor units (10,000 KZT) with a 250 basis-point merchant has the ledger record fee = Decimal('250.00') where it expects 25000 minor units; any code doing integer arithmetic or storage with this value (e.g. subtracting from a minor-unit balance or writing an int column) gets 250 instead of 25000, a 100x misstatement of fees kept."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 12,
+     "severity": "should_fix",
+     "claim": "The `currency` parameter defaults to 'KZT' and is used to index MINOR_UNITS; callers that omit currency silently get KZT scaling even for other currencies.",
+     "failure_scenario": "merchant_fee(merchant, 400_000) called for a USD payment returns Decimal('4000.00') if MINOR_UNITS['KZT'] is 100 but the amount is in dollars, with no error raised; the default hides a currency mismatch."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint converts the amount with to_minor using the caller-supplied currency but does not validate that currency is a key in MINOR_UNITS, so an unsupported currency raises an unhandled KeyError (500) rather than a client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=EUR returns an internal server error if EUR is not in MINOR_UNITS, instead of a 400 explaining the currency is unsupported."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller (the capture/settlement path that the docstring of refund_fee_credit and the original module contract imply) still expects minor units. Changing the return type of a shared function without updating every caller silently changes money amounts by a factor of 100 (or the currency's minor-unit factor).",
+     "failure_scenario": "A capture of 1,000,000 minor units (10,000 KZT) with fee_basis_points=250 previously recorded a fee of 25,000 minor; after this change merchant_fee returns Decimal('250.00'), which the settlement code treats as 250 minor units, so Tulpar Pay under-collects fees by 100x on every payment."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "to_minor(amount, currency) is called with a user-supplied string and currency with no validation; an unknown currency makes MINOR_UNITS[currency] raise KeyError inside merchant_fee, which surfaces as a 500 rather than a client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=100&currency=XYZ returns an unhandled KeyError (HTTP 500) instead of a 400 explaining the currency is unsupported."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller in the codebase (the charge/capture path that deducts the fee from the payment) still expects minor units from the old int contract; the signature change is not propagated.",
+     "failure_scenario": "A captured payment of 1,000,000 minor units (10,000.00 KZT) with a 250 bps merchant: merchant_fee now returns Decimal('250.00') instead of 25000, so any caller that books the fee as minor units records 250 minor units (2.50 KZT) rather than 25,000, under-collecting the fee by 100x and corrupting the ledger."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The Decimal conversion divides by MINOR_UNITS[currency] for any currency, but the function is called with currency values that may not be in MINOR_UNITS, and an unknown currency raises KeyError inside the fee path rather than a validation error.",
+     "failure_scenario": "A payment in a currency code not present in MINOR_UNITS (e.g. 'EUR' if not configured) reaches merchant_fee and raises KeyError, causing a 500 during charge capture instead of a clean rejection."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint passes the currency to to_minor and merchant_fee, but the fee is then formatted with str() on a Decimal whose exponent depends on quantize; for zero-decimal currencies the quantized value still shows two places, which is inconsistent with the currency's minor-unit precision.",
+     "failure_scenario": "For a zero-minor-unit currency, fee quote returns '250.00' while the currency has no fractional unit, so the pricing page shows a fractional amount the charge never uses."
+    },
+    {
+     "file": "tests/test_fees.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "The test for the minimum fee now asserts Decimal('50.00') but does not test the USD minimum, so the minimum-fee branch is only verified for KZT after the unit change.",
+     "failure_scenario": "A regression converting MIN_FEE_MINOR incorrectly for USD would pass the suite unnoticed."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller path (the capture/refund flow that expects minor units, e.g. refund_fee_credit and ledger postings) still treats the result as an int in minor units. The signature change is not propagated to all callers in this diff.",
+     "failure_scenario": "A payment capture calls merchant_fee(merchant, 1_000_000) and gets Decimal('250.00') instead of 25_000; the ledger then records a fee 100x too large in minor units (or a type error when added to int amounts), misstating merchant settlement."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "to_minor(amount, currency) is called with the caller-supplied currency, but merchant_fee receives the same currency and MINOR_UNITS[currency] raises KeyError for unsupported currencies, which is not mapped to a client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=100&currency=EUR (if EUR is not in MINOR_UNITS) yields an unhandled KeyError and a 500 instead of a 400 validation error."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns major units (Decimal) instead of minor units, but its only other callers (charge capture, ledger, settlement) still expect the int minor-unit contract; the function's signature and docstring changed silently under them.",
+     "failure_scenario": "A capture path computing merchant_fee(merchant, 1_000_000) now gets Decimal('250.00') where it previously got 25_000; any code doing ledger arithmetic in minor units (e.g. subtracting fee from amount_minor) mixes Decimal major units with int minor units, either raising TypeError or booking the fee 100x too small/large."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The currency parameter defaults to 'KZT' and the caller-supplied currency is used to look up MINOR_UNITS without validation; the minimum fee MIN_FEE_MINOR is always 5000 minor units regardless of currency, so the 50 KZT floor is applied as 50 USD/whatever in other currencies.",
+     "failure_scenario": "A USD payment of 400_000 cents with the minimum-fee branch: merchant_fee(merchant, 1000, 'USD') returns Decimal('50.00') USD, i.e. 50 dollars, not the intended 50 KZT equivalent; for a currency missing from MINOR_UNITS, the lookup raises KeyError at request time."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint takes the amount as a string and converts with to_minor(amount, currency) before merchant_fee, but merchant_fee now already expects minor units while the public quote is documented in major units; the fee is then re-scaled inconsistently with the pricing page.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10000&currency=KZT yields fee '250.00' from one code path while a charge of 10000 KZT produces a fee computed on different units, so the pricing page shows a fee that does not match the charged fee."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 25,
+     "severity": "nit",
+     "claim": "The merchant lookup duplicates logic already present in the auth dependency and the NotFound branch is effectively unreachable for an authenticated caller.",
+     "failure_scenario": "No concrete failing input; this is cleanup only."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns major units (Decimal) instead of minor units, but its only other caller path, the charge/capture flow that deducts the fee from the ledger, still expects minor units (int). The diff does not update those callers, so a Decimal like Decimal(\"250.00\") is used where 25000 minor units was expected.",
+     "failure_scenario": "A merchant captures a 10,000 KZT payment (1,000,000 minor) with a 2.5% fee. The ledger code computing the fee for settlement receives Decimal(\"250.00\") and either raises a TypeError on int arithmetic or, if it coerces, books 250 minor units (2.50 KZT) instead of 25,000 minor units, under-collecting fees by 100x."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The change in return unit is a silent breaking API change: merchant_fee's signature and return type change, and the new currency parameter defaults to KZT, so any existing caller that omits it gets a major-unit value without any type or name signal.",
+     "failure_scenario": "Any existing caller doing `total -= merchant_fee(m, amount)` against an int ledger balance gets a Decimal/int mix or a wrong magnitude; the test suite only covers the fee module itself, so the mismatch is not caught by the updated tests."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The pricing endpoint passes the merchant's fee through to_minor using the caller-supplied currency, but the amount string is returned unvalidated and to_minor's handling of malformed or negative amounts is not checked here.",
+     "failure_scenario": "A request with amount=\"-5\" or amount=\"abc\" reaches to_minor; depending on its implementation this can produce a negative minimum-fee quote or an unhandled 500 instead of a 422 validation error."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Quantizing to two decimal places is applied regardless of the currency's minor-unit exponent; for currencies with MINOR_UNITS other than 100 the rounding precision is wrong.",
+     "failure_scenario": "For a zero-decimal currency (exponent 1) the fee is shown as e.g. \"25.00\" when the true unit is whole currency, misrepresenting the amount on the pricing page."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns major units (Decimal) but still uses the minor-unit amount and the minor-unit MIN_FEE_MINOR; any other caller of merchant_fee that expects minor units (e.g. the capture/settlement path that previously did `fee_minor = merchant_fee(...)`) now receives a value 100x smaller and of a different type, so fees are silently mis-recorded or mis-charged.",
+     "failure_scenario": "A capture of 1,000,000 minor units (10,000 KZT) for a merchant at 250 bps: the old code kept 25,000 minor units; the new code returns Decimal('250.00'). Any settlement code doing integer arithmetic or to_minor-style storage with this value records 250 instead of 25,000 minor units, under-collecting the fee by 100x."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The division by MINOR_UNITS[currency] raises KeyError for currencies not in the table, and the default currency is hardcoded to KZT while the caller-supplied currency is not validated, so an unsupported currency crashes the request path.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=EUR where EUR is not a key in MINOR_UNITS raises KeyError and returns a 500 instead of a validation error."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The fee is computed from to_minor(amount, currency) but the response echoes the raw user-supplied `amount` string and `currency` without normalization, and the fee is serialized with str(Decimal), so the pricing page quote can differ in format from the stored/captured fee.",
+     "failure_scenario": "amount='10.5' yields fee Decimal computed from 1050 minor units, returned as '...' while amount echoes '10.5' unnormalized; clients comparing strings to '10.50' get a mismatch."
+    },
+    {
+     "file": "tests/test_fees.py",
+     "line": 15,
+     "severity": "should_fix",
+     "claim": "The refund_fee_credit test still asserts minor units (25_000) while merchant_fee now returns major units, so the test suite no longer documents a consistent unit convention across the module.",
+     "failure_scenario": "A future change that converts refund_fee_credit to major units would pass the stale test silently or fail for the wrong reason, hiding the unit mismatch."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns major units as a Decimal, but its only other caller (the capture/settlement path that deducts fees from captured payments) still expects minor-unit ints; the signature change is not applied to all call sites in this diff.",
+     "failure_scenario": "A merchant with fee_basis_points=250 captures a 10,000 KZT payment (1,000,000 minor). merchant_fee now returns Decimal('250.00') instead of 25000; the settlement code subtracting this from minor-unit balances subtracts 250 minor units (2.50 KZT) instead of 25,000, overcharging/underpaying fees by a factor of 100 and corrupting ledger balances."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Dividing by MINOR_UNITS[currency] with an unknown or unsupported currency raises KeyError rather than a controlled error, and the default currency parameter silently assumes KZT when callers omit it.",
+     "failure_scenario": "A quote request with currency=XYZ reaches merchant_fee and raises an unhandled KeyError, returning a 500 to the merchant instead of a validation error."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint calls merchant_fee without passing currency, so the fee is computed with the KZT divisor even when the caller requested currency=USD, while the amount is converted with to_minor using the requested currency.",
+     "failure_scenario": "A request for amount=400.00&currency=USD is converted to 40000 minor cents, then merchant_fee divides by the KZT factor (100) yielding fee 400.00 with currency USD in the response, but the correct fee for 400 USD should be scaled per the USD path; the quoted fee is inconsistent with the requested currency."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but it is still used by the capture path that expects minor units (the old contract). Any caller that consumes the return value as minor units, e.g. to debit or record a fee amount, now gets a value 100x smaller for KZT (and 100x smaller for USD) with no error raised.",
+     "failure_scenario": "A capture of 1_000_000 minor units (10,000 KZT) with fee_basis_points=250 previously recorded a fee of 25_000 minor; now merchant_fee returns Decimal('250.00') and if the ledger or settlement code does `fee_minor = merchant_fee(...)` the recorded fee becomes 250 minor units (2.50 KZT) instead of 25,000, under-charging merchants and under-recognizing revenue. Only the tests in tests/test_fees.py were updated, so the existing capture/settlement callers are not covered by this diff; the changed return type is a silent breaking change."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The quote calls merchant_fee with a currency but merchant_fee's minimum fee MIN_FEE_MINOR is hardcoded as 50 KZT in minor units; for USD payments the minimum is applied in USD minor units (5000 cents = $50), which differs from the stated intent of a 50 KZT floor.",
+     "failure_scenario": "For a USD payment of 1.00 (100 cents), the quote returns fee 50.00 USD, which is the KZT floor interpreted as dollars; the pricing page displays a $50 minimum fee while the intended floor is 50 KZT (about $0.10)."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "currency is taken from the query string unvalidated and passed to to_minor and merchant_fee; an unsupported currency code will raise a KeyError from MINOR_UNITS[currency] inside merchant_fee and surface as a 500 instead of a client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=XYZ causes MINOR_UNITS['XYZ'] to raise KeyError, returning HTTP 500."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller in the payment path still treats the result as minor units (the diff changes the contract without updating existing callers, and refund_fee_credit still returns minor units, so the two functions now disagree on units).",
+     "failure_scenario": "A capture of 1,000,000 minor units with a 2.5% fee: the capture code that subtracts merchant_fee(...) from an amount in minor units now subtracts 250.00 (i.e. 25000 minor), or mixes Decimal with int and raises TypeError, so the merchant settlement or ledger entry is wrong or the capture fails."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The pricing endpoint converts a user-supplied currency via to_minor and MINOR_UNITS[currency] without validating that currency is a supported code, so an unknown currency raises an unhandled KeyError (500) rather than a 4xx error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=100&currency=XYZ causes MINOR_UNITS['XYZ'] to raise KeyError, returning a server error to the merchant."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Dividing by MINOR_UNITS[currency] uses the currency's minor-unit scale, but the new default currency 'KZT' and the merchant_fee signature default make it easy to call without a currency, silently applying KZT scaling to a foreign-currency amount.",
+     "failure_scenario": "A caller invoking merchant_fee(merchant, amount_minor) for a USD payment with the default currency gets a fee quoted in the wrong scale for that payment."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its existing callers (charge/capture/settlement paths that use the fee to compute ledger entries and merchant payouts) still expect minor-unit ints. The diff only updates this function and its tests, not those callers.",
+     "failure_scenario": "A capture of 1,000,000 minor units (10,000 KZT) with fee_basis_points=250 previously recorded a fee of 25_000 minor; after this change it returns Decimal('250.00'), which the ledger treats as 250 minor units (2.50 KZT), so Tulpar Pay under-collects fees by 100x and merchant payouts are overstated."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The signature change from int to Decimal is a breaking change to a shared function with no compatibility shim or migration of call sites visible in this PR.",
+     "failure_scenario": "Any caller doing arithmetic such as `amount - merchant_fee(...)` on minor units, or passing the result to a minor-unit money type, raises TypeError or silently mixes units at runtime."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "to_minor(amount, currency) parses the user-supplied amount string; malformed or negative input behavior is not validated here before it reaches merchant_fee.",
+     "failure_scenario": "A request with amount='abc' or amount='-5' either produces an unhandled exception (500) or a negative/zero fee quote that is shown on the public pricing page."
+    },
+    {
+     "file": "tests/test_fees.py",
+     "line": 15,
+     "severity": "should_fix",
+     "claim": "refund_fee_credit still returns minor-unit int while merchant_fee now returns major-unit Decimal, so the two fee functions in the same module use inconsistent units and the test suite does not check their interaction.",
+     "failure_scenario": "A refund credit computed from refund_fee_credit is subtracted from a fee computed by merchant_fee, yielding a result off by a factor of 100 with no test catching it."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller, the settlement/capture path, still expects minor-unit ints (the signature and docstring changed, and the old tests asserting minor-unit ints were rewritten to the new contract without updating callers). Callers that compare or add this value to minor-unit amounts will be off by a factor of 100 (or 1 for KZT with MINOR_UNITS=100 mismatch), silently mischarging or miscrediting merchants.",
+     "failure_scenario": "A capture of 10,000,000 minor units (100,000 KZT) with fee_basis_points=250: the old code returned 250,000 minor (2,500 KZT) to be deducted from minor-unit balances; the new code returns Decimal('2500.00') which, if subtracted from a minor-unit balance as an int, deducts 2,500 minor units (25 KZT) or raises a TypeError, misstating ledger fees."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 12,
+     "severity": "blocking",
+     "claim": "The function's currency default and MINOR_UNITS lookup make a silent unit mismatch possible: refund_fee_credit still returns minor units while merchant_fee returns major units, so the two fee functions now disagree on units within the same module.",
+     "failure_scenario": "A refund of 1,000,000 minor units computes credit 25,000 (minor) while the original fee for the same payment is Decimal('250.00') (major); netting them produces a 250x error in the merchant's fee reversal."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint passes the caller-supplied currency into to_minor and merchant_fee without validating it against supported currencies; an unknown currency code will raise a KeyError from MINOR_UNITS and return a 500 instead of a client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=100&currency=XYZ causes a KeyError inside merchant_fee's MINOR_UNITS[currency] lookup, producing an unhandled 500."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller (the capture/settlement path that previously consumed an int in minor units) was not updated, and refund_fee_credit still returns minor units, so the two fee functions now use different units.",
+     "failure_scenario": "A capture of 1,000,000 minor units (10,000 KZT) with fee_basis_points=250 gives merchant_fee = Decimal(\"250.00\"). Any caller that treats the return as minor units (e.g. subtracting it from a minor-unit amount or storing it as an int) records 250.00 where 25000 is expected, or raises a TypeError on int arithmetic, so the merchant's settlement is wrong."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "to_minor(amount, currency) is called without validating the amount string, and the currency is not checked against MINOR_UNITS before the fee lookup.",
+     "failure_scenario": "A request with currency=XYZ raises a KeyError from MINOR_UNITS[currency] in merchant_fee and surfaces as a 500 instead of a 4xx; a malformed amount such as '1e9' or '-5' is passed straight into the fee calculation without a range check."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Quantizing to two decimals with ROUND_HALF_UP after the minimum-fee max() hides sub-minor-unit precision for currencies with MINOR_UNITS other than 100 (e.g. zero-decimal currencies).",
+     "failure_scenario": "For a currency with MINOR_UNITS=1, a fee of 25 minor units becomes Decimal(\"25.00\"), implying a fractional amount that cannot be represented, so the displayed fee differs from what is actually charged."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller (the payment capture path, which charges and records fees in minor units, as the docstring and refund_fee_credit still do) expects an int of minor units. The diff does not update those callers, so the change silently alters their behavior.",
+     "failure_scenario": "A capture of 1,000,000 minor units with fee_basis_points=250 previously recorded a fee of 25000 minor units; now merchant_fee returns Decimal('250.00'), which is then subtracted from or compared against minor-unit amounts, producing a fee 10000x wrong (or a TypeError when mixed with int arithmetic) and corrupting merchant settlement."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "The Decimal quantize/divide uses MINOR_UNITS[currency] with no guard for unknown currencies, and the currency parameter defaults to KZT, so any caller omitting currency on a non-KZT payment gets a fee computed with the wrong exponent.",
+     "failure_scenario": "A USD payment of 400000 minor units with a caller that does not pass currency is treated as KZT (divisor 100 vs. the correct value for that currency), so the quoted fee in major units is misstated when the currency's minor-unit exponent differs from KZT's."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint returns str(fee) for a Decimal in major units while the request amount is in major units too, but the public pricing response shape and the rest of the API use minor units; the mismatch is undocumented and the currency is not passed through to merchant_fee correctly for non-KZT inputs since the currency is used only for to_minor.",
+     "failure_scenario": "A merchant calls /v1/pricing/fee?amount=100&currency=USD and receives a fee string whose scale differs from the minor-unit fee on the actual charge, so the pricing page disagrees with what is actually billed."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller path (the payment capture flow that charges and records fees in minor units, plus refund_fee_credit which still returns minor units) was not updated; the function's return type silently changed meaning for existing callers.",
+     "failure_scenario": "A capture path that does `ledger.credit(merchant_fee(merchant, amount_minor))` expecting int minor units now receives Decimal('250.00') for a 1,000,000 minor payment, so the ledger records 250 (or raises a TypeError on int arithmetic) instead of 25,000, under-recording Tulpar Pay's fee by 100x."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "Currency handling: MINOR_UNITS[currency] raises KeyError for unsupported currencies and the default 'KZT' is silently applied in callers that omit currency, while the minimum fee MIN_FEE_MINOR is a KZT-denominated constant applied to all currencies.",
+     "failure_scenario": "merchant_fee(merchant, 400_000, 'USD') returns the 50 KZT minimum converted as if it were 50 USD-minor-scale, and a payment in an unknown currency such as 'EUR' without a MINOR_UNITS entry crashes the pricing endpoint with an unhandled KeyError."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "to_minor(amount, currency) is called with a raw user-supplied string and no error handling; malformed input will surface as an unhandled exception rather than a 4xx response.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=abc returns a 500 from an InvalidOperation/ValueError instead of a validation error."
+    },
+    {
+     "file": "tests/test_fees.py",
+     "line": 15,
+     "severity": "should_fix",
+     "claim": "test_refund_credit still asserts minor-unit semantics while the other fee tests were moved to major units, so the test suite now encodes inconsistent units for the same module.",
+     "failure_scenario": "A future change converting refund_fee_credit to major units will be inconsistent with merchant_fee and the test will not catch the mismatch."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns major units (Decimal) but its caller in the payment capture path still expects minor units; the function signature and return contract changed without updating existing consumers, and refund_fee_credit still returns minor units, so fee accounting mixes units.",
+     "failure_scenario": "A capture of 1,000,000 minor units (10,000 KZT) with fee_basis_points=250 previously recorded a fee of 25,000 minor; now merchant_fee returns Decimal('250.00') and any caller doing arithmetic with minor-unit amounts (ledger entry, refund_fee_credit comparison) records 250 minor units instead of 25,000, understating Tulpar Pay's fee revenue by 100x."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "Dividing by MINOR_UNITS[currency] raises KeyError for currencies not in the MINOR_UNITS table and the default currency argument silently assumes KZT rather than the payment's actual currency at call sites that omit it.",
+     "failure_scenario": "Calling merchant_fee(merchant, 500, 'EUR') when EUR is absent from MINOR_UNITS raises KeyError inside the capture path, or a USD payment captured via a caller that forgets to pass currency is divided by KZT's factor and the fee is wrong by the exchange-to-minor ratio."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "Quote is computed from to_minor(amount, currency) but the pricing endpoint does not validate that currency is supported before calling to_minor/merchant_fee, so an unknown currency surfaces as an unhandled 500 instead of a client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=XYZ causes a KeyError from MINOR_UNITS and the merchant gets a server error rather than a 400 response."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller in the payment path (capture/settlement code that subtracts the fee from the captured amount in minor units) still expects an int in minor units. The diff does not update those callers, and no call site is shown.",
+     "failure_scenario": "A capture of 1_000_000 minor units for a merchant with 250 bps: merchant_fee now returns Decimal('250.00') instead of 25_000; if settlement computes amount_minor - fee, it subtracts 250 instead of 25_000 (or raises TypeError mixing Decimal and int), so the merchant is credited the wrong amount or the capture fails."
+    },
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "Dividing by MINOR_UNITS[currency] for currencies without an entry raises KeyError, and the currency argument is not validated here.",
+     "failure_scenario": "merchant_fee(merchant, 1000, 'EUR') with 'EUR' missing from MINOR_UNITS raises KeyError -> 500 on the pricing endpoint for any unsupported currency query."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint passes the caller-supplied currency straight through to to_minor and merchant_fee without checking it is supported, so unsupported currency input surfaces as an unhandled error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=XYZ causes a KeyError inside merchant_fee instead of a 4xx validation error."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal, but its only other caller still treats the result as minor units. The diff changes the return contract without updating all consumers, and refund_fee_credit still returns int minor units, so the two fee functions now disagree on units.",
+     "failure_scenario": "Any code path that calls merchant_fee and feeds the result into a minor-unit ledger calculation (e.g. subtracting it from amount_minor when recording a capture) will now subtract 250.00 instead of 25000 for a 1,000,000 minor payment, producing a wrong net amount and a ledger that does not reconcile."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "merchant_fee is called with the currency from the request, but to_minor and merchant_fee both take currency as a free string; an unsupported currency will hit a KeyError on MINOR_UNITS[currency] and return a 500 instead of a validation error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=XYZ raises KeyError inside merchant_fee and surfaces as an internal server error."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The fee is computed from to_minor(amount) but the amount string is echoed back unvalidated; a negative or non-numeric amount is not rejected here.",
+     "failure_scenario": "amount=-500 yields a negative amount_minor, so percent_of returns a negative value that is then clamped to the 50 KZT minimum, quoting a fee for a nonsensical negative payment without error."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/fees.py",
+     "line": 14,
+     "severity": "blocking",
+     "claim": "merchant_fee now returns a major-unit Decimal but its only other caller, the payment capture/settlement path that expects minor units, was not updated; the function signature and return type change silently breaks any consumer that treats the result as an integer minor amount.",
+     "failure_scenario": "A capture of 1,000,000 minor units (10,000 KZT) with fee_basis_points=250 previously deducted 25,000 minor units; now merchant_fee returns Decimal('250.00') and if the settlement code subtracts it from a minor-unit balance, the merchant is credited/debited 250 minor units instead of 25,000, or a TypeError/mismatch occurs in ledger arithmetic."
+    },
+    {
+     "file": "payments/api/pricing.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The fee is computed from to_minor(amount, currency) and merchant_fee divides by MINOR_UNITS[currency], but the currency is not validated against the supported set, so an unknown currency raises a KeyError that surfaces as a 500 rather than a client error.",
+     "failure_scenario": "GET /v1/pricing/fee?amount=10&currency=XYZ causes MINOR_UNITS['XYZ'] to raise KeyError and the endpoint returns HTTP 500."
+    },
+    {
+     "file": "tests/test_fees.py",
+     "line": 16,
+     "severity": "should_fix",
+     "claim": "The refund_fee_credit test still asserts minor-unit integers while the rest of the fee API was switched to major-unit Decimals, and the removed MIN_FEE_MINOR import hides the unit inconsistency rather than testing it.",
+     "failure_scenario": "Tests pass while the API contract is inconsistent: merchant_fee returns tenge but refund_fee_credit returns tiyn, so a caller combining the two gets a 100x error that no test catches."
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ]
+}

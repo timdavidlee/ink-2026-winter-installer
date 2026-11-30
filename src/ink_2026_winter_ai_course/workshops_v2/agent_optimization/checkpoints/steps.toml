@@ -1,0 +1,74 @@
+# Hands-on steps from LAB.md. `start` is the checkpoint each step starts from.
+# Steps 1 to 4 are the core (Part 2); 5 to 10 are stretch. Steps 7 to 10 work in their own files
+# (streaming.py, ask.py, policy_tool.py, long_session.py), so starter.py stays as step 6 left it.
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Part 2: shrink the tool output at the source"
+start = "start.py"
+run = "uv run lab agent_optimization starter.py --offline"
+expect = "the baseline now: 20,430 input tokens per request, $138.12 a month; then 7,000 input tokens per request and $56.16 a month, still over the $40 budget"
+
+[[step]]
+n = 2
+title = "Part 2: add a cache marker"
+start = "step_2.py"
+run = "uv run lab agent_optimization starter.py --offline --calls"
+expect = "cache read 0 on every call now; then 2,387 input tokens per request read from the cache (34%), $45.00 a month"
+
+[[step]]
+n = 3
+title = "Part 2: stable content first"
+start = "step_3.py"
+run = "uv run lab agent_optimization starter.py --offline --calls"
+expect = "34% cached now; then 3,947 read from the cache (60%), $32.52 a month: under the $40 budget"
+
+[[step]]
+n = 4
+title = "Part 2: break the cache on purpose, then put it back"
+start = "step_4.py"
+run = "uv run lab agent_optimization starter.py --offline"
+expect = "60% cached now; with the time in the first line, 0% cached and $61.92 a month; back to 60% once the time is removed"
+
+[[step]]
+n = 5
+title = "Stretch Part 4: a procedure for payout totals"
+start = "step_5.py"
+run = "uv run lab agent_optimization starter.py --offline --case fleet_quarter_total"
+expect = "0 of 5 now, every run says $3,668,080.00; 5 of 5 with $3,662,080.00 once payout_total is in, and all 10 requests at $28.92 a month"
+
+[[step]]
+n = 6
+title = "Stretch Part 3: search instead of listing"
+start = "step_6.py"
+run = "uv run lab agent_optimization starter.py --offline"
+expect = "50 of 50 runs pass now; still 50 of 50 with search_claims in place of list_claims, and $27.00 a month"
+
+[[step]]
+n = 7
+title = "Stretch Part 5: lower the effort, then show progress"
+start = "step_7.py"
+run = "uv run lab agent_optimization streaming.py --offline"
+expect = "each answer arrives all at once; then a line at 0.0 s and a status line per tool call, while the answer is done at the same time"
+
+[[step]]
+n = 8
+title = "Stretch Part 6: ask instead of guessing, then get approval"
+start = "step_8.py"
+run = "uv run lab agent_optimization ask.py --offline"
+expect = "the agent asks which claim, then sends $450.00 with no approval; with your approval middleware, APPROVAL NEEDED before every payout"
+
+[[step]]
+n = 9
+title = "Stretch Part 7: a small-model tool"
+start = "step_9.py"
+run = "uv run lab agent_optimization policy_tool.py --offline"
+expect = "Not written yet now; 15 of 15 runs passed once answer_policy_question works"
+
+[[step]]
+n = 10
+title = "Stretch Part 8: long sessions"
+start = "step_10.py"
+run = "uv run lab agent_optimization long_session.py --offline"
+expect = "175,557 input tokens, 92% cached, $0.0053 now; with clearing, 140,643 tokens, 77% cached, $0.0085"

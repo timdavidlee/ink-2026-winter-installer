@@ -1,0 +1,47 @@
+# Hands-on steps from LAB.md. `start` is the checkpoint each step starts from.
+# Steps 1 to 3 are the core (Part 2); 4 to 6 are stretch. Parts 5 and 6 are in extended.py,
+# whose solution is solutions/extended.py. The lesson page splits step 6 into Part 5 (6) and
+# Part 6's three options (7 to 9), with the open challenge as 10.
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Part 2: the router call"
+start = "start.py"
+run = "uv run lab agent_flows starter.py --offline --routes"
+expect = "'Not written yet: Step 1' now; an intent and an account number for every request, on each of its 3 runs, once classify works"
+
+[[step]]
+n = 2
+title = "Part 2: code paths and the graph"
+start = "step_2.py"
+run = "uv run lab agent_flows starter.py --offline"
+expect = "'Not written yet: Steps 2c and 2d' now; then a table of all 15 requests, and the easy requests at 1.0 model call each against 2.0 for the recorded loop"
+
+[[step]]
+n = 3
+title = "Part 2: find and fix a misroute"
+start = "step_3.py"
+run = "uv run lab agent_flows starter.py --offline"
+expect = "one request fails on all 3 runs now, on a code path; it goes to the loop and passes once INTENTS is rewritten"
+
+[[step]]
+n = 4
+title = "Stretch, Part 3: the cascade's check"
+start = "step_4.py"
+run = "uv run lab agent_flows starter.py --offline --flow cascade"
+expect = "'Not written yet: Part 3' now; then p_escalate, the slide 8 formula against the measured cost, and the requests the small model answered and got wrong"
+
+[[step]]
+n = 5
+title = "Stretch, Part 4: a required chain before the loop"
+start = "step_5.py"
+run = "uv run lab agent_flows starter.py --offline --flow chain"
+expect = "'Not written yet: Part 4' now; then loop steps, tool calls, and seconds per level, with and without the chain"
+
+[[step]]
+n = 6
+title = "Stretch, Parts 5 and 6 (in extended.py; lesson page steps 6 to 9, then the open challenge)"
+start = "step_6.py"
+run = "uv run lab agent_flows extended.py --offline"
+expect = "'Not written yet: Part 5' now; then each hard request's tokens and last context, the recorded loop against the nested agent"

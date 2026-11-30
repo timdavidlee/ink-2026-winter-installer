@@ -1,0 +1,1805 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "replies": {
+  "09ffbe1efa839443/1": {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "reasoning_content": "I'm checking what coverage they have for rental cars, so I'll pull their policy and any auto claims. The policy wording needs a look too. I can run the policy lookup and the auto policy and claims query at the same time, since neither depends on the other.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm checking what coverage they have for rental cars, so I'll pull their policy and any auto claims. The policy wording needs a look too. I can run the policy lookup and the auto policy and claims query at the same time, since neither depends on the other.\n\n",
+       "signature": "CAQSmAYKEggUEAIYAjgBQgh0aGlua2luZxIMzTYAQ2aLw6QAGjMIGgxu24nNoDH2Kl0efgAiMEdClgnhz2zJ6U+Xt0iiFLTriWeYzyK7qg0AivgT5/YgrxtgfY1IMIhx1I+6q8NVmSqzBZt0YqfyiuboLkMdQJHuCpWoYDnTlUW9GtVIZogJCsdDlEokvf6Pw/h3hAJZ1F0Rl5/GM5Tg0FtO7MLAM/t0NggEaalRxiuHyLHud4NlKahtIjw3+dlLwalxMF2HKjKMupjlV3VmjeHpta2MAK7afZB4HRcm69/vdZKvQuZKxEGT1hI11TSYOcJGKEErQYno8vKyuc/WCvNiw+VfDXWv6tCuHe10i7sW81ylu7LaL1T9yiB8nfr2BMUF4AO2u+vqVqYxY/t/DokDcq6hMpzC2CaWMjx0gKr+CgrFYEdnXO4TSb4FrW5gNl5EVkwFnz142dcEaywWfnJNeOgmboox1NdEoo/vnKaIShwEBbEnA8pJcRqV/Rcb2EmGZ7f2BZ+xcuoqjftK+wp8CV7k1WqbrcsHCYo32FF7+aDJq3djQrcSEj5H6ptdRoNkQHA5P1xjf6mXlLUuZRLg8WrnkEXU5SAGwp4JKfZl4FI5a7SikHr1C+/kHR0cP+qzb66tXr3usdd4jdVidGaMttzyRTDBbkK+inrY4/OPxsvj5zkGtpnzB8EeLsVWt4tSA7EaZpdWL9TCdMP6cUwpB4mZAFegVL68KGHxk7r+56gPunrk5e7MVWRkAm/FBabdmstZjlsrYturd5OCm2ZoiWinAkPVmuXbE2hUB1SJtUQRlB41cy7dbhrXh9Rgy0Msw+2tOkiBGsXT+qpGu8S+oI51cJNkAp5uqBsvhY+FEVBObzIvNLCjwYTY+VjJsj1eaa+QGYNW53kPxMpXdBeWH3jBdTayvn+hyzajNkVi1hlwtcklHch6eBy89D6jbusb2ZHsV3TfW5QQQsuFoNbbGRpmVkTsuK/WCPXUJgUDDHFSidw/63rd6ZqKrB0TdcCZh14G3bwm/FlLIrlJj6jt1lR+Zr0BlgzSnFMYAQ==.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "tool_calls",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573420-FFrZ4O7eD7U4MCtnr0DE",
+     "created": 1795573420,
+     "object": "chat.completion.chunk",
+     "cost": 0.00022326,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000186,
+      "upstream_inference_prompt_cost": 3.726e-05,
+      "upstream_inference_cost": 0.00022326
+     },
+     "recorded_latency_s": 1.92,
+     "recorded_ttft_s": null
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21084-1156-71a1-9bd1-6eadee3cf679",
+    "tool_calls": [
+     {
+      "name": "answer_policy_question",
+      "args": {
+       "question": "Does the Auto Plus policy cover a rental car or replacement vehicle while the insured vehicle is at a garage after an accident, and for how many days or under what limit?"
+      },
+      "id": "toolu_vrtx_01Kqxmf3nzeRyjPR27K5mYrx",
+      "type": "tool_call"
+     },
+     {
+      "name": "run_sql",
+      "args": {
+       "query": "SELECT c.claim_id, c.status, c.cause, c.incident_date, c.next_step, c.notes, p.product, p.status AS policy_status FROM claims c JOIN policies p ON p.policy_number = c.policy_number WHERE c.policyholder_id = 'PH-20417' AND c.line = 'auto' ORDER BY c.filed_at DESC LIMIT 5"
+      },
+      "id": "toolu_vrtx_01EAWr6ZivHwk1yMjFNCo4jK",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2331,
+     "output_tokens": 372,
+     "total_tokens": 2703,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 90
+     }
+    }
+   }
+  },
+  "0e1291fc90eb51ec/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"No. Home Standard does not cover water rising from rivers, lakes, or the ground, so a river flood is excluded (section B6).\", \"section\": \"B6\", \"covered\": \"no\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573379-pRYyuO4MK3r4f4D32uU3",
+     "created": 1795573379,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 6.349e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 3.25e-05,
+      "upstream_inference_prompt_cost": 3.099e-05,
+      "upstream_inference_cost": 6.349e-05
+     },
+     "recorded_latency_s": 0.842
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-7309-7060-985d-e27d4fee2db5-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2847,
+     "output_tokens": 65,
+     "total_tokens": 2912,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "0e1291fc90eb51ec/1": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"No. Home Standard does not cover water rising from rivers, lakes, or the ground, so a river flood is excluded (clause B6).\", \"section\": \"B6\", \"covered\": \"no\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573380-gOZXP05lRPnqEMbNqlqN",
+     "created": 1795573380,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 6.399e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 3.3e-05,
+      "upstream_inference_prompt_cost": 3.099e-05,
+      "upstream_inference_cost": 6.399e-05
+     },
+     "recorded_latency_s": 0.908
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-765d-7516-bdce-79161cd10070-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2847,
+     "output_tokens": 66,
+     "total_tokens": 2913,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "0e1291fc90eb51ec/2": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"No. Home Standard does not cover water rising from rivers, lakes, or the ground, so a river flood is excluded (clause B6).\", \"section\": \"B6\", \"covered\": \"no\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573381-LLOHYTKyKRXIar2Ple3I",
+     "created": 1795573381,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 6.399e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 3.3e-05,
+      "upstream_inference_prompt_cost": 3.099e-05,
+      "upstream_inference_cost": 6.399e-05
+     },
+     "recorded_latency_s": 1.013
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-79f3-7075-a84f-2193df428a2c-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2847,
+     "output_tokens": 66,
+     "total_tokens": 2913,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "16bf1c2eb36d032c/1": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes, a rental car is covered while the insured vehicle is being repaired after a covered claim, for up to 15 days at up to $40 a day, and it must be booked through Steppe Mutual's partner network or approved by the adjuster in advance.\", \"section\": \"C6\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573422-kcaiTBCshw8LQd0sqgiF",
+     "created": 1795573422,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 8.569e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 5.15e-05,
+      "upstream_inference_prompt_cost": 3.419e-05,
+      "upstream_inference_cost": 8.569e-05
+     },
+     "recorded_latency_s": 1.084
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21084-18e2-73ed-8ca9-aa9b0f94417a-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2879,
+     "output_tokens": 103,
+     "total_tokens": 2982,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "184ca30195efddd0/1": {
+   "type": "ai",
+   "data": {
+    "content": "Yes, Auto Plus covers a rental car while your insured car is being repaired after a covered claim. It pays up to 15 days at up to $40.00 a day, so at most $600.00. The rental must be booked through Steppe Mutual's partner network or approved by your adjuster in advance.\n\nYour open collision claim, CLM-104561, is the likely match. Its status is open and it is waiting for the police report, so I can't confirm the rental for that claim yet. If you tell me the rental is already booked, I can pass it to your adjuster to confirm it is approved.",
+    "additional_kwargs": {
+     "reasoning_content": "I'm looking at the claim as likely CLM-104561, still open with a collision on 2026-11-13. Rental coverage runs up to 15 days at $40 a day, so $600 at most, and it has to be booked through the partner network or pre-approved by the adjuster. I shouldn't promise approval, since it depends on whether the open claim turns out to be covered.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm looking at the claim as likely CLM-104561, still open with a collision on 2026-11-13. Rental coverage runs up to 15 days at $40 a day, so $600 at most, and it has to be booked through the partner network or pre-approved by the adjuster. I shouldn't promise approval, since it depends on whether the open claim turns out to be covered.\n\n",
+       "signature": "CAQS9AYKEggUEAIYAjgBQgh0aGlua2luZxIMcjYEhOcMfdahMEcJGgyaf6l9hWq8UlPcXMEiMDottBiyq7l2ZRi7PjvXviodHpA1kx338wt3sLd6PTO2z8jxibE4l7MwpuSxxLLh/CqPBhzTYHN2vv+zNslJdbQ7VoscIlpNiGNwVnnureTUOc0mZEUH9jF8nEMR3kRRaqAGRGopSZwICDR0anOau/N7gcMIJtJc1Xs7r+vJmqf1vRUkvqF6w14P2JMqul4wZgionLSsp/U7Wo4VeodlcmX+AgsI1lZQdbZHtXbJvSiCdqwbdYmjqUdOre9jBu2Cnl+9WbeOHMsdZJNM7EYjkbF/OYGAlNcd1wqCo52xGtpMCV/Veu67ZCHM1v0433YlTKI5t2fnOcgT8WMiQyeovDIUVKIy/cdyFHNYc8wuBzrMGBrs8fxBwS02gHLrre7pj8pPqoFFDmc8V0hZLpGY3plPEbnVxp2B/YJPmyY+wMih3uAh9W3+yls6gG5nuK0JN1I0MQrMa9b8725bIBfffhJVWAjf+7fU8LD00CQeRkvd/GTM2gnGFpahNRrhi+GNT1LRVgGELzXq74R9uALNrm1LWf+Gf3/t3GFa4sYwwaphX4IrO28TJTMBbQQBk3i+PW7syx5akwPVOIn2DmET7TnSKTR/iZKiDfbCrSoriGHCyptKuIPX0lGBX82zMulmruWBA8pyvyPMXZBJZcr8e8pb8p/pzX0k2udgplyAHDhxsiznxbmi6ZkpSQKrdDk41fi96qxceA9uCX2de1H+6wjetKJJZ7gKuXHpR/4AVV/NhiPZ+YqT/I0FkCuhDc/7FccaDzjf3+lc3vlSk4XTe7IrGVBK2Wmb4wrtZvo59QZ7S4pgmnH9PydgFKq3T/Z3fBaYlXwb5fPDRJ+XaOXco5gXWzfd78TdsdgE/QITH+ks1nky1//9rcABJUtkh3bBYX02/T24UJEGtaDHiB7u1PVqhoOWUX1KrumUTVXBqo5VDhNy6Pet3NorNHU/jle10WmiWtWOrRNWsrkSzeEBmKL9++yD3aNFcZel0mVX9XybxUEAcMl6dAVn+leHGOlvjEPGdPDzM6dqEckFl32Hx03ijgsp/uLmJmenWOGfotXfAi9rSqJZu6gcX5gc+b/z2LF2DmSAfObto+08Qxlzl7RpohgB.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "stop",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573423-7hAH8wpkCmVI7TRmmxp0",
+     "created": 1795573423,
+     "object": "chat.completion.chunk",
+     "cost": 0.00027866,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000147,
+      "upstream_inference_prompt_cost": 0.00013166,
+      "upstream_inference_cost": 0.00027866
+     },
+     "recorded_latency_s": 2.501,
+     "recorded_ttft_s": 2.485
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21084-1d1f-702f-9732-1d5a66123398",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3275,
+     "output_tokens": 294,
+     "total_tokens": 3569,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 110
+     }
+    }
+   }
+  },
+  "1c6159ce6e06cf9e/1": {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "reasoning_content": "I'm looking up the policy for PH-20417 to answer the question about pipe-burst coverage and the deductible. I'll run a query for the policy record and call the policy-question tool for coverage, both at once since neither depends on the other.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm looking up the policy for PH-20417 to answer the question about pipe-burst coverage and the deductible. I'll run a query for the policy record and call the policy-question tool for coverage, both at once since neither depends on the other.\n\n",
+       "signature": "CAQSwwUKEggUEAIYAjgBQgh0aGlua2luZxIME8iuVmRyZmUmE+xBGgzvt8XPerzOJHDXU98iMPkCXELgWvBgWzFwRvaAz8AudUDFGPu+N2WZtYFE6w1NnxhdUBzOw1EQbJsxu/4U4ireBJOmFd6iEKS9nRAYFzvuuLjOhzXF0oVUwYRn05jUeQ65jYaHbIckL+rUtrOqCqRitU3rQYdr8IUK4zwhdL/4Ac1UbqKX6uJkIz1jpeS+DfxeG4pKqQYg21IJHERjjeff6t7PaRYoYn0/IduuheZ+dT7k8JOdhgj9P1o7zjX/b/cn435/d4o/hszg5fgHvyJHD7phdWqlwM2rHfC3qhyf3WpSLvzqFOH+AluQ56svjiiuB+wfyOPKlplec0GndzyMzktnmAGeiWE/Xty6GLGBc74IBq6sI7dTQAZMl8bNNm4jWAmHlasVcoi0znCFmADT6GSdzrSeCpsio6sKgWYPfTpQ8u2TRBJdeAOLRwpdDSYpLGr5vhNV13u/2wf0NakYDkul6gkDsqUmos68JOeciLszuIOmL60kqsHjNxgrQR4W/9bDQuAuyhTcGCnDlRzI5wVWL0IRXILLXA9k1JA+I84zSSzVevQYjm52luP+BpHnhmPkUTT6X0ICb/Gg9qUpfMt1ulNm68BmmafW3+DUdFac0Fm11nji8gG203y/JcDInYOhL8EE975GFgbWyePIALveXl3c9hoMKNpPEnVzpgRv1M1pWbLk4vV4dBrtVjMr6XSjgSHOcdMeGFBa3/mWAKtFJCpGMd+jD8bwhNdTUPShrnT+hH5wbH0AeeG18Nx6K7micjkwWJpWFhB0HK08s8trYJuriFkFfc5sS+ID2M7JPdfdl7+MISNmf48oeNJrCVlIBiPV9DKAdeq+wsaSv5NHLa9x7jlXSsz04MBWXmzPlJEdj8U/NimdKDah6xgB.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "tool_calls",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573397-DClKf9D9nhDLXHQF4YZQ",
+     "created": 1795573397,
+     "object": "chat.completion.chunk",
+     "cost": 0.0004192,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000132,
+      "upstream_inference_prompt_cost": 0.0002872,
+      "upstream_inference_cost": 0.0004192
+     },
+     "recorded_latency_s": 2.911,
+     "recorded_ttft_s": null
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-b419-729e-8c32-48b40f2f2921",
+    "tool_calls": [
+     {
+      "name": "run_sql",
+      "args": {
+       "query": "SELECT policy_number, line, product, start_date, end_date, deductible_cents, coverage_limit_cents, status FROM policies WHERE policyholder_id = 'PH-20417'"
+      },
+      "id": "toolu_vrtx_01A1udMgLauogWTDFZNUJZVe",
+      "type": "tool_call"
+     },
+     {
+      "name": "answer_policy_question",
+      "args": {
+       "question": "Is water damage from a burst pipe in the kitchen covered under Home Standard, and what deductible applies?"
+      },
+      "id": "toolu_vrtx_013gPuuNwxWf9j6d9bmSyz38",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2328,
+     "output_tokens": 264,
+     "total_tokens": 2592,
+     "input_token_details": {
+      "cache_creation": 2176,
+      "cache_read": 0
+     },
+     "output_token_details": {
+      "reasoning": 71
+     }
+    }
+   }
+  },
+  "1f2decd0c962ff0a/2": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes, sudden and accidental escape of water from a fixed water installation, such as a burst pipe, is covered; the special water deductible of $1,000 applies instead of the standard deductible, and tracing/accessing the leak is covered up to $3,000 (repairing the pipe itself is not covered).\", \"section\": \"B4\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573404-997ODLeA8orVAIzMn5lA",
+     "created": 1795573404,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.000418175,
+     "cost_details": {
+      "upstream_inference_completions_cost": 6.05e-05,
+      "upstream_inference_prompt_cost": 0.000357675,
+      "upstream_inference_cost": 0.000418175
+     },
+     "recorded_latency_s": 1.416
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-d462-7430-8c69-4df7e558d929-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2872,
+     "output_tokens": 121,
+     "total_tokens": 2993,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 2819
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "21b762caade5db0a/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes, windscreen and window glass is covered under Auto Plus, and a repair has no deductible (a replacement has a $100 deductible instead of the standard deductible).\", \"section\": \"C3\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573386-Mgs4xGjJwj2O2rc3ZIeZ",
+     "created": 1795573386,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 7.139e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 3.95e-05,
+      "upstream_inference_prompt_cost": 3.189e-05,
+      "upstream_inference_cost": 7.139e-05
+     },
+     "recorded_latency_s": 1.088
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-8a61-724d-b283-bdeb310557ab-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2856,
+     "output_tokens": 79,
+     "total_tokens": 2935,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "21b762caade5db0a/1": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes, windscreen and window glass is covered under Auto Plus, and a repair carries no deductible (a replacement has a $100 deductible instead of the standard deductible).\", \"section\": \"C3\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573386-7QkpTkVHohqcazQodakM",
+     "created": 1795573386,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 7.189e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 4e-05,
+      "upstream_inference_prompt_cost": 3.189e-05,
+      "upstream_inference_cost": 7.189e-05
+     },
+     "recorded_latency_s": 0.968
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-8eab-72e0-9026-c4ce64f5dab7-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2856,
+     "output_tokens": 80,
+     "total_tokens": 2936,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "21b762caade5db0a/2": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes, windscreen and window glass is covered under Auto Plus, and a repair has no deductible (a replacement carries a $100 deductible instead of the standard deductible).\", \"section\": \"C3\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573387-SW82QAor9HKRnrpKFtoX",
+     "created": 1795573387,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 7.189e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 4e-05,
+      "upstream_inference_prompt_cost": 3.189e-05,
+      "upstream_inference_cost": 7.189e-05
+     },
+     "recorded_latency_s": 1.19
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-927d-74ce-b586-8624f20c1162-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2856,
+     "output_tokens": 80,
+     "total_tokens": 2936,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "24f49e2876810d82/0": {
+   "type": "ai",
+   "data": {
+    "content": "A sudden burst pipe is covered under your Home Standard policy (POL-H-20417), with a few limits. Tracing and accessing the leak is covered up to $3,000.00, but repairing the pipe itself is not, and gradual leaks are not covered. For water claims the policy wording sets a special water deductible of $1,000.00 in place of your standard $500.00 deductible. If you have already filed or want to start a claim, I can pass it to an adjuster to confirm the amounts.",
+    "additional_kwargs": {
+     "reasoning_content": "The database has the standard deductible at $500.00, but the policy wording says a special water deductible of $1,000 applies in this case. I'll give both figures and point out the wording, keeping it brief.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "The database has the standard deductible at $500.00, but the policy wording says a special water deductible of $1,000 applies in this case. I'll give both figures and point out the wording, keeping it brief.\n\n",
+       "signature": "CAQS9wUKEggUEAIYAjgBQgh0aGlua2luZxIMmLh/zEazoVX48fBWGgzzQQ1DLc9KOdHcmjMiMEf1TvXN0tKVM7kBxPxbkOgBAMvungFD+NG4f+b4+3R6zVfqgYs4ajCxk2jmSr9XUyqSBedU7nnleg3yGNTvZ5Rqq6HmOLCE4OPn3XJHNO5AURN6L+No69uufJC9hGXjbCOazvN/8JrSV3K7macFvK5HFmJaLIYYI+JJ9UqlnYV6Om6WYmUeUV8m7EeffJN1U/VNrD7URIb+uiX3IytSrpaPNV7UHZPu3HyYhOOTLS7lokoFZE5WI/HDhmH/4je0AlMWriSWM5Lwc3YAcG8lB3W9yChK5BTsRaYnxDSV1J39ng75q3TwPhV1HetFkQYdZD8v26aur5ifIZf3nPGu8m1xG+WZ5QYcdTvTQdetvhIt2xqHvWMfuLKt0Eqc1gJAKG8NCv5WYnbz+unFg1pTCteiBj/kBR+pJ/rE+PuCi0cyjrlqfw0cgLaApTSubvcOVXz0Gq9OYLOaFMVK6719uCQXTmHjwQWtqBYVDa5kSYjDQKfXKQgmvEYYx9w0iIkLJ3ZYOzAmLOwTt1DRJKFsm6OqHrEWegnoBqd6al9jGs6rBAjDBIMSac9QwI/nCaitIbnehPlnQtF0cwVYfaX2seCPtVvtkjG6HBhGrA5Reqj7Eroo9yGhttTV6A277SThHVBQTg9GA645CCjbjlFsSFIguZUseR1Yiit6Yhhm22pd1qRIrWnTUUTSVGPPURGX5wNZR1H0CDwtpr/zVP5lcjVLJEGS0Tn0k6GXRpOwElg+o1PTqxfMWT2qMvCfxlBvUodWi79H6eRQPonWE28omO/oDufxQA0k5rarKfDYsX8lc1+brzJtW2kfctqXkleegpsxblKKJLeF5+cocBs+PRR4jJobG1ZvKnuaRZ9T3884GMvZ7uoobyAL0mHFMqUDNOfDdu9L3qLIjAA8ymn0BbOXjGBFKUwQcBHe27YQrnRGwwWH/qsYAQ==.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "stop",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573394-EBc8zKTPXv3KsTCJr5pK",
+     "created": 1795573394,
+     "object": "chat.completion.chunk",
+     "cost": 0.0004608,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000112,
+      "upstream_inference_prompt_cost": 0.0003488,
+      "upstream_inference_cost": 0.0004608
+     },
+     "recorded_latency_s": 1.566,
+     "recorded_ttft_s": 1.433
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-adf0-7181-bd39-7cc4559057eb",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2944,
+     "output_tokens": 224,
+     "total_tokens": 3168,
+     "input_token_details": {
+      "cache_creation": 2176,
+      "cache_read": 0
+     },
+     "output_token_details": {
+      "reasoning": 64
+     }
+    }
+   }
+  },
+  "29998fc22b5021c3/2": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes. After a covered claim, while the insured vehicle is being repaired, a rental car is paid for up to 15 days at up to $40 a day, and the rental must be booked through Steppe Mutual's partner network or approved by the adjuster in advance.\", \"section\": \"C6\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573427-qXYEW3hntsEl9YvWA3lu",
+     "created": 1795573427,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 8.719e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 5.3e-05,
+      "upstream_inference_prompt_cost": 3.419e-05,
+      "upstream_inference_cost": 8.719e-05
+     },
+     "recorded_latency_s": 1.175
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21084-2e89-7076-8a45-b24bab450856-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2879,
+     "output_tokens": 106,
+     "total_tokens": 2985,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "29d8970c46b17233/1": {
+   "type": "ai",
+   "data": {
+    "content": "A sudden burst pipe is covered under your Home Standard policy (POL-H-20417), but the repair of the pipe itself and gradual leaks are not. For this kind of water damage, the special water deductible of $1,000.00 applies instead of the standard $500.00 deductible. I can't confirm a payout amount or decision from here, and only an adjuster can approve a claim. If you've already filed a claim, send me its claim ID and I'll check its status.",
+    "additional_kwargs": {
+     "reasoning_content": "The policy table lists a $500 standard home deductible, but the policy wording says a special water deductible of $1,000 applies instead. A sudden burst pipe is covered under that $1,000 water deductible. Gradual leaks and the cost of the pipe repair itself are not covered, and I'll need to note that the claim has to be filed, since I can't confirm a payout.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "The policy table lists a $500 standard home deductible, but the policy wording says a special water deductible of $1,000 applies instead. A sudden burst pipe is covered under that $1,000 water deductible. Gradual leaks and the cost of the pipe repair itself are not covered, and I'll need to note that the claim has to be filed, since I can't confirm a payout.\n\n",
+       "signature": "CAQS1gcKEggUEAIYAjgBQgh0aGlua2luZxIMQcIHGi2XvAXjnKaAGgx2MCSSV0x9v8jXi50iME4UquK0GNgyc2aCeQVnUC8LMsGuRV3XXAQPYaO2K+q+5uY/txEypYXeiqsEjJws3CrxBhFqnNt0c7dOyk4sjITeYXDMBJvhIhdfyYZmyVhHks2i//CUcf7dJn8vxdLjZXsYkZdgM+feiXD9aBVjAheWJcid/52WincZSrn7vIX/WFcVZYtPcbBXkTf/cFXDOnkalY+KNwZ7UZhW59RUSBZmjspJhQtHCGUjIpFMGHUSMDQkzX2uUDagMTEY2eI4kUeaDubRBb9SodTV+gU6a42f4scN6uPohJzlzRfZg5Zm/AvYR8Pbj0SW6RYJLuFxrUxYC2xzkuFxIi5ydgTsJNYPSUORZuq9SbALo2IT23v9RE2MzXqL7B1DpHeDJl64PQia/ekxeZwQZCxDQG9FfUopkTbS4aP6I7sa2nQ+mOuMJxADhd26pWxPap/gxEs6SmAYtWcZpl//KjJc/MdJDVVHoO62wpKYtAEqwV3TWvu2Z8CSPTYHniwB7USsJptn18Zp9KrBCb0rT0Q5WGa3Eeu9Z2a721BfCLf1KIm7CfM+I3khphnY/38CM5iMRwDDbUX7agx0porPogbhwV5p/kbvjwt9mXOkj+b5+fA+KmXK7Im2mrBt46mLwuE96BTPHYzwBQt5gBSZ53ciC3+FzrSmE2DCfwyIQpzK0nGZOWDXnK9mcAJaCPmYknECmbGmReUzMfgsguYzfnfUY8Fzt0C/BeJlAzQin+ySzhxcodgXzIiyBRzX5b3GCwSWLdgcN2L1gzTPiVR/WNjvxNEqnPLllwR5gRcrVQVoUFUPT/Xbuw/+Ql8cDLGNrK7i1dLrfeBpqRz+QQiMZR4S7hjgYMdjOtNimbSLrMQ5dNloW8bb2F0BDjmy4JRIjg4TJ5Ql5ocDte7RF+hfolVDf9+5rlxif3mgfCdW+uvlmjh7cbEu3pnGYgbbXykVhhy5Oh8U3Z/GgTwZ0LlMyqS5Kt3hQXHfVbelV09QvkffGig5TjapIx98z+1Xj/ILiJEs+Ad3YpB6P2k2b8f5YO2mIzFOpZo1KqXR/epbkt8a9PTztOuKdMt28b4dPihVNlW/OGk/kbGP1mLaMYzDeobdyOFFxprEvMSiJQiT/bzmRuvxi/1R/klUTARoRBuR1u27ye6Y3KpKIXXkbUwzpj1YkmEay5vrcIKCqlhl9ZxHu2HA99dTQ/YM1M8PFhIb0k2fbCGHAs9h3qZ7F/3pNE2RpBb4uhcW4zEpGAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "stop",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573400-RrxXmWrScarAIWbtO5nw",
+     "created": 1795573400,
+     "object": "chat.completion.chunk",
+     "cost": 0.0004937,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000147,
+      "upstream_inference_prompt_cost": 0.0003467,
+      "upstream_inference_cost": 0.0004937
+     },
+     "recorded_latency_s": 2.798,
+     "recorded_ttft_s": 2.785
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-c39b-74bd-8b93-4d12152ffea2",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2923,
+     "output_tokens": 294,
+     "total_tokens": 3217,
+     "input_token_details": {
+      "cache_creation": 2176,
+      "cache_read": 0
+     },
+     "output_token_details": {
+      "reasoning": 145
+     }
+    }
+   }
+  },
+  "369ebd5d20ec94da/0": {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "reasoning_content": "I'm looking up policy PH-20417 to answer the pipe burst coverage and deductible question. I'll run the policy query and the coverage question together, since they don't depend on each other.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm looking up policy PH-20417 to answer the pipe burst coverage and deductible question. I'll run the policy query and the coverage question together, since they don't depend on each other.\n\n",
+       "signature": "CAQS0AUKEggUEAIYAjgBQgh0aGlua2luZxIMTsb93koSVDPAbgyCGgy53O9VUtwOXuJ7uREiMMh2fHK8s31QXpp/MPvPze+NfAp8+36x77DLKXTmMrFpcExP+lNGcZvc9zYFMQeO3CrrBNdFURzPFbzSPEArHH1okK0Z+1aAxrK/gn5LaiRHKhva1EMhyD/EmXR0a0lyU1zMOliBSpgrnSOjm8n6uV8qjCiqWSxZ6t15E78qhMC25j99ySPV48PsH2A0hVdrCjQxkWhi/gXLWbF91rwd0zqQaiI5kRPeB2Oggjc5G78IgUioxWH64r53u6hKZ/VxsKeUTdzjyXzV/6fe7H4TCQFbjS4SY7yNpNFOIezncJVxHUChJk9WvPKn8C9U+RC3nz90ZPxOqZ1Fup2l6TsCr3ChLHMa1T4G8Vo6/T24XRRMsdF0FEKR60gN/5oLjtpApwGoFnb0ZY5iFA6DtOzagOmbAGvoMcqjDfHVki5GZqpqM1+PQZkXd1BgOqKxM24FUAAcJmfOJ8wnG48E3SI0LlhkFeUZFjOWXzPBG8Ix9MAHvqgmbBA96kPwcBoXX4hqz9NB24AWoH+rlgIFIu5S1ro1V5zuyVFFCf1ArF0K8e4d+IQJZ29QtzSzRZK8GfcihbzUcrHby68lOWTPXs5uNBErwdEEaNDJxiEbwQRV6RHXNLm8mhfpw/9gSteSKYtgo7bY9RydYCARMo91CuBmXBS7qIkMBpay7n9iGHSKhTaufprCLdVWAp/XIf7lfn4LZs22TNKSiygEwgzLcG6cK7M+UW7eQtMUrUvo0TKTU6XAAXdtwmul96M0JUNA0KoaywcB+vGTNDs0/loZNFfrKTeqKDmZ5gp+wBO6eY3H/eny2TXi3qJ28CUC30jnHhEL7l6QJIuWzU82O2+SKB97Ae8W/pHUClhASV792DpwyIAiXXte+mHlaJeEQm8J/XAYAQ==.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "tool_calls",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573392-3gImPT5NkLe3Y86jfXde",
+     "created": 1795573392,
+     "object": "chat.completion.chunk",
+     "cost": 0.00017246,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0001355,
+      "upstream_inference_prompt_cost": 3.696e-05,
+      "upstream_inference_cost": 0.00017246
+     },
+     "recorded_latency_s": 1.619,
+     "recorded_ttft_s": null
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-a3ad-70f1-a40d-9623c3d8f9af",
+    "tool_calls": [
+     {
+      "name": "run_sql",
+      "args": {
+       "query": "SELECT policy_number, line, product, start_date, end_date, deductible_cents, coverage_limit_cents, status FROM policies WHERE policyholder_id = 'PH-20417'"
+      },
+      "id": "toolu_vrtx_01M5HWHvvFPCUYh81u5arC7H",
+      "type": "tool_call"
+     },
+     {
+      "name": "answer_policy_question",
+      "args": {
+       "question": "Is water damage from a burst pipe in a kitchen covered under Home Standard (buildings and contents), and what deductible applies?"
+      },
+      "id": "toolu_vrtx_017ACpWc9QjigDEcE2yhT34d",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2328,
+     "output_tokens": 271,
+     "total_tokens": 2599,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 71
+     }
+    }
+   }
+  },
+  "36d55cc78283d5b1/2": {
+   "type": "ai",
+   "data": {
+    "content": "Yes, sudden water escape from a burst pipe is covered under your Home Standard policy (POL-H-20417). For this type of loss, the special water deductible of $1,000.00 applies instead of the standard $500.00 shown on your policy record. The wording covers tracing and accessing the leak up to $3,000.00, but not the cost of repairing the pipe itself. I can't see a claim for this leak on your account yet, so if you haven't filed one, I can pass this to an adjuster to start it.",
+    "additional_kwargs": {
+     "reasoning_content": "I'm checking the policy: the water deductible is $1,000 rather than the standard amount, and the record shows $500. Per section B4 of the wording, the $1,000 water deductible applies. The pipe repair itself isn't covered, but tracing is covered up to $3,000. I'm weighing whether to bring up a claim, since none was mentioned, and whether to offer to check or file with an adjuster.\n\nI'm keeping the reply to two to four sentences, noting that the policy record lists the standard deductible at $500 while the wording sets the water one at $1,000.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm checking the policy: the water deductible is $1,000 rather than the standard amount, and the record shows $500. Per section B4 of the wording, the $1,000 water deductible applies. The pipe repair itself isn't covered, but tracing is covered up to $3,000. I'm weighing whether to bring up a claim, since none was mentioned, and whether to offer to check or file with an adjuster.\n\nI'm keeping the reply to two to four sentences, noting that the policy record lists the standard deductible at $500 while the wording sets the water one at $1,000.\n\n",
+       "signature": "CAQSzggKEggUEAIYAjgBQgh0aGlua2luZxIMuiohCzdV9NW46sI6GgxAhA2YouawYNgHzPEiMGG9XGlCQk/XWDSRGQKVfjnJv8aokHW5E9dxdMXhqNqUsK4nfX5ViKCErqLTu/UNFSrpB+YKQGO4DTGqgn3XYNQlh5cAGqwCkviwwbhpCJcry0EmiBQic1XnfVN/xi2jlsAu0vo25TK8pnfk48FNk8DuFQqb8D29nJTzjjxHxPCbMucHwR9mViaCOF63wYjuH6SrqM7nyOH7clrMiqYvahBP7DciU/spI+9Ff7eUbSb3mxbwVf3GvbbeAOa68WQ0/1bIYwLtWs4MUtSm9Ybr+0KQtBovIiwhU9Ce9AwTTrangsK947GN5sEA4EyzgFyLtf7RsstyFywvrDMNA4bUHpyIcSKeDs0npP5npO9oAlSB+caMsNC4QhJSzwAFc4YJZOxeApVSeHzritstj0Bjf/jin5Vh1eQwZGWfHJNl+sNB6SVwNAHZfoBLVIZIlCMj2/UHubfy9UUf/2WN7OLSThmm3ZrPbaGFwFwp3YWBnAsfBd7Aim0784bhgLv1/TCf54+6QsbryNdjKyIV3gBumZyzzqhmrCARD4KKND42bRm62BGN7/G3DhtdMp2p6KYTaGs5m5bmSW6USAmXLTtegY3Men5l8gnN/YbG0ycjjVhkyx7jcyYhF1pTksMGVIglENP5MKwYoJuWi380sKYYu2Yb+fuLd5S0j9qB26McvHOaoYP8A9tkHaeFbWvobmAL+gQ2oJSQ3lO3Y2p2gHMJLWnD9kPCyBILqxguo1rr6qR3NqE93nM5lobs+KpboUWta/3GJz7v33zuQA4weejLTps72q6jz79Le+sQWxPv7lc6HeRWd3jMqZdumMSxVZRQ3OJdtaDm2TDZZdNB1uQK0hcPE1mOHkApYYXhGO+9G+wZ5zpYTH3M+COnQFMSeckGItR3/8ByJaaREeH+P0xCn0KfA18HGTeGscUeD9c5uaUiG6chsfmat4w4oz5aS+7QF504a2IVWt3DYTq3m8GcLgT3kFZ6QA8f03cYJRvQCIsbdCmxyojlxuaabtimhzzh3CHqcmjTqoUPCwz4Szixjy6xFOhFXlBaJn6t8uNlWuVm713EvKYvtXjTD46QmRtn3yZ+msQJSfyBef3YZRcNq8JkqU/cP8wEwM304r4xBnUicnAScZ0rOeXJRVIzRcURoq2HR6gJlXPQ0BDpo/HHEbg48GPmCb91M8GG3ZRfq41T1qp3MCoadMUqm4M/phWVm+8+2mJLPk1jvBneWJm/Q4nUOwde4HmAzzQBGvY5rHUElQIZV+lcLe/xTjHzIqZz8Zhq+yG6R8Yox2eDUE43VNs0t4PsyUbZ/cZ53mse1PHsHMxBImCN5g6KLzY64sT4n0Cdneud4yGE7kpy/Cg7x1Eab5JWum1OyfU+ZiKVZ3bcjKrDtVJiW3d+Gak/GAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "stop",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573406-8UfHnMjBhd6ZaXOkOkdf",
+     "created": 1795573406,
+     "object": "chat.completion.chunk",
+     "cost": 0.00027296,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0001745,
+      "upstream_inference_prompt_cost": 9.846e-05,
+      "upstream_inference_cost": 0.00027296
+     },
+     "recorded_latency_s": 3.586,
+     "recorded_ttft_s": 3.582
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-d9ec-71eb-b56e-e23c6a9f8eab",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2943,
+     "output_tokens": 349,
+     "total_tokens": 3292,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 185
+     }
+    }
+   }
+  },
+  "3833ae4758119b92/2": {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "reasoning_content": "I'm looking into a pipe burst claim for policyholder PH-20417, checking their policies and the policy wording. I'll run the policy lookup and the coverage question in parallel since neither depends on the other.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm looking into a pipe burst claim for policyholder PH-20417, checking their policies and the policy wording. I'll run the policy lookup and the coverage question in parallel since neither depends on the other.\n\n",
+       "signature": "CAQS4AUKEggUEAIYAjgBQgh0aGlua2luZxIMVqs5C+NuRx+IDBk8Ggy4BPrWLW12r+cBLe0iMG79D6orfavlkLyEjA4ZlYShgtheXg9Xs9C2Fe0mNOVzv7dujrj2hieqaqdne+ozaSr7BIkQQ0ZpMnMFtO8kj7n/B3W8qmByYH1Oxg1bj7c8YLPkBwkQyXcqcUhC6GIrZWldXW2p4MTKtYYySbvNagI+oNGQRm8W+XIJc9f0myxqgkU+AS+ES7PkWtSpOegpHHGxajaVzDAtFQnk6KmpnGdd10t8udpwPOuMWSWxDViuypjF+eC2RzFcijuWFRmmLgh/hQPULbyweiKckMkUOm39FcYkj91hv9eTGWcPHjjf9fCi0RGLlkUDuVw+kkWGKZzRwdr+uca4bKaVYVb8Klwy/IxCpq+qBc6+3/uMTO9Dm1bCmfXpeGhdySMX5eAsfjGH55HqMJqVLxsvY5Iy7Vs6cgLDPeQfvzwJYyKzL+b5I4tqrg3xHSP0dSmOb/WSp1uUxh8CLkv9iuP2MBwiYqNUTfdSp8CuQyOXewZIKGmkmPGxqiVGmzT5rvlDpizUgZb7wUFv+ir675G3kvxvR4w9OR9VB5kIZAcg+pN7Giunt4Qyc5F89CEThmkFrVYZxZVzDYlxD6dG9TWGv3/dc6UhtpD7nFqLFRQGvi7Rk9JEkpbtKRqfg/MEu5txTtlOmbcWAbLaslRiM4wU3KeOpSc+fEnfQ67zp1XqfuRIdVy+/Ahu0Cmd588ZQEFOHA3wbCq3iUFOnnkCRbkIo697LT06abcMLJO0qIarp5ZZZC9rp//Vhua4fQsfpH89SBTMSqyTpRN37VTYTcw4Jy4FLS8qlkL0OTbl+Onn/x0aCLe5NVHDgI8yIKHZgZlmHAinXL1WllkxMQIXpAirKVwkJjXz/+bk4hHb/5/R2exI6EI9/5QGIKdIbvGpmta9pFhxVel4bkJbm7DV5oj1iWBMGAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "tool_calls",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573403-U0YHFqidm3NJhNskR8Ad",
+     "created": 1795573403,
+     "object": "chat.completion.chunk",
+     "cost": 0.00017646,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0001395,
+      "upstream_inference_prompt_cost": 3.696e-05,
+      "upstream_inference_cost": 0.00017646
+     },
+     "recorded_latency_s": 1.479,
+     "recorded_ttft_s": null
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-ce92-7508-bdb8-c980d7c6983c",
+    "tool_calls": [
+     {
+      "name": "run_sql",
+      "args": {
+       "query": "SELECT policy_number, line, product, start_date, end_date, deductible_cents, coverage_limit_cents, status FROM policies WHERE policyholder_id = 'PH-20417'"
+      },
+      "id": "toolu_vrtx_01QKb4SETZns8ebNhGbecD5P",
+      "type": "tool_call"
+     },
+     {
+      "name": "answer_policy_question",
+      "args": {
+       "question": "Is sudden water damage from a burst pipe in a kitchen covered under the Home Standard product (buildings and contents), and what deductible applies?"
+      },
+      "id": "toolu_vrtx_01P2QN6SEgoPh6dBSYuKsBng",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2328,
+     "output_tokens": 279,
+     "total_tokens": 2607,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 74
+     }
+    }
+   }
+  },
+  "55d8253c8d2b521e/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes. Sudden and accidental escape of water from a fixed water or heating installation, such as a burst pipe, is covered, and the special water deductible of $1,000 applies in place of the standard deductible. Gradual leaks and the cost of repairing the pipe itself are not covered.\", \"section\": \"B4\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573376-m6qV0CSU0OKRG2uRDwu5",
+     "created": 1795573376,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 8.969e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 5.8e-05,
+      "upstream_inference_prompt_cost": 3.169e-05,
+      "upstream_inference_cost": 8.969e-05
+     },
+     "recorded_latency_s": 0.986
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-6692-76c4-8b06-6ed9a607ba3a-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2854,
+     "output_tokens": 116,
+     "total_tokens": 2970,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "55d8253c8d2b521e/1": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes, sudden and accidental escape of water from a fixed water or heating installation, such as a burst pipe, is covered under Home Standard, and the special water deductible of $1,000 applies in place of the standard deductible. Gradual leaks and the cost of repairing the pipe itself are not covered.\", \"section\": \"B4\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573377-r7yYQh7Goi5CUfI2g3da",
+     "created": 1795573377,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 9.219e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 6.05e-05,
+      "upstream_inference_prompt_cost": 3.169e-05,
+      "upstream_inference_cost": 9.219e-05
+     },
+     "recorded_latency_s": 1.122
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-6a75-773f-be31-0487f9155663-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2854,
+     "output_tokens": 121,
+     "total_tokens": 2975,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "55d8253c8d2b521e/2": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes, sudden and accidental escape of water from a fixed water or heating installation, such as a burst pipe, is covered, and a special water deductible of $1,000 applies to every escape-of-water claim in place of the standard deductible.\", \"section\": \"B4\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573378-WRSMES0f2WWL1RuyonrV",
+     "created": 1795573378,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 8.119e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 4.95e-05,
+      "upstream_inference_prompt_cost": 3.169e-05,
+      "upstream_inference_cost": 8.119e-05
+     },
+     "recorded_latency_s": 1.053
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-6ee2-74af-88e1-833d8f9614ff-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2854,
+     "output_tokens": 99,
+     "total_tokens": 2953,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "5a1267b65adfdfe1/2": {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "reasoning_content": "I'm checking the open auto collision claim, CLM-104561, to see if it's the accident claim and whether a rental is already set up. I'll look it up for the rental details.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm checking the open auto collision claim, CLM-104561, to see if it's the accident claim and whether a rental is already set up. I'll look it up for the rental details.\n\n",
+       "signature": "CAQSogYKEggUEAIYAjgBQgh0aGlua2luZxIMqXtk4QAcJg8irwjOGgzbdXpf2xCXz5LTvEgiMMUOXVbN43q3T2nI0dMxclfGk2lLuxiz0X+cM1pXmCJ6ZXZh02BSyCFFcml2AaTxvSq9BZL1s2WOMHQ2CAXPbISLoYkaFbWKEQX2zo/x+6iN5y0OPFP0jfcY0Ad0uhyhf8VsSr1Y//XRJWVr4FYxiaR6r6UpWJIsQFYYw/R+xTkvKx5THsDuYBt5dHfM2S7w9DcKbdWhSOHRC/ptpd7eeCNsj1LLH0eEpl/loqc6eVKWXpR8T0ChEnCgSQ6xJ5mCmUwXrFwaDclSnebku+ttLZSGvdgRs8ndTEIMyHMz4kXxH3NDyDG/PNW0zg1ZPlJPvDisGtzNowH9rOgE8mi6n+o5F9SkHgnJyWvhmViuyBr37V5k/duQ9PVckyYYLDgLw44WWxs/cDtE9Yp/kIQE6JYoDWG8BNy8nt6jJOthiCHWIvfnAy3vMuZIBORrwfKGyH2CMNkitHWyvSbIrZooLytzjQpfutHXhtdtry3X9Z2BpBKFhI2x095yJr60STLnjcs/2ceoSKPkZBH+ztoq7lKABnWUMpPoFAk0hk/goH7xLDvQBT+8M2SWYSUThBVHCJ/EvM7w8roRHCc45DIvgMB3tZ0X+Vo/qp8HHIJ8dnPHURlc/Ud1598Yp4WZsCofO3m0T/UphuQCuCZ76hKe9NaCBZ1UpJVgtsbqA88FZLvFPPvdf1AqL4OU/RTivQWQrIywQJN3s1myn1s9ta4K4G2o43LypLv9JTnV+V9jNJoyJaKv3auI5HaJ7gL5vdsE5DTg8YbAgDWqfHU1McUTaXrLK8i7EVHlZePmYabaa4D4Orjn1M/Yf5j1A/7hTnSCOTBD6rUr7uksw7iCJ57MgzXp4vUMzELaC5HS3ND1tzWpP2MRNFhTOABXv8zB1TPoIYeexdsCjBg+IM2uzCHjzPjKel6BphmiF6q6MwIZp4D4PT+g12p0d2uda81P0aYYYgtnsnCv6Wq7lI0tJ6gpQxRrs6HzYBkS8MGhdDkaomhRGAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "tool_calls",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573430-CdAR0VOqVHqRJXAQ15WD",
+     "created": 1795573430,
+     "object": "chat.completion.chunk",
+     "cost": 0.00019956,
+     "cost_details": {
+      "upstream_inference_completions_cost": 6.35e-05,
+      "upstream_inference_prompt_cost": 0.00013606,
+      "upstream_inference_cost": 0.00019956
+     },
+     "recorded_latency_s": 1.301,
+     "recorded_ttft_s": null
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21084-3a0d-73f1-a79b-18cf355627f0",
+    "tool_calls": [
+     {
+      "name": "lookup_claim",
+      "args": {
+       "claim_id": "CLM-104561"
+      },
+      "id": "toolu_vrtx_01P2W9RyU4K5RoC5nVeLEwB5",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3319,
+     "output_tokens": 127,
+     "total_tokens": 3446,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 68
+     }
+    }
+   }
+  },
+  "76df113a84c32143/0": {
+   "type": "ai",
+   "data": {
+    "content": "Your policy covers a rental car while your insured vehicle is being repaired after a covered claim. It pays up to 15 days at up to $40.00 a day (up to $600.00 in total), and the rental must be booked through the partner network or approved by your adjuster in advance.\n\nYour collision claim is CLM-104561. It is open, the adjuster is Timur Rakhimov, and the next step is waiting for the police report. Your records don't show a rental approval yet, so I'd suggest asking Mr. Rakhimov to approve the rental before you book it. I can pass that request to him if you'd like.",
+    "additional_kwargs": {
+     "reasoning_content": "I'm checking the rental coverage: up to 15 days at $40 a day, capped at $600, and it has to be booked through the partner network or approved by the adjuster beforehand. Claim CLM-104561 is still open waiting on the police report, and there's no rental approval on record, so I shouldn't say it's approved. I'll offer to pass this to adjuster Timur Rakhimov.\n\nThe total works out to $600.00 at most, since it's 15 days at $40, and that's just the limits applied, so I can state it as the ceiling.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm checking the rental coverage: up to 15 days at $40 a day, capped at $600, and it has to be booked through the partner network or approved by the adjuster beforehand. Claim CLM-104561 is still open waiting on the police report, and there's no rental approval on record, so I shouldn't say it's approved. I'll offer to pass this to adjuster Timur Rakhimov.\n\nThe total works out to $600.00 at most, since it's 15 days at $40, and that's just the limits applied, so I can state it as the ceiling.\n\n",
+       "signature": "CAQSvQgKEggUEAIYAjgBQgh0aGlua2luZxIMnhONIBQh9uFm5StFGgyWKhVcv/t5LgZApjgiMAIF+PmWj1F/VMxiTkL/juCvRPZdWY6w/feuSrX8eMbx7YdT4rRvhci5S+H0BHrlEyrYB74PIujxx/QH0wmQUrkoRziZlBkaBImbicefeDLMvJBspmvpuI4u38wNZIRVAN3tJag0obWABahKscoqaI2VTS3vuJFzrMsFbARxvjeur6aGVpurHdeZAgjWM4eb0lQ47ib4koagr7wkIyHRu4Ull2lYrDVaE6588sHbZgJdPl78ARqm5wc4Sa5gwjs9cFdW+Dj6V4b3muGFwp76iYiNAqpEQNP99Xto8j647+tyx9X5QkoA9+IRHFwm5/NJap/VLT/+/mev0w4pK7R51TxHITkZG5VageLQR2aqUmQT+L8fQ7qz5/Y73rQsmRvXrddh1SRtM634KwLKtevf495kPglVWT/ysXyTBiMJJRADr/hT5eJE5AaEFq47s+RjpIeZUq56P/POHPxMUYwbov1d4Rv519qaYFC0D/4Wb1FUsCIQWW+YOoHFocIvOE/zCEL4F336DvYMoHCwOd/LXv4TZj3hmgywJnZENCLwW0VkI7P+LLAAhfeYoYyJGsHYhw9QqqRJX96SDUil1oTGJFoHPmkHeqvU0/dfimWCTg5BFlaHcBdHC6q1cbR1BsI1pz1XQQSFYOIyjjYNo5ueB79fuX6knrj5mj2yCkOWjNT4HivY8NKxLKwBb9t7OI0tcir0mN7x6j0RquRqOcU+MggO9sA+lroeRxBCv6Ukmnv3ftvw32sgbIHEJ291dABWMhCnWCzd63OYkwj3+NGRuzlzpYhFBPI1Tspn3RQaQFKzG7bwLP3NMgBH6oYRjJJ24Tq4PGGMdUtUfR3JXXu7y26lnrS6Cl+pBUvkkkdmfmHYndUUABtCjWEIuJZeoHCDEFj51fVudwDulJJWyrkSqVQ49JjeptNfN6LUrVOuhmLGgy6jovkqowhbUFOHWtmbZC3rQxGnw7F4Q3j7WHtX66CVVTDoysSmUrs0fncEDjPFMmED1o4oOo64GhrVoQtJ8uj3ULLK5wOtgFQTcSox2F77gxNY1vDjMRr+G242Ecpe+1i0qrHvyO9Rl9gNxnVcvS+pvLhOu7/U/0iMk0ff8pLZwwfjoX//6FwScxIdmh/UzCAlpy8iJ1tB9+NnKlYlO0vyztTzqcHF+uCcSCaDwRMUmTFa/BI5q4hPAXYaXz2WhWBhWTK2AJZEz5VuyCfAl6FIyrYGZfbO8E2lrnjG67HA+TVRJ2/UXQjpI0/dXa1NzrApOFqdAFvunMWFAsGm7opXXmsGHvSURyFBKtFCD/VJzjj0i02gKy7KMjLmv1DdPfX5LTDHOMt79iQkxBxY/iw5QHELo+yXgsfR9BL+avHU/nGjxf7gPsqXghgB.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "stop",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573416-cHysvAhhKRp2iKZKbJUK",
+     "created": 1795573416,
+     "object": "chat.completion.chunk",
+     "cost": 0.00039146,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.00019,
+      "upstream_inference_prompt_cost": 0.00020146,
+      "upstream_inference_cost": 0.00039146
+     },
+     "recorded_latency_s": 3.829,
+     "recorded_ttft_s": 3.802
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21084-0256-7697-9170-9a3b9af1ef93",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3973,
+     "output_tokens": 380,
+     "total_tokens": 4353,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 186
+     }
+    }
+   }
+  },
+  "955b7ba82c9b17a0/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"No. The Travel Annual wording covers emergency medical costs for the policyholder, including hospital treatment and repatriation, but says nothing about pets or veterinary bills.\", \"section\": \"D2\", \"covered\": \"not in the wording\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573389-rks7PJQw999ADNhkAJDc",
+     "created": 1795573389,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 7.289e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 4.15e-05,
+      "upstream_inference_prompt_cost": 3.139e-05,
+      "upstream_inference_cost": 7.289e-05
+     },
+     "recorded_latency_s": 0.971
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-972c-750e-8e76-991d29a027df-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2851,
+     "output_tokens": 83,
+     "total_tokens": 2934,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "955b7ba82c9b17a0/1": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"No. The wording covers emergency medical costs for the policyholder under Travel Annual (up to $100,000 per trip), and does not mention pets or veterinary bills.\", \"section\": \"D2\", \"covered\": \"no\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573390-p0NUPqYY9QW8QL78qX36",
+     "created": 1795573390,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 6.989e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 3.85e-05,
+      "upstream_inference_prompt_cost": 3.139e-05,
+      "upstream_inference_cost": 6.989e-05
+     },
+     "recorded_latency_s": 0.875
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-9b02-75b4-9913-77beaf164b64-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2851,
+     "output_tokens": 77,
+     "total_tokens": 2928,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "955b7ba82c9b17a0/2": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"No. The Travel Annual wording covers emergency medical costs for the policyholder (up to $100,000 per trip), trip cancellation, and baggage, and does not mention pets or veterinary bills.\", \"section\": \"D\", \"covered\": \"no\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573391-ZkTapY9c7UwzTxRe96mi",
+     "created": 1795573391,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 7.489e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 4.35e-05,
+      "upstream_inference_prompt_cost": 3.139e-05,
+      "upstream_inference_cost": 7.489e-05
+     },
+     "recorded_latency_s": 1.291
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-9e77-7723-b1a6-f0574166fade-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2851,
+     "output_tokens": 87,
+     "total_tokens": 2938,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "a662ab3a89ab785e/0": {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "reasoning_content": "I'm looking up the user's policy wording on rental car coverage and their claims history, including any accident or rental claims on PH-20417. The policy question and the claims search don't depend on each other, so I'll run both at once.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm looking up the user's policy wording on rental car coverage and their claims history, including any accident or rental claims on PH-20417. The policy question and the claims search don't depend on each other, so I'll run both at once.\n\n",
+       "signature": "CAQS0QcKEggUEAIYAjgBQgh0aGlua2luZxIMM7T8U1kGo/f3cck8Ggza2TSAaWHyijsKPKkiMJk5WHcxDzICf9QbohQzuRfItbvnzYnV/vhOYInvswfyBoWhwfRCm59etzKhnbfHayrsBsIrqOQYWwqwdgEciuvmRhHrMPmJNYttXEFaaWwn8E0or5NbuuPrbNaki4hBxqfoFC5Y1n9Ce0rDxZjuMChXg+TSD/tKWkxo+LgMEEJI9WaI5091i47WKYseD56wndWFcBZl1Tyo4CvTtznSkyDMSMkSL5sjcvuT/S4WYzdqcMp026yEolFGPdfCdeZ7tC6cnRHN4Df/vzfR/c73AxE+lNfJnZRELVjGddboWOU2u0mB5Iws1gILYc7Zhpdpc4bUjnKwdQ4OSYohLzURJJ/rTDSBut8u0iGPezj1hq9dfGe2AMHGppT01HCJMYSHF2TDuqX9maSzZMuRJXOtInfussmE3xgZhM0unb1UCckmuvbtFfejKxqN7gt0G4JZ1NhVTQ6CcKvfAd4TVU8NKQd5imLN0AKgs39GfZ5cN/Id61IrV3pss63R2uz7KJ23H8dORPRI818iwF1V2moH4h+kZ4wgyNJecHhfsViUn7P3LVCBnexJteS9nePaKKripxHFsCzdLWdyQVgSVyRYDlyz5fwCwDl3D8BaUJI4Z+2RciOlOYjEJjb5767x6PCNxC31Z+ZM1RTqXE1YkC92H8gWuqWnkCZ7GbH6ucUQ9B2hrnwWFCu7KC+xgoCOT+eEXL/Zb+b3OwHrAfUSTtDFaFI1wQfV8I8WlOp1Uw1cI32H2+XxaTQrvgu4K6P5QpqKiRhrglbajhNIK4nQLE1PvirRYmE1Dd3I/mqk0Uc390Qw5AaOkMWegEL3p/TBJwlPkm+HCdFlwsHLjLPCganWPp2idS70MCmskMlK4B9RC7IxLwPWQlXBbLp+KqMySfLp6jHOw4tnIX5tpLv6TSt0r2A9VCmepZ1z09DLwBqrZT8pY57QyWJKESUX3J6Fmwxw+DEg7+uL8A8L18AUiz/my5FgBcA3nOQN1ktYWsNkRVHyR2wkMk0kZWbrqc0YamsZJrbDSlumnFbH+KHltC5IaL4xjmbhFDPRq5bIO9SQrFBe+mCXP6NSVv7MQpt3817s9sf3om2FwGHk3GBSOTrxXgZENTzkwYY4JOPGzo2CkixSiV7BCsu+zWeNt3+Sc5/VrvzxWqDT1uODRByer5n/4SZuhkcyJ83zjUlieGdP14FmE0CH0JdGpPMC0aYWzW2msyXL63ztommJ9yDCbx7d+hgB.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "tool_calls",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573409-Qawfma1NxrExcxJ3GVhy",
+     "created": 1795573409,
+     "object": "chat.completion.chunk",
+     "cost": 0.00020276,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0001655,
+      "upstream_inference_prompt_cost": 3.726e-05,
+      "upstream_inference_cost": 0.00020276
+     },
+     "recorded_latency_s": 1.842,
+     "recorded_ttft_s": null
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-e7f5-7573-8857-f04bec2a4f00",
+    "tool_calls": [
+     {
+      "name": "search_claims",
+      "args": {
+       "policyholder_id": "PH-20417",
+       "query": "accident",
+       "limit": 5
+      },
+      "id": "toolu_vrtx_01TQPvw3QHZCWrXLUEhM9y26",
+      "type": "tool_call"
+     },
+     {
+      "name": "answer_policy_question",
+      "args": {
+       "question": "Auto Plus: does the policy cover a rental car while the insured vehicle is being repaired after an accident, and for how long?"
+      },
+      "id": "toolu_vrtx_01N16cnAGumaKspsmyesEXaV",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2331,
+     "output_tokens": 331,
+     "total_tokens": 2662,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 142
+     }
+    }
+   }
+  },
+  "aa3763811f84301b/2": {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "reasoning_content": "I'm checking the rental car coverage question against their policy and claims history. I'll run a policy lookup and a claims search for PH-20417 at the same time.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm checking the rental car coverage question against their policy and claims history. I'll run a policy lookup and a claims search for PH-20417 at the same time.\n\n",
+       "signature": "CAQSvQYKEggUEAIYAjgBQgh0aGlua2luZxIMfNRwzQTook6SHVE4Ggyalj7/4XthbtDOQm0iMLsEEpO/Rm+GICSB18shXWFhnmjy2gPxNBDSb7+HleaRFxjs2y2SiHWffNP/dRyFwCrYBYa3S7evf+eGzB6yEG7aYLDg32YT3BLPkxDCYy8vAb4SEM2XkoXGBOeoCG08nxXA2YmxFSSdIIbXqD0jKqczKsTRvzhpJXy99IJdy9BSRbsszK+BjAAENbY1sF5PtGMhcMUxQ3z2Me0eLYG6xEgzdhqun5fRS5iXFNWVvdplPdu9KdwyiI+EMZuI6R/ZcCfARojK43HenZaRVVfRaoAVho+IfrvaUTr7P9DOQO2C6RcbbmfM3glZHysWX+QaDvywgxFNd69/dzpzaXheB+qtfqNu7HDXtDUmLrbyx3YVkYDLzbY3nF/IE0p/OqCmdNm+jEmcrxFRuc7Fk48Ds0Dc5OLi1YVrbMG+pRqgLWRzbvFNV4gOmxT6IprqqkAt1kQd+RcFExd7DLDrZ0O7vRiKZ4CzxlmQt7JslqJTuGcO2xBwGagU39r50iZ2LdczI9toZzBhA0/FY/lVuPldY80f13/1sKF0zcP0K2H/2SKdRoNvobqn5yfQrNGeTk1wjUSvjYnYTm9Hl0Mv76eBdmn013BSIqhZ/ujqbIs261eMr5JmAHyLh6bpH1VQu1z7kRRI90vrEF7TkdLBAQemFJJxfjY6w/qMNOCFCxg11db9yPKTH9eupbNs/TtsHqM7/nHBBJzvhqm+v2VQ+97tN6z91ZmMOWpOyIwnI6uKWZVEsfx7ucKOFDRbqYxwmCJQUMCdgf/4f+S1R9vVpYBjow9mltblrN98K8UqVGxofLG2vT9ZdUKSWmvIlTbiVAxjxH4e4vY/3MLPc7HeEeFDYk7pLmufHzo61WpSLIefVtCtyfTWz3cgH+u+GRgf3act/+jv4S8umxTcJXNrjF+vRN4fZHf9TYbdKHmWyIYbCGELOvwaZu60wK1mdSB9NNsHLHFewYjBTQKaid+fIMF0HOUCKLA2m40WYRgdTYcb7yZIca4Fs99NFvsovLLAlYAeTGm7kgtiMINF2kJaGAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "tool_calls",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573425-okmNpFKGNmOinkIeQ0wa",
+     "created": 1795573425,
+     "object": "chat.completion.chunk",
+     "cost": 0.00019076,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0001535,
+      "upstream_inference_prompt_cost": 3.726e-05,
+      "upstream_inference_cost": 0.00019076
+     },
+     "recorded_latency_s": 1.938,
+     "recorded_ttft_s": null
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21084-26ec-7149-a977-6893dcbb2c01",
+    "tool_calls": [
+     {
+      "name": "answer_policy_question",
+      "args": {
+       "question": "Does the Auto Plus policy cover a rental car while the insured vehicle is at a garage after an accident? If so, for how many days, and are there any limits or conditions?"
+      },
+      "id": "toolu_vrtx_01AmSkLVfuVaoScKUFhqkAVi",
+      "type": "tool_call"
+     },
+     {
+      "name": "search_claims",
+      "args": {
+       "policyholder_id": "PH-20417",
+       "query": "accident",
+       "limit": 5
+      },
+      "id": "toolu_vrtx_01SpC2MTRz9d1XPWzbnKNmNZ",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2331,
+     "output_tokens": 307,
+     "total_tokens": 2638,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 104
+     }
+    }
+   }
+  },
+  "ba3ef5ce12f11a7b/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes. While the insured vehicle is being repaired after a covered claim, a rental car is paid for up to 15 days, at up to $40 a day, and must be booked through the partner network or approved by the adjuster in advance.\", \"section\": \"C6\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573411-NqMP1KQs5Tj4U2iVRuEN",
+     "created": 1795573411,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.000404475,
+     "cost_details": {
+      "upstream_inference_completions_cost": 4.75e-05,
+      "upstream_inference_prompt_cost": 0.000356975,
+      "upstream_inference_cost": 0.000404475
+     },
+     "recorded_latency_s": 1.4
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-ef31-76bc-a86b-58fe44f96fe7-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2865,
+     "output_tokens": 95,
+     "total_tokens": 2960,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 2819
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "c846b8fa28e4cc97/0": {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "reasoning_content": "Searching the claims for \"accident\" came up empty, so I'll try other keywords or pull the full list of claims. I'm going to check the claims for the auto line more broadly.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "Searching the claims for \"accident\" came up empty, so I'll try other keywords or pull the full list of claims. I'm going to check the claims for the auto line more broadly.\n\n",
+       "signature": "CAQS1AUKEggUEAIYAjgBQgh0aGlua2luZxIMSDsRQYVdKW9gEO5xGgzhowl8ZJlYL2sO19MiMA828brPiZmTp/4bCj//Gm+Z57RAX0bi6UuKeJKjX4kSO0oMW9OHS7/HODCIToCnXSrvBCxKY88KYiJlITiei+0QSCi5jhndagUVkMwTtErAATn13UYw0irMpZFqgtBP/dRmr8pd3HDyYtpPwMm7RcZ1KTKhG4sLVmChB6MJ/DxWpu0MM4CDSiZKDcWUoFfKBKiABGZBXrcP1Io1c97Ka3x7crgi1wQlBm8D3EtZ/bxs55wE1mIKLpCexfS9KfwX21xPQZ46UBIZgzgb9IGIX2FuBWzJHztOLGDUYSYkGlwNZ79BFyYzS+NrSvqpbQYESVHbJA6x07UijPA4mRsfZutzHW1kxf+sH/hJpMd1/ra2z3uLGiZad2o5f/GKSqOC+B+mI/1dnpoFI9IiuXWIWtpB8MPz0g61SysRCuU68Tpg6Uf8BQrpHr1CLigZ3y9olm0uWdOaFDgBDACcA6AjaR5MX9SdHgrOnEiqcmIV0/EjIbibSB9PKdne0fssKS684YaKRmAQdyNfA/tFUr9q8ZdWgt9ECqSIbM/pmgcN6Ft49wOGQDLfttbugA1M6VaHvDlq6O2SnpNbRbAKKZreS5YuRzMcc/FWSkxRVy3FPJJB4aZb324DhUW+KrOURd7sUVAHpud998yDy/9nPzr6oe868lqA1xPw2bqotBAGSokhm1GRnqXpa4H1XtwaPvlV4ciRnsr5XLBP+jF6lynI9BvD3MJvknQJ+lM0IQOKk1uLsXgom5gd/siIm3KhRG0+cLrudaLTYgv+6TtgFhc2iDProdCQzKieDrJkJ3YZ9ukOE7g0SyvrNw1WKgxNJONrWcr5kUKYGNrqFlBQsG9XctW04pOOVHhMfYGlcGDh8hIXIX4ippJtwh2iyswq6FeGakC7GAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "tool_calls",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573413-Gna1rMPWA8OgvCAFxMRJ",
+     "created": 1795573413,
+     "object": "chat.completion.chunk",
+     "cost": 0.00015036,
+     "cost_details": {
+      "upstream_inference_completions_cost": 6.25e-05,
+      "upstream_inference_prompt_cost": 8.786e-05,
+      "upstream_inference_cost": 0.00015036
+     },
+     "recorded_latency_s": 1.52,
+     "recorded_ttft_s": null
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-f4aa-75cd-a1de-f3d54e616380",
+    "tool_calls": [
+     {
+      "name": "search_claims",
+      "args": {
+       "policyholder_id": "PH-20417",
+       "limit": 10
+      },
+      "id": "toolu_vrtx_01JufFX3GrBP1EbsL5MDcGZz",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2837,
+     "output_tokens": 125,
+     "total_tokens": 2962,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 45
+     }
+    }
+   }
+  },
+  "ccfd1aa0e1be65be/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes, sudden and accidental escape of water from a fixed water installation such as a burst pipe is covered under Home Standard, and the special water deductible of $1,000 applies instead of the standard deductible; tracing and accessing the leak is covered up to $3,000, but repairing the pipe itself and gradual leaks are not.\", \"section\": \"B4\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573393-Fawy4ppCgEkc7grZxLsx",
+     "created": 1795573394,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 9.799e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 6.5e-05,
+      "upstream_inference_prompt_cost": 3.299e-05,
+      "upstream_inference_cost": 9.799e-05
+     },
+     "recorded_latency_s": 0.994
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-aa0b-7025-81c1-52bcd4c0c96b-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2867,
+     "output_tokens": 130,
+     "total_tokens": 2997,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "ce014c9aac967012/1": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"Yes, sudden and accidental escape of water from a fixed water installation such as a burst pipe is covered under Home Standard, and the special water deductible of $1,000 applies instead of the standard deductible. Gradual leaks and the cost of repairing the pipe itself are not covered.\", \"section\": \"B4\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573399-U9VeLSh5sIICO8zulKZ6",
+     "created": 1795573399,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 9.029e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 5.8e-05,
+      "upstream_inference_prompt_cost": 3.229e-05,
+      "upstream_inference_cost": 9.029e-05
+     },
+     "recorded_latency_s": 1.046
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-bf83-77ae-8ba8-a0b61901146d-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2860,
+     "output_tokens": 116,
+     "total_tokens": 2976,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "d44b708d2ce30de2/2": {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "reasoning_content": "The search for \"accident\" came back empty, so I'll try again without a query to see what claims are recent.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "The search for \"accident\" came back empty, so I'll try again without a query to see what claims are recent.\n\n",
+       "signature": "CAQSvgUKEggUEAIYAjgBQgh0aGlua2luZxIMiuYjgDsKvAlTZgNDGgwSHz4cyz4SqUk0iKEiMJgLggQCZ8jmLb1OMLmlBFGJq1cvh9o/wLh+nsbvvHnmLSrknEhizfaeIBKc1vSCkyrZBKNBhLiiMYEp6RdRAleuoIVwlmn3tERcePPbU0k24iRwr472sXmCACyo4242JoTPUOeRwFkPZHrP8l9Gy1hmgOOxsbHLFylQonASWHMTMLioUjPNc51pI+Vfqg9prxsopsPwD2av+EwB0pFByDQXxu+81YvYk9220pAu0owI9SGKb4xqlPUGeIZJhfe4/VR/rRnrSIxgrZK/Ur11q/JSPH5+5MLtZJZqCDpJIbyfc6CH56/gzhezpWmKlJCXumoR6UXFWAtR4IvoXsYtTgLn2fKoLHHHFvDAcSCv0suS3Tv/X9dheSpkIFukMIjfk0ecRFKCFxjCKWEyobZhiUBPu3u7Ms3e++0JhlB41kAveKKbno0sw5beXje7jtWZoLIJLwZFAKFCC8Y+3oJ2CSSrY/bt4rK7GtNyM/FRmbqGcQkjJqNGBRSZN7y18qbQ3RdMqqlnxPhiP3WOpBAQlVJ++aKS8Etzu4BdchUt/wrVgPdwoIfY3lFN96TobbJF/GffXMLsnsTPboAVrC4kly8PCyGRKZ1wdzkL1ShC6Xn4v8TX9nwXr13cs6xiRv3sf/68gouIdHblO9EMe3fwG55L4WYaebFZkWdHP0PYc6NSVfPL8XL20iAV68X2M4Tf9fqiXw6Co3vLkzo0suQp136QIXUeTaV+7f2+N4jPo8YQH/UXdTOYyw+F5AeOrzWC+0ACU/TetQ9Y5U7kC1AXMcwvZfP2TUph0H0XJ8FeOUQepkbT2TyyWomNqgkzhrDk05VmkXbvDgaPl55o4J5WLsyqWQ6bjoiClrkw7IUYAQ==.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "tool_calls",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573429-OryEaRg8VmezGrh6b9vh",
+     "created": 1795573429,
+     "object": "chat.completion.chunk",
+     "cost": 0.00014456,
+     "cost_details": {
+      "upstream_inference_completions_cost": 5.8e-05,
+      "upstream_inference_prompt_cost": 8.656e-05,
+      "upstream_inference_cost": 0.00014456
+     },
+     "recorded_latency_s": 1.767,
+     "recorded_ttft_s": null
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21084-3322-721a-aca9-f333a6675dad",
+    "tool_calls": [
+     {
+      "name": "search_claims",
+      "args": {
+       "policyholder_id": "PH-20417",
+       "limit": 5
+      },
+      "id": "toolu_vrtx_016NafwnveCXVrh1q5jtTyKC",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2824,
+     "output_tokens": 116,
+     "total_tokens": 2940,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 36
+     }
+    }
+   }
+  },
+  "ec8ba6d101f34917/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"While the insured vehicle is being repaired after a covered claim, a rental car is paid for up to 15 days, at up to $40 a day, and it must be booked through Steppe Mutual's partner network or approved by the adjuster in advance.\", \"section\": \"C6\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573382-IZ76yoskKRBKVqzOxdJQ",
+     "created": 1795573382,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 8.119e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 5e-05,
+      "upstream_inference_prompt_cost": 3.119e-05,
+      "upstream_inference_cost": 8.119e-05
+     },
+     "recorded_latency_s": 1.218
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-7df3-71b9-9f1f-0d6a4d5d82ee-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2849,
+     "output_tokens": 100,
+     "total_tokens": 2949,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "ec8ba6d101f34917/1": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"While the insured vehicle is being repaired after a covered claim, a rental car is paid for up to 15 days, at up to $40 a day, and it must be booked through Steppe Mutual's partner network or approved by the adjuster in advance.\", \"section\": \"C6\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573383-hPUUcSyo3cVCSx2yiMLd",
+     "created": 1795573383,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 8.119e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 5e-05,
+      "upstream_inference_prompt_cost": 3.119e-05,
+      "upstream_inference_cost": 8.119e-05
+     },
+     "recorded_latency_s": 0.991
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-82bf-7704-bbd3-1efb9719aeeb-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2849,
+     "output_tokens": 100,
+     "total_tokens": 2949,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "ec8ba6d101f34917/2": {
+   "type": "ai",
+   "data": {
+    "content": "{\"answer\": \"While the insured vehicle is being repaired after a covered claim, a rental car is paid for up to 15 days, at up to $40 a day, and it must be booked through Steppe Mutual's partner network or approved by the adjuster in advance.\", \"section\": \"C6\", \"covered\": \"yes\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573384-mtaVGAMlScb3C09DLCZs",
+     "created": 1795573384,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 8.119e-05,
+     "cost_details": {
+      "upstream_inference_completions_cost": 5e-05,
+      "upstream_inference_prompt_cost": 3.119e-05,
+      "upstream_inference_cost": 8.119e-05
+     },
+     "recorded_latency_s": 0.943
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-86a8-77b1-ae5f-adf0e98c6251-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2849,
+     "output_tokens": 100,
+     "total_tokens": 2949,
+     "input_token_details": {
+      "cache_read": 2819,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "fbb95fa81a8fb72a/0": {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "reasoning_content": "The likely accident claim is CLM-104561, an open collision claim filed on 2026-11-14. I need to look it up to get the rental details and the next step.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "The likely accident claim is CLM-104561, an open collision claim filed on 2026-11-14. I need to look it up to get the rental details and the next step.\n\n",
+       "signature": "CAQSzwUKEggUEAIYAjgBQgh0aGlua2luZxIM3T6yxLPvrYUyugfqGgxCt5WGhfYZg18fNxEiMHM47DopeF+yV5JH4Y0FGJp7FYpYHI5cHm5t6G1EEgbkU0IejowWQxjnyguC9d07mCrqBJ4h2Ov9ij4VKp5TkXYLxx+KF+UFhrxujhgm0onH8DV/HJlPDKxhbCaMolDC6IGxtn4qNhL1PnEhz2Mbh+Qc6Mm52qFhQc+nBrboxO7wOEnkOc3+PIvLvvAVLN/DHVQStQnHwLjsZv4mrHDPGhJv8OXxrOaLFQi5f/Zrxh5C86CXliQctjrv/wLb5VMftapmS+7h4K9UZ0NM8nAClBAGXWJwPcrxH09XGu3td8M51I9s3MnEuMAgAwrtFq+ibiay7UBducGeajM22Jjj1AkBIIFgEnH/H3XsWxgPUb6X3O3lpEHw+oC5C3mWiyYGJKVaHFWwuS+NDniwR7zQMehdrwerrDcymsdgDEAL+AO1dKb27/X4DWh2VjA7EDiOREFh7MNqo0i/+hplhCEJk+A9E8zLJkdK0HqVKjBBlRJT5yXQcg1K5KSxcsT8yhvVgoM9E40p7OsG7XYjWNFIfbv8EoFZQPI0P2aywMbDEZQosBY3y4v5QNOwtTF93jI8Yff1jkhdvU4N0qcKDxrzLej0HX4DJTnXwzF9EZstNKdzpNoKkQTFT9HLf5SFxhRUcc8RQcgQ5NpasyJgvz2wutxyo8mHnTQ/JoVL7EkydbDZ089WcvGoy1kcNURoGew1w48jGqiTD1wb+t+vWbsaCVXFrNGnzdd85QJtIoUZ6d/EZ14QVdBMQ9A/A8Phg9Y8yFCLzgSBVN2BXLiBXIT/oNRkyeCUCIqs0MebXmqKYzBCM74oOgRU6RFbNmkx2MhuOiaNT0tCMqpI8PVyQ27ImYBDayUE9m/etCkikwm5LEs/CXNQYu5WYV2meMsnaBgB.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "tool_calls",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573414-0Q2fIbW80rUHSnxj7o0c",
+     "created": 1795573414,
+     "object": "chat.completion.chunk",
+     "cost": 0.0004757,
+     "cost_details": {
+      "upstream_inference_completions_cost": 5.2e-05,
+      "upstream_inference_prompt_cost": 0.0004237,
+      "upstream_inference_cost": 0.0004757
+     },
+     "recorded_latency_s": 1.975,
+     "recorded_ttft_s": null
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21083-fa9e-7227-a3fd-f4cdcf7b867d",
+    "tool_calls": [
+     {
+      "name": "lookup_claim",
+      "args": {
+       "claim_id": "CLM-104561"
+      },
+      "id": "toolu_vrtx_01WyhZJeKEUuGCMGcHrK3Y1U",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3693,
+     "output_tokens": 104,
+     "total_tokens": 3797,
+     "input_token_details": {
+      "cache_creation": 2176,
+      "cache_read": 0
+     },
+     "output_token_details": {
+      "reasoning": 45
+     }
+    }
+   }
+  },
+  "fbe1e4d17ed3ad03/2": {
+   "type": "ai",
+   "data": {
+    "content": "Your Auto Plus policy covers a rental car while your insured vehicle is being repaired after a covered claim. It pays up to 15 days at up to $40.00 a day (a maximum of $600.00). The rental must be booked through Steppe Mutual's partner network or approved by your adjuster in advance.\n\nYour collision claim, CLM-104561 (incident 2026-11-13), is still open and waiting for the police report, so it has not been assessed yet. Only the adjuster, Timur Rakhimov, can confirm coverage, so please check with him before you book a rental. I can pass that question to him if you'd like.",
+    "additional_kwargs": {
+     "reasoning_content": "I'm keeping this short: the rental coverage hinges on whether the claim is covered, and that's still open since it hasn't been assessed. Rentals have to go through the partner network or be pre-approved by the adjuster, so I shouldn't promise anything. I'll mention the limit of 15 days at $40 a day, up to $600.\n\n",
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "format": "anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1anthropic-claude-v1",
+       "index": 0,
+       "text": "I'm keeping this short: the rental coverage hinges on whether the claim is covered, and that's still open since it hasn't been assessed. Rentals have to go through the partner network or be pre-approved by the adjuster, so I shouldn't promise anything. I'll mention the limit of 15 days at $40 a day, up to $600.\n\n",
+       "signature": "CAQS8wYKEggUEAIYAjgBQgh0aGlua2luZxIMDXzbkpSswcNp/uL5Ggwv8g/fic1A2nAZGS0iMFgZVTWY5cscATqpIDuT3vRgjZOxz6il7lrVfWDiVqJta9isw1Zd6zglnNaLzHBmWCqOBljJkrJn0eCddx7mF6bdBXMG0oFKzxjgQmUtJDAx3L6FmZcnURkUNAkcacCtTp2ECCubNLb6aWseSB0NZ9IXEFKVnGef/VLFS42IIWL2PlZpraG/E7iLuvpg8iwOrdOdLemm6L+7ulFPv+X/KA6GYngaZir9s2iObAAy/6D/48s1fy1W/Oq5eL3NTNTXfPioPPyQ3KiLiF9G6evWRLQeqFqXmK86IS3GF+AjvZyEY+uYXLS/p2rfFArNaN/wSrtRjoLzZep18Z3Gfc+ZuYDghUhzug2aHNR3SqzPCD8Fj+1Hn3BvIkLvmnr57VbbDkzggJmVQR6D4I5c0ZrLiYOIfPNSA7hVIAxdewFtW/E5c8pOHD1B0ISv07/M4XSLSkpYxzdeZtfafayW4yuE5IVsuoiV9EYOAXH+OHK1oIioFMDeqhZW1ehJtnQm0/GUGXRnOUkTqI8aCfFAiNUSwmksMU00/0am1a/R5ClsuGDCjEBAzmUWCoeEgJN7YmJC1gum75S852R42vHTGoswcujJFMeV5MsU4SG2dJSD8lQZj9P+5ZkPpTaiNsiWFpvzQhK/Iq9GXJUbrS8cXUjpuTqO9YXhHiMIT9np9DzrnrUvceJu18x/x5IstvQnpBvjwAOwN1U5lrROoP5Vh6N0IxMxEjjt/hK+Wyod0pHEcIxnTmJn7Cidm0OBbKnsYwwPv9xIHD4WZ1JrXqnRPLSDEW09PJ8yVnv1FHLUb/WhIp2vK84R3gfl3Qt7fXaoZWmJR93eFz4llrsjl7g4MI9nif2iiYT1gyl7gujY30a8TBI33iLMtMYgrRnz275IodV0QA+P3vg/QHkixel+ngi2cTV3ZaJe3v8KnHis6rTDGJvI1XAZJu7nB13x+8oa7wsNaRUy7t5TR/eCqiS3fHWtDbO/hlfYIxus97O+w7KIUXjlR1Q5ePNhJpHQ1E5t3fvk4vGPb7ESDWS68m2T5ZxcWnK6SzQ8biGn0q73ADHE9CDdjpHaInEWo4r6A6R+e0puRL8zMYAImDaobYYSgCuhUtLgGAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ"
+      }
+     ]
+    },
+    "response_metadata": {
+     "model_provider": "openrouter",
+     "finish_reason": "stop",
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795573432-Jbt1bQm0kj3U84XUaqiV",
+     "created": 1795573432,
+     "object": "chat.completion.chunk",
+     "cost": 0.00031886,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0001525,
+      "upstream_inference_prompt_cost": 0.00016636,
+      "upstream_inference_cost": 0.00031886
+     },
+     "recorded_latency_s": 1.805,
+     "recorded_ttft_s": 1.794
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21084-3f23-7030-a402-16b11231e2f0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 3622,
+     "output_tokens": 305,
+     "total_tokens": 3927,
+     "input_token_details": {
+      "cache_creation": 0,
+      "cache_read": 2176
+     },
+     "output_token_details": {
+      "reasoning": 103
+     }
+    }
+   }
+  }
+ }
+}

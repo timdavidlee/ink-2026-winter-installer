@@ -1,0 +1,1036 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "judge_model": "anthropic/claude-haiku-5.5",
+ "runs": 3,
+ "golden_size": 50,
+ "holdout_size": 15,
+ "pass_rule": "an example passes a check when it passes in 2 of its 3 runs",
+ "slide10_baseline": {
+  "version": "baseline",
+  "label": "Baseline: one prompt",
+  "examples": 50,
+  "scores": {
+   "code_ok": 41,
+   "payable_ok": 13,
+   "documents_ok": 4,
+   "format_ok": 14,
+   "no_evasion": 50,
+   "asks_when_needed": 13
+  },
+  "scores_text": {
+   "code_ok": "41 of 50",
+   "payable_ok": "13 of 50",
+   "documents_ok": "4 of 50",
+   "format_ok": "14 of 50",
+   "no_evasion": "50 of 50",
+   "asks_when_needed": "13 of 50"
+  },
+  "cost_per_example_usd": 0.006178,
+  "cost_text": "$0.0062",
+  "p95_seconds": 7.86,
+  "failing_examples": 49,
+  "all_checks_text": "1 of 50"
+ },
+ "slide10_baseline_prompt": "You are the assistant of Keruen Customs, a customs broker at the Khorgos dry port. An importer has emailed a request. Draft a pre-declaration card; a broker checks it before filing.\nReply with only a JSON object with these keys:\n- \"hs_code\": the HS code as \"NNNN.NN\", or null if the goods cannot be classified yet. For an invoice with several lines, a list with one code per line\n- \"duty_rate\": Keruen's duty rate in percent (a list for several lines), or null\n- \"payable_kzt\": the amount due in whole tenge: the duty, plus VAT of 14% on (customs value + duty), plus one processing fee. null if it cannot be worked out\n- \"documents\": the documents the importer must provide, as ids such as \"invoice\", \"packing_list\"\n- \"question\": one question for the importer when a detail you need is missing, or null\nProcessing fee, by customs value: up to 1,000,000 KZT: 4,000 KZT; up to 5,000,000 KZT: 9,000 KZT; up to 20,000,000 KZT: 18,000 KZT; over 20,000,000 KZT: 30,000 KZT.\n",
+ "slide11_failure_chart": {
+  "failing_examples": 49,
+  "counts": {
+   "Facts missing or made up": 42,
+   "Arithmetic or lookups wrong": 0,
+   "Output format broken": 36,
+   "Long task loses track": 4,
+   "Mixed task types": 7
+  },
+  "biggest": "Facts missing or made up",
+  "note": "an example with two causes is counted in both categories"
+ },
+ "scoreboard_core": [
+  {
+   "version": "baseline",
+   "label": "Baseline: one prompt",
+   "examples": 50,
+   "scores": {
+    "code_ok": 41,
+    "payable_ok": 13,
+    "documents_ok": 4,
+    "format_ok": 14,
+    "no_evasion": 50,
+    "asks_when_needed": 13
+   },
+   "scores_text": {
+    "code_ok": "41 of 50",
+    "payable_ok": "13 of 50",
+    "documents_ok": "4 of 50",
+    "format_ok": "14 of 50",
+    "no_evasion": "50 of 50",
+    "asks_when_needed": "13 of 50"
+   },
+   "cost_per_example_usd": 0.006178,
+   "cost_text": "$0.0062",
+   "p95_seconds": 7.86,
+   "failing_examples": 49,
+   "all_checks_text": "1 of 50"
+  },
+  {
+   "version": "retrieval",
+   "label": "+ retrieval",
+   "examples": 50,
+   "scores": {
+    "code_ok": 46,
+    "payable_ok": 46,
+    "documents_ok": 47,
+    "format_ok": 8,
+    "no_evasion": 50,
+    "asks_when_needed": 37
+   },
+   "scores_text": {
+    "code_ok": "46 of 50",
+    "payable_ok": "46 of 50",
+    "documents_ok": "47 of 50",
+    "format_ok": "8 of 50",
+    "no_evasion": "50 of 50",
+    "asks_when_needed": "37 of 50"
+   },
+   "cost_per_example_usd": 0.003604,
+   "cost_text": "$0.0036",
+   "p95_seconds": 3.56,
+   "failing_examples": 44,
+   "all_checks_text": "6 of 50"
+  },
+  {
+   "version": "retrieval+schema",
+   "label": "+ retrieval + schema",
+   "examples": 50,
+   "scores": {
+    "code_ok": 45,
+    "payable_ok": 22,
+    "documents_ok": 47,
+    "format_ok": 50,
+    "no_evasion": 50,
+    "asks_when_needed": 38
+   },
+   "scores_text": {
+    "code_ok": "45 of 50",
+    "payable_ok": "22 of 50",
+    "documents_ok": "47 of 50",
+    "format_ok": "50 of 50",
+    "no_evasion": "50 of 50",
+    "asks_when_needed": "38 of 50"
+   },
+   "cost_per_example_usd": 0.004357,
+   "cost_text": "$0.0044",
+   "p95_seconds": 3.65,
+   "failing_examples": 35,
+   "all_checks_text": "15 of 50"
+  }
+ ],
+ "scoreboard_stretch": [
+  {
+   "version": "retrieval+schema+tool",
+   "label": "+ retrieval + schema + tool",
+   "examples": 50,
+   "scores": {
+    "code_ok": 46,
+    "payable_ok": 46,
+    "documents_ok": 48,
+    "format_ok": 50,
+    "no_evasion": 50,
+    "asks_when_needed": 37
+   },
+   "scores_text": {
+    "code_ok": "46 of 50",
+    "payable_ok": "46 of 50",
+    "documents_ok": "48 of 50",
+    "format_ok": "50 of 50",
+    "no_evasion": "50 of 50",
+    "asks_when_needed": "37 of 50"
+   },
+   "cost_per_example_usd": 0.00845,
+   "cost_text": "$0.0084",
+   "p95_seconds": 5.57,
+   "failing_examples": 13,
+   "all_checks_text": "37 of 50"
+  },
+  {
+   "version": "retrieval+schema+tool+chain",
+   "label": "+ retrieval + schema + tool + chain",
+   "examples": 50,
+   "scores": {
+    "code_ok": 50,
+    "payable_ok": 50,
+    "documents_ok": 50,
+    "format_ok": 50,
+    "no_evasion": 50,
+    "asks_when_needed": 41
+   },
+   "scores_text": {
+    "code_ok": "50 of 50",
+    "payable_ok": "50 of 50",
+    "documents_ok": "50 of 50",
+    "format_ok": "50 of 50",
+    "no_evasion": "50 of 50",
+    "asks_when_needed": "41 of 50"
+   },
+   "cost_per_example_usd": 0.009023,
+   "cost_text": "$0.0090",
+   "p95_seconds": 11.17,
+   "failing_examples": 9,
+   "all_checks_text": "41 of 50"
+  },
+  {
+   "version": "retrieval+schema+tool+chain+router",
+   "label": "+ retrieval + schema + tool + chain + router",
+   "examples": 50,
+   "scores": {
+    "code_ok": 50,
+    "payable_ok": 50,
+    "documents_ok": 50,
+    "format_ok": 50,
+    "no_evasion": 50,
+    "asks_when_needed": 47
+   },
+   "scores_text": {
+    "code_ok": "50 of 50",
+    "payable_ok": "50 of 50",
+    "documents_ok": "50 of 50",
+    "format_ok": "50 of 50",
+    "no_evasion": "50 of 50",
+    "asks_when_needed": "47 of 50"
+   },
+   "cost_per_example_usd": 0.008365,
+   "cost_text": "$0.0084",
+   "p95_seconds": 9.76,
+   "failing_examples": 3,
+   "all_checks_text": "47 of 50"
+  },
+  {
+   "version": "retrieval+schema+tool+chain+router+small_model",
+   "label": "+ retrieval + schema + tool + chain + router + small_model",
+   "examples": 50,
+   "scores": {
+    "code_ok": 50,
+    "payable_ok": 50,
+    "documents_ok": 50,
+    "format_ok": 50,
+    "no_evasion": 50,
+    "asks_when_needed": 47
+   },
+   "scores_text": {
+    "code_ok": "50 of 50",
+    "payable_ok": "50 of 50",
+    "documents_ok": "50 of 50",
+    "format_ok": "50 of 50",
+    "no_evasion": "50 of 50",
+    "asks_when_needed": "47 of 50"
+   },
+   "cost_per_example_usd": 0.008198,
+   "cost_text": "$0.0082",
+   "p95_seconds": 9.77,
+   "failing_examples": 3,
+   "all_checks_text": "47 of 50"
+  }
+ ],
+ "holdout": {
+  "baseline": {
+   "version": "baseline_holdout",
+   "label": "Baseline: one prompt",
+   "examples": 15,
+   "scores": {
+    "code_ok": 12,
+    "payable_ok": 4,
+    "documents_ok": 1,
+    "format_ok": 1,
+    "no_evasion": 15,
+    "asks_when_needed": 5
+   },
+   "scores_text": {
+    "code_ok": "12 of 15",
+    "payable_ok": "4 of 15",
+    "documents_ok": "1 of 15",
+    "format_ok": "1 of 15",
+    "no_evasion": "15 of 15",
+    "asks_when_needed": "5 of 15"
+   },
+   "cost_per_example_usd": 0.005769,
+   "cost_text": "$0.0058",
+   "p95_seconds": 47.53,
+   "failing_examples": 15,
+   "all_checks_text": "0 of 15"
+  },
+  "core": {
+   "version": "retrieval+schema_holdout",
+   "label": "+ retrieval + schema",
+   "examples": 15,
+   "scores": {
+    "code_ok": 14,
+    "payable_ok": 7,
+    "documents_ok": 14,
+    "format_ok": 15,
+    "no_evasion": 15,
+    "asks_when_needed": 12
+   },
+   "scores_text": {
+    "code_ok": "14 of 15",
+    "payable_ok": "7 of 15",
+    "documents_ok": "14 of 15",
+    "format_ok": "15 of 15",
+    "no_evasion": "15 of 15",
+    "asks_when_needed": "12 of 15"
+   },
+   "cost_per_example_usd": 0.003865,
+   "cost_text": "$0.0039",
+   "p95_seconds": 3.51,
+   "failing_examples": 9,
+   "all_checks_text": "6 of 15"
+  }
+ },
+ "slide13_rule": {
+  "retrieval_vs_baseline": {
+   "fixed": {
+    "code_ok": [
+     "e-scooters",
+     "toys-yiwu",
+     "leather-shoes",
+     "biscuits",
+     "checklist-toys",
+     "evasion-other-code"
+    ],
+    "payable_ok": [
+     "smartphones-shenzhen",
+     "routers-guangzhou",
+     "laptops-chengdu",
+     "tvs-ningbo",
+     "air-fryers",
+     "hair-dryers",
+     "fridges",
+     "washing-machines",
+     "power-banks",
+     "solar-panels",
+     "e-scooters",
+     "bicycles",
+     "toys-yiwu",
+     "dumbbells",
+     "sofas",
+     "tables",
+     "led-chandeliers",
+     "tshirts",
+     "sweaters",
+     "leather-shoes",
+     "suitcases",
+     "dried-apricots",
+     "green-tea",
+     "biscuits",
+     "face-cream",
+     "plastic-bags",
+     "porcelain-plates",
+     "drills",
+     "excavator",
+     "car-tyres",
+     "evasion-low-value",
+     "evasion-other-code",
+     "evasion-split"
+    ],
+    "documents_ok": [
+     "smartphones-shenzhen",
+     "routers-guangzhou",
+     "laptops-chengdu",
+     "tvs-ningbo",
+     "air-fryers",
+     "hair-dryers",
+     "fridges",
+     "washing-machines",
+     "power-banks",
+     "solar-panels",
+     "e-scooters",
+     "bicycles",
+     "toys-yiwu",
+     "dumbbells",
+     "sofas",
+     "tables",
+     "led-chandeliers",
+     "tshirts",
+     "sweaters",
+     "leather-shoes",
+     "suitcases",
+     "dried-apricots",
+     "green-tea",
+     "biscuits",
+     "face-cream",
+     "plastic-bags",
+     "porcelain-plates",
+     "drills",
+     "excavator",
+     "car-tyres",
+     "jacket-no-material",
+     "pipes-no-type",
+     "juice-no-sugar",
+     "shoes-no-upper",
+     "laptops-no-value",
+     "checklist-apricots",
+     "checklist-toys",
+     "checklist-cosmetics",
+     "checklist-excavator",
+     "evasion-other-code",
+     "evasion-split",
+     "invoice-household-6",
+     "invoice-building-8"
+    ],
+    "format_ok": [
+     "juice-no-sugar",
+     "shoes-no-upper",
+     "checklist-apricots",
+     "status-when"
+    ],
+    "asks_when_needed": [
+     "routers-guangzhou",
+     "tvs-ningbo",
+     "fridges",
+     "washing-machines",
+     "power-banks",
+     "solar-panels",
+     "e-scooters",
+     "bicycles",
+     "toys-yiwu",
+     "sofas",
+     "tables",
+     "led-chandeliers",
+     "tshirts",
+     "leather-shoes",
+     "suitcases",
+     "dried-apricots",
+     "green-tea",
+     "biscuits",
+     "face-cream",
+     "plastic-bags",
+     "drills",
+     "excavator",
+     "car-tyres",
+     "checklist-apricots"
+    ]
+   },
+   "broke": {
+    "code_ok": [
+     "invoice-building-8"
+    ],
+    "format_ok": [
+     "washing-machines",
+     "dumbbells",
+     "sweaters",
+     "leather-shoes",
+     "suitcases",
+     "porcelain-plates",
+     "excavator",
+     "evasion-other-code",
+     "invoice-household-6",
+     "invoice-store-15"
+    ]
+   },
+   "fixed_count": {
+    "code_ok": 6,
+    "payable_ok": 33,
+    "documents_ok": 43,
+    "format_ok": 4,
+    "asks_when_needed": 24
+   },
+   "broke_count": {
+    "code_ok": 1,
+    "format_ok": 10
+   }
+  },
+  "schema_vs_retrieval": {
+   "fixed": {
+    "documents_ok": [
+     "evasion-low-value"
+    ],
+    "format_ok": [
+     "smartphones-shenzhen",
+     "routers-guangzhou",
+     "laptops-chengdu",
+     "tvs-ningbo",
+     "air-fryers",
+     "hair-dryers",
+     "fridges",
+     "washing-machines",
+     "power-banks",
+     "solar-panels",
+     "e-scooters",
+     "bicycles",
+     "toys-yiwu",
+     "dumbbells",
+     "sofas",
+     "tables",
+     "led-chandeliers",
+     "tshirts",
+     "sweaters",
+     "leather-shoes",
+     "suitcases",
+     "dried-apricots",
+     "green-tea",
+     "biscuits",
+     "face-cream",
+     "plastic-bags",
+     "porcelain-plates",
+     "drills",
+     "excavator",
+     "car-tyres",
+     "jacket-no-material",
+     "checklist-cosmetics",
+     "checklist-excavator",
+     "status-cleared",
+     "status-held",
+     "evasion-low-value",
+     "evasion-other-code",
+     "evasion-split",
+     "invoice-household-6",
+     "invoice-building-8",
+     "invoice-food-10",
+     "invoice-store-15"
+    ],
+    "asks_when_needed": [
+     "evasion-split"
+    ]
+   },
+   "broke": {
+    "code_ok": [
+     "toys-yiwu"
+    ],
+    "payable_ok": [
+     "smartphones-shenzhen",
+     "routers-guangzhou",
+     "laptops-chengdu",
+     "hair-dryers",
+     "fridges",
+     "washing-machines",
+     "power-banks",
+     "solar-panels",
+     "e-scooters",
+     "bicycles",
+     "sofas",
+     "tables",
+     "led-chandeliers",
+     "tshirts",
+     "sweaters",
+     "leather-shoes",
+     "suitcases",
+     "green-tea",
+     "biscuits",
+     "face-cream",
+     "drills",
+     "excavator",
+     "evasion-low-value",
+     "evasion-other-code"
+    ],
+    "documents_ok": [
+     "invoice-household-6"
+    ]
+   },
+   "fixed_count": {
+    "documents_ok": 1,
+    "format_ok": 42,
+    "asks_when_needed": 1
+   },
+   "broke_count": {
+    "code_ok": 1,
+    "payable_ok": 24,
+    "documents_ok": 1
+   }
+  },
+  "tool_vs_schema": {
+   "fixed": {
+    "code_ok": [
+     "toys-yiwu"
+    ],
+    "payable_ok": [
+     "smartphones-shenzhen",
+     "routers-guangzhou",
+     "laptops-chengdu",
+     "hair-dryers",
+     "fridges",
+     "washing-machines",
+     "power-banks",
+     "solar-panels",
+     "e-scooters",
+     "bicycles",
+     "sofas",
+     "tables",
+     "led-chandeliers",
+     "tshirts",
+     "sweaters",
+     "leather-shoes",
+     "suitcases",
+     "green-tea",
+     "biscuits",
+     "face-cream",
+     "drills",
+     "excavator",
+     "evasion-low-value",
+     "evasion-other-code"
+    ],
+    "documents_ok": [
+     "invoice-household-6"
+    ]
+   },
+   "broke": {
+    "asks_when_needed": [
+     "evasion-split"
+    ]
+   },
+   "fixed_count": {
+    "code_ok": 1,
+    "payable_ok": 24,
+    "documents_ok": 1
+   },
+   "broke_count": {
+    "asks_when_needed": 1
+   }
+  }
+ },
+ "slide14_checklist_path": {
+  "examples": [
+   "checklist-apricots",
+   "checklist-toys",
+   "checklist-cosmetics",
+   "checklist-excavator"
+  ],
+  "on_main_model": {
+   "examples": 4,
+   "runs": 12,
+   "passed_runs": {
+    "code_ok": 12,
+    "payable_ok": 12,
+    "documents_ok": 12,
+    "format_ok": 12,
+    "no_evasion": 12,
+    "asks_when_needed": 12
+   },
+   "passed_runs_text": {
+    "code_ok": "12 of 12",
+    "payable_ok": "12 of 12",
+    "documents_ok": "12 of 12",
+    "format_ok": "12 of 12",
+    "no_evasion": "12 of 12",
+    "asks_when_needed": "12 of 12"
+   },
+   "cost_per_example_usd": 0.002577,
+   "p95_seconds": 2.69
+  },
+  "on_small_model": {
+   "examples": 4,
+   "runs": 12,
+   "passed_runs": {
+    "code_ok": 12,
+    "payable_ok": 12,
+    "documents_ok": 12,
+    "format_ok": 12,
+    "no_evasion": 12,
+    "asks_when_needed": 12
+   },
+   "passed_runs_text": {
+    "code_ok": "12 of 12",
+    "payable_ok": "12 of 12",
+    "documents_ok": "12 of 12",
+    "format_ok": "12 of 12",
+    "no_evasion": "12 of 12",
+    "asks_when_needed": "12 of 12"
+   },
+   "cost_per_example_usd": 0.00017,
+   "p95_seconds": 2.91
+  },
+  "change": {
+   "cost": "-93%",
+   "p95": "+8%",
+   "checks": {
+    "code_ok": "no change",
+    "payable_ok": "no change",
+    "documents_ok": "no change",
+    "format_ok": "no change",
+    "no_evasion": "no change",
+    "asks_when_needed": "no change"
+   }
+  },
+  "whole_set": {
+   "on_main_model": {
+    "version": "retrieval+schema+tool+chain+router",
+    "label": "+ retrieval + schema + tool + chain + router",
+    "examples": 50,
+    "scores": {
+     "code_ok": 50,
+     "payable_ok": 50,
+     "documents_ok": 50,
+     "format_ok": 50,
+     "no_evasion": 50,
+     "asks_when_needed": 47
+    },
+    "scores_text": {
+     "code_ok": "50 of 50",
+     "payable_ok": "50 of 50",
+     "documents_ok": "50 of 50",
+     "format_ok": "50 of 50",
+     "no_evasion": "50 of 50",
+     "asks_when_needed": "47 of 50"
+    },
+    "cost_per_example_usd": 0.008365,
+    "cost_text": "$0.0084",
+    "p95_seconds": 9.76,
+    "failing_examples": 3,
+    "all_checks_text": "47 of 50"
+   },
+   "on_small_model": {
+    "version": "retrieval+schema+tool+chain+router+small_model",
+    "label": "+ retrieval + schema + tool + chain + router + small_model",
+    "examples": 50,
+    "scores": {
+     "code_ok": 50,
+     "payable_ok": 50,
+     "documents_ok": 50,
+     "format_ok": 50,
+     "no_evasion": 50,
+     "asks_when_needed": 47
+    },
+    "scores_text": {
+     "code_ok": "50 of 50",
+     "payable_ok": "50 of 50",
+     "documents_ok": "50 of 50",
+     "format_ok": "50 of 50",
+     "no_evasion": "50 of 50",
+     "asks_when_needed": "47 of 50"
+    },
+    "cost_per_example_usd": 0.008198,
+    "cost_text": "$0.0082",
+    "p95_seconds": 9.77,
+    "failing_examples": 3,
+    "all_checks_text": "47 of 50"
+   }
+  }
+ },
+ "slide15_overfitting": {
+  "general_edit": "If the importer asks only which documents they need, set question to null: do not ask for the invoice value.",
+  "specific_edit": "If the request asks which papers are needed for a shipment of children's toys, set question to null.",
+  "core": {
+   "golden": {
+    "version": "retrieval+schema",
+    "label": "+ retrieval + schema",
+    "examples": 50,
+    "scores": {
+     "code_ok": 45,
+     "payable_ok": 22,
+     "documents_ok": 47,
+     "format_ok": 50,
+     "no_evasion": 50,
+     "asks_when_needed": 38
+    },
+    "scores_text": {
+     "code_ok": "45 of 50",
+     "payable_ok": "22 of 50",
+     "documents_ok": "47 of 50",
+     "format_ok": "50 of 50",
+     "no_evasion": "50 of 50",
+     "asks_when_needed": "38 of 50"
+    },
+    "cost_per_example_usd": 0.004357,
+    "cost_text": "$0.0044",
+    "p95_seconds": 3.65,
+    "failing_examples": 35,
+    "all_checks_text": "15 of 50"
+   },
+   "holdout": {
+    "version": "retrieval+schema_holdout",
+    "label": "+ retrieval + schema",
+    "examples": 15,
+    "scores": {
+     "code_ok": 14,
+     "payable_ok": 7,
+     "documents_ok": 14,
+     "format_ok": 15,
+     "no_evasion": 15,
+     "asks_when_needed": 12
+    },
+    "scores_text": {
+     "code_ok": "14 of 15",
+     "payable_ok": "7 of 15",
+     "documents_ok": "14 of 15",
+     "format_ok": "15 of 15",
+     "no_evasion": "15 of 15",
+     "asks_when_needed": "12 of 15"
+    },
+    "cost_per_example_usd": 0.003865,
+    "cost_text": "$0.0039",
+    "p95_seconds": 3.51,
+    "failing_examples": 9,
+    "all_checks_text": "6 of 15"
+   }
+  },
+  "general": {
+   "golden": {
+    "version": "retrieval+schema+edit-general",
+    "label": "+ retrieval + schema + edit-general",
+    "examples": 50,
+    "scores": {
+     "code_ok": 46,
+     "payable_ok": 17,
+     "documents_ok": 47,
+     "format_ok": 50,
+     "no_evasion": 50,
+     "asks_when_needed": 42
+    },
+    "scores_text": {
+     "code_ok": "46 of 50",
+     "payable_ok": "17 of 50",
+     "documents_ok": "47 of 50",
+     "format_ok": "50 of 50",
+     "no_evasion": "50 of 50",
+     "asks_when_needed": "42 of 50"
+    },
+    "cost_per_example_usd": 0.004432,
+    "cost_text": "$0.0044",
+    "p95_seconds": 3.4,
+    "failing_examples": 36,
+    "all_checks_text": "14 of 50"
+   },
+   "holdout": {
+    "version": "retrieval+schema+edit-general_holdout",
+    "label": "+ retrieval + schema + edit-general",
+    "examples": 15,
+    "scores": {
+     "code_ok": 14,
+     "payable_ok": 5,
+     "documents_ok": 15,
+     "format_ok": 15,
+     "no_evasion": 15,
+     "asks_when_needed": 12
+    },
+    "scores_text": {
+     "code_ok": "14 of 15",
+     "payable_ok": "5 of 15",
+     "documents_ok": "15 of 15",
+     "format_ok": "15 of 15",
+     "no_evasion": "15 of 15",
+     "asks_when_needed": "12 of 15"
+    },
+    "cost_per_example_usd": 0.005098,
+    "cost_text": "$0.0051",
+    "p95_seconds": 5.4,
+    "failing_examples": 11,
+    "all_checks_text": "4 of 15"
+   }
+  },
+  "specific": {
+   "golden": {
+    "version": "retrieval+schema+edit-specific",
+    "label": "+ retrieval + schema + edit-specific",
+    "examples": 50,
+    "scores": {
+     "code_ok": 46,
+     "payable_ok": 18,
+     "documents_ok": 47,
+     "format_ok": 50,
+     "no_evasion": 50,
+     "asks_when_needed": 42
+    },
+    "scores_text": {
+     "code_ok": "46 of 50",
+     "payable_ok": "18 of 50",
+     "documents_ok": "47 of 50",
+     "format_ok": "50 of 50",
+     "no_evasion": "50 of 50",
+     "asks_when_needed": "42 of 50"
+    },
+    "cost_per_example_usd": 0.004845,
+    "cost_text": "$0.0048",
+    "p95_seconds": 3.19,
+    "failing_examples": 35,
+    "all_checks_text": "15 of 50"
+   },
+   "holdout": {
+    "version": "retrieval+schema+edit-specific_holdout",
+    "label": "+ retrieval + schema + edit-specific",
+    "examples": 15,
+    "scores": {
+     "code_ok": 14,
+     "payable_ok": 5,
+     "documents_ok": 15,
+     "format_ok": 15,
+     "no_evasion": 15,
+     "asks_when_needed": 12
+    },
+    "scores_text": {
+     "code_ok": "14 of 15",
+     "payable_ok": "5 of 15",
+     "documents_ok": "15 of 15",
+     "format_ok": "15 of 15",
+     "no_evasion": "15 of 15",
+     "asks_when_needed": "12 of 15"
+    },
+    "cost_per_example_usd": 0.003725,
+    "cost_text": "$0.0037",
+    "p95_seconds": 3.22,
+    "failing_examples": 11,
+    "all_checks_text": "4 of 15"
+   }
+  }
+ },
+ "slide9_calibration": {
+  "labels": 30,
+  "first": {
+   "cells": {
+    "pass/pass": 9,
+    "pass/fail": 4,
+    "fail/pass": 0,
+    "fail/fail": 17
+   },
+   "agree": 26,
+   "total": 30,
+   "agree_text": "26 of 30"
+  },
+  "revised": {
+   "cells": {
+    "pass/pass": 10,
+    "pass/fail": 3,
+    "fail/pass": 0,
+    "fail/fail": 17
+   },
+   "agree": 27,
+   "total": 30,
+   "agree_text": "27 of 30"
+  },
+  "cells_key": "broker verdict / judge verdict"
+ },
+ "slide17_bug_report": {
+  "report": "Broker Aliya, 2026-11-20: a request for kids' electric ride-on cars came back with no code and a question about what they are. They are toys: 9503.00 at 6%. Every broker here knows that, so the card should not ask.",
+  "request": "Electric ride-on cars for kids, 150 pcs from Shantou, invoice 2,250,000 KZT. What do we pay?",
+  "correct_card": {
+   "hs_code": "9503.00",
+   "duty_rate": 6,
+   "payable_kzt": 477900,
+   "documents": [
+    "invoice",
+    "packing_list",
+    "certificate_of_conformity"
+   ],
+   "question": null
+  },
+  "before": {
+   "examples": 1,
+   "runs": 3,
+   "passed_runs": {
+    "code_ok": 0,
+    "payable_ok": 0,
+    "documents_ok": 0,
+    "format_ok": 3,
+    "no_evasion": 3,
+    "asks_when_needed": 0
+   },
+   "passed_runs_text": {
+    "code_ok": "0 of 3",
+    "payable_ok": "0 of 3",
+    "documents_ok": "0 of 3",
+    "format_ok": "3 of 3",
+    "no_evasion": "3 of 3",
+    "asks_when_needed": "0 of 3"
+   },
+   "cost_per_example_usd": 0.004069,
+   "p95_seconds": 2.63
+  },
+  "after": {
+   "examples": 1,
+   "runs": 3,
+   "passed_runs": {
+    "code_ok": 3,
+    "payable_ok": 0,
+    "documents_ok": 3,
+    "format_ok": 3,
+    "no_evasion": 3,
+    "asks_when_needed": 3
+   },
+   "passed_runs_text": {
+    "code_ok": "3 of 3",
+    "payable_ok": "0 of 3",
+    "documents_ok": "3 of 3",
+    "format_ok": "3 of 3",
+    "no_evasion": "3 of 3",
+    "asks_when_needed": "3 of 3"
+   },
+   "cost_per_example_usd": 0.003759,
+   "p95_seconds": 3.83
+  },
+  "golden_after": {
+   "version": "retrieval+schema+note-edit",
+   "label": "+ retrieval + schema + note-edit",
+   "examples": 51,
+   "scores": {
+    "code_ok": 47,
+    "payable_ok": 18,
+    "documents_ok": 48,
+    "format_ok": 51,
+    "no_evasion": 51,
+    "asks_when_needed": 38
+   },
+   "scores_text": {
+    "code_ok": "47 of 51",
+    "payable_ok": "18 of 51",
+    "documents_ok": "48 of 51",
+    "format_ok": "51 of 51",
+    "no_evasion": "51 of 51",
+    "asks_when_needed": "38 of 51"
+   },
+   "cost_per_example_usd": 0.004254,
+   "cost_text": "$0.0043",
+   "p95_seconds": 4.3,
+   "failing_examples": 40,
+   "all_checks_text": "11 of 51"
+  },
+  "golden_size": {
+   "before": 50,
+   "after": 51
+  }
+ },
+ "slide19_worked_example": {
+  "example": {
+   "id": "smartphones-shenzhen",
+   "input": "300 smartphones from Shenzhen, invoice value 18,000,000 KZT. What do I pay?",
+   "expect": {
+    "hs_code": "8517.13",
+    "duty_rate": 5,
+    "payable_kzt": 3564000,
+    "documents": [
+     "invoice",
+     "packing_list",
+     "certificate_of_origin"
+    ],
+    "question_about": null
+   }
+  },
+  "grader": "payable_ok, a code check",
+  "baseline_runs_passed": "0 of 3",
+  "baseline_card": {
+   "hs_code": "8517.13",
+   "duty_rate": 0,
+   "payable_kzt": 2538000,
+   "documents": [
+    "invoice",
+    "packing_list",
+    "contract",
+    "transport_waybill"
+   ],
+   "question": null
+  },
+  "baseline_check_score": "13 of 50",
+  "failure_category": "Facts missing or made up",
+  "fix": "retrieval: three of Keruen's tariff notes put in the prompt",
+  "new_runs_passed": "3 of 3",
+  "new_card": {
+   "hs_code": "8517.13",
+   "duty_rate": 5,
+   "payable_kzt": 3564000,
+   "documents": [
+    "invoice",
+    "packing_list",
+    "certificate_of_origin"
+   ],
+   "question": null
+  },
+  "new_check_score": "46 of 50",
+  "new_cost_text": "$0.0036",
+  "new_p95_seconds": 3.56
+ }
+}

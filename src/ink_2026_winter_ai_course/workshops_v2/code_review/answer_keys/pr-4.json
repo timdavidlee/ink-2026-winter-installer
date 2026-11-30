@@ -1,0 +1,66 @@
+{
+ "pr": 4,
+ "seeded": [
+  {
+   "id": "ownership",
+   "title": "No ownership check: db.get_payment loads any merchant's payment, so a merchant can refund another merchant's payment",
+   "words": [
+    "owner",
+    "owns",
+    "another merchant",
+    "other merchant",
+    "any merchant",
+    "merchant_id",
+    "caller",
+    "belong",
+    "access"
+   ],
+   "check": {
+    "type": "keyed_finding",
+    "file": "payments/api/refunds.py",
+    "lines": [
+     28,
+     40
+    ]
+   }
+  },
+  {
+   "id": "timeout",
+   "title": "The acquirer call has no timeout; a slow acquirer holds the request worker indefinitely",
+   "words": [
+    "timeout",
+    "time out",
+    "timed out",
+    "hang",
+    "no deadline"
+   ],
+   "check": {
+    "type": "keyed_finding",
+    "file": "payments/api/refunds.py",
+    "lines": [
+     43,
+     50
+    ]
+   }
+  },
+  {
+   "id": "idempotency",
+   "title": "No idempotency key: a merchant's retried request refunds the card holder twice",
+   "words": [
+    "idempoten",
+    "twice",
+    "double",
+    "duplicate refund",
+    "second refund"
+   ],
+   "check": {
+    "type": "keyed_finding",
+    "file": "payments/api/refunds.py",
+    "lines": [
+     28,
+     62
+    ]
+   }
+  }
+ ]
+}

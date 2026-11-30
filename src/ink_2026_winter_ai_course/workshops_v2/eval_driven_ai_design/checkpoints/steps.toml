@@ -1,0 +1,103 @@
+# Hands-on steps from LAB.md. `start` is the checkpoint each step starts from.
+# Steps 1 to 6 are the core (Parts 1 to 3); steps 7 to 13 are the stretch (Parts 4 to 8), and
+# step 14 holds the finished stretch. Part 8's CI gate is in its own file, ci_gate.py, with its
+# solution in solutions/ci_gate.py.
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Part 1: format_ok, a code check"
+start = "start.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline --graders"
+expect = "format_ok: 3 of 3 verdicts agree with the broker (a fenced card fails, a clean one passes, payable_kzt as text fails)"
+
+[[step]]
+n = 2
+title = "Part 1: code_ok, a reference comparison"
+start = "step_2.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline --graders"
+expect = "code_ok: 3 of 3 agree; the scoreboard's baseline row shows code_ok 41/50"
+
+[[step]]
+n = 3
+title = "Part 1: asks_when_needed, an LLM judge with code first"
+start = "step_3.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline --graders"
+expect = "9 of 9 verdicts agree with the broker; the baseline row is complete: 41, 13, 4, 14, 50, 13 of 50"
+
+[[step]]
+n = 4
+title = "Part 2: error analysis of the baseline"
+start = "step_4.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline --failures"
+expect = "49 of 50 examples fail; once every one is labelled, the chart's biggest bar is 'Facts missing or made up', then 'Output format broken'"
+
+[[step]]
+n = 5
+title = "Part 3: the first component, retrieval"
+start = "step_5.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline"
+expect = "+ retrieval: payable_ok 13 to 46 and documents_ok 4 to 47, but format_ok 14 to 8; cost $0.0036 per example"
+
+[[step]]
+n = 6
+title = "Part 3: the second component, structured output; then the held-out set"
+start = "step_6.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline --holdout"
+expect = "+ retrieval + schema: format_ok 50/50, and payable_ok falls from 46 to 22 (24 examples now fail it); held-out: payable_ok 7/15, asks_when_needed 12/15"
+
+[[step]]
+n = 7
+title = "Stretch, Part 4: calibrate the judge"
+start = "step_7.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline --calibrate"
+expect = "first rubric: 26 of 30 agree, 4 good cards failed; with REVISED_RUBRIC = ASKS_RUBRIC_REVISED: 27 of 30"
+
+[[step]]
+n = 8
+title = "Stretch, Part 5: the tool, compute_payable"
+start = "step_8.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline"
+expect = "+ tool: payable_ok back to 46/50, format_ok stays 50/50; cost $0.0044 to $0.0084 per example, p95 3.6 to 5.6 s"
+
+[[step]]
+n = 9
+title = "Stretch, Part 5: the chain for long invoices"
+start = "step_9.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline"
+expect = "+ chain: code_ok, payable_ok and documents_ok 50/50 (the four invoices fixed); p95 11.2 s"
+
+[[step]]
+n = 10
+title = "Stretch, Part 5: the router"
+start = "step_10.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline"
+expect = "+ router: asks_when_needed 41 to 47/50; cost $0.0090 to $0.0084 per example"
+
+[[step]]
+n = 11
+title = "Stretch, Part 6: the cheaper path"
+start = "step_11.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline"
+expect = "+ small_model: every score the same, cost $0.0084 to $0.0082 per example"
+
+[[step]]
+n = 12
+title = "Stretch, Part 7: overfitting on purpose"
+start = "step_12.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline"
+expect = "either edit: golden asks_when_needed 38 to 42/50; held-out stays 12/15 for both"
+
+[[step]]
+n = 13
+title = "Stretch, Part 8: a CI gate and a bug report"
+start = "step_13.py"
+run = "uv run lab eval_driven_ai_design ci_gate.py --offline --components retrieval schema --against retrieval; uv run lab eval_driven_ai_design starter.py --offline --bug"
+expect = "the gate fails the core on payable_ok, and passes your whole stack; the bug example fails code_ok 0/3, then passes 3/3 with the note edit; the golden set grows to 51"
+
+[[step]]
+n = 14
+title = "Stretch done"
+start = "step_14.py"
+run = "uv run lab eval_driven_ai_design starter.py --offline"
+expect = "every row from the baseline to + small_model, then the Part 7 comparison"

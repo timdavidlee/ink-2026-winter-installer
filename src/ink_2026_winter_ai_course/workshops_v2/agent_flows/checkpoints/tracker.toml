@@ -1,0 +1,204 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab.
+# Each [[node]] is one box. A node with `functions` is yours to write: it is "not started" while
+# every function is still the stub (a body with no code: a docstring, then at most
+# `raise NotImplementedError`, `pass`, or `...`), "written" once none is. A node with `constant`
+# is "written" once its value differs from checkpoints/start.py, so a constant node must be in
+# the lab's own file (starter.py), the only file with checkpoints.
+# A third kind, `edits` (with an optional `mentions`), is for a step that changes code which
+# already works; this lab has none. `edit_state` in workshops/lab_status.py has its rule.
+# `step` is the steps.toml step that writes it; `col` and `row` place it on the grid.
+title = "Agent Flows"
+lesson = "agent_flows.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["request", "classify", ""],
+  ["intents", "classify", "read by"],
+  ["classify", "router", ""],
+  ["router", "outage", "outage_status"],
+  ["router", "bill", "bill_amount"],
+  ["router", "loop", "other"],
+  ["router", "try_small", "cascade"],
+  ["try_small", "check", ""],
+  ["check", "loop", "fails"],
+  ["chain", "loop", ""],
+]
+
+[[lane]]
+label = "Part 2: the router"
+row = 0
+rows = 3
+
+[[lane]]
+label = "Part 3: the cascade"
+row = 3
+rows = 1
+
+[[lane]]
+label = "Part 4: the chain"
+row = 4
+rows = 1
+
+[[lane]]
+label = "Parts 5 and 6: extended.py"
+row = 5
+rows = 1
+
+[[node]]
+id = "request"
+label = "Support request"
+col = 0
+row = 1
+
+[[node]]
+id = "intents"
+label = "Intent text"
+step = 3
+file = "starter.py"
+constant = "INTENTS"
+col = 1
+row = 0
+
+[[node]]
+id = "classify"
+label = "Router call"
+step = 1
+file = "starter.py"
+functions = ["classify"]
+col = 1
+row = 1
+
+[[node]]
+id = "router"
+label = "Router graph"
+step = 2
+file = "starter.py"
+functions = ["build_router"]
+col = 2
+row = 1
+
+[[node]]
+id = "outage"
+label = "Outage reply"
+step = 2
+file = "starter.py"
+functions = ["outage_status_reply"]
+col = 3
+row = 0
+
+[[node]]
+id = "bill"
+label = "Bill reply"
+step = 2
+file = "starter.py"
+functions = ["bill_amount_reply"]
+col = 3
+row = 1
+
+[[node]]
+id = "loop"
+label = "Agent loop"
+col = 3
+row = 2
+
+[[node]]
+id = "try_small"
+label = "Small model tries"
+col = 2
+row = 3
+
+[[node]]
+id = "check"
+label = "Check the draft"
+step = 4
+file = "starter.py"
+functions = ["check_draft"]
+col = 3
+row = 3
+
+[[node]]
+id = "chain"
+label = "Rewrite, retrieve, loop"
+step = 5
+file = "starter.py"
+functions = ["build_chain"]
+col = 2
+row = 4
+
+[[node]]
+id = "nested"
+label = "Nested billing agent"
+step = 6
+file = "extended.py"
+functions = ["billing_tool", "build_nested"]
+col = 0
+row = 5
+
+[[node]]
+id = "plan"
+label = "Plan, then execute"
+step = 6
+file = "extended.py"
+functions = ["build_plan"]
+col = 1
+row = 5
+
+[[node]]
+id = "handoff"
+label = "Handoff"
+step = 6
+file = "extended.py"
+functions = ["build_handoff"]
+col = 2
+row = 5
+
+[[node]]
+id = "stages"
+label = "Chain of two loops"
+step = 6
+file = "extended.py"
+functions = ["validate_case_file", "build_stages"]
+col = 3
+row = 5
+
+
+# Flows you can run, and the nodes each needs written first.
+[[flow]]
+name = "loop"
+run = "uv run lab agent_flows starter.py --offline --flow loop"
+needs = []
+
+[[flow]]
+name = "router"
+run = "uv run lab agent_flows starter.py --offline"
+needs = ["classify", "router", "outage", "bill"]
+
+[[flow]]
+name = "cascade"
+run = "uv run lab agent_flows starter.py --offline --flow cascade"
+needs = ["classify", "router", "outage", "bill", "check"]
+
+[[flow]]
+name = "chain"
+run = "uv run lab agent_flows starter.py --offline --flow chain"
+needs = ["chain"]
+
+[[flow]]
+name = "nested"
+run = "uv run lab agent_flows extended.py --offline --flow nested"
+needs = ["nested"]
+
+[[flow]]
+name = "plan"
+run = "uv run lab agent_flows extended.py --offline --flow plan"
+needs = ["plan"]
+
+[[flow]]
+name = "handoff"
+run = "uv run lab agent_flows extended.py --offline --chat"
+needs = ["nested", "handoff"]
+
+[[flow]]
+name = "stages"
+run = "uv run lab agent_flows extended.py --offline --flow stages"
+needs = ["stages"]

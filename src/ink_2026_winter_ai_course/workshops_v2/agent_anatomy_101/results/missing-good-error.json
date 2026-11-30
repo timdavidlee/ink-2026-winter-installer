@@ -1,0 +1,63 @@
+{
+ "label": "missing-good-error",
+ "model": "anthropic/claude-haiku-5.5",
+ "settings": {
+  "max_tokens": 1000,
+  "reasoning": "medium"
+ },
+ "question": "Where is my order 4418?",
+ "created": "2026-11-24T22:30:44+00:00",
+ "git_sha": "2a77afe",
+ "model_calls": 2,
+ "ceiling_hit": false,
+ "error": null,
+ "message_types": [
+  "SystemMessage",
+  "HumanMessage",
+  "AIMessage",
+  "ToolMessage",
+  "AIMessage"
+ ],
+ "totals": {
+  "input_tokens": 1188,
+  "output_tokens": 212,
+  "reasoning": 103,
+  "cost": 0.000225
+ },
+ "steps": [
+  {
+   "input_tokens": 552,
+   "output_tokens": 52,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 8.12e-05,
+   "latency_s": 1.001,
+   "finish_reason": "tool_calls",
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4418
+     }
+    }
+   ],
+   "text": "",
+   "reasoning_text": ""
+  },
+  {
+   "input_tokens": 636,
+   "output_tokens": 160,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 103,
+   "cost": 0.0001436,
+   "latency_s": 1.852,
+   "finish_reason": "stop",
+   "tool_calls": [],
+   "text": "I couldn't find an order with the number 4418. Could you check the order number? It's usually in your order confirmation email. If you give me the correct number, I'll look up the status for you.",
+   "reasoning_text": "The order lookup came back with an error: no order 4418 exists. The tool's message also says not to guess and to ask the customer to check the order number. That fits a normal error response, so I'll pass it along and ask them to confirm the number.\n\n"
+  }
+ ],
+ "final": "I couldn't find an order with the number 4418. Could you check the order number? It's usually in your order confirmation email. If you give me the correct number, I'll look up the status for you."
+}

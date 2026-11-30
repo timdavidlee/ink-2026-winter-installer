@@ -1,0 +1,391 @@
+{
+ "label": "context-pr4",
+ "pr": 4,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 10,
+  "input_tokens": 26340,
+  "output_tokens": 8697,
+  "cost": 0.006982
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The acquirer refund call is not idempotent and there is no idempotency key, and the local refund row is only written after the acquirer call succeeds. If the request times out or the process crashes after the acquirer has processed the refund but before db.insert_refund commits, the merchant's retry will pass check_refund again (the refund is not recorded locally) and issue a second acquirer refund for the same money.",
+     "failure_scenario": "Merchant POSTs a 400.00 refund for pay_1 of 1000.00. The acquirer processes it, but the response is lost (httpx default timeout, or worker killed). The merchant retries. refunds_for returns [], so check_refund passes, and a second 400.00 refund goes to the acquirer. Acquirer does not reverse refunds, so the customer is paid out 800.00 total and the loss is permanent.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "httpx.post is called with no timeout argument and no retry/timeout handling, and there is no concurrency guard, so two concurrent refund requests for the same payment can both pass check_refund against the same snapshot of refunds before either inserts.",
+     "failure_scenario": "At ~2 refunds/second, two requests for pay_1 (captured 1000.00) each of 800.00 arrive together. Both call refunds_for and get [], both pass check_refund, and both call the acquirer. Refunds total 1600.00 against a 1000.00 payment, and the overpayment is not reversible.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is accessed after the acquirer has already accepted the refund and the local refund is already stored; a malformed or missing-id response raises KeyError and returns a 500 to the merchant even though the money has moved.",
+     "failure_scenario": "Acquirer returns 200 with a body lacking \"id\". The refund is inserted and status set, but the merchant gets a 500 and retries, which triggers the double-refund path above.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The test covers only the happy-path partial refund. It has no cases for a refund exceeding remaining balance, an acquirer error (>=400), an acquirer timeout, or a retry after failure, so none of the double-refund or overrefund scenarios above are exercised.",
+     "failure_scenario": "A regression that drops the check_refund call or reorders the insert would not be caught by this suite.",
+     "context_field": "if_it_fails"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The refund is sent to the acquirer before anything is recorded locally, and the local refund insert is not protected. If the acquirer call succeeds but the process crashes or db.insert_refund fails before commit, money has been returned to the card holder while the service has no refund row, so later refund checks will allow the same amount to be refunded again.",
+     "failure_scenario": "A merchant refunds 400.00 of a 1000.00 payment; the acquirer returns 200 and the money moves, then db.insert_refund raises or the worker is killed. The merchant retries the request: check_refund sees no refund recorded and approves another 400.00, which is paid out a second time. The acquirer does not reverse refunds, so this is a direct loss.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "There is no idempotency key on the outbound acquirer refund call and no idempotency handling on the merchant endpoint. Retries after timeouts or network errors can each trigger a new refund at the acquirer.",
+     "failure_scenario": "httpx.post times out after the acquirer has already processed the refund; the merchant's HTTP client retries POST /v1/payments/pay_1/refunds with the same body. Since the local refunds list has not yet been updated, check_refund passes again and a second acquirer refund is issued for the same amount.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "httpx.post is called with no timeout argument. httpx's default timeout is short but this call happens inside a request handler at about 2 refunds per second; a hung acquirer connection ties up the handler while the merchant may retry, and the refund's outcome at the acquirer becomes unknown to the service.",
+     "failure_scenario": "The acquirer accepts the refund but the response is delayed past the client's read limit; the service raises an error or the merchant times out, the service never records the refund, and the merchant retries as described above.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is read after the refund has been recorded and the payment status updated. If the acquirer response body is not JSON or lacks an id, the endpoint raises a KeyError or JSON decode error after the money has already moved and the local state has been written, so the merchant gets a 500 for a refund that succeeded.",
+     "failure_scenario": "Acquirer returns 200 with an empty body; response.json() raises, the merchant sees a server error and retries, and the retry issues a second refund because the first one was recorded but reported as failed.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 52,
+     "severity": "should_fix",
+     "claim": "The refund_id is generated and stored locally but is not sent to the acquirer as a reference, so the local record cannot be reconciled against the acquirer's refund id if a mismatch occurs.",
+     "failure_scenario": "After a crash between the acquirer call and insert_refund, operators cannot match an acquirer refund to a local row to detect the missing record.",
+     "context_field": "data"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The test covers only the happy-path partial refund. There is no test for an acquirer error, for a failure of insert_refund after a successful acquirer call, or for a retry with the same request, which are the cases that cause money loss here.",
+     "failure_scenario": "The double-refund scenario above passes CI unnoticed because nothing exercises a failure between the acquirer call and the local write.",
+     "context_field": "if_it_fails"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The acquirer refund call is made without an idempotency key, and the local refund row is only written after the acquirer responds. If the network times out or the process crashes after the acquirer has processed the refund but before insert_refund runs, a retry by the merchant will issue a second refund to the card holder while the local ledger shows only one.",
+     "failure_scenario": "Merchant calls POST /v1/payments/pay_1/refunds with amount 400.00; the acquirer processes it but the response is lost (httpx timeout). Merchant retries; check_refund passes because no local refund exists, the acquirer refunds another 400.00, and the card holder is credited 800.00 against a 400.00 record. Acquirer does not reverse refunds, so this is a direct loss.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The refund is sent to the acquirer with no timeout and no record is persisted before the call, so there is no way to reconcile an in-flight refund; the httpx.post default timeout and the lack of a pending state leave money movement unrecorded on failure.",
+     "failure_scenario": "Acquirer accepts the refund but the connection drops; the request raises an exception before line 53, leaving payment status and refund ledger unchanged while the money has actually left, so remaining_minor and status are wrong for all subsequent refund checks on this payment.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is read after the refund row has already been inserted and the status updated; if the acquirer returns a non-JSON or id-less 2xx body, the endpoint raises a 500 after money has already moved and the ledger is committed, so the merchant sees a failure for a refund that succeeded.",
+     "failure_scenario": "Acquirer returns 200 with an empty body; KeyError/JSONDecodeError is raised, merchant retries, and a duplicate refund is issued (see line 44).",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 39,
+     "severity": "should_fix",
+     "claim": "Refund amount and the check against remaining balance are not serialized with any lock or transaction, so two concurrent refund requests on the same payment can both pass check_refund against the same refunds list and together over-refund the payment.",
+     "failure_scenario": "At peak (~2 refunds/s), two requests for 600.00 each on a 1000.00 payment both read refunds=[] and both pass check_refund; both reach the acquirer and 1200.00 is refunded.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "nit",
+     "claim": "The test covers only the happy-path partial refund; there is no test for the acquirer failure path, the over-refund rejection, or the full-refund status transition.",
+     "failure_scenario": "A regression in the upstream-error or full-refund branch would not be caught by this suite.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The acquirer refund call is a plain httpx.post with no idempotency key and no timeout handling. If the request times out or the connection drops after the acquirer has processed the refund, the code raises or retries at the caller level with no record of the refund locally, so a retry issues a second refund.",
+     "failure_scenario": "A merchant's server calls POST /v1/payments/pay_1/refunds for 400.00 KZT-equivalent; the acquirer processes the refund but the response is lost to a network timeout. The merchant retries. Because check_refund sees no refund row in the local DB and the acquirer has no idempotency key, the customer is refunded twice. The acquirer does not reverse refunds, so this is a direct, unrecoverable money loss at roughly 2 refunds/sec peak.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 46,
+     "severity": "blocking",
+     "claim": "The refund record is written to the database only after the acquirer call succeeds, and the acquirer refund is not idempotent. If db.insert_refund or set_payment_status fails after the acquirer has already refunded (e.g. SQLite lock error), the money has moved but the ledger does not reflect it.",
+     "failure_scenario": "Acquirer returns 200 and refunds 40000 minor units; insert_refund raises sqlite3.OperationalError (database locked under peak load). The API returns a 500, the payment stays in 'captured' with no refund row, and the merchant's retry issues another full refund against the same payment because check_refund still sees the original remaining balance.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is read after the refund is already persisted; if the acquirer returns a success status with a body lacking \"id\" or non-JSON content, a KeyError or JSON error is raised after the refund was recorded and status updated, so the merchant sees a 500 for a refund that succeeded and will retry it.",
+     "failure_scenario": "Acquirer returns 201 with an empty body; the local refund is inserted, then response.json() raises, and the merchant retries the refund, producing a duplicate refund.",
+     "context_field": "if_it_fails"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The acquirer refund call is made without an idempotency key, and the refund is only recorded locally after the call returns. If the request times out or the connection drops after the acquirer has processed it, the merchant's retry will pass check_refund again (no local refund row exists) and issue a second acquirer refund.",
+     "failure_scenario": "Merchant sends POST /v1/payments/pay_1/refunds for 400.00 KZT; acquirer processes it but the response is lost to a timeout. Merchant retries; the local DB still shows no refund, so a second 400.00 refund is sent to the acquirer. The customer receives 800.00 on a 400.00 request, and since the acquirer does not reverse refunds, the loss is direct and permanent.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "httpx.post is called with no timeout argument and the response is not handled for connection exceptions, so an unresponsive acquirer blocks the request and leaves the outcome unknown while no local record is written.",
+     "failure_scenario": "Acquirer accepts the refund but hangs before responding; the request hangs or raises httpx.TimeoutException, which is not converted to UpstreamError, and no refund row is inserted. The money has left but the system has no record of it, so the merchant's retry duplicates the refund as above.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is read after the refund has already been persisted and the payment status updated. If the acquirer returns a non-JSON body or omits \"id\", a KeyError or JSON error is raised after the money has moved, so the merchant sees a 500 for a refund that succeeded.",
+     "failure_scenario": "Acquirer returns 200 with an empty body; the local refund row and status are committed, then response.json() raises. The merchant assumes failure and retries, producing a duplicate refund.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 52,
+     "severity": "should_fix",
+     "claim": "The refund amount is checked against the payment's refunds, but there is no lock or transaction around check_refund, the acquirer call, and the insert. Two concurrent refund requests for the same payment can both pass the check before either inserts.",
+     "failure_scenario": "Payment of 1000.00 with no refunds; two concurrent requests of 800.00 each both see remaining 1000.00, both call the acquirer, and both insert, refunding 1600.00 against a 1000.00 payment. At 2 refunds/second peak this race is reachable.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "nit",
+     "claim": "The test covers only the happy-path partial refund. It does not cover acquirer failure, duplicate or concurrent refunds, or a missing \"id\" in the acquirer response, which are the cases that matter for this endpoint.",
+     "failure_scenario": "A regression in the error path or double-refund protection would pass this test suite unnoticed.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The acquirer refund call is made with no idempotency key and no timeout, and the refund is only recorded locally after the call returns. If the request times out or the connection drops after the acquirer has processed it, the handler raises or retries without recording the refund, and a merchant retry issues a second refund to the card holder.",
+     "failure_scenario": "Merchant POSTs a 400.00 refund on a 1000.00 payment; the acquirer processes it but the response is lost. The merchant retries; check_refund still sees no recorded refund, so the acquirer refunds 400.00 twice. The acquirer does not reverse refunds, so the loss is direct and permanent.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 53,
+     "severity": "blocking",
+     "claim": "The refund is sent to the acquirer before it is persisted, and db.insert_refund and db.set_payment_status are not in a transaction with the external call. If insert_refund or set_payment_status fails after a successful acquirer refund, the money has left but the ledger does not show it.",
+     "failure_scenario": "Acquirer returns 200 and money is refunded, then insert_refund raises sqlite3.OperationalError (database locked at peak ~2 refunds/s). The client gets a 500, the payment stays captured, and a retry refunds the amount again because remaining_minor still shows the full balance.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[",
+     "failure_scenario": "",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The acquirer refund call is made without an idempotency key, and there is no check on the result before recording. If the merchant retries after a timeout or network error, or if the request is replayed, the acquirer can issue the refund twice, and the service has no way to detect or reverse it.",
+     "failure_scenario": "Two concurrent POST /v1/payments/pay_1/refunds requests for 400.00 both pass check_refund (both read refunds_for before either inserts), both call the acquirer, and the card holder receives 800.00 on a 1000.00 payment. Refunds are not reversed by the acquirer, so this is a direct loss.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "The validation (check_refund on refunds read at line 38) and the insert (line 53) are not atomic and not guarded by a lock or transaction. At about 2 refunds per second on the same payment, two requests can both validate against the same stale refund set.",
+     "failure_scenario": "Payment of 1000.00 with no prior refunds. Request A refunds 600.00 and request B refunds 600.00 at nearly the same moment. Both see remaining 1000.00, both pass, both call the acquirer: 1200.00 is refunded against a 1000.00 payment.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "blocking",
+     "claim": "The acquirer call is made before the local refund is recorded, and a failure in db.insert_refund or set_payment_status after a successful acquirer refund leaves money returned with no record, so the next refund check would allow over-refunding.",
+     "failure_scenario": "Acquirer returns 200 and the refund is issued, then the sqlite insert fails (disk full or lock timeout). The refund is not in refunds_for, so a later request for the full amount passes check_refund and refunds the money a second time.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[",
+     "failure_scenario": "",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The refund is sent to the acquirer with httpx.post and no idempotency key, and the call has no timeout. If the acquirer processes the refund but the response is lost or times out, the exception propagates, no refund row is stored, and the merchant's retry issues a second refund at the acquirer.",
+     "failure_scenario": "Merchant calls POST /v1/payments/pay_1/refunds for 400.00; the acquirer commits the refund but the connection drops before the response. The local DB has no refund record, so the merchant retries and the acquirer refunds 400.00 twice, a direct loss the acquirer will not reverse.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 46,
+     "severity": "blocking",
+     "claim": "The refund request is not tied to any idempotency key and the API has no idempotency handling on the merchant side, so duplicate merchant requests are not deduplicated before money moves.",
+     "failure_scenario": "Two concurrent requests for the same payment at ~2 req/s peak both pass check_refund against the same refunds list (read before either insert) and both call the acquirer, refunding more than the captured amount.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "blocking",
+     "claim": "After the acquirer has already moved money, response.json()[",
+     "failure_scenario": "",
+     "context_field": "if_it_fails"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The acquirer refund call is not idempotent and has no idempotency key, and the refund is recorded in the local DB only after the acquirer responds. If the merchant's request is retried after a timeout or network error (httpx raises before any status check), a second refund can be sent to the acquirer for the same payment.",
+     "failure_scenario": "A merchant calls POST /v1/payments/pay_1/refunds for 400.00 KZT; the acquirer processes it but the response is lost or the request times out. The merchant retries. check_refund still sees no refund in the DB, so a second 400.00 refund is sent to the acquirer and money is returned to the card holder twice. The acquirer does not reverse refunds, so this is a direct loss.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "Refund amount check and the acquirer call are not serialized: two concurrent requests for the same payment can both pass check_refund against the same DB state before either inserts its refund row.",
+     "failure_scenario": "At peak (about 2 refunds/s), a payment of 1000.00 with 0 refunded receives two concurrent refund requests of 1000.00 each. Both call refunds_for, both see 0 refunded, both pass check_refund, and both hit the acquirer, refunding 2000.00 on a 1000.00 payment.",
+     "context_field": "traffic"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 48,
+     "severity": "blocking",
+     "claim": "If the acquirer returns a success status but the DB write (insert_refund or set_payment_status) fails, the money has been refunded externally with no local record, so the payment can be refunded again beyond what is actually left.",
+     "failure_scenario": "The acquirer refunds 400.00 successfully, then db.insert_refund raises a sqlite error. The local state still shows the full amount remaining, so the merchant's next refund request for the full amount is accepted and sent to the acquirer, over-refunding the card holder.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[\"id\"] is read after the refund is already committed. If the acquirer's success response has no JSON body or no \"id\" key, this raises a KeyError/JSON error after the money has moved, so the merchant gets a 500 and does not learn the refund succeeded.",
+     "failure_scenario": "The acquirer returns 200 with an empty body. The refund is executed and stored locally, but the merchant receives a 500 and retries, triggering the double-refund path above.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The test only covers the happy path of a single partial refund. It has no coverage for acquirer failure, DB failure after acquirer success, retries, or concurrent refunds, which are exactly the money-moving failure modes.",
+     "failure_scenario": "A regression in the error or retry handling ships undetected and over-refunds card holders in production.",
+     "context_field": "if_it_fails"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "The acquirer refund call is made without an idempotency key, and the local refund row is only written after the call succeeds. If the request times out or the process crashes after the acquirer accepts the refund but before db.insert_refund runs, a retry will pass check_refund again (no local refund exists) and issue a second acquirer refund for the same amount.",
+     "failure_scenario": "Merchant POSTs a 400.00 KZT refund for pay_1; the acquirer processes it but the response is lost to a network timeout (httpx raises, the request fails with 500). Merchant retries; check_refund sees no refund, so a second 400.00 refund is sent to the acquirer. The customer is refunded 800.00 and the acquirer does not reverse refunds, so the loss is direct.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "blocking",
+     "claim": "httpx.post is called with no timeout set and no exception handling. A hung acquirer connection leaves the request open, and an exception from httpx bypasses the UpstreamError path entirely, so the outcome of the refund is unknown to both the merchant and the service.",
+     "failure_scenario": "The acquirer accepts the refund but the connection stalls; httpx raises a ReadTimeout, the handler returns a generic 500, no refund row is written, and the merchant has no way to tell whether money moved, while at 2 refunds/sec the stalled requests pile up.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 61,
+     "severity": "should_fix",
+     "claim": "response.json()[",
+     "failure_scenario": "",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ]
+}

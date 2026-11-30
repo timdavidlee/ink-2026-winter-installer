@@ -1,0 +1,327 @@
+{
+ "label": "conventions-pr2",
+ "pr": 2,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 10,
+  "input_tokens": 28150,
+  "output_tokens": 6320,
+  "cost": 0.005975
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is declared to return Decimal | None, but the handler uses the result directly with no None check. When no rate is available, rate * (1 + markup) raises TypeError and the endpoint returns a 500.",
+     "failure_scenario": "The FX provider has no rate for a supported pair (for example KZT to CNY), so get_rate returns None. The request for GET /v1/fx/quote?base=KZT&quote=CNY&amount=10000.00 then fails with a 500 instead of a clean error.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 21,
+     "severity": "should_fix",
+     "claim": "The QUOTE_CURRENCIES whitelist is checked for the quote currency only. base is never validated, so an unsupported or garbage base code reaches to_minor and MINOR_UNITS[base] with no clean error.",
+     "failure_scenario": "A request with base=XYZ makes MINOR_UNITS[base] raise KeyError, which surfaces as a 500 rather than an Invalid error.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The test covers only the happy path. Edge cases such as the None rate and the unsupported base currency have no test.",
+     "failure_scenario": "Regressions in the None-rate or invalid-base handling go undetected. The convention allows deferring edge-case tests until the fixes land, so this is a should_fix, not blocking.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is declared to return Decimal | None, but the handler uses the result directly with no None check. When no rate is available the handler raises TypeError (None * Decimal) and returns a 500 instead of a clean error.",
+     "failure_scenario": "The FX provider has no rate for a supported pair such as KZT->CNY (or the provider call fails and returns None). A checkout request for that pair raises TypeError at line 26 and the card holder gets a 500.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "converted_minor is computed with quantize(Decimal(1)), but the value is already multiplied by MINOR_UNITS[quote] inside the expression; the rounding precision is fine, but the conversion from major to minor units is applied with no check that the quote currency's minor units match the rounding target. The edge case of a zero or negative amount is also untested.",
+     "failure_scenario": "A zero amount or a negative amount passed in amount is accepted and returns a quote, since to_minor is not checked for sign.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The handler is named getQuote with a camelCase name and the test imports it by that name, which hides a lint issue that the linter reports. This is already flagged by the linter, so only note the coupling risk.",
+     "failure_scenario": "Renaming the function later breaks the test import at tests/test_fx_quotes.py:4.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is declared to return Decimal | None, but the handler uses the result directly with no None check. When no rate is available, rate is None and rate * (1 + markup) raises TypeError, so the endpoint returns a 500 instead of a handled error.",
+     "failure_scenario": "The FX provider has no rate for a currency pair (or the call times out and get_rate returns None). A checkout request for that pair crashes the handler with TypeError, and the checkout page gets a 500 for the quote.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The endpoint has only a happy-path test. The edge cases (unsupported currency, invalid amount, missing rate) have no test, and the test does not cover the None-rate path.",
+     "failure_scenario": "Calling getQuote with a currency pair where get_rate returns None raises TypeError, and no test catches it.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 21,
+     "severity": "should_fix",
+     "claim": "QUOTE_CURRENCIES in fx.py lists RUB and CNY, but the module-level conversion relies on MINOR_UNITS[quote] and the quote-side behaviour for these codes is not verified here. The validation is also applied after base is uppercased but base itself is never validated against a supported set, so an arbitrary base code reaches to_minor and get_rate.",
+     "failure_scenario": "A request with base=XYZ passes to_minor and get_rate with an unknown currency, which fails inside MINOR_UNITS[base] with a KeyError instead of a clean Invalid error.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is declared to return Decimal | None, but the handler uses the result without a None check; a missing rate makes rate * (1 + markup) raise a TypeError and return a 500 to the checkout page.",
+     "failure_scenario": "The FX provider has no rate for a supported pair (for example KZT to CNY during a provider outage or an unlisted pair). get_rate returns None, then line 26 computes None * Decimal and the request fails with an unhandled exception instead of a clean error.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "Quantize converted amount to minor units with ROUND_HALF_UP, but the rate is stored as str(customer_rate) with full precision while amount_minor is computed separately; no edge-case test covers a None rate or zero/negative amount.",
+     "failure_scenario": "A request with amount '0' or an unsupported base currency reaches MINOR_UNITS[base] and raises KeyError with no handled error response.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "MINOR_UNITS[base] and MINOR_UNITS[quote] are indexed directly, but base is never validated against a supported set, unlike quote.",
+     "failure_scenario": "A request with base='XYZ' that is not in MINOR_UNITS raises KeyError and returns a 500 instead of a 400 Invalid error.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is declared to return Decimal | None, but the handler uses the result directly with no None check. When no rate is available, rate is None and rate * (1 + markup) raises TypeError, which becomes a 500 on the quote endpoint.",
+     "failure_scenario": "The FX provider has no rate for a supported pair (for example, a timeout or a missing pair). get_rate returns None, the handler computes None * Decimal(...), and the request fails with a 500. The checkout page then cannot show the foreign price for that card holder.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 21,
+     "severity": "should_fix",
+     "claim": "The check that quote is supported does not cover base. An unsupported base currency reaches to_minor and MINOR_UNITS[base] with no validation, so it fails with an unhandled KeyError or a poor error.",
+     "failure_scenario": "A request with base=XYZ and a valid quote reaches MINOR_UNITS['XYZ'] and returns a 500 instead of a 400 Invalid response.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The test covers only the happy path, and the new None-rate and unsupported-base edge cases have no test. The conventions file accepts this for a first version, but the None-rate handling is a fix to be tested when it lands.",
+     "failure_scenario": "Without a test, a regression reintroducing the unhandled None rate would go unnoticed.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is declared to return Decimal | None, but the handler uses the result directly with no None check. When no rate is available, rate is None and rate * (1 + markup) raises TypeError, producing a 500 for the checkout page.",
+     "failure_scenario": "A quote request for a currency pair the rate provider has no rate for (get_rate returns None) reaches line 26 and crashes with TypeError: unsupported operand type(s) for *: 'NoneType' and 'decimal.Decimal'. The checkout page gets a 500 instead of a handled error.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 21,
+     "severity": "should_fix",
+     "claim": "The currency whitelist check runs only on the quote currency; base is never validated against any allowed set, and to_minor/MINOR_UNITS[base] will fail with an unhandled KeyError for an unknown base code rather than a clean Invalid error.",
+     "failure_scenario": "A request with base=XXX reaches MINOR_UNITS[base] at line 27 (or to_minor at line 23) and raises KeyError, returning a 500.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 28,
+     "severity": "nit",
+     "claim": "The customer-facing quote is rounded to minor units only once at the end, and the intermediate Decimal(amountMinor) / MINOR_UNITS[base] division is not quantized; this is acceptable under the team's Decimal default-context decision and is noted only for awareness.",
+     "failure_scenario": "No concrete wrong output identified; the default context is precise enough per conventions.",
+     "context_field": "none"
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 9,
+     "severity": "nit",
+     "claim": "The test covers only the happy path. Per the conventions, a happy-path test is acceptable for a first version, so this is not a defect; edge cases such as the None rate or unsupported currency should get tests when fixed.",
+     "failure_scenario": "Not a defect under current conventions.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is declared to return Decimal | None, but the handler uses the result directly without a None check. When no rate is available, rate is None and rate * (1 + markup) raises TypeError, so the endpoint returns a 500 instead of a controlled error.",
+     "failure_scenario": "The FX provider has no rate for a currency pair (or the provider call times out and get_rate returns None). A checkout request for that pair hits line 26 with rate=None, raising TypeError and returning HTTP 500 to the checkout page.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The handler multiplies by MINOR_UNITS[quote] and quantizes to whole minor units, but the endpoint is used by the checkout page at peak traffic and there is no test for the None-rate path or for an unsupported base currency.",
+     "failure_scenario": "A base currency not present in MINOR_UNITS raises KeyError at line 27 and returns a 500; no test covers it, and per the conventions an edge case gets a test when it is fixed, so this is tracked for the fix.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "The test file imports getQuote and calls the handler directly, which is fine, but the module-level markup constant is not referenced by the test, so the expected 2132 value silently depends on the markup and rate values.",
+     "failure_scenario": "If markup or the rate constant changes, the test fails with an unclear mismatch rather than a clear assertion about the markup.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the handler uses the result without a None check; when the provider has no rate, rate is None and rate * (1 + markup) raises TypeError, returning a 500 to the checkout page.",
+     "failure_scenario": "A quote request for a currency pair the rate provider does not cover (get_rate returns None) reaches line 26, where None * Decimal raises TypeError and the endpoint returns HTTP 500 instead of a clean error.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "converted is computed as Decimal(amountMinor) / MINOR_UNITS[base] * customer_rate, which depends on MINOR_UNITS for the base currency; the base amount is converted from minor units to major units, which is correct, but the function never validates that base is a supported currency before calling to_minor and MINOR_UNITS[base], so an unknown base code produces a KeyError (500) rather than an Invalid error.",
+     "failure_scenario": "A request with base=XYZ passes to_minor (if it accepts unknown codes) and then raises KeyError on MINOR_UNITS['XYZ'] at line 27, returning a 500.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "The handler is called via getQuote, which is not a naming the linter flagged only as N802; the route itself is correct but the test imports getQuote directly, coupling the test to the function name.",
+     "failure_scenario": "Renaming the handler for lint compliance breaks the test import at tests/test_fx_quotes.py line 4 without any behavior change.",
+     "context_field": "none"
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "Only a happy-path test exists; the convention allows this for a first version, but the None-rate and unsupported-currency paths have no coverage and should get tests when fixed.",
+     "failure_scenario": "Regression in the None-rate handling goes undetected because no test drives get_rate to return None.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate returns Decimal | None, but the handler uses the result without checking for None; an unknown or unavailable pair makes rate None and the multiplication raises TypeError, returning a 500 to the checkout page.",
+     "failure_scenario": "A card holder requests a quote for a supported quote currency where the FX provider has no rate for the base pair (e.g. base=XYZ or a provider outage returning no rate); rate is None, then `rate * (1 + markup)` raises TypeError and the checkout page gets a 500 instead of a handled error.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "converted is computed as Decimal(amountMinor) / MINOR_UNITS[base] * customer_rate, and the result is then multiplied again by MINOR_UNITS[quote]; the conversion is correct only if MINOR_UNITS values are the 10**decimals divisors as intended, but this is not verified by any test covering a non-2-decimal currency.",
+     "failure_scenario": "No test exercises a currency with different minor units, so a wrong MINOR_UNITS entry would silently produce wrong quote amounts.",
+     "context_field": "none"
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "Only the happy path is tested; the unsupported-currency branch and the None-rate case have no test.",
+     "failure_scenario": "Passing quote='XXX' should raise Invalid, but nothing asserts it.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the handler uses the result directly with no None check; a missing rate will raise TypeError and return a 500 to the checkout page.",
+     "failure_scenario": "A request for base=KZT quote=EUR where the provider has no rate returns None; rate * (1 + markup) raises TypeError and the checkout page gets a 500 instead of a price.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "converted is computed as Decimal(amountMinor) / MINOR_UNITS[base] * customer_rate; dividing by MINOR_UNITS and then multiplying the result back by MINOR_UNITS[quote] is correct only as long as the Decimal context does not round the intermediate division, which the default 28-digit context usually handles, but there is no test covering non-2-decimal currencies.",
+     "failure_scenario": "No test exercises a currency with a different minor-unit count, so a regression in MINOR_UNITS scaling would ship unnoticed.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "base and quote are not validated as known currency codes before MINOR_UNITS[base] is indexed; an unknown base code raises a KeyError rather than a clean Invalid error.",
+     "failure_scenario": "A request with base=XXX causes to_minor or MINOR_UNITS[base] to raise KeyError, producing a 500 instead of a 400.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 8,
+     "severity": "nit",
+     "claim": "Only the happy path is tested; the unsupported-currency and missing-rate branches have no tests. Per team convention edge-case tests may come with the fix, so this is advisory.",
+     "failure_scenario": "Unsupported quote currency or a None rate from the provider is not exercised by any test.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ]
+}

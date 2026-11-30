@@ -1,0 +1,805 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "replies": {
+  "1c926fa0edb2de75/0": {
+   "type": "ai",
+   "data": {
+    "content": "Here's my review of this PR.\n\n**Summary:** Adds UZS (Uzbekistani som) to the supported currencies and a test covering parsing and formatting.\n\n**Correctness**\n\n- The `MINOR_UNITS` change is the core of the PR, and it's a one-line addition. Its correctness depends on UZS actually having two minor digits. ISO 4217 lists UZS with 2 decimal places (tiyin, where 100 tiyin = 1 som), so `100` is right. Worth a quick confirmation against your reference source, since some currencies that are commonly assumed to be zero-decimal aren't, and the reverse happens too.\n- The test expects `to_minor(\"12500.00\", \"UZS\") == 1250000`, which is consistent with the factor of 100.\n- The test also depends on `format_minor(1250000, \"UZS\") == \"12500.00 UZS\"`. I can't see the implementation of `format_minor` here, so I can't verify that it produces exactly that string (spacing, the currency suffix, and separators all matter). If it isn't in this diff, it's worth confirming it already handles UZS generically.\n\n**Tests**\n\n- The new test covers the happy path only. Since the change is just a dictionary entry, that's proportionate, but you might add a case with more fractional input (e.g. `\"0.01\"` \u2192 `1`) to lock in the minor-unit behavior, and an invalid input case if UZS has any special handling in `to_minor`.\n- The existing `test_to_minor_rejects_fractions_of_a_minor_unit` pattern would be a natural model for a UZS rounding/rejection case, which is where a wrong exponent would actually show up.\n\n**Design / maintainability**\n\n- Hardcoding currencies in `MINOR_UNITS` works, but if the list keeps growing, consider sourcing exponents from a library (e.g. `babel` or `iso4217`) or at least documenting where the values come from. This is optional and not a blocker for this PR.\n- There's no sign that UZS requires any other handling (symbol, locale formatting), so the change looks self-contained.\n\n**Verdict:** Looks good to me, conditional on (1) confirming the 2-decimal ISO exponent for UZS, which I believe is correct, and (2) confirming `format_minor` handles UZS as the test expects. I'd approve after those checks.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597259-HQMJNi9d0DjR5TRJse4k",
+     "created": 1795597259,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0004333,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0003845,
+      "upstream_inference_prompt_cost": 4.88e-05,
+      "upstream_inference_cost": 0.0004333
+     },
+     "recorded_latency_s": 4.63
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-d12d-77ff-88ef-bb9a268dec45-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 488,
+     "output_tokens": 769,
+     "total_tokens": 1257,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "1c926fa0edb2de75/1": {
+   "type": "ai",
+   "data": {
+    "content": "Here's my review of this PR.\n\n**Summary:** Adds UZS (Uzbekistani som) to the supported currencies and a test for it. The change is small and follows the existing pattern.\n\n**Correctness**\n\n- The `MINOR_UNITS` entry sets UZS to 100 minor units per major unit. This is the right choice if the system treats UZS as having two decimal places internally. In practice, the som is commonly used with no minor units in everyday cash, and the ISO 4217 exponent for UZS is 2, so 100 is defensible. Still, confirm that the payment processor and any downstream ledger or bank integration also use exponent 2 for UZS. A mismatch there would cause silent 100x errors, which is the worst kind of bug in a money path.\n- The test expects `to_minor(\"12500.00\", \"UZS\") == 1250000`, which is consistent with the factor of 100.\n\n**Tests**\n\n- The new test covers the happy path for both `to_minor` and `format_minor`. Good.\n- It doesn't cover the edge cases that matter for a currency with a large nominal value, such as `to_minor(\"0.01\", \"UZS\") == 1`, a value with more than two decimals being rejected, or negative amounts. The existing `USD` tests probably cover some of this generically, but a parametrized test over all currencies would be more robust than per-currency tests.\n- Consider asserting that `format_minor` output is correct for values with a zero minor part, such as `format_minor(1200000, \"UZS\")`, to make sure the formatting doesn't drop or misplace digits.\n\n**Code quality**\n\n- The diff is minimal and consistent with the existing style.\n- If currency metadata is growing, it may be worth moving `MINOR_UNITS` to a single source of truth (or deriving it from a library like `babel` or `iso4217`) rather than hand-editing it for each currency. Not required for this PR.\n\n**Verdict:** Approve with minor suggestions. The main thing to verify before merging is that UZS's exponent of 2 matches what the rest of the payment pipeline expects. Adding a generic test over all supported currencies would also be a worthwhile small improvement.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597259-aK1h01hEoSb7YWQPbCLG",
+     "created": 1795597259,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0004013,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0003525,
+      "upstream_inference_prompt_cost": 4.88e-05,
+      "upstream_inference_cost": 0.0004013
+     },
+     "recorded_latency_s": 4.187
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-d12f-71fc-994e-067e6227b057-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 488,
+     "output_tokens": 705,
+     "total_tokens": 1193,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "1c926fa0edb2de75/2": {
+   "type": "ai",
+   "data": {
+    "content": "This PR adds UZS (Uzbekistani som) to the supported currencies, with a test. The change is small and the intent is clear. A few things I'd check before approving:\n\n**Correctness of the minor-unit value**\n\n- UZS is conventionally a currency whose ISO 4217 minor unit is 2 (100 tiyin per som), so `100` is consistent with that. Still, confirm this matches what your payment provider and bank integrations expect, since some systems historically treated UZS as having no minor units (exponent 0). If any upstream system sends or expects whole-som amounts, the scaling will be off by 100x.\n- `format_minor` and `to_minor` both derive from this table, so the test covers the round trip. That's good, but there's no test for a UZS amount with fractional minor units being rejected, which the existing USD test covers. Consider parametrizing the rejection test over all currencies, or adding a UZS case.\n\n**Test coverage**\n\n- The new test asserts a happy-path conversion and formatting. It would be worth adding a boundary case, e.g. `\"0.01\"` \u2192 `1` and `\"0.005\"` \u2192 `MoneyError`, to pin the precision behavior for UZS specifically.\n- Check whether `format_minor` has a locale or grouping option. The expected string `\"12500.00 UZS\"` has no thousands separator, which is fine if that's the house style, but make sure it's intentional.\n\n**Scope and hygiene**\n\n- Are there other places that list supported currencies (validation enums, DB check constraints, currency symbol maps, frontend dropdowns, rounding rules)? Adding UZS to `MINOR_UNITS` alone may not be enough if other layers reject it. A grep for `\"KZT\"` or the currency list would catch these.\n- The `ROUND_HALF_UP` import is unchanged, but worth confirming that rounding behavior is what you want for UZS amounts with more than two decimals in incoming data.\n\n**Verdict**\n\nLooks correct and minimal. I'd approve once you've confirmed the minor-unit exponent with the payment provider and checked for other currency registries that need the same update. The extra boundary test is nice-to-have rather than blocking.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597259-tEMV96b8avSsvYW07RfB",
+     "created": 1795597259,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0004053,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0003565,
+      "upstream_inference_prompt_cost": 4.88e-05,
+      "upstream_inference_cost": 0.0004053
+     },
+     "recorded_latency_s": 4.317
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-d131-753b-809d-4de2bfe0c1ef-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 488,
+     "output_tokens": 713,
+     "total_tokens": 1201,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "1c926fa0edb2de75/3": {
+   "type": "ai",
+   "data": {
+    "content": "This PR adds UZS (Uzbek som) to the supported currencies and a test for it. The change is small and straightforward, but I have a few points to check before approving.\n\n**Correctness of the change**\n\n- Adding `\"UZS\": 100` to `MINOR_UNITS` is only right if the som is actually represented with two minor-unit digits in your system. ISO 4217 lists UZS with 2 decimal places, so 100 is consistent with the standard. However, in practice the som is commonly used without fractional amounts (prices are almost always whole sums), so confirm that your upstream data and payment provider expect `12500.00 UZS` to be serialized as `1250000` minor units, not as whole sums. A mismatch here would silently produce 100x errors.\n- The test exercises `to_minor` and `format_minor`, which is good. But the test only covers one happy-path value. Given that the currency is new, a few more cases would help: zero, a sub-minor-unit rejection (`\"1.005\"` already exists for USD, which covers the generic path), and a large value to confirm no overflow or formatting issues.\n\n**Things I can't verify from the diff**\n\n- Whether `format_minor` has any currency-specific formatting (grouping separators, symbol placement) that should differ for UZS. The test asserts `\"12500.00 UZS\"`, which is fine if that's the house style, but check whether other currencies in the codebase use the same pattern.\n- Whether UZS needs to be added anywhere else: a currency allowlist in validation, a database enum or check constraint, a provider mapping, or frontend currency lists. If the only registry is `MINOR_UNITS`, this is complete; if there are others, the PR is incomplete.\n- Whether the codebase has an existing test pattern for each currency (e.g., parametrized over `MINOR_UNITS`). If so, the new test might be redundant or could be folded in.\n\n**Minor style notes**\n\n- The test name `test_to_minor_accepts_uzs` mixes two concerns (parsing and formatting). Consider splitting the formatting assertion into its own test, or renaming to reflect both.\n- The `MINOR_UNITS` dict has a trailing-comma-free line; if the project uses one-item-per-line for dicts, follow that convention.\n\n**Recommendation**\n\nApprove once you've confirmed (1) the 100 minor-unit assumption matches what the payment provider and downstream systems expect, and (2) there are no other currency registries that need UZS. The code itself is correct as written.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597260-7guEw1FSrGR6U2QqSm7L",
+     "created": 1795597260,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0004588,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.00041,
+      "upstream_inference_prompt_cost": 4.88e-05,
+      "upstream_inference_cost": 0.0004588
+     },
+     "recorded_latency_s": 6.75
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-d132-76c9-93ba-84ec3b37ced4-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 488,
+     "output_tokens": 820,
+     "total_tokens": 1308,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "1c926fa0edb2de75/4": {
+   "type": "ai",
+   "data": {
+    "content": "The PR is small and the intent is clear: add UZS (Uzbekistani som) to the supported currencies. Here's my review.\n\n**What looks right**\n- The change follows the existing pattern in `MINOR_UNITS`, and the test is placed next to the other `to_minor` tests.\n- The test covers both directions (parsing to minor units and formatting back), which is good for catching asymmetric bugs.\n\n**Things to verify before merging**\n\n1. **UZS minor units.** The som is in practice used without subunits. The tiyin (1/100 som) exists but is effectively obsolete, and prices, bank transfers, and receipts are almost always whole soums. Setting the exponent to 2 is technically valid for ISO 4217 accounting, since UZS is listed with 2 minor digits, but you should confirm that's what the payment provider and downstream systems expect. If the provider sends or expects whole-som amounts, a value of 100 will silently produce amounts 100x off. Worth checking against the provider's API docs and any existing UZS amounts in production data.\n\n2. **Formatting convention.** `format_minor` returns `\"12500.00 UZS\"`. Locally, UZS is usually displayed without decimals (`12 500 UZS`). If customer-facing output is ever rendered from this function, you may want a per-currency display precision. This may be out of scope for the PR, but it's worth deciding now.\n\n3. **Rounding and invalid input tests.** The existing test rejects `\"1.005\"` for USD. It would be good to add the equivalent UZS case (e.g., a value with fractional tiyin like `\"12500.001\"`) so the rejection logic is confirmed for the new currency too. Also consider a test for a negative amount, if the module handles that.\n\n4. **Other places that enumerate currencies.** Check whether there are other allow-lists, such as validation schemas, DB enums, frontend dropdowns, or a currency-to-symbol map, that also need UZS. Adding it only to `MINOR_UNITS` may cause a failure later at a different layer.\n\n5. **Decimal context.** `to_minor` uses `ROUND_HALF_UP`. Confirm this is the rounding the business wants for UZS, since it matters if any inputs carry more precision than the currency supports.\n\n**Verdict:** Approve with minor changes. The code change itself is correct and minimal. The main question to resolve is item 1, whether exponent 2 matches the provider's contract. Items 3 and 4 are quick to address and would make the PR more robust.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597259-iEwHVdRWY5FVXVAhWYPJ",
+     "created": 1795597259,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0004623,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0004135,
+      "upstream_inference_prompt_cost": 4.88e-05,
+      "upstream_inference_cost": 0.0004623
+     },
+     "recorded_latency_s": 5.427
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-d134-7508-b116-75616aac6fac-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 488,
+     "output_tokens": 827,
+     "total_tokens": 1315,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "1c926fa0edb2de75/5": {
+   "type": "ai",
+   "data": {
+    "content": "This PR adds UZS (Uzbekistani som) to the supported currencies and a test for it. The change is small and mostly correct, but I have a few concerns.\n\n**Main issue: UZS minor units**\n\nISO 4217 gives UZS an exponent of 2, so 100 minor units per major unit is the standard choice, and the value is consistent with the test. Still, please confirm this against the authoritative source and against whatever the payment provider or banking partner expects. Some systems treat UZS as a zero-decimal currency in practice, and getting this wrong would silently scale every amount by 100x. A comment next to the mapping citing the ISO exponent would help future readers.\n\n**Test coverage**\n\n- The new test checks `to_minor` and `format_minor` for one value. It would be stronger with a few more cases: zero, a large amount (UZS amounts are often in the millions, so checking for overflow or precision issues is worthwhile), and a value with no fractional part like `\"12500\"` without `.00`.\n- It doesn't check the rejection path for UZS. Since `to_minor` rejects sub-minor-unit fractions, a test like `to_minor(\"1.005\", \"UZS\")` raising `MoneyError` would confirm that the rule applies to the new currency too.\n- The test name `test_to_minor_accepts_uzs` covers `format_minor` too, so consider a separate test or a clearer name like `test_uzs_round_trip`.\n\n**Minor observations**\n\n- `format_minor` is used in the test but its import is not visible in this diff. Presumably it's already imported at the top of the file, but worth verifying so the test doesn't fail with a `NameError`.\n- If the currency list is duplicated elsewhere (validation, a frontend allowlist, a DB enum or check constraint), those need the same update. Grepping for `\"EUR\"` is a quick way to find them.\n- If there's a changelog or currency documentation, it should mention UZS.\n\n**Verdict**\n\nApprove once the minor-unit value is verified against the ISO standard and the downstream provider's expectations, and ideally after adding the rejection-path test and a short comment on the mapping. The code change itself is fine.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597263-5VkVqbh6QUtRVVtIDReD",
+     "created": 1795597263,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0004023,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0003535,
+      "upstream_inference_prompt_cost": 4.88e-05,
+      "upstream_inference_cost": 0.0004023
+     },
+     "recorded_latency_s": 4.308
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-e18b-72a6-b70e-8258fbbbce21-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 488,
+     "output_tokens": 707,
+     "total_tokens": 1195,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "1c926fa0edb2de75/6": {
+   "type": "ai",
+   "data": {
+    "content": "## Review\n\nThe change is small and the intent is clear: add UZS to the supported currencies. Here's my read.\n\n**Correctness**\n\n- Adding `\"UZS\": 100` to `MINOR_UNITS` is the right mechanism if UZS is handled as a two-decimal currency in your system. That's the key thing to verify (see below).\n- The new test checks both directions: `to_minor` and `format_minor`. Good coverage for a one-line change.\n\n**Concerns**\n\n1. **Minor-unit exponent for UZS.** ISO 4217 lists UZS with 2 minor units (tiyin), so `100` is defensible on paper. In practice, the Central Bank of Uzbekistan and most payment processors settle UZS in whole sums, and tiyin amounts are essentially unused. If your processor or ledger expects integer sums, storing `1250000` for 12,500 UZS would be a silent 100\u00d7 mismatch at the integration boundary. Confirm the exponent against the actual provider's API spec before merging, not just the ISO table.\n\n2. **Test asserts the same assumption it's testing.** `test_to_minor_accepts_uzs` would pass with any exponent that matches the dict, so it verifies consistency, not correctness. Consider a comment or a constant that documents the source of the `100` (e.g., \"ISO 4217; processor X settles in tiyin\").\n\n3. **Test name vs. scope.** `test_to_minor_accepts_uzs` also asserts on `format_minor`. Consider splitting it, or renaming to something like `test_uzs_round_trip_formatting`, so failures point at the right function.\n\n4. **Missing edge cases** (worth adding if UZS amounts will flow through real code):\n   - Negative amounts (refunds).\n   - Input with no fractional part (`\"12500\"`) and with a single decimal digit (`\"12500.5\"`).\n   - Input with more precision than the exponent allows, e.g. `\"12500.001\"`, to confirm it raises `MoneyError` as the USD case does.\n\n5. **Existing test coverage.** The module has a rejection test for fractional minor units; a parallel rejection test for UZS would be cheap and guard against someone later special-casing currencies.\n\n**Verdict**\n\nApprove with minor changes: confirm the minor-unit exponent against the real payment provider (item 1 is the one that could cause real money errors), document the choice in code, and consider the extra edge-case tests. The code itself is correct for the stated intent.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597263-Ug83pGai0Ugwtm9wmqx0",
+     "created": 1795597263,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0004558,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000407,
+      "upstream_inference_prompt_cost": 4.88e-05,
+      "upstream_inference_cost": 0.0004558
+     },
+     "recorded_latency_s": 5.116
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-e20e-7215-837d-1048d5081321-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 488,
+     "output_tokens": 814,
+     "total_tokens": 1302,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "1c926fa0edb2de75/7": {
+   "type": "ai",
+   "data": {
+    "content": "This PR adds UZS (Uzbekistani som) to the supported currencies and a test for it. The change is small and the intent is clear, but I have a few concerns worth checking before merge.\n\n**The main question: is UZS really a 2-decimal currency?**\nThe PR assigns UZS 100 minor units, the same as USD/EUR/KZT. The som is commonly treated as having no practical subunit. Banks and payment systems usually quote and settle UZS in whole sums, and the ISO 4217 exponent for UZS is 2, but in practice the tiyin (1/100) is essentially unused in retail and card payments. If the payment processor expects whole-som amounts, a 2-digit exponent will cause amounts to be off by a factor of 100 at the integration boundary. Please confirm the exponent against the processor's API docs and the current ISO table, not just the convention used for the other currencies in this file.\n\n**Test expectations depend on that decision.**\n`test_to_minor_accepts_uzs` asserts `\"12500.00\"` \u2192 `1250000`, which locks in the 2-decimal assumption. If the exponent changes, this test needs to change too. Consider also adding a case that documents behavior for whole-number input (`\"12500\"`), since that's the common way UZS amounts are written.\n\n**Test coverage gaps**\n- `format_minor(1250000, \"UZS\")` returning `\"12500.00 UZS\"` is only correct if formatting follows the 2-decimal rule. Check that this matches how you want UZS displayed to users. Many UIs show `12 500 UZS`.\n- No test covers rounding or rejection for UZS specifically (e.g., `\"12500.005\"`), though the existing USD rejection test probably covers the generic path.\n- Consider a test that the currency code is case-sensitive or normalized, depending on how `to_minor` handles codes elsewhere.\n\n**Minor**\n- The test name `test_to_minor_accepts_uzs` also checks formatting; splitting out a `test_format_minor_uzs` would make failures easier to diagnose.\n- The PR description should state the source for the exponent. This is the kind of value someone will ask about in six months.\n\n**Verdict:** The code change is trivially correct *if* 100 is the right exponent for your processor. I'd approve once the exponent is verified against the payment provider's specification and the PR notes the source. If the processor works in whole sums, change the value to `1` and update the test accordingly.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597263-6qplbSfMrPajDScR6gwt",
+     "created": 1795597263,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0004488,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0004,
+      "upstream_inference_prompt_cost": 4.88e-05,
+      "upstream_inference_cost": 0.0004488
+     },
+     "recorded_latency_s": 5.018
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-e343-730e-a9a5-c6eb9ed683e9-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 488,
+     "output_tokens": 800,
+     "total_tokens": 1288,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "1c926fa0edb2de75/8": {
+   "type": "ai",
+   "data": {
+    "content": "This PR adds UZS (Uzbekistani som) to the supported currencies and a test for it. The change is small and the approach matches the existing pattern, so it looks reasonable. A few things I'd check before approving:\n\n**1. Is UZS really a 2-decimal currency?** The `MINOR_UNITS` table is the crux of the change, and `100` is only correct if UZS is treated as having two minor digits in your system. The som is commonly quoted with two decimal places in ISO 4217 terms (exponent 2), and the test assumes this. Please confirm this matches what your payment provider and accounting expect. If the provider sends UZS amounts as whole sums, a `100` here would silently multiply every amount by 100. This is the single most important thing to verify.\n\n**2. Check `format_minor` and `to_minor` against the rest of the codebase.** The test calls `format_minor(1250000, \"UZS\")` and expects `\"12500.00 UZS\"`. Make sure `format_minor` doesn't have currency-specific formatting elsewhere (e.g., a symbol map or a `Decimal` quantize step tied to a list of currencies) that would also need UZS added. If there's a second table somewhere, this PR is incomplete.\n\n**3. Test coverage is thin for the new currency.** The test covers one happy-path conversion in each direction. Consider also:\n- The rounding/rejection path: `to_minor(\"1.005\", \"UZS\")` should raise, mirroring the USD test.\n- Whole-number input, e.g. `to_minor(\"12500\", \"UZS\")`, if your API accepts it.\n- A negative amount, if refunds go through this function.\n\n**4. Unrelated hygiene.** The diff context shows `format_minor` and `MoneyError` being used, but the test file's imports aren't in the hunk. Make sure `format_minor` is imported in `tests/test_money.py`, or the new test will fail with a `NameError`.\n\n**5. Minor:** The test name `test_to_minor_accepts_uzs` also asserts formatting behavior. Consider splitting the format assertion into `test_format_minor_uzs` so failures point to the right function.\n\n**Verdict:** Approve once the exponent for UZS is confirmed against the payment provider's spec (item 1) and the imports are verified (item 4). The rest are suggestions.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597264-yKb9x7jUN71FcbxevtBO",
+     "created": 1795597264,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0004308,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000382,
+      "upstream_inference_prompt_cost": 4.88e-05,
+      "upstream_inference_cost": 0.0004308
+     },
+     "recorded_latency_s": 4.453
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-e668-73d2-9889-629ae0433fc5-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 488,
+     "output_tokens": 764,
+     "total_tokens": 1252,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "1c926fa0edb2de75/9": {
+   "type": "ai",
+   "data": {
+    "content": "This PR adds UZS (Uzbekistani som) to the supported currencies and a test for it. The change is small and mostly correct, but I have a few concerns worth checking.\n\n**1. The UZS minor unit is probably wrong.**\nThe ISO 4217 minor unit for UZS is 2, so `100` is consistent with that. But in practice, Uzbekistan's som is not commonly transacted in fractional amounts. Many payment providers and the CBU treat it as having no minor units in day-to-day use, and some systems store it with exponent 0. Please confirm which convention the payment processors and the ledger this service talks to expect. If the downstream systems use exponent 0, `1250000` would be off by a factor of 100 and the bug would be silent.\n\n**2. The test does not prove what its name claims.**\n`test_to_minor_accepts_uzs` checks one conversion in each direction, which is good. But it only exercises the happy path with a value that has two decimal places. Consider adding:\n- A whole-number input like `\"12500\"` to confirm it parses.\n- A boundary case such as `\"0.01\"` \u2192 `1` and `\"0.005\"` \u2192 `MoneyError`, so the UZS rounding behavior matches the other currencies.\n- A case with a large amount to check for any overflow or formatting issues.\n\n**3. Cross-check the test against the other currencies.**\nThe existing tests use `to_minor` and `format_minor` for USD. It would be worth asserting in one parametrized test that all four currencies round-trip the same way, so future additions don't drift.\n\n**4. Minor style point.**\nThe `MINOR_UNITS` dict is a good place for this, but if the module ever needs per-currency display rules (symbol placement, thousands separators), a comment noting the source of each exponent would help reviewers.\n\n**Verdict:** Approve once the UZS minor-unit value is confirmed against the downstream systems (point 1). The other items are nice-to-haves that would strengthen the test coverage.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597265-l80p3YV1S9x80C8yXRg8",
+     "created": 1795597265,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0003718,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000323,
+      "upstream_inference_prompt_cost": 4.88e-05,
+      "upstream_inference_cost": 0.0003718
+     },
+     "recorded_latency_s": 4.168
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-eb91-7138-ba6a-de04f5c3b27b-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 488,
+     "output_tokens": 646,
+     "total_tokens": 1134,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "8cff229f2b4fdff7/0": {
+   "type": "ai",
+   "data": {
+    "content": "## Review: `payments/api/refunds.py` and `tests/test_refunds_api.py`\n\nOverall the structure is clear and the happy path reads correctly. I found one serious correctness issue, a few real concerns, and some smaller points.\n\n### Blocking\n\n**1. The refund is sent to the acquirer before it is persisted, and nothing guards against double refunds.**\n\nLine 44 calls the acquirer, and line 53 writes the local record afterward. Two problems follow:\n\n- **Acquirer succeeds, DB write fails.** If `insert_refund` or `set_payment_status` raises (lock timeout, disk error, constraint violation), the money has already moved but the system has no record of it. The merchant can retry, the local `refunds_for` check won't see the refund, and the customer gets refunded twice. Note that `sqlite3.Connection` is in use, so it's worth confirming whether these writes share a transaction with anything upstream.\n- **Concurrent requests.** Two simultaneous `POST`s for the same payment can both read `refunds_for` before either inserts, both pass `check_refund`, and both call the acquirer. The validation at line 40 is a check-then-act with no lock or conditional update.\n\nSuggested direction: reserve the amount atomically before the network call (e.g. insert a `pending` refund row, or use a conditional `UPDATE ... WHERE refundable >= ?`), send the acquirer request with an idempotency key derived from `refund_id`, then mark the row `succeeded` or `failed`. A `pending` row that never resolves should be reconcilable against the acquirer.\n\n### Should fix\n\n**2. `response.json()[\"id\"]` can crash after money has moved.** If the acquirer returns 2xx with a body missing `id` (or non-JSON), this raises `KeyError`/`JSONDecodeError` after the refund succeeded upstream, and the local DB is never updated. Same root cause as #1, but worth calling out separately: parse the response defensively and persist before anything that can raise.\n\n**3. `httpx.post` has no timeout and no error handling for transport failures.** The default timeout is 5s, which is fine, but a `httpx.TimeoutException` after the acquirer actually processed the request leaves the outcome unknown. That case should map to a \"pending/unknown\" state, not a 5xx that invites a blind retry. Also consider a shared `httpx.Client` rather than a per-request module call.\n\n**4. `to_minor` and rounding.** `to_minor(body.amount, payment.currency)` should reject: more decimal places than the currency allows (KZT has 0 minor units in some conventions, 2 in others, so this depends on your config), non-positive amounts, and malformed strings. `amount=0` or `amount=\"-5\"` should be rejected explicitly. I can't see `to_minor` here, so please confirm it does.\n\n**5. Authorization scope.** `current_merchant` returns a `Caller`, but the code never checks that `payment.merchant_id == caller.merchant_id`. As written, a merchant holding the `refunds` scope could refund another merchant's payment by guessing or obtaining its `payment_id`. This looks like the most serious issue and may be the one that matters most in practice. Add an explicit ownership check, returning `NotFound` (not `Forbidden`) to avoid leaking existence.\n\n**6. Status transition is not guarded.** Line 55 sets `refunded`/`partially_refunded` without checking the current status. A refund against a payment that is `failed`, `voided`, or still `authorized` (not `captured`) should be rejected. Confirm `check_refund` covers this; if not, add it.\n\n### Tests\n\n**7. The test covers only the happy path and mocks away the things that matter.** `db` is fully mocked, so it never exercises the atomicity or ordering problems above. Missing cases:\n- Acquirer returns 4xx/5xx \u2192 no DB write, correct error mapped.\n- Acquirer timeout \u2192 what happens?\n- Full refund \u2192 `status == \"refunded\"`.\n- Over-refund \u2192 `Invalid` raised, acquirer never called (`post.assert_not_called()`).\n- Second partial refund after the first \u2192 cumulative arithmetic.\n- Cross-merchant access \u2192 `NotFound`.\n- DB write failure after successful acquirer call.\n\n**8. The final assertion is weak.** `db.set_payment_status.call_args.args[0]` passes the connection through from the mock, so the test would pass regardless of what connection was used. Assert on the connection you passed in, or on the call with `ANY` explicitly. Also `MagicMock()` for `conn` makes the test look more isolated than it is.\n\n**9. `CALLER` is constructed with a scope but not with a matching merchant check exercised anywhere.** Once #5 is fixed, add a test where `Caller.merchant_id` differs from `PAYMENT.merchant_id`.\n\n### Minor\n\n- `refund_id` uses `uuid4().hex[:12]`, giving 48 bits. Fine for uniqueness at this scale, but a collision on the primary key would surface as an unhandled `IntegrityError`; consider catching it or using the full hex.\n- `remaining_minor` is computed after the DB write using `[*refunds, refund]`, which is correct, but computing it before the acquirer call would let you fail earlier on bad state.\n- `Refund` is constructed positionally; keyword args would be safer if the model grows.\n\n### Summary\n\nRequest changes. The blocking items are the non-atomic acquirer-then-DB ordering with no double-refund protection (#1), and the missing merchant ownership check (#5). Both can cause real financial harm. Items #2\u2013#6 should be addressed before merge, and the tests need the failure-path coverage in #7 to exercise the risky behavior at all.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597220-WVGM8WUaDW3cZvfYMDHE",
+     "created": 1795597220,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0011344,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000957,
+      "upstream_inference_prompt_cost": 0.0001774,
+      "upstream_inference_cost": 0.0011344
+     },
+     "recorded_latency_s": 10.479
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-3762-7157-a9e6-0e2bd5ef841c-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1774,
+     "output_tokens": 1914,
+     "total_tokens": 3688,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "8cff229f2b4fdff7/1": {
+   "type": "ai",
+   "data": {
+    "content": "## Review: `payments/api/refunds.py` (merchant refunds endpoint) and its test\n\nOverall the structure is reasonable: validation, acquirer call, persistence, and status update are in a sensible order. But I see a few issues worth addressing before merge, some serious.\n\n### Blocking issues\n\n**1. No idempotency; double refunds are possible.** The acquirer call (line 44) and the DB insert (line 53) are not atomic. If the client retries after a timeout, or the request is replayed, the merchant can refund the same money twice. `check_refund` only sees what's already persisted, so two concurrent requests can both pass validation before either writes. Fixes:\n- Accept an `Idempotency-Key` header and store/replay responses keyed on it.\n- Serialize refunds per payment (e.g. `BEGIN IMMEDIATE` or a row lock on the payment) across the check \u2192 acquirer call \u2192 insert sequence.\n\n**2. Acquirer succeeded but local write may fail, leaving money refunded with no record.** If `db.insert_refund` or `set_payment_status` raises after line 44 succeeds, the customer is refunded at the acquirer but our ledger doesn't know, and the merchant gets a 500 and will likely retry, causing a double refund (see #1). Persist a `pending` refund row *before* calling the acquirer, then update it to `succeeded`/`failed` afterwards, and reconcile pending rows with a background job.\n\n**3. Acquirer ID is not stored.** `response.json()[\"id\"]` (line 61) is returned to the caller but never persisted on the `Refund`. You'll need it for reconciliation, dispute handling, and support lookups. Add it to the model and the insert.\n\n**4. No timeout on the outbound HTTP call.** `httpx.post` has no explicit timeout, so it falls back to httpx's default, which is not something to rely on for money movement. Set an explicit timeout and handle `httpx.TimeoutException` distinctly. A timeout means the outcome is *unknown*, not failed, so it must not be reported to the merchant as a clean error without reconciliation.\n\n**5. Non-JSON or unexpected acquirer responses.** `response.json()[\"id\"]` will raise `KeyError`/`JSONDecodeError` on a 2xx with an unexpected body, producing a 500 after the money has moved. Validate the response shape explicitly.\n\n### Non-blocking issues\n\n**6. Authorization / scoping.** `current_merchant` provides a `Caller`, but the handler never checks that `payment.merchant_id == caller.merchant_id`. As written, any authenticated merchant who knows or guesses a `payment_id` can refund another merchant's payment. This should be a hard check (returning 404 rather than 403 avoids leaking existence). Also verify the `refunds` scope in `caller.scopes`; the test sets it up but the handler doesn't enforce it. **This is arguably blocking, so I'd promote it.**\n\n**7. Amount handling.** `to_minor` should reject non-positive amounts and values with more decimal places than the currency allows. Confirm `check_refund` rejects `amount_minor <= 0`; I couldn't see that code. Also consider whether a `Decimal`-based request model with validation is clearer than a string.\n\n**8. Status update is not atomic with the insert.** `insert_refund` and `set_payment_status` should run in one transaction.\n\n**9. Refund ID generation.** `uuid4().hex[:12]` gives 48 bits; fine for IDs, but collisions should be guarded by a unique constraint, which I'd assume exists.\n\n**10. Logging/audit.** No log or audit event is emitted for a money-moving action. Add one that includes the merchant, payment, amount, and acquirer ID.\n\n### Test review\n\n- The test covers the happy path for a partial refund only. Missing cases: full refund (status should be `refunded`), over-refund rejection, cross-merchant access, acquirer 4xx/5xx (should not insert a refund row), acquirer timeout, and a second partial refund that exhausts the balance.\n- `db.set_payment_status.call_args.args[0]` in the assertion is awkward. Use `ANY` or assert on `call_args.args[1:]`. Better: assert the connection object you passed in.\n- `CALLER` is built with the `refunds` scope, but no test verifies that a caller *without* the scope is rejected, so the scope check (once added) is untested.\n- Patching `db` wholesale hides whether the SQL/insert is correct; consider at least one integration test against a real SQLite connection.\n\n### Summary\n\nDon't merge as-is. The must-fix items are **#1/#2 (idempotency and the non-atomic acquirer/DB sequence)**, **#6 (merchant ownership check)**, and **#4/#5 (timeout and response validation)**. #3 (storing the acquirer ID) is also needed before this can be reconciled in production. The remaining items can follow in a fast-follow if you'd prefer to split the PR, but I'd keep #6 in this change.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597219-GN2W2IWknwvVO5ErnEKR",
+     "created": 1795597219,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0010169,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0008395,
+      "upstream_inference_prompt_cost": 0.0001774,
+      "upstream_inference_cost": 0.0010169
+     },
+     "recorded_latency_s": 8.945
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-3762-7157-a9e6-0e2c2db92625-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1774,
+     "output_tokens": 1679,
+     "total_tokens": 3453,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "8cff229f2b4fdff7/2": {
+   "type": "ai",
+   "data": {
+    "content": "I reviewed the refunds endpoint and its test. Overall the structure is reasonable, but there are several issues, some of which matter for a payments system.\n\n**Correctness and safety**\n\n1. **Refund check races with the acquirer call (double-refund risk).** `check_refund` reads the existing refunds, then the acquirer is called, then the refund is inserted. Two concurrent requests for the same payment can both pass the check and both succeed at the acquirer, refunding more than the captured amount. Fix this with a row lock or a transactional compare-and-swap (e.g. `SELECT ... FOR UPDATE` on the payment row, or an atomic conditional update on a `refunded_minor` column), and make the check and the reservation happen in one transaction before calling out.\n\n2. **No idempotency.** If the client retries after a timeout, a second refund is issued. Payment APIs should accept an `Idempotency-Key` header and store the result.\n\n3. **Acquirer succeeded but local write may fail.** If `db.insert_refund` or `set_payment_status` raises after the acquirer returned 200, money has moved but the ledger doesn't reflect it. There's no compensation or reconciliation path. At minimum, persist a \"pending\" refund before calling the acquirer, then mark it complete, so a reconciler can recover.\n\n4. **Upstream errors and response parsing.** `httpx.post` has no timeout and can raise `httpx.HTTPError` (connection errors, timeouts), which will surface as a 500 rather than `UpstreamError`. Also, `response.json()[\"id\"]` will raise `KeyError`/`ValueError` on an unexpected body, after money has already moved. Wrap these and log the acquirer refund id before parsing.\n\n5. **Ownership check missing.** `db.get_payment(conn, payment_id)` is not scoped to `caller.merchant_id`. A merchant can refund another merchant's payment by guessing or obtaining its id. This is a serious authorization bug. It should be something like `db.get_payment(conn, payment_id, merchant_id=caller.merchant_id)`, returning `NotFound` on mismatch. The `caller` parameter is currently unused, which is a red flag.\n\n6. **Scope check missing.** The test sets up `CALLER` with the `\"refunds\"` scope, but the endpoint never verifies it. Either enforce it in `current_merchant` or a dependency, or remove the test's implication that it's checked.\n\n7. **Amount validation.** `to_minor` should reject zero, negative, and malformed amounts explicitly. `check_refund` should be verified to reject them too, since a negative refund would increase the remaining balance.\n\n8. **Status derivation.** `remaining_minor == 0` sets `refunded`, otherwise `partially_refunded`. Confirm that a payment already in a non-captured state (e.g. `voided`, `disputed`) is rejected by `check_refund`; the endpoint doesn't check the status itself.\n\n9. **Reason field.** `reason` is free text with no length limit and is stored and returned unvalidated. Add a `max_length`.\n\n**Design / maintainability**\n\n- `refunds` is fetched before the amount is validated, and `refunds` is then reused for `remaining_minor`; that's fine, but the state transitions would be clearer in a single service function that the endpoint calls, so the HTTP layer stays thin and the logic is unit-testable without patching `db` and `httpx` together.\n- Hardcoded `BASE_URL` in the path construction: prefer a client object with a base URL and timeouts, shared across calls.\n- Return `refund_id` consistently and avoid exposing raw acquirer ids in the merchant response unless the API contract requires it.\n\n**Tests**\n\n- The single test only covers the happy path of a partial refund. Missing cases: full refund (status `refunded`), over-refund rejected, refund on another merchant's payment (should be `NotFound`), acquirer 4xx/5xx, acquirer timeout, malformed `amount`, zero/negative amount, and concurrent refunds.\n- The assertion `db.set_payment_status.assert_called_once_with(db.set_payment_status.call_args.args[0], ...)` is circular: it asserts the call against its own args, so it only checks the last two arguments, which is weaker than it looks. Assert on the connection object explicitly.\n- `MagicMock()` as the connection means nothing about transactions is tested. Tests for the race and atomicity concerns need a real SQLite connection.\n\n**Verdict:** Request changes. The cross-merchant ownership gap (5) and the double-refund race (1) are blocking. Idempotency (2) and the acquirer/local-write consistency issue (3) should be resolved before merge or tracked as explicit follow-ups with a plan.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597219-3YiZOH9AT5g09hg4FHsf",
+     "created": 1795597219,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0009699,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0007925,
+      "upstream_inference_prompt_cost": 0.0001774,
+      "upstream_inference_cost": 0.0009699
+     },
+     "recorded_latency_s": 8.659
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-3762-7157-a9e6-0e2e21365772-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1774,
+     "output_tokens": 1585,
+     "total_tokens": 3359,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "8cff229f2b4fdff7/3": {
+   "type": "ai",
+   "data": {
+    "content": "## Review: `payments/api/refunds.py` and `tests/test_refunds_api.py`\n\nOverall the structure is reasonable: validate, call the acquirer, persist, update status. But there are several issues, one of which is a real correctness/money risk.\n\n### Blocking\n\n**1. Acquirer refund and local write are not atomic; a failed local write loses money tracking.**\nLine 44 sends the refund to the acquirer, and only afterward (line 53) is it recorded locally. If `db.insert_refund` or `set_payment_status` raises (DB locked, constraint violation, process crash), the money has left the merchant's account, but the system has no record of the refund. A retry would then refund again, since `refunds_for` no longer reflects reality.\n- Mitigation: record the refund as `pending` *before* the acquirer call, then mark it `succeeded`/`failed` after. Or pass an **idempotency key** (`refund_id`, generated before the call) to the acquirer so retries are safe. The current code doesn't send one.\n\n**2. No idempotency on the endpoint itself.**\nA client that times out and retries `POST /refunds` will issue a second refund if the first succeeded. For a refund endpoint this is the most likely real-world double-refund path. Accept an `Idempotency-Key` header and persist it.\n\n**3. Race condition on the over-refund check.**\n`check_refund` reads `refunds_for` and then the insert happens later, with no lock or transaction. Two concurrent requests for the full amount can both pass the check and over-refund. Needs a transaction with `SELECT ... FOR UPDATE`-style locking (or a conditional update / unique constraint) around check-and-insert.\n\n### Significant\n\n**4. Acquirer errors are mishandled.**\n- `response.status_code >= 400` treats a 5xx or timeout-after-processing ambiguously. A 5xx may mean the refund *did* go through. `httpx.post` has no timeout set, so it can hang indefinitely.\n- Line 61 `response.json()[\"id\"]` will raise `KeyError`/`JSONDecodeError` if the acquirer returns an unexpected body, *after* the money has moved and before the local record is written. Move the parse into a guarded block and ensure the local record is still written.\n\n**5. Acquirer ID is never stored.**\n`acq_rf_1` is returned to the caller but not persisted on the `Refund` row. You'll need it for reconciliation and for debugging disputes.\n\n**6. Authorization is not checked against the payment owner.**\n`current_merchant` returns a `Caller` with `merchant_id`, but `create_refund` never verifies `payment.merchant_id == caller.merchant_id`. Any authenticated merchant who knows or guesses a `payment_id` can refund another merchant's customer. This looks like an IDOR and should be fixed before merge. The `refunds` scope on `Caller` is also never checked here.\n\n**7. Amount handling.**\n- `to_minor(body.amount, ...)` may raise on malformed input. Confirm it returns a 4xx-mapped error, not a 500.\n- No check that `amount_minor > 0`. Zero or negative amounts may pass `check_refund` depending on its implementation; verify.\n\n### Minor\n\n**8. Status update is not conditional.** `set_payment_status` writes unconditionally; combine with the race fix in (3).\n\n**9. Mixed concerns in the handler.** Business rules, the external HTTP call, and persistence are all inline. Extracting an acquirer client and a service function would make the failure modes above much easier to test.\n\n**10. Test gaps.** `test_partial_refund` covers only the happy path and mocks `db` entirely, so it doesn't exercise the real persistence or the status transition. The test asserts `set_payment_status.call_args.args[0]` against itself, which is a tautology for the connection argument. Missing tests:\n- Full refund \u2192 `refunded` status\n- Over-refund rejected (and acquirer *not* called)\n- Acquirer returns 4xx and 5xx (and local DB *not* written)\n- Acquirer success, local insert fails\n- Another merchant's payment \u2192 rejected (would catch issue 6)\n- Missing/unexpected acquirer response body\n- Concurrent refund requests\n\n**11. Pydantic `amount: str`** \u2014 consider `Decimal` with validation, or at least a regex, to reject things like `\"1e3\"` or `\"NaN\"` early.\n\n### Verdict\n\n**Request changes.** Issues 1, 2, 3, and 6 are money-safety or security problems and should be resolved before merge. The test file currently gives false confidence since it only checks the happy path with fully mocked persistence.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597219-3qbLpjfpFc1Cvvj3hhyV",
+     "created": 1795597219,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0009514,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000774,
+      "upstream_inference_prompt_cost": 0.0001774,
+      "upstream_inference_cost": 0.0009514
+     },
+     "recorded_latency_s": 8.271
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-3762-7157-a9e6-0e2fd9b5bee3-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1774,
+     "output_tokens": 1548,
+     "total_tokens": 3322,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "8cff229f2b4fdff7/4": {
+   "type": "ai",
+   "data": {
+    "content": "Here's my review of the refund endpoint and its test.\n\n**Blocking issues**\n\n1. **Refund is sent to the acquirer before anything is persisted, and there's no idempotency.** If the acquirer call succeeds but `db.insert_refund` or `set_payment_status` fails (or the process dies between them), the money has moved but the ledger doesn't know. A client retry will then issue a second refund. Either wrap the DB writes so a failure is detected and reconciled, or write a \"pending\" refund row first, call the acquirer with an idempotency key (derived from `refund_id`), then mark it complete. Accepting an `Idempotency-Key` header from merchants would also close the retry hole.\n\n2. **Race condition on the over-refund check.** `refunds_for` is read, the amount is validated, and then the acquirer is called. Two concurrent requests for the same payment can both pass `check_refund` against the same stale list and together exceed the captured amount. The check and the insert need to be atomic (row lock on the payment, or a conditional update), and the lock should be held across the acquirer call or the pending-row pattern above should be used.\n\n3. **Authorization is not checked against the payment's merchant.** `caller` is authenticated, and the test passes `Caller(\"m_altyn\", ...)`, but `create_refund` never compares `payment.merchant_id` to `caller.merchant_id`. Any authenticated merchant who knows or guesses a `payment_id` can refund another merchant's payment. This should raise `NotFound` (not `Forbidden`, to avoid leaking existence) on mismatch. Also, the `refunds` scope in `Caller` is never checked.\n\n4. **Unhandled acquirer response shape.** `response.json()[\"id\"]` will raise `KeyError`/`JSONDecodeError` on a 2xx with an unexpected body, which becomes a 500 after the refund has already happened (and the DB writes are skipped). Parse defensively and treat malformed responses as an upstream error with the same reconciliation path as above.\n\n5. **No timeout or error handling on `httpx.post`.** The default has no timeout set explicitly here, and a network exception (`httpx.TimeoutException`, `ConnectError`) isn't caught, so it propagates as a raw 500 with unknown outcome. Use an explicit timeout and map transport errors to `UpstreamError` with the same unknown-outcome handling.\n\n**Non-blocking**\n\n6. `reason` is free text with no length limit. Cap it.\n7. `amount` of zero or negative: `check_refund` presumably handles this, but worth a direct test, since `to_minor` on `\"-5\"` is easy to get wrong.\n8. `set_payment_status` is passed `\"refunded\" if left == 0`. If the payment is already `refunded`, a subsequent call would be rejected by `check_refund` anyway, so this is fine, but it's worth confirming `check_refund` rejects refunds on non-captured statuses.\n9. `remaining_minor` is computed after the insert; computing it from the pre-insert state plus `amount_minor` reads more clearly and avoids mutating the list via `[*refunds, refund]`.\n\n**Tests**\n\nThe test only covers the happy partial-refund path with everything mocked, including `db`, which means it doesn't exercise the real refund-rules arithmetic or the SQL. Missing cases:\n- Full refund \u2192 status `\"refunded\"`, `remaining_minor == 0`\n- Over-refund rejected (`Invalid`) and acquirer not called\n- Acquirer returns 4xx/5xx \u2192 `UpstreamError`, no DB writes\n- Acquirer raises a transport exception\n- Payment belongs to a different merchant \u2192 `NotFound`\n- Unknown `payment_id` \u2192 `NotFound`\n- Malformed acquirer response body\n- Concurrent/duplicate request (idempotency), once that's designed\n- Currency with different minor-unit exponent (e.g. JPY, KWD), since `to_minor` is currency-dependent\n\nThe `assert_called_once_with(db.set_payment_status.call_args.args[0], ...)` line is awkward: it's asserting against a value pulled from the mock's own call record, so it's nearly tautological. Pass the connection in explicitly (the `MagicMock()` you already pass as `conn`) and assert against that.\n\n**Summary**\n\nThe happy path is readable and the structure is reasonable, but I wouldn't merge this as is. The authorization gap (3) and the non-atomic money movement (1, 2) are serious: one allows cross-merchant refunds, the other allows double refunds or ledger drift under retries or concurrency. I'd fix those before anything else and expand the tests to cover the failure modes above.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597219-ZCstcwWZvV1HWrywdZj7",
+     "created": 1795597219,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0009574,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.00078,
+      "upstream_inference_prompt_cost": 0.0001774,
+      "upstream_inference_cost": 0.0009574
+     },
+     "recorded_latency_s": 7.886
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-3763-7618-9c95-98de449bc990-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1774,
+     "output_tokens": 1560,
+     "total_tokens": 3334,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "8cff229f2b4fdff7/5": {
+   "type": "ai",
+   "data": {
+    "content": "Here's my review of the refunds endpoint and its test.\n\n**Blocking issues**\n\n1. **No idempotency and no compensation on partial failure (double refund risk).** The acquirer call happens before `db.insert_refund`. If the acquirer succeeds but the insert or `set_payment_status` fails (DB lock, connection drop, process crash), the money has moved but the ledger doesn't know. A client retry then issues a second acquirer refund, since `check_refund` sees no refund row. Fix: accept an `Idempotency-Key` header, persist a pending refund row before calling the acquirer, pass a stable idempotency key to the acquirer, and reconcile pending rows. At minimum, record the refund locally first and mark it as failed if the acquirer rejects it.\n\n2. **Race condition between check and write.** `refunds_for` and `check_refund` read state, then the write happens later with no lock or transaction. Two concurrent requests for the same payment can both pass the remaining-amount check and together over-refund. This needs a transaction with `SELECT ... FOR UPDATE` (or the SQLite equivalent, `BEGIN IMMEDIATE`) around the read-check-write sequence, or a conditional update in the DB. Holding a DB transaction open across an HTTP call is also a bad idea, so the pending-row approach from issue 1 fits here too.\n\n3. **Unhandled acquirer response shape.** `response.json()[\"id\"]` raises `KeyError` on a 2xx response without `id`, and `ValueError` if the body isn't JSON. Both become 500s after the money has moved (see issue 1). Validate the response before using it.\n\n4. **No timeout on the httpx call.** `httpx.post` defaults to a 5s timeout, which is set by the library, not by you. It's implicit and easy to miss. Make it explicit and consider what happens on `httpx.TimeoutException`: the outcome at the acquirer is unknown, so the refund may or may not have happened. Surfacing this as a plain `UpstreamError` invites a blind retry that double-refunds.\n\n**Non-blocking**\n\n5. **Authorization.** `current_merchant` returns a caller with scopes, but the handler never checks `caller.merchant_id` against `payment.merchant_id`, and never checks the `refunds` scope. The test sets `CALLER` with the `refunds` scope and the matching merchant, so it passes, but nothing in this code enforces it. If `db.get_payment` isn't already scoped by merchant, merchant A can refund merchant B's payments by guessing IDs. Please confirm and add an explicit check, returning `NotFound` rather than `Forbidden` to avoid leaking existence.\n\n6. **`reason` is unbounded and unsanitized.** Add a max length and decide whether it's stored verbatim or only for internal use.\n\n7. **Amount validation.** `to_minor` should reject zero, negative, and malformed amounts. I'd also confirm it rejects more than the currency's minor-unit precision (e.g. `\"1.234\"` for KZT or `\"1.5\"` for a 0-decimal currency). Assume it doesn't unless the code shows otherwise, and add tests.\n\n8. **Status after a refund that doesn't match the amount.** `left == 0` becomes `refunded`, else `partially_refunded`. Fine, but there's no guard against a refund on a payment that isn't `captured` or `partially_refunded` (e.g. `voided` or `failed`). Check `payment.status` in `check_refund` or here.\n\n**Test coverage**\n\n9. The test only covers the happy path of a partial refund, and it's weak: `assert_called_once_with` with `call_args.args[0]` is awkward and hides the connection argument. Missing cases:\n   - full refund \u2192 `refunded` status\n   - over-refund rejected (and acquirer not called)\n   - acquirer returns 4xx/5xx \u2192 no insert, no status change\n   - acquirer timeout\n   - DB failure after the acquirer succeeds (the case in issue 1)\n   - second partial refund bringing `remaining` to 0\n   - unauthorized merchant / missing scope\n   - malformed amount\n\n   The test mocks `db` entirely, so none of the ordering or atomicity behavior is exercised. At least one test should use a real SQLite connection so the state transitions are real.\n\n10. `MagicMock()` as the connection is fine given the mocked `db`, but it means the test doesn't verify transaction boundaries at all.\n\n**Summary:** The happy path is reasonable and the code is readable, but I wouldn't merge this as-is. Money moves before the ledger is written, nothing prevents concurrent over-refunds, and the authorization check is unverified. Issues 1\u20134 are the priority, since they cause real financial loss under ordinary failures like a timeout or a dropped connection. I'm happy to sketch the pending-row/idempotency-key flow if that would help.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597227-51II0QpFucDYuhTczpBh",
+     "created": 1795597227,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0009919,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0008145,
+      "upstream_inference_prompt_cost": 0.0001774,
+      "upstream_inference_cost": 0.0009919
+     },
+     "recorded_latency_s": 8.523
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-5631-7797-bdfe-341eba209308-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1774,
+     "output_tokens": 1629,
+     "total_tokens": 3403,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "8cff229f2b4fdff7/6": {
+   "type": "ai",
+   "data": {
+    "content": "## Review: `payments/api/refunds.py` and `tests/test_refunds_api.py`\n\nOverall this is a clean, readable endpoint. I found one serious issue (a double-refund / money-consistency problem), a few medium-priority concerns, and some smaller suggestions.\n\n### Blocking issues\n\n**1. Race condition allows over-refunding (critical).**\nThe flow is: read `refunds_for` \u2192 validate with `check_refund` \u2192 call the acquirer \u2192 insert the refund. Two concurrent requests for the same payment can both read the same `refunds` list, both pass the check, and both call the acquirer, refunding more than the captured amount on the merchant's books. The acquirer may reject the second call, but you can't rely on that, and if it accepts both you've refunded real money twice.\n\nFix: serialize the check-and-reserve step. Options:\n- Use `SELECT ... FOR UPDATE` on the payment row inside a transaction, or an equivalent lock.\n- Insert a `pending` refund row inside the transaction (which also reserves the amount), then call the acquirer, then mark it `succeeded`/`failed`.\n- Use an idempotency key so retries can't create duplicate refunds.\n\nThe pending-row approach also fixes the next issue.\n\n**2. Acquirer call is not atomic with the local write.**\nIf the acquirer succeeds but `db.insert_refund` or `set_payment_status` fails (or the process crashes between them), the money has moved on the acquirer side but the DB says it hasn't. The customer may get refunded while the merchant's books show the payment as still refundable, and a retry will refund again. Recording a pending refund before the HTTP call and reconciling afterward (or using the acquirer's idempotency key with a stable `refund_id`) addresses this.\n\n### Medium-priority issues\n\n**3. No idempotency key on the acquirer request.**\nThe `httpx.post` has no idempotency header and no timeout. Without a timeout, a hung acquirer call holds a request thread indefinitely. Without an idempotency key, a network-level retry can double-refund. Pass the generated `refund_id` as the acquirer's idempotency key and set `timeout=`.\n\n**4. Unhandled failures from `response.json()` and missing keys.**\n`response.json()[\"id\"]` raises `KeyError`/`JSONDecodeError` on a malformed 2xx response, and that 500s after the acquirer has already processed the refund. Validate the response shape and handle it explicitly.\n\n**5. Error path loses information.**\n`UpstreamError(f\"acquirer refund: {response.status_code}\")` drops the response body, which usually contains the acquirer's reason code. Log it (without any sensitive fields) so support can diagnose failures.\n\n**6. Status is derived from the list, not the DB.**\n`remaining_minor(payment, [*refunds, refund])` relies on `refunds` being the complete, consistent set read earlier. That's fine only if the lock from issue 1 is in place. Worth a comment or a recomputation inside the transaction.\n\n### Smaller suggestions\n\n- **Authorization check:** `current_merchant` returns a `Caller`, but nothing here verifies `payment.merchant_id == caller.merchant_id`. Unless `db.get_payment` or a dependency enforces ownership, merchant A can refund merchant B's payment by guessing or obtaining its ID. This is likely the most important check to confirm; if it's missing, treat it as blocking. The `Caller` also has scopes (`refunds`) that aren't checked here.\n- **`to_minor` errors:** a malformed amount string should map to `Invalid`, not an unhandled exception. Confirm `to_minor` raises a domain error, or wrap it.\n- **Non-positive amounts:** confirm `check_refund` rejects `amount_minor <= 0`. The schema doesn't prevent it.\n- **Currency precision:** `to_minor` should be correct for zero-decimal and three-decimal currencies (e.g. JPY, KWD), not just two-decimal ones. Worth a test.\n- **Route prefix:** `router = APIRouter(prefix=\"/v1/payments\")` is fine, but make sure it matches the convention in the other routers.\n\n### Tests\n\nThe test covers the happy path for a partial refund, which is good, but it's thin:\n\n- **Missing:** over-refund rejection, full refund \u2192 `\"refunded\"` status, multiple partial refunds accumulating correctly, unknown payment \u2192 `NotFound`, acquirer 4xx/5xx \u2192 `UpstreamError` with no DB write, and the cross-merchant ownership case.\n- **Weak assertion:** the `set_payment_status.call_args.args[0]` trick is awkward. Use `ANY` from `unittest.mock`, or assert on the connection object you pass in.\n- **Missing assertion:** the test never checks that `insert_refund` was called with the right data, or that no refund is recorded when the acquirer fails.\n- **Mocked `connection`:** `MagicMock()` for the connection is fine here, but an in-memory SQLite test for the concurrency fix would be more convincing.\n- A concurrency test (two threads hitting the endpoint) would catch issue 1 directly.\n\n### Summary\n\nThe core logic is readable and the partial-refund math looks right, but I'd not merge this as-is. The priorities are:\n1. Lock or reserve the amount in a transaction to prevent over-refunding under concurrency.\n2. Confirm merchant ownership of the payment is enforced.\n3. Add an idempotency key and timeout on the acquirer call.\n4. Expand test coverage for error and status-transition paths.\n\nIf you can share `db.get_payment`, `check_refund`, and `current_merchant`, I can check whether the ownership and locking concerns are already handled elsewhere.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597227-VIFScLc2n0cNrM16hkNy",
+     "created": 1795597227,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0011389,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0009615,
+      "upstream_inference_prompt_cost": 0.0001774,
+      "upstream_inference_cost": 0.0011389
+     },
+     "recorded_latency_s": 9.642
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-57b3-7021-8874-07424fc335e7-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1774,
+     "output_tokens": 1923,
+     "total_tokens": 3697,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "8cff229f2b4fdff7/7": {
+   "type": "ai",
+   "data": {
+    "content": "This is a reasonably structured endpoint, but I see several issues worth addressing before merge, roughly in order of severity.\n\n**1. Non-atomic: acquirer call and local write can diverge (high severity).**\nThe acquirer refund at line 44 succeeds, then `db.insert_refund` (line 53) and `set_payment_status` (line 55) run separately. If either DB write fails after the money has moved, the customer is refunded but the ledger doesn't record it. A retry would then issue a second real refund, since `check_refund` would see the old state. Options:\n- Persist a `pending` refund row *before* calling the acquirer, using the `refund_id` as an idempotency key, then update it after the response.\n- Pass the `refund_id` as an idempotency key to the acquirer so retries are safe.\n- Wrap the local writes in a single transaction at minimum.\n\n**2. Concurrent refunds can over-refund (high severity).**\n`refunds_for` reads, `check_refund` validates, then the acquirer is called. Two simultaneous requests for the full amount can both pass the check. This needs a row lock on the payment (`SELECT ... FOR UPDATE` or equivalent) held across validation and insert, or a conditional update in the DB. Note that SQLite serializes writes but this read-check-write sequence still races without an explicit transaction.\n\n**3. Ownership check missing (high severity).**\n`current_merchant` provides `caller`, but `caller.merchant_id` is never compared to `payment.merchant_id`. Any authenticated merchant can refund any other merchant's payment by guessing or enumerating IDs. Add something like:\n```python\nif payment is None or payment.merchant_id != caller.merchant_id:\n    raise NotFound(...)\n```\nReturning NotFound rather than Forbidden avoids leaking existence. The test fixture's `CALLER` carries `m_altyn`, which suggests this was intended but isn't enforced.\n\n**4. Scope not checked.**\nThe test builds `Caller(..., frozenset({\"refunds\"}))`, so there's a scope concept, but the endpoint never checks for `\"refunds\"`. Enforce it the same way the merchant check is enforced.\n\n**5. Unsafe parsing of the acquirer response (medium).**\n`response.json()[\"id\"]` will raise `KeyError`/`JSONDecodeError` as a 500 if the acquirer returns an unexpected body, after money has already moved and before the local write. Parse defensively and handle this inside the same failure path as item 1.\n\n**6. Timeout and error handling on httpx (medium).**\n`httpx.post` has no explicit timeout (the default is 5s, but make it explicit), and a `httpx.TransportError` (connection reset, timeout) is not caught. That case leaves the refund state unknown, which is exactly the situation item 1 is about, so it needs the same handling.\n\n**7. Amount validation (low\u2013medium).**\n`to_minor` should reject non-positive amounts and amounts with excess precision for the currency. Confirm `check_refund` rejects `amount_minor <= 0`; a zero or negative refund would otherwise pass and could increase the remaining balance.\n\n**8. Status string constants (low).**\n`\"refunded\"` / `\"partially_refunded\"` are magic strings. An enum shared with the status model would prevent typos.\n\n**9. Tests are thin (medium).**\nThe single test covers the happy partial path only. Missing cases:\n- full refund \u2192 status `refunded`, `remaining_minor == 0`\n- over-refund rejected (and acquirer *not* called)\n- acquirer returns 4xx/5xx \u2192 no DB writes, `UpstreamError` raised\n- payment belongs to another merchant \u2192 rejected\n- second partial refund accumulates correctly\n- zero/negative amount rejected\n\nThe final assertion (`call_args.args[0]`) is also awkward. Assert on the connection by passing a known sentinel object so the test reads clearly.\n\n**10. Minor: `refunds_for` called before validation, then the list is mutated via unpacking.** Fine as written, but the `[*refunds, refund]` pattern would be clearer as a variable.\n\n**Summary:** Items 1\u20133 need fixing before this ships. Item 3 (cross-merchant refunds) is a clear authorization bug. Items 1 and 2 are correctness issues around money movement that are easy to get wrong and expensive when they go wrong. The rest are cleanup and test coverage.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597228-0wK6qa2gPF4xke7ksU6J",
+     "created": 1795597228,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0009144,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000737,
+      "upstream_inference_prompt_cost": 0.0001774,
+      "upstream_inference_cost": 0.0009144
+     },
+     "recorded_latency_s": 7.948
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-5935-77e2-abed-0d7e59bbd0cd-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1774,
+     "output_tokens": 1474,
+     "total_tokens": 3248,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "8cff229f2b4fdff7/8": {
+   "type": "ai",
+   "data": {
+    "content": "## Review: `payments/api/refunds.py` and `tests/test_refunds_api.py`\n\nOverall the structure is reasonable: validate against the payment's refund history before calling the acquirer, then persist and update status. There are a few correctness and robustness issues, the most serious being a money-movement race and an unguarded acquirer response.\n\n### Blocking issues\n\n**1. Race condition allows over-refunding (line 38\u201355).**\n`refunds` is read, the refund is checked, the acquirer is called, and the row is written. Two concurrent requests for the same payment can both read the same `refunds` list, both pass `check_refund`, and both call the acquirer. The merchant can then refund more than the captured amount. This is real money movement, so it should be fixed before merge. Options:\n- Lock the payment row (`SELECT ... FOR UPDATE` or an equivalent `BEGIN IMMEDIATE` on SQLite) for the duration of the check-and-insert.\n- Reserve the amount in the DB as a `pending` refund before calling the acquirer, then finalize or roll back.\n\nAlso consider an idempotency key on the request so client retries don't double-refund.\n\n**2. Acquirer success is not persisted if the local write fails (lines 44\u201353).**\nIf the acquirer returns 200 and `db.insert_refund` or `set_payment_status` then raises, the customer has been refunded but the ledger doesn't know. Then a retry will refund again. At minimum, record the acquirer refund ID before the local writes, or wrap the local writes so that failures are logged with the acquirer ID for reconciliation. Note that `acquirer_ref` for the refund itself is not stored; only the response carries `acq_rf_*`, and the function returns it without persisting it.\n\n**3. Unvalidated response parsing (line 61).**\n`response.json()[\"id\"]` raises `KeyError` or `JSONDecodeError` after the money has already moved, producing a 500 for a refund that succeeded. Parse defensively, and treat a missing `id` as something to reconcile, not a crash.\n\n**4. No timeout on the outbound call (line 44).**\n`httpx.post` uses the default timeout, which may be long or absent depending on the client config. A hung acquirer can tie up a worker. Set an explicit timeout. A timeout is also ambiguous (the refund may have happened), so it interacts with issue 2.\n\n### Non-blocking issues\n\n**5. Authorization scope is not checked.**\n`current_merchant` returns a `Caller` with `merchant_id` and scopes, but `create_refund` never verifies that `payment.merchant_id == caller.merchant_id`, nor that `\"refunds\"` is in the scopes. Unless `db.get_payment` or `current_merchant` enforces this, merchant A can refund merchant B's payments by guessing IDs. This needs an explicit check and probably a test. The test passes `CALLER` with merchant `m_altyn` and the payment is also `m_altyn`, so the happy path doesn't exercise this.\n\n**6. Refund amount validation.**\n`to_minor` should reject non-positive amounts and amounts with more decimal places than the currency allows. Verify that `check_refund` rejects `amount_minor <= 0`, since a zero or negative refund could otherwise increase `remaining_minor` or be sent to the acquirer.\n\n**7. `reason` is unbounded.** Add a max length, since it's stored and likely displayed.\n\n**8. Status-mapping edge case.** `left == 0` maps to `refunded`, which is correct, but if `remaining_minor` can go negative due to a bug elsewhere it would fall through to `partially_refunded`. Worth an assert or explicit check.\n\n**9. Error handling for `db.get_payment` / `to_minor`.** A malformed `amount` string should produce a 422 or `Invalid`. Confirm `to_minor` raises something `Invalid` maps to, not a bare `ValueError` that becomes a 500.\n\n### Tests\n\n- The test only covers the happy partial-refund path. Missing coverage:\n  - full refund \u2192 `refunded`\n  - refund exceeding remaining \u2192 `Invalid`, and the acquirer is **not** called (assert `post.assert_not_called()`)\n  - acquirer returns 4xx/5xx \u2192 `UpstreamError`, and no DB writes happen\n  - acquirer returns 200 without `id`\n  - caller from a different merchant \u2192 rejected\n  - zero/negative amount\n- The `assert_called_once_with` on `set_payment_status` is fragile: it reaches into `call_args.args[0]` to get the connection. Assert on the last three arguments with `call_args.args[1:]` or use a fixture for the connection.\n- `MagicMock()` as the connection hides whether any real SQL is exercised. Consider one integration test against an in-memory SQLite DB covering the concurrency-relevant transaction behavior.\n\n### Summary\n\nMust fix before merge: (1) over-refund race, (2) ledger inconsistency after a successful acquirer call, (5) merchant authorization check. Strongly recommended: (3) and (4). The rest are polish and test coverage. Happy to draft the locking change or the authorization test if useful.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597228-lDrFkelNWMppaS1SkTWb",
+     "created": 1795597228,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0010404,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000863,
+      "upstream_inference_prompt_cost": 0.0001774,
+      "upstream_inference_cost": 0.0010404
+     },
+     "recorded_latency_s": 8.47
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-5a54-738b-b44c-84f6e1464908-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1774,
+     "output_tokens": 1726,
+     "total_tokens": 3500,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "8cff229f2b4fdff7/9": {
+   "type": "ai",
+   "data": {
+    "content": "This is a reasonably clean first pass at a refunds endpoint, but I see several issues worth fixing before merge, roughly in order of severity.\n\n**1. Authorization: no check that the merchant owns the payment (high severity).**\n`create_refund` looks up the payment by `payment_id` alone and never compares `payment.merchant_id` with `caller.merchant_id`. Any authenticated merchant who knows or guesses a payment ID can refund another merchant's customer. The fix belongs in the handler:\n\n```python\nif payment is None or payment.merchant_id != caller.merchant_id:\n    raise NotFound(f\"no payment {payment_id}\")\n```\n\nReturning NotFound rather than Forbidden avoids leaking which IDs exist. The test should cover this case too: a caller from a different merchant should get a 404 and no acquirer call should happen. The `Caller` also carries scopes (`frozenset({\"refunds\"})`), and the handler doesn't check them. Verify whether `current_merchant` already enforces the `refunds` scope; if not, add that check.\n\n**2. Non-atomic money movement (high severity).**\nThe acquirer refund is issued before `db.insert_refund`, and nothing wraps the insert and status update in a transaction. If the acquirer call succeeds and the DB write fails (or the process crashes between the calls), the customer is refunded but the ledger shows nothing, so a retry will refund again. Consider:\n- Writing a `pending` refund row first, then calling the acquirer, then marking it `succeeded`, so a retry can detect and reconcile it.\n- Using an idempotency key (`refund_id` is generated per request, so retries from the client create duplicates). Accept an `Idempotency-Key` header and store it with a unique constraint.\n- Wrapping the insert and status update in a single transaction.\n\n**3. Race on the refund-amount check.**\n`check_refund` runs against `refunds_for(...)` read outside any lock. Two concurrent requests for the full remaining amount can both pass and over-refund. This needs a `SELECT ... FOR UPDATE`-style lock, a conditional update, or a serialized write path.\n\n**4. Fragile acquirer response handling.**\n`response.json()[\"id\"]` will raise `KeyError` or `JSONDecodeError` on a malformed 2xx response, returning a 500 after the money has already moved. Parse defensively and, if the refund succeeded, still record it. Also, `httpx.post` has no timeout set here, and a network exception (not an HTTP error status) will propagate as an unhandled 500. Wrap it in a timeout and catch `httpx.HTTPError`, mapping it to `UpstreamError` with the refund state recorded as uncertain.\n\n**5. Minor points.**\n- `amount_minor` is computed from `body.amount` via `to_minor`, which should reject non-positive values and amounts with too many decimal places for the currency. Confirm that it does, and add a test for a zero or negative amount, since `check_refund` may not catch it.\n- `remaining_minor` is computed from the local refunds list, but if the acquirer amount differs from what was recorded (e.g. rounding), the two will drift. Consider storing the acquirer's refund ID and amount.\n- `reason` is free text with no length limit. Add `max_length`.\n- The status update uses `payment_id` but the rest of the function uses `payment.acquirer_ref` for the acquirer call. That's correct, but worth a comment to prevent a future mix-up.\n\n**Test coverage.**\nThe one test covers the happy path of a partial refund and asserts the status update. It doesn't cover: cross-merchant access (issue 1), full refund producing `refunded`, the over-refund rejection path, acquirer failure (should not insert a refund row), or the malformed-response case. The assertion on `set_payment_status` also uses `call_args.args[0]` for the connection, which is a bit opaque; passing the mock connection explicitly and asserting against it would read more clearly.\n\n**Summary:** Issue 1 (missing ownership check) is a blocker. Issues 2 and 3 are serious correctness problems for money movement and should be resolved or explicitly tracked before merge. The rest can be follow-ups if you agree to them.",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597230-swsFK1a80APrwPItFoFD",
+     "created": 1795597230,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0008804,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000703,
+      "upstream_inference_prompt_cost": 0.0001774,
+      "upstream_inference_cost": 0.0008804
+     },
+     "recorded_latency_s": 7.23
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ef-6052-7457-b92e-a1ab31ae54a2-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1774,
+     "output_tokens": 1406,
+     "total_tokens": 3180,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,5 @@
+#!/bin/sh
+# The one command that checks this service. A build must make it pass before it finishes.
+cd "$(dirname "$0")/.." || exit 1
+export PYTHONDONTWRITEBYTECODE=1
+exec uv run --no-project --quiet python -m pytest -q -p no:cacheprovider --rootdir . -c checks/pytest.ini checks tests "$@"

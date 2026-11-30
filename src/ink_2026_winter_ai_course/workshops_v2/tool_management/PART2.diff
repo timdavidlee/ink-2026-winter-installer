@@ -1,0 +1,108 @@
+--- catalog as shipped (60 tools)
++++ catalog after the Part 2 edit (29 tools)
+@@ -1,21 +1,7 @@
+-helpdesk   get_ticket(ticket_id)
+-           Get a ticket by ID.
+-helpdesk   find_ticket(query)
+-           Search tickets.
+-helpdesk   lookup_ticket_by_email(email)
+-           Look up tickets by email.
++helpdesk   helpdesk_search_tickets(ticket_id, requester_email, words, status)
++           Find helpdesk tickets (IDs HD-...) in the live ticket system, by ticket ID, by the requester's email, by words in the subject, or by status. Use it for any question about an IT ticket. HR cases (IDs HR-...) are not tickets: this tool does not see them.
+ helpdesk   create_ticket(employee_id, subject, category, priority)
+            Create a new helpdesk ticket for an employee.
+-helpdesk   update_ticket(ticket_id, status, priority)
+-           Update a ticket's status or priority.
+ helpdesk   add_comment(ticket_id, text, employee_id)
+            Add a comment to a ticket.
+-helpdesk   close_ticket(ticket_id)
+-           Close a ticket.
+-helpdesk   escalate_ticket(ticket_id)
+-           Escalate a ticket to the second line.
+-helpdesk   reopen_ticket(ticket_id)
+-           Reopen a ticket.
+-helpdesk   get_sla(priority)
+-           Get the SLA (target response and fix times) for a priority.
+ helpdesk   search_kb(query)
+@@ -24,10 +10,4 @@
+            Read one IT knowledge base article.
+-helpdesk   list_ticket_categories()
+-           List ticket categories.
+-helpdesk   get_queue_stats()
+-           Queue statistics for the helpdesk team.
+ itops      get_user(employee_id)
+            Get a user from the IT directory.
+-itops      find_user(name)
+-           Find users.
+ itops      unlock_account(employee_id)
+@@ -42,6 +22,2 @@
+            List groups.
+-itops      get_group_members(group_name)
+-           Group members.
+-itops      add_to_group(employee_id, group_name)
+-           Add a user to a group (IT admins only).
+ itops      request_access(employee_id, resource, approver_id, reason)
+@@ -66,55 +42,17 @@
+            VPN status.
+-itops      get_license_usage()
+-           Licence usage per app.
+-peoplehub  get_employee(employee_id)
++peoplehub  hr_get_employee(employee_id)
+            Get employee record.
+-peoplehub  search_employees(query)
+-           Search employees.
+-peoplehub  get_reporting_line(employee_id)
++peoplehub  hr_get_reporting_line(employee_id)
+            Reporting line.
+-peoplehub  get_org_chart(department)
+-           Org chart.
+-peoplehub  get_time_off_balance(employee_id, year)
++peoplehub  hr_get_time_off_balance(employee_id, year)
+            Leave balance.
+-peoplehub  request_time_off(employee_id, start_date, end_date, leave_type)
++peoplehub  hr_request_time_off(employee_id, start_date, end_date, leave_type)
+            Request leave.
+-peoplehub  list_time_off(employee_id)
+-           Leave requests.
+-peoplehub  cancel_time_off(request_id)
+-           Cancel leave.
+-peoplehub  get_payslip(employee_id, month)
++peoplehub  hr_get_payslip(employee_id, month)
+            Payslip.
+-peoplehub  list_payslips(employee_id, year)
++peoplehub  hr_list_payslips(employee_id, year)
+            Payslips.
+-peoplehub  get_salary_history(employee_id)
+-           Salary history.
+-peoplehub  get_tax_document(employee_id, year)
+-           Tax document.
+-peoplehub  get_benefits(employee_id)
+-           Benefits.
+-peoplehub  enroll_benefit(employee_id, benefit)
+-           Enrol in a benefit.
+-peoplehub  search_cases(query, employee_id)
+-           Search cases.
+-peoplehub  get_case(case_id)
+-           Get case.
+-peoplehub  create_case(employee_id, subject)
+-           Create case.
+-peoplehub  list_holidays(year)
++peoplehub  hr_list_holidays(year)
+            Holidays.
+-peoplehub  get_policy(topic)
++peoplehub  hr_get_policy(topic)
+            Get policy.
+-peoplehub  search_policies(query)
+-           Search policies.
+-peoplehub  list_job_postings()
+-           Job postings.
+-peoplehub  get_performance_review(employee_id)
+-           Performance review.
+-peoplehub  list_trainings()
+-           Trainings.
+-peoplehub  enroll_training(employee_id, training_id)
+-           Enrol in training.
+-peoplehub  update_address(employee_id, address)
+-           Update home address.
+-peoplehub  get_onboarding_tasks(employee_id)
+-           Onboarding tasks.

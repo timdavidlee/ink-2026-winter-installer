@@ -1,0 +1,297 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab.
+# Each [[node]] is one box. A node with no kind is given to you. The other three kinds:
+# - `functions`: "not started" while each function is still its stub (a body with no code: a
+#   docstring, then at most a `# TODO`, `raise NotImplementedError`, `pass`, or `...`), "written"
+#   once none is. Steps 1 and 9.
+# - `constant`: "written" once its value differs from checkpoints/start.py. SYSTEM_PROMPT (step
+#   3) and LOOKUP_ERROR (step 7).
+# - `edits`: for a step that changes code which already works. It lists top-level names, and
+#   the tracker compares each with the lab's checkpoints. MAX_STEPS is a name step 6 adds.
+#
+# `run_turn` is written in step 1 (one model call), turned into the loop in step 2, and edited
+# again in steps 5 to 8. `TOOLS` gets one tool in step 2 and a second in step 4. Code written
+# your own way matches no checkpoint, so most of those nodes also have `mentions`: a word the
+# step's change needs and that no earlier checkpoint has. The node is "written" once the code
+# has the word (comments and docstrings do not count). The words hint at the answers, so the
+# status API never returns them. `edit_state` in workshops/lab_status.py has the rule.
+#
+# The plumbing prints the channels and the message list, and runs the tests, so those boxes are
+# given. Step 9 has three tasks in framework.py and one stub, `build_agent`, so its box reads
+# "written" after the first task: framework.py has no checkpoints to compare. Step 10, your own
+# tool, is open and runs live only, so its box is drawn but not tracked.
+# `step` is the steps.toml step that writes the node; `col` and `row` place it on the grid.
+# Column 2 is the loop: `run_turn`, then each change a later step makes to it.
+title = "Agent Anatomy 101"
+lesson = "agent_anatomy_101.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["prompt", "call", ""],
+  ["question", "call", ""],
+  ["call", "model", "one call"],
+  ["call", "loop", "becomes"],
+  ["loop", "model", "each step"],
+  ["tool1", "loop", "tool calls"],
+  ["tool2", "loop", ""],
+  ["tests", "loop", "5 questions"],
+  ["loop", "channels", "each reply"],
+  ["loop", "messages", "each turn"],
+  ["loop", "cutoff", ""],
+  ["limit", "cutoff", "cuts a reply"],
+  ["cutoff", "budget", ""],
+  ["runaway", "budget", "never stops"],
+  ["max_steps", "budget", ""],
+  ["budget", "catch", ""],
+  ["lookup_error", "broken", ""],
+  ["broken", "catch", "raises it"],
+  ["catch", "tokens", ""],
+  ["same", "framework", ""],
+  ["framework", "own", ""],
+]
+
+[[lane]]
+label = "Part 1: build the agent"
+row = 0
+rows = 3
+
+[[lane]]
+label = "Part 2: break it on purpose"
+row = 3
+rows = 2
+
+[[lane]]
+label = "Stretch: steps 7 and 8"
+row = 5
+rows = 2
+
+[[lane]]
+label = "Stretch: Part 3, framework.py"
+row = 7
+rows = 1
+
+[[lane]]
+label = "Stretch: Part 4, your own tool"
+row = 8
+rows = 1
+
+# Part 1: the agent, one part at a time, with the tests after each step.
+
+[[node]]
+id = "prompt"
+label = "System prompt"
+step = 3
+file = "starter.py"
+constant = "SYSTEM_PROMPT"
+col = 0
+row = 0
+
+[[node]]
+id = "question"
+label = "Customer question"
+col = 1
+row = 0
+
+[[node]]
+id = "call"
+label = "One model call"
+step = 1
+file = "starter.py"
+functions = ["run_turn"]
+col = 2
+row = 0
+
+[[node]]
+id = "model"
+label = "The model"
+col = 3
+row = 0
+
+[[node]]
+id = "tests"
+label = "Five tests (--test)"
+col = 0
+row = 1
+
+[[node]]
+id = "channels"
+label = "Reply channels"
+col = 1
+row = 1
+
+[[node]]
+id = "loop"
+label = "Agent loop"
+step = 2
+file = "starter.py"
+edits = ["run_turn"]
+mentions = ["bind_tools"]
+col = 2
+row = 1
+
+[[node]]
+id = "tool1"
+label = "lookup_order"
+step = 2
+file = "starter.py"
+edits = ["TOOLS"]
+col = 3
+row = 1
+
+[[node]]
+id = "messages"
+label = "Message list"
+col = 1
+row = 2
+
+[[node]]
+id = "tool2"
+label = "check_refund_eligibility"
+step = 4
+file = "starter.py"
+edits = ["TOOLS"]
+mentions = ["check_refund_eligibility"]
+col = 3
+row = 2
+
+# Part 2: two runs that break the loop, and the change to `run_turn` that handles each.
+
+[[node]]
+id = "limit"
+label = "Short reply limit"
+col = 1
+row = 3
+
+[[node]]
+id = "cutoff"
+label = "Cut-off warning"
+step = 5
+file = "starter.py"
+edits = ["run_turn"]
+mentions = ["length"]
+col = 2
+row = 3
+
+[[node]]
+id = "runaway"
+label = "Runaway tool"
+col = 1
+row = 4
+
+[[node]]
+id = "budget"
+label = "Budget check"
+step = 6
+file = "starter.py"
+edits = ["run_turn"]
+mentions = ["MAX_STEPS"]
+col = 2
+row = 4
+
+[[node]]
+id = "max_steps"
+label = "Step budget"
+step = 6
+file = "starter.py"
+edits = ["MAX_STEPS"]
+col = 3
+row = 4
+
+# Stretch, steps 7 and 8: a tool that raises, and the input tokens of each step.
+
+[[node]]
+id = "lookup_error"
+label = "Error text"
+step = 7
+file = "starter.py"
+constant = "LOOKUP_ERROR"
+col = 0
+row = 5
+
+[[node]]
+id = "broken"
+label = "Broken lookup"
+col = 1
+row = 5
+
+[[node]]
+id = "catch"
+label = "Tool error caught"
+step = 7
+file = "starter.py"
+edits = ["run_turn"]
+mentions = ["except"]
+col = 2
+row = 5
+
+[[node]]
+id = "tokens"
+label = "Token count"
+step = 8
+file = "starter.py"
+edits = ["run_turn"]
+mentions = ["input_tokens"]
+col = 2
+row = 6
+
+# Stretch, Part 3 (step 9): the same agent from a framework, in framework.py.
+
+[[node]]
+id = "same"
+label = "Same model, tools"
+col = 1
+row = 7
+
+[[node]]
+id = "framework"
+label = "Framework agent"
+step = 9
+file = "framework.py"
+functions = ["build_agent"]
+col = 2
+row = 7
+
+# Stretch, Part 4 (step 10): a tool you write yourself. Live only, not tracked.
+
+[[node]]
+id = "own"
+label = "Your own tool (live)"
+col = 2
+row = 8
+
+
+# Runs, and the nodes each needs written first. Steps 5 to 7 say to run before you fix, so a
+# run needs only the agent it replays, never its own step's fix.
+[[flow]]
+name = "refund question"
+run = "uv run lab agent_anatomy_101 starter.py --offline"
+needs = ["call"]
+
+[[flow]]
+name = "the five tests"
+run = "uv run lab agent_anatomy_101 starter.py --offline --test"
+needs = ["call"]
+
+[[flow]]
+name = "short reply limit"
+run = "uv run lab agent_anatomy_101 starter.py --offline --max-tokens 220"
+needs = ["loop", "prompt", "tool2"]
+
+[[flow]]
+name = "runaway tool"
+run = "uv run lab agent_anatomy_101 starter.py --offline --runaway"
+needs = ["loop", "prompt", "tool2"]
+
+[[flow]]
+name = "broken lookup"
+run = "uv run lab agent_anatomy_101 starter.py --offline --broken-lookup"
+needs = ["loop", "prompt", "tool2"]
+
+[[flow]]
+name = "framework"
+run = "uv run lab agent_anatomy_101 framework.py --offline"
+needs = ["framework"]
+
+[[flow]]
+name = "framework, two turns"
+run = "uv run lab agent_anatomy_101 framework.py --offline --memory"
+needs = ["framework"]

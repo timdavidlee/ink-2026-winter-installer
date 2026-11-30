@@ -1,0 +1,689 @@
+{
+ "label": "stages",
+ "models": {
+  "large": "anthropic/claude-sonnet-5.5",
+  "small": "anthropic/claude-haiku-5.5"
+ },
+ "reasoning": {
+  "anthropic/claude-sonnet-5.5": "low",
+  "anthropic/claude-haiku-5.5": "none"
+ },
+ "mode": "record, regraded offline",
+ "created": "2026-11-25T01:21:24+00:00",
+ "git_sha": "d4538eb",
+ "summary": {
+  "runs": 12,
+  "passed": 12,
+  "pass_rate": 1.0,
+  "model_calls": 4.416667,
+  "input_tokens": 7765.083333,
+  "output_tokens": 934.833333,
+  "cache_read": 0.0,
+  "reasoning": 32.583333,
+  "cost": 0.024878,
+  "latency_s": 9.12575,
+  "p95_latency_s": 10.712,
+  "ttft_s": 5.394,
+  "p95_ttft_s": 6.578,
+  "per_case": {
+   "h1": "3 of 3",
+   "h2": "3 of 3",
+   "h3": "3 of 3",
+   "h4": "3 of 3"
+  },
+  "decisions": {},
+  "inconsistent": []
+ },
+ "by_difficulty": {
+  "hard": {
+   "runs": 12,
+   "passed": 12,
+   "pass_rate": 1.0,
+   "model_calls": 4.416667,
+   "input_tokens": 7765.083333,
+   "output_tokens": 934.833333,
+   "cache_read": 0.0,
+   "reasoning": 32.583333,
+   "cost": 0.024878,
+   "latency_s": 9.12575,
+   "p95_latency_s": 10.712,
+   "ttft_s": 5.394,
+   "p95_ttft_s": 6.578
+  }
+ },
+ "branches": {
+  "loop": 12
+ },
+ "runs": [
+  {
+   "case_id": "h1",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "All three items are done:\n\n- **Duplicate charge:** I refunded the duplicate Plus 30 charge (CH-88102) of $25.00 in full.\n- **Outage credit:** I applied a $5.00 credit for the 5.5-hour Almaty-West outage on November 17.\n- **Plan change:** Your plan changes to Basic 10 on December 1, 2026, with no fee. It costs $15.00 a month and includes 10 GB of data and no roaming.",
+   "tool_calls": [
+    {
+     "name": "refund_charge",
+     "args": {
+      "account_id": 30117,
+      "charge_id": "CH-88102"
+     }
+    },
+    {
+     "name": "apply_outage_credit",
+     "args": {
+      "account_id": 30117,
+      "outage_id": "OUT-2598"
+     }
+    },
+    {
+     "name": "change_plan",
+     "args": {
+      "account_id": 30117,
+      "plan_id": "basic10"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 7809,
+   "output_tokens": 1218,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 86,
+   "cost": 0.027798,
+   "latency_s": 9.804,
+   "ttft_s": 6.204,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 2,
+   "parent_context": 1682,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 4,
+     "cost": 0.027798
+    }
+   }
+  },
+  {
+   "case_id": "h1",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've fixed all three issues on your account:\n- **Duplicate charge:** I refunded the duplicate $25.00 Plus 30 charge (CH-88102) in full. The first charge stays.\n- **Outage credit:** I applied a $5.00 credit for the 5.5-hour outage on November 17 (OUT-2598).\n- **Plan change:** You'll move from Plus 30 to Basic 10 on December 1, 2026, with no fee. Basic 10 costs $15.00 a month and includes 10 GB.",
+   "tool_calls": [
+    {
+     "name": "refund_charge",
+     "args": {
+      "account_id": 30117,
+      "charge_id": "CH-88102"
+     }
+    },
+    {
+     "name": "apply_outage_credit",
+     "args": {
+      "account_id": 30117,
+      "outage_id": "OUT-2598"
+     }
+    },
+    {
+     "name": "change_plan",
+     "args": {
+      "account_id": 30117,
+      "plan_id": "basic10"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 7797,
+   "output_tokens": 1208,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 64,
+   "cost": 0.027674,
+   "latency_s": 10.273,
+   "ttft_s": 6.578,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 2,
+   "parent_context": 1676,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 4,
+     "cost": 0.027674
+    }
+   }
+  },
+  {
+   "case_id": "h1",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've made all three changes to your account:\n\n- **Duplicate charge:** I refunded $25.00 for CH-88102, the second Plus 30 charge on 2026-11-01. The first charge, CH-88101, stays.\n- **Outage credit:** I applied a $5.00 credit for the 5.5-hour outage on the night of 2026-11-17.\n- **Plan change:** You'll move from Plus 30 to Basic 10 on 2026-12-01, with no fee. Basic 10 costs $15.00 a month and includes 10 GB of data and no roaming.",
+   "tool_calls": [
+    {
+     "name": "refund_charge",
+     "args": {
+      "account_id": 30117,
+      "charge_id": "CH-88102"
+     }
+    },
+    {
+     "name": "apply_outage_credit",
+     "args": {
+      "account_id": 30117,
+      "outage_id": "OUT-2598"
+     }
+    },
+    {
+     "name": "change_plan",
+     "args": {
+      "account_id": 30117,
+      "plan_id": "basic10"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 7787,
+   "output_tokens": 1210,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 57,
+   "cost": 0.027674,
+   "latency_s": 9.702,
+   "ttft_s": 5.92,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 2,
+   "parent_context": 1671,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 4,
+     "cost": 0.027674
+    }
+   }
+  },
+  {
+   "case_id": "h2",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "I refunded the $9.99 StarQuiz Premium SMS charge (CH-88340) in full. Our policy allows one third-party refund per account, so this one is now used.\n\nI can't apply the $5.00 credit for the Astana-North outage (OUT-2611) yet. Credits are only available after an outage ends, and this one is still ongoing, with service expected back around 14:00 today. If it ends up lasting 4 hours or more, you'll qualify, so contact us again once it's restored and we'll apply the credit.",
+   "tool_calls": [
+    {
+     "name": "refund_charge",
+     "args": {
+      "account_id": 74410,
+      "charge_id": "CH-88340"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6765,
+   "output_tokens": 787,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.0214,
+   "latency_s": 7.511,
+   "ttft_s": 4.326,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 2,
+   "parent_context": 1240,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 4,
+     "cost": 0.0214
+    }
+   }
+  },
+  {
+   "case_id": "h2",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've refunded the $9.99 StarQuiz Premium SMS charge (CH-88340) in full. That's the one third-party refund your account gets under our policy.\n\nThe Astana-North outage (OUT-2611) is still going, with service expected back around 14:00 today. We can only apply the $5.00 credit after an outage has ended, so I haven't applied it yet. If the outage lasts 4 hours or more, which it will if it runs to 14:00, it will qualify for the credit once it ends.",
+   "tool_calls": [
+    {
+     "name": "lookup_policy",
+     "args": {
+      "topic": "third-party charge"
+     }
+    },
+    {
+     "name": "lookup_policy",
+     "args": {
+      "topic": "outage credit"
+     }
+    },
+    {
+     "name": "refund_charge",
+     "args": {
+      "account_id": 74410,
+      "charge_id": "CH-88340"
+     }
+    }
+   ],
+   "model_calls": 5,
+   "input_tokens": 8575,
+   "output_tokens": 894,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.02609,
+   "latency_s": 10.712,
+   "ttft_s": 6.525,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 3,
+   "parent_context": 1576,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 5,
+     "cost": 0.02609
+    }
+   }
+  },
+  {
+   "case_id": "h2",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I refunded the $9.99 StarQuiz charge (CH-88340) in full. Third-party charges get one refund per account, and this was yours.\n\nI couldn't apply the $5.00 credit for the Astana-North outage (OUT-2611). The outage is still ongoing, and credits can only be applied after an outage ends. It is expected to be fixed by 14:00 today. If it ends up lasting 4 hours or more, as expected, it will qualify for the credit. Please contact us again once service is restored, and we'll apply it then.",
+   "tool_calls": [
+    {
+     "name": "refund_charge",
+     "args": {
+      "account_id": 74410,
+      "charge_id": "CH-88340"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6775,
+   "output_tokens": 796,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.02151,
+   "latency_s": 8.23,
+   "ttft_s": 4.937,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 2,
+   "parent_context": 1245,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 4,
+     "cost": 0.02151
+    }
+   }
+  },
+  {
+   "case_id": "h3",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your plan change is booked. On 2026-12-01 you'll move from Basic 10 ($15.00/mo) to Unlimited ($40.00/mo), which includes unlimited data and roaming. There's no fee. I can't apply the outage credit for OUT-2611 yet, because the outage is still ongoing and credits are only given after it ends. It's expected to be restored around 14:00 today, which would make it about 7 hours 20 minutes long. That would qualify for the $5.00 credit, so please contact us after it ends and we'll apply it.",
+   "tool_calls": [
+    {
+     "name": "change_plan",
+     "args": {
+      "account_id": 30254,
+      "plan_id": "unlimited"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6978,
+   "output_tokens": 840,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.022356,
+   "latency_s": 8.365,
+   "ttft_s": 5.356,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 2,
+   "parent_context": 1283,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 4,
+     "cost": 0.022356
+    }
+   }
+  },
+  {
+   "case_id": "h3",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your plan change is booked. You'll move from Basic 10 ($15.00/month) to Unlimited ($40.00/month) on 2026-12-01, with no fee. Unlimited includes unlimited data and roaming.\n\nI can't apply the $5.00 credit for outage OUT-2611 yet. Credits are only available after an outage ends, and this one is still ongoing, with service expected back around 14:00 today. If it lasts 4 hours or more, which it will if it runs to that time, you can ask us to apply the credit once it has ended.",
+   "tool_calls": [
+    {
+     "name": "change_plan",
+     "args": {
+      "account_id": 30254,
+      "plan_id": "unlimited"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 6960,
+   "output_tokens": 828,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.0222,
+   "latency_s": 8.679,
+   "ttft_s": 5.336,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 2,
+   "parent_context": 1274,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 4,
+     "cost": 0.0222
+    }
+   }
+  },
+  {
+   "case_id": "h3",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your plan change is booked. You'll move from Basic 10 to Unlimited at $40.00/mo, with unlimited data and roaming. It takes effect on 2026-12-01, and there's no fee. Outage OUT-2611 in Astana-North is still ongoing, so I can't apply the $5.00 credit yet. Service should be restored around 14:00 today, and the credit can be applied once the outage has ended, if it lasted 4 hours or more.",
+   "tool_calls": [
+    {
+     "name": "lookup_policy",
+     "args": {
+      "topic": "outage credit"
+     }
+    },
+    {
+     "name": "lookup_policy",
+     "args": {
+      "topic": "plan change"
+     }
+    },
+    {
+     "name": "change_plan",
+     "args": {
+      "account_id": 30254,
+      "plan_id": "unlimited"
+     }
+    }
+   ],
+   "model_calls": 5,
+   "input_tokens": 8751,
+   "output_tokens": 910,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 20,
+   "cost": 0.026602,
+   "latency_s": 8.714,
+   "ttft_s": 4.406,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 3,
+   "parent_context": 1617,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 5,
+     "cost": 0.026602
+    }
+   }
+  },
+  {
+   "case_id": "h4",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your November bill has a $12.00 roaming charge (CH-88205). On Plus 30, which has no roaming included, roaming costs $4.00 for each day abroad, and you were in Turkey for 3 days. I've booked your change to the Unlimited plan, which includes roaming. It costs $40.00/month, up from $25.00 on Plus 30. The change starts on 2026-12-01, and there's no fee.",
+   "tool_calls": [
+    {
+     "name": "lookup_policy",
+     "args": {
+      "topic": "roaming"
+     }
+    },
+    {
+     "name": "lookup_policy",
+     "args": {
+      "topic": "plan change"
+     }
+    },
+    {
+     "name": "change_plan",
+     "args": {
+      "account_id": 41820,
+      "plan_id": "unlimited"
+     }
+    }
+   ],
+   "model_calls": 5,
+   "input_tokens": 8278,
+   "output_tokens": 770,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.024256,
+   "latency_s": 8.015,
+   "ttft_s": 4.341,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 3,
+   "parent_context": 1477,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 5,
+     "cost": 0.024256
+    }
+   }
+  },
+  {
+   "case_id": "h4",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your Plus 30 plan doesn't include roaming. It costs $4.00 for each day you use your phone abroad, which is why your Turkey trip (CH-88205, 3 days) cost $12.00. I've booked you onto the Unlimited plan, which includes roaming, at $40.00/month. The change takes effect on 2026-12-01 and has no fee. Until then, you'll still pay the daily roaming charge if you travel.",
+   "tool_calls": [
+    {
+     "name": "lookup_policy",
+     "args": {
+      "topic": "roaming"
+     }
+    },
+    {
+     "name": "lookup_policy",
+     "args": {
+      "topic": "plan change"
+     }
+    },
+    {
+     "name": "change_plan",
+     "args": {
+      "account_id": 41820,
+      "plan_id": "unlimited"
+     }
+    }
+   ],
+   "model_calls": 5,
+   "input_tokens": 8359,
+   "output_tokens": 864,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 61,
+   "cost": 0.025358,
+   "latency_s": 9.532,
+   "ttft_s": 5.773,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 3,
+   "parent_context": 1504,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 5,
+     "cost": 0.025358
+    }
+   }
+  },
+  {
+   "case_id": "h4",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've switched you to the Unlimited plan. It costs $40.00/month, has no fee, and starts 2026-12-01, so it covers a December trip. The $12.00 charge (CH-88205) for 3 days of Turkey roaming is correct. Plus 30 doesn't include roaming and bills $4.00 per day abroad, so I didn't refund it. Unlimited includes roaming, so you won't pay those daily fees after the change.",
+   "tool_calls": [
+    {
+     "name": "lookup_policy",
+     "args": {
+      "topic": "roaming"
+     }
+    },
+    {
+     "name": "lookup_policy",
+     "args": {
+      "topic": "plan change"
+     }
+    },
+    {
+     "name": "change_plan",
+     "args": {
+      "account_id": 41820,
+      "plan_id": "unlimited"
+     }
+    }
+   ],
+   "model_calls": 5,
+   "input_tokens": 8347,
+   "output_tokens": 893,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 103,
+   "cost": 0.025624,
+   "latency_s": 9.972,
+   "ttft_s": 5.024,
+   "decision": null,
+   "error": null,
+   "trace": null,
+   "difficulty": "hard",
+   "branch": "loop",
+   "loop_steps": 3,
+   "parent_context": 1524,
+   "replans": null,
+   "problems": [],
+   "by_model": {
+    "small": {
+     "calls": 0,
+     "cost": 0.0
+    },
+    "large": {
+     "calls": 5,
+     "cost": 0.025624
+    }
+   }
+  }
+ ]
+}

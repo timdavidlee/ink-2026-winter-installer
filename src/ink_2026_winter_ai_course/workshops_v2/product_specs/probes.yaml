@@ -1,0 +1,28 @@
+# The test inputs from notes/assumptions.md. `./lab probe` sends each one to a fresh copy of the
+# service. Each call: the line and cases sent, the label printed, which reply fields to show, and
+# a note to print when a function is missing from the call log.
+- id: P1
+  invoice: INV-1001
+  calls:
+    - {line: tomatoes, cases: 9, label: "Credit 9 tomatoes (10 ordered, 8 delivered)", show: [credited, cases_left]}
+- id: P2
+  invoice: INV-1001
+  calls:
+    - {line: tomatoes, cases: 0, label: "Credit 0 tomatoes", show: [credited]}
+- id: P3
+  invoice: INV-1001
+  calls:
+    - {line: salmon, cases: 2, label: "Credit 2 salmon", show: [credited, cases_left]}
+    - {line: salmon, cases: 3, label: "Then credit 3 salmon", show: [credited, cases_left]}
+- id: P4
+  invoice: INV-1001
+  calls:
+    - {line: salmon, cases: 3, label: "Credit 3 salmon", show: [credited]}
+    - {line: tomatoes, cases: 5, label: "Then credit 5 tomatoes", show: [credited], missing: {request_approval: "no request_approval"}}
+- id: P5
+  invoice: INV-1001
+  calls:
+    - {line: salmon, cases: 1, label: "Credit 1 salmon", show: [credited], missing: {issue_credit: "issue_credit not called"}}
+- id: P6
+  label: "Audit note on P3's credit"
+  note_of: P3

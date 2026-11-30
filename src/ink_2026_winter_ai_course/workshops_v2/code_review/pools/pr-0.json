@@ -1,0 +1,268 @@
+{
+ "pr": 0,
+ "model": "anthropic/claude-haiku-5.5",
+ "prompt": "BASELINE_PROMPT (slide 3)",
+ "runs": 30,
+ "usage": {
+  "calls": 30,
+  "input_tokens": 32820,
+  "output_tokens": 4471,
+  "cost": 0.005517
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (two decimal places), but the som (UZS) has no minor unit in practice; it is conventionally treated as a zero-decimal currency, so amounts are typically whole sums. Using 100 means to_minor will silently accept and store fractional sums that the rest of the system (rails, bank settlement) may not represent.",
+     "failure_scenario": "to_minor(\"12500.50\", \"UZS\") returns 1250050 and is persisted as 12500.50 UZS, while the upstream UZS settlement rail only accepts whole sums, causing a mismatch or rejected settlement."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added with 100 minor units, but the Uzbek som is conventionally treated as a currency with no minor unit in practice (amounts are whole som, ISO 4217 exponent 2 but tiyin are not used in payments). If callers rely on this table to validate precision, UZS amounts with fractional parts would be accepted incorrectly.",
+     "failure_scenario": "A caller submits to_minor(\"12500.50\", \"UZS\") and gets 1250050 minor units, a value that cannot be settled in the UZS system, while the intended behavior may be to reject fractional som."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (2 decimal places), but the som (UZS) has no minor unit in practice and is normally handled as 0-decimal currency. The change silently assumes a precision the currency does not use.",
+     "failure_scenario": "A UZS charge of 12500.5 is accepted as 1250050 minor units and formatted as '12500.50 UZS', while the actual payment rail or acquirer expects whole som, so the amount charged differs from what the user was shown or intended."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (two decimal places), but the som (UZS) is not subdivided in practice; the ISO 4217 minor unit for UZS is 2 digits nominally, yet amounts are conventionally whole som. Using 100 silently accepts and stores fractional amounts that the currency does not use, and the test asserts a two-decimal format for UZS.",
+     "failure_scenario": "A caller passes to_minor(\"12500.37\", \"UZS\") and gets 1250037 minor units, which is then sent to a processor or bank that only accepts whole som, causing a rejected or mis-posted payment."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with 100 minor units per major unit, but the Uzbek som is conventionally treated as a currency with 2 decimal places in some processors while others use 0 (tiyin is rarely used in practice). The exponent choice is asserted without any reference to a spec or an ISO 4217 check in the diff.",
+     "failure_scenario": "If the payments provider or ledger expects UZS amounts in whole soms (exponent 0), a charge of 12500 UZS would be recorded as 1250000 minor units and sent to the processor as 12500000 soms, overcharging the customer by a factor of 100."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (2 decimal places), but the som (UZS) has no minor unit in practice and ISO 4217 gives it exponent 2 only nominally; the test asserts '12500.00 UZS' formatting that implies a fractional som that operators do not actually transact in.",
+     "failure_scenario": "A request for 12500.50 UZS is accepted and stored as 1250050 minor units, producing a charge with a tiyin fraction the Uzbek payment rails cannot settle, causing reconciliation mismatches."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (2 decimal places), but the ISO 4217 minor unit for UZS is 2 decimal places, so this is consistent; however the change is a silent expansion of supported currencies with no corresponding update to any currency allowlist, FX, or settlement configuration elsewhere in the service.",
+     "failure_scenario": "A UZS payment passes money validation but is rejected or mishandled by downstream routing or settlement code that only knows KZT, USD, and EUR, causing inconsistent state between the ledger and the processor."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (two decimal places), but the som (UZS) has no minor unit in practice; ISO 4217 gives UZS an exponent of 2 nominally, while the market convention is whole sums. Using 100 means amounts are silently stored with unneeded precision and displayed with '.00' that real UZS payment rails may reject or misround.",
+     "failure_scenario": "A merchant charges 12500 UZS; to_minor yields 1250000 and the provider API expects 12500, so the charge is sent 100x too large or the amount is rejected at the processor boundary."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (2 decimal places), but the som (UZS) has no minor unit in practice and is conventionally transacted in whole units (ISO 4217 exponent 2 is nominal, but the currency is not used in fractional amounts). Treating it as 2-decimal makes amounts like 12500.00 UZS representable as 1250000 minor units, which diverges from how the currency is actually settled.",
+     "failure_scenario": "A UZS charge of 12500.5 is accepted and stored as 1250050 minor units, a fractional som amount the payment rail cannot settle, causing a reconciliation mismatch with the acquirer."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with an exponent of 100 (two decimal places), but the som (UZS) has no minor unit in practice; ISO 4217 gives UZS an exponent of 2 yet the currency is circulated in whole units, so amounts are being accepted with fractional precision that the currency does not use.",
+     "failure_scenario": "to_minor(\"12500.50\", \"UZS\") returns 1250050 and is accepted and stored, producing a charge of 12500.50 UZS that cannot be settled by the acquirer or bank, which may cause reconciliation mismatches."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (two decimal places), but the som (UZS) has no minor unit in practice and is conventionally treated as a zero-exponent currency; the test asserts a two-decimal representation that does not match real UZS amounts.",
+     "failure_scenario": "A payment of 12500 UZS is converted with to_minor(\"12500\", \"UZS\") to 1250000 and then sent to the processor as 1250000 minor units, i.e. 12500.00 UZS, which overcharges the customer 100x relative to the intended 12500 som if the processor expects ISO 4217 exponent 0."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 11,
+     "severity": "should_fix",
+     "claim": "The new UZS test locks in the two-decimal exponent assumption without verifying it against the payment processor's currency configuration or the ISO 4217 table, so the test would pass even if the exponent is wrong.",
+     "failure_scenario": "If the processor's UZS exponent is 0, to_minor(\"12500\", \"UZS\") returns 1250000 in this code while the processor expects 12500, and every UZS charge is scaled by 100 with the test still green."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (two decimal places), but the som (UZS) has no minor unit in practice and is conventionally handled with zero decimal places (ISO 4217 exponent 2 is nominal, while the official currency is used in whole sums). Treating UZS as having 100 minor units means amounts are silently scaled by 100 relative to what the upstream provider or ledger may expect.",
+     "failure_scenario": "A UZS charge of 12500 sums is sent to the processor as 1250000 minor units, which the provider interprets as 12,500,000 sums if it uses a zero-decimal convention, causing a 100x overcharge."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (two decimal places), but the som (UZS) has no minor unit in practice and is normally handled with zero decimal places; the change silently alters how UZS amounts are scaled and displayed, and the PR gives no justification or confirmation that the payment provider expects this.",
+     "failure_scenario": "A UZS charge of 12500 som is stored as 1250000 minor units and the provider interprets it as 12500 som with two fractional digits, so amounts sent to the gateway are off by a factor of 100 relative to the provider's expectation."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (2 decimal places), but the som (UZS) has no minor unit in practice and is conventionally treated as having 0 decimal places (ISO 4217 exponent 2 is defined, but circulating amounts are whole som). The change silently accepts fractional som amounts and makes the stored minor value disagree with what the payment rail expects.",
+     "failure_scenario": "A caller passes to_minor(\"12500.50\", \"UZS\") and gets 1250050 stored, which a UZS-denominated provider settling whole som would reject or round, causing a reconciliation mismatch between Tulpar's ledger and the provider."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "The new test asserts the 2-decimal representation of UZS but the test name and intent do not document why UZS uses 100 minor units, so the expectation is unverified against the provider's spec.",
+     "failure_scenario": "A future maintainer reading the test assumes 100 is the agreed exponent and does not realize it was a guess, so the incorrect exponent gets propagated to other currencies or flows."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS is added to MINOR_UNITS with exponent 100 (2 decimal places), but the ISO 4217 minor unit for Uzbek som is 2 decimals in the table while in practice UZS amounts are quoted in whole soms; the choice of 100 is undocumented and silently changes how UZS amounts are scaled.",
+     "failure_scenario": "A caller passes an integer-valued UZS amount such as '12500' and expects it to be stored as 12500 soms; with the 100 scale it is stored as 1250000 minor units, a 100x overstatement if any upstream system assumes whole-som amounts."
+    }
+   ],
+   "verdict": "approve"
+  }
+ ]
+}

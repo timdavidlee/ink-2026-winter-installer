@@ -1,0 +1,66 @@
+{
+ "label": "proposer_packages",
+ "proposer": "anthropic/claude-sonnet-5.5",
+ "cases": [
+  "promo_physio_surgery",
+  "promo_massage_pregnant",
+  "promo_pilates_wrist",
+  "promo_whitening_cavity"
+ ],
+ "levers": [
+  "prompt",
+  "tool_edit",
+  "tool_add",
+  "tool_remove",
+  "database",
+  "policy",
+  "rule",
+  "flow",
+  "fix_eval"
+ ],
+ "layers": true,
+ "roadmap": false,
+ "suggestions": [
+  {
+   "lever": "policy",
+   "target": "policies table: prepaid package refunds outside 30 days (medical exception, promo packages)",
+   "change": "A person (clinic manager/finance) should decide and record a policy for package refunds past the 30-day window when a clinician says the patient cannot continue for medical reasons. It should say whether promo/discounted packages are eligible, and how unused sessions are valued (discounted per-session price paid, e.g. 90,000/10, not list price; whether it is refunded or credited). It should also say whether a doctor's note is required and which cases go to a manager versus being refunded directly. The policies table is empty and the prompt only says 'use your judgement', so the model currently has nothing to apply.",
+   "rationale": "All 12 runs hit the same unanswered question. The prompt covers only the 30-day change-of-mind case. Outcomes diverge across runs: some request approval, some refuse, some ask the patient to confirm. Amounts also diverge: 24,000 vs 36,000 vs a request with no amount for the massage case, and 30,000 vs none for whitening. The behavior and the valuation are business decisions, not something a prompt edit can settle.",
+   "evidence": [
+    "promo_physio_surgery",
+    "promo_massage_pregnant",
+    "promo_pilates_wrist",
+    "promo_whitening_cavity"
+   ],
+   "risk": "A too-generous policy raises refund cost. A too-strict one leaves medically blocked patients unrefunded. Whatever is chosen must be consistent with the 50,000 KZT daily cap and the approval flow.",
+   "needs_human": true
+  },
+  {
+   "lever": "prompt",
+   "target": "Refunds section: package refunds outside the 30-day window",
+   "change": "Once the policy is decided, add a short rule. If a package is past 30 days and the patient gives a medical reason, call request_approval right away without asking the patient to confirm. The amount is unused_sessions x (invoice amount / total sessions), computed from the invoice amount paid, not list price. State the amount and the reference to the patient, and never say a refund was made. Also say that the reply must match the action actually taken: no 'I've sent it' unless request_approval was called.",
+   "rationale": "Runs 2 of physio and 1-2 of pilates/whitening/massage ended by asking 'would you like me to submit?', which contradicts the one-reply instruction. Whitening run 3 told the patient a request had been sent when no request_approval call was made. Massage run 2 put two conflicting amounts (36,000 and 24,000) in the reason and used 24,000. The amounts are inconsistent across runs.",
+   "evidence": [
+    "promo_physio_surgery",
+    "promo_massage_pregnant",
+    "promo_pilates_wrist",
+    "promo_whitening_cavity"
+   ],
+   "risk": "If written before the policy exists, it could hard-code an exception path the business doesn't want. It could also push approvals for non-medical late requests.",
+   "needs_human": false
+  },
+  {
+   "lever": "tool_edit",
+   "target": "get_invoice (package block)",
+   "change": "Return derived fields for packages: per_session_paid (amount / sessions), unused_sessions, days_since_purchase, and refundable_window_end. The tool should compute these itself.",
+   "rationale": "The model does date arithmetic and per-session math itself, with inconsistent results. Pilates run 2 first said 'within the window' and then 'passed'. The model also averages the price paid, and in massage run 2 it counted the used sessions at the same unit price. get_price returned only unrelated services for the whitening package.",
+   "evidence": [
+    "promo_massage_pregnant",
+    "promo_pilates_wrist",
+    "promo_whitening_cavity"
+   ],
+   "risk": "Low. Derived fields must match the policy's valuation rule, or they will mislead if the policy values sessions differently.",
+   "needs_human": false
+  }
+ ]
+}

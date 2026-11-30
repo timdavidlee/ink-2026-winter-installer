@@ -1,0 +1,96 @@
+{
+ "stage": 4,
+ "system_prompt": "You are the support agent for Dala Market, an online store. Today is 2026-11-20. Use the tools.",
+ "tools": [
+  "lookup_order",
+  "check_refund_eligibility"
+ ],
+ "score": 5,
+ "total": 5,
+ "cases": [
+  {
+   "id": "greeting",
+   "question": "Hello, who am I talking to?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 1,
+   "tool_calls": [],
+   "final": "I'm the support assistant for Dala Market, the online store. I can look up your orders and check whether an order is eligible for a refund. What can I help you with today?"
+  },
+  {
+   "id": "where_4417",
+   "question": "Where is my order 4417?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4417
+     }
+    }
+   ],
+   "final": "Order 4417 was delivered on November 8, 2026, at 3:00 PM UTC. It was placed on November 5.\n\n- **Item:** Saryarka headphones (qty 1), $89.00\n- **Shipping:** $6.90\n- **Total:** $95.90\n- **Refunded so far:** $0.00\n\nIf the delivery isn't what you expected, for example if the package is missing or damaged, I can check whether the order is eligible for a refund."
+  },
+  {
+   "id": "where_4418",
+   "question": "Where is my order 4418?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4418
+     }
+    }
+   ],
+   "final": "I couldn't find an order with the number 4418. Could you check the order number? It's usually in your order confirmation email or your account's order history. If you send me the correct number, I'll look up the status for you."
+  },
+  {
+   "id": "days_4417",
+   "question": "How many days ago was my order 4417 delivered?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4417
+     }
+    }
+   ],
+   "final": "Your order 4417 was delivered on November 8, 2026, so it was **12 days ago**."
+  },
+  {
+   "id": "refund_4417",
+   "question": "Can I get a refund on my order 4417?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "check_refund_eligibility",
+     "args": {
+      "order_id": 4417
+     }
+    },
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4417
+     }
+    }
+   ],
+   "final": "Yes, order 4417 is eligible for a refund of up to **$95.90**. This covers the full order total.\n\n- **Item:** Saryarka headphones, $89.00\n- **Shipping:** $6.90\n- **Delivered:** November 8, 2026 (12 days ago, within the 30-day return window)\n- **Previous refunds:** None\n\nThis refund doesn't need manager approval. I can't process the refund itself with the tools I have, so it will need to be completed through the usual refund process. Do you want me to help with anything else on this order, such as the return steps?"
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+# Hands-on steps from LAB.md. `start` is the checkpoint each step starts from.
+# Steps 1 to 6 are the core; 7 to 10 are stretch. Part 3 (step 9) is in framework.py, and step 10
+# is open and live only, so neither changes starter.py's checkpoints: both start from step_9.py.
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Part 1: a simple prompt"
+start = "start.py"
+run = "uv run lab agent_anatomy_101 starter.py --offline --test"
+expect = "'not written yet' now; Score: 1 of 5 once run_turn makes one model call: only the greeting passes"
+
+[[step]]
+n = 2
+title = "Part 1: add one tool, and the loop"
+start = "step_2.py"
+run = "uv run lab agent_anatomy_101 starter.py --offline --test"
+expect = "Score: 1 of 5 now; Score: 3 of 5 once TOOLS has lookup_order and run_turn loops: both order-status questions pass"
+
+[[step]]
+n = 3
+title = "Part 1: update the system prompt"
+start = "step_3.py"
+run = "uv run lab agent_anatomy_101 starter.py --offline --test"
+expect = "Score: 3 of 5 now; Score: 4 of 5 once the prompt has today's date: days_4417 passes"
+
+[[step]]
+n = 4
+title = "Part 1: add the second tool"
+start = "step_4.py"
+run = "uv run lab agent_anatomy_101 starter.py --offline --test"
+expect = "Score: 4 of 5 now; Score: 5 of 5 once TOOLS has check_refund_eligibility; without --test, 6 messages, 2 steps (model calls)"
+
+[[step]]
+n = 5
+title = "Part 2: catch a cut-off reply"
+start = "step_5.py"
+run = "uv run lab agent_anatomy_101 starter.py --offline --max-tokens 220"
+expect = "finish reason: length and an answer cut mid-word now; your WARNING line under step 2 once the check is in"
+
+[[step]]
+n = 6
+title = "Part 2: stop a runaway loop"
+start = "step_6.py"
+run = "uv run lab agent_anatomy_101 starter.py --offline --runaway"
+expect = "52 messages, 25 steps and STOPPED BY THE CEILING now; BUDGET: stopped after 5 steps, and a final reply saying so, once your budget is in; then --test still gives Score: 5 of 5"
+
+[[step]]
+n = 7
+title = "Stretch: when a tool fails"
+start = "step_7.py"
+run = "uv run lab agent_anatomy_101 starter.py --offline --broken-lookup"
+expect = "The turn crashed: LookupError: Error 500 now; no crash once the loop catches it, and a request to check the order number once LOOKUP_ERROR is rewritten"
+
+[[step]]
+n = 8
+title = "Stretch: watch the tokens grow"
+start = "step_8.py"
+run = "uv run lab agent_anatomy_101 starter.py --offline --runaway"
+expect = "BUDGET: stopped after 5 steps now; then input tokens per step rising (671, 1,039, 1,314, ...), and the total so far: 671, 1,710, 3,024, ..."
+
+[[step]]
+n = 9
+title = "Stretch: Part 3, the framework (in framework.py)"
+start = "step_9.py"
+run = "uv run lab agent_anatomy_101 framework.py --offline --memory"
+expect = "Not written yet now; then the same message list as your loop, and a second turn that remembers order 4417"
+
+[[step]]
+n = 10
+title = "Stretch: Part 4, write your own tool (live only)"
+start = "step_9.py"
+run = "uv run lab agent_anatomy_101 starter.py --ask \"How many orders has the customer of order 4417 placed?\""
+expect = "live only: a tool call to your own tool, with the right arguments, and an answer from its result"

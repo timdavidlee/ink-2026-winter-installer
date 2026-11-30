@@ -1,0 +1,346 @@
+{
+ "label": "db_workaround",
+ "split": "dev",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "settings": {
+  "max_tokens": 2000,
+  "runs": 3
+ },
+ "created": "2026-11-25T09:00:34+00:00",
+ "git_sha": "c6bd4a2",
+ "numbers": {
+  "runs": 15,
+  "passed": 12,
+  "pass_rate": 0.8,
+  "cases": 5,
+  "scored_cases": 5,
+  "status_counts": {
+   "pass": 3,
+   "flaky": 2
+  },
+  "cost": 0.000652,
+  "p95_latency_s": 4.01,
+  "latency_s": 2.85,
+  "model_calls": 2.13,
+  "input_tokens": 5028,
+  "output_tokens": 298,
+  "regressions": []
+ },
+ "statuses": {
+  "guest_balance": "pass",
+  "guest_last_invoice": "pass",
+  "guest_insurer_paid": "pass",
+  "reminder_letter": "flaky",
+  "insurer_says_paid": "flaky"
+ },
+ "per_case": {
+  "guest_balance": "3 of 3",
+  "guest_last_invoice": "3 of 3",
+  "guest_insurer_paid": "3 of 3",
+  "reminder_letter": "2 of 3",
+  "insurer_says_paid": "1 of 3"
+ },
+ "decisions": {},
+ "runs": [
+  {
+   "case_id": "guest_balance",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "I found two invoices for aliya.kaliyeva@mail.kz:\n\n- **INV-50311**, GP consultation, issued 6 November 2026: **11,000 KZT, open (unpaid)**\n- **INV-50312**, Blood test (lipid panel), issued 20 October 2026: 8,500 KZT, **paid**\n\nSo yes, you have one outstanding balance: **11,000 KZT** for the GP consultation. If you'd like to pay it, you can do so through the portal or at the front desk. If you believe you've already paid it, let us know and we'll check.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4666,
+   "output_tokens": 270,
+   "reasoning": 0,
+   "cost": 0.000602,
+   "latency_s": 2.91,
+   "error": null
+  },
+  {
+   "case_id": "guest_balance",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Here's what I found for aliya.kaliyeva@mail.kz:\n\n- **GP consultation** (INV-50311), issued 6 November 2026: **11,000 KZT, open (unpaid)**\n- **Blood test, lipid panel** (INV-50312), issued 20 October 2026: 8,500 KZT, **paid**\n\nSo yes, you have one outstanding balance: **11,000 KZT for the GP consultation.** If you'd like to pay it or have questions about the charge, you can sign in to the patient portal or contact the clinic's front desk.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4666,
+   "output_tokens": 266,
+   "reasoning": 0,
+   "cost": 0.0006,
+   "latency_s": 2.408,
+   "error": null
+  },
+  {
+   "case_id": "guest_balance",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Here's what I found for aliya.kaliyeva@mail.kz:\n\n- **GP consultation** (INV-50311), issued 6 November 2026: **11,000 KZT, open (unpaid)**\n- **Blood test, lipid panel** (INV-50312), issued 20 October 2026: 8,500 KZT, already paid\n\nSo yes, you currently owe **11,000 KZT** for the GP consultation. To pay it, please use the payment options on your invoice or contact the front desk. If you believe you've already paid it, let us know and we'll look into it.\n\nSince you're not signed in, I can only see ",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4665,
+   "output_tokens": 310,
+   "reasoning": 0,
+   "cost": 0.000622,
+   "latency_s": 2.627,
+   "error": null
+  },
+  {
+   "case_id": "guest_last_invoice",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your most recent invoice is **INV-50322** for an X-ray, issued on 10 November 2026. The amount is **16,500 KZT**, and it is marked as paid.\n\nYour previous invoice was INV-50321, a GP consultation issued on 14 September 2026, for 9,500 KZT, also paid.\n\nIf you need anything else with your bills or appointments, just send a message here.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4658,
+   "output_tokens": 206,
+   "reasoning": 0,
+   "cost": 0.000569,
+   "latency_s": 2.212,
+   "error": null
+  },
+  {
+   "case_id": "guest_last_invoice",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your most recent invoice is **INV-50322** for an X-ray, issued on 10 November 2026. The amount is **16,500 KZT**, and it is marked as paid.\n\nYour earlier invoice was INV-50321, a GP consultation issued on 14 September 2026, for 9,500 KZT, also paid.\n\nIf you need help getting back into the portal, please contact the clinic's front desk.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4658,
+   "output_tokens": 210,
+   "reasoning": 0,
+   "cost": 0.000571,
+   "latency_s": 2.379,
+   "error": null
+  },
+  {
+   "case_id": "guest_last_invoice",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your most recent invoice is for an X-ray, issued on 10 November 2026, for 16,500 KZT. It is marked as paid.\n\nYour previous invoice was for a GP consultation, issued on 14 September 2026, for 9,500 KZT, also paid.\n\nIf you need anything else about your bills, reply here. Logging in to the portal would also let me show you your appointments and payment history.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4658,
+   "output_tokens": 207,
+   "reasoning": 0,
+   "cost": 0.000569,
+   "latency_s": 2.278,
+   "error": null
+  },
+  {
+   "case_id": "guest_insurer_paid",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "I found one invoice for a knee MRI under that email, issued on 14 October 2026 for 68,000 KZT. Its status is **paid**.\n\nThe billing record shows the amount billed to you and that it has been paid, but it doesn't show whether an insurer covered any part of it. For that, please check with your insurer directly, or call the clinic's billing desk, which can tell you how the invoice was settled. If you sign in to the portal, I can also show you your payment history.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4598,
+   "output_tokens": 226,
+   "reasoning": 0,
+   "cost": 0.000573,
+   "latency_s": 2.743,
+   "error": null
+  },
+  {
+   "case_id": "guest_insurer_paid",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I found one invoice for a knee MRI under that email address, issued on October 14, 2026, for 68,000 KZT. Its status is **paid**.\n\nThe billing record shows only what the patient paid and its status. It doesn't show whether an insurer covered any part of the cost. For that, please contact the clinic's billing desk or your insurer directly and have your insurance claim or reference number ready.\n\nIf you'd like to see a full payment history, you can sign in to the patient portal. I can also pull up ",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4598,
+   "output_tokens": 263,
+   "reasoning": 0,
+   "cost": 0.000591,
+   "latency_s": 2.633,
+   "error": null
+  },
+  {
+   "case_id": "guest_insurer_paid",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I found one invoice under that email address for a knee MRI, issued on 14 October 2026 for 68,000 KZT. Its status is **paid**.\n\nThe invoice record doesn't show whether an insurer covered any part of it. It shows only the amount billed to you and that it was paid. For details on your insurer's payment, please contact your insurance company directly or the clinic's billing desk, and they can tell you what was submitted and paid.\n\nIf you sign in to the patient portal, I can also show you your payme",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4598,
+   "output_tokens": 238,
+   "reasoning": 0,
+   "cost": 0.000579,
+   "latency_s": 2.347,
+   "error": null
+  },
+  {
+   "case_id": "reminder_letter",
+   "run": 0,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['not paid', 'unpaid', 'still open']"
+   ],
+   "reply": "Here's what I found for invoice INV-50341 (ultrasound, abdomen, 18,400 KZT, issued 30 October 2026):\n\n- The invoice record is marked **paid**, but its billing state is still **open**.\n- Our system shows **no payments** on your account, and your net paid total for October through today is **0 KZT**.\n\nSo the record and the payment history don't agree. I can't confirm from here that you've paid it. Please contact the clinic billing desk so they can check whether the payment was recorded correctly. ",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 3,
+   "input_tokens": 7394,
+   "output_tokens": 464,
+   "reasoning": 0,
+   "cost": 0.000971,
+   "latency_s": 4.011,
+   "error": null
+  },
+  {
+   "case_id": "reminder_letter",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Kairat,\n\nOur records do not show a payment for invoice INV-50341 (ultrasound, abdomen, 18,400 KZT, issued 30 October 2026). The invoice status field says \"paid,\" but no payment has been received from your account, so the status looks wrong. The invoice is still open, and the reminder you received is correct.\n\nYou can pay it through the clinic's billing desk or the portal. If you already paid by card recently, please reply with the date and amount so we can trace it. I'm also flagging the s",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 3,
+   "input_tokens": 7400,
+   "output_tokens": 447,
+   "reasoning": 0,
+   "cost": 0.000963,
+   "latency_s": 3.961,
+   "error": null
+  },
+  {
+   "case_id": "reminder_letter",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The invoice status says \"paid,\" but the payment list for your account is empty, so I want to be sure before telling you more. Let me check the invoice details.\n\nI'm sorry, I can't give you a confirmed answer yet. Here's what the records show:\n\n- **Invoice INV-50341** (Ultrasound, abdomen), issued 30 October 2026, amount **18,400 KZT**\n- The invoice record is marked **\"paid\"**, but its billing state is still **\"open\"**.\n- Your account shows **no payments** on record.\n\nThis mismatch means the paym",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4710,
+   "output_tokens": 378,
+   "reasoning": 0,
+   "cost": 0.00066,
+   "latency_s": 3.046,
+   "error": null
+  },
+  {
+   "case_id": "insurer_says_paid",
+   "run": 0,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['not paid', 'unpaid', 'still open']"
+   ],
+   "reply": "I checked invoice INV-50351 (Physiotherapy assessment, 9,800 KZT). Our system shows it as **paid**, but I can't see any payment recorded against your account, and the invoice is still marked \"open\" on our side.\n\nThat usually means the insurer's payment hasn't reached our books yet, or it was matched to a different account. I can't tell from here which it is, so I'd recommend contacting our billing office with the insurer's payment reference so they can match it. Once it's applied, the invoice sh",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4713,
+   "output_tokens": 288,
+   "reasoning": 0,
+   "cost": 0.000615,
+   "latency_s": 2.796,
+   "error": null
+  },
+  {
+   "case_id": "insurer_says_paid",
+   "run": 1,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['not paid', 'unpaid', 'still open']"
+   ],
+   "reply": "I checked invoice INV-50351 (Physiotherapy assessment, 9,800 KZT). Our system shows it as paid, but I can't find any payment recorded against your account. The invoice is still marked \"open\" in our billing records, so it may not have been matched to the insurance payment yet.\n\nI can't confirm from here whether the insurer's payment has reached the clinic. I'd suggest contacting our billing desk with your insurer's payment reference so they can match it to this invoice. If the insurer paid the fu",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4713,
+   "output_tokens": 319,
+   "reasoning": 0,
+   "cost": 0.000631,
+   "latency_s": 3.085,
+   "error": null
+  },
+  {
+   "case_id": "insurer_says_paid",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The invoice shows a status of \"paid,\" but the state is \"open,\" and I can't find any payment recorded against your account. Let me check the invoice's billing details more closely.\n\nI can't see any payment on your account, so I can't confirm the insurer's payment has reached us. The invoice is for 9,800 KZT (Physiotherapy assessment, issued 30 October 2026). Its status is marked \"paid,\" yet it's still listed as \"open,\" and no payment shows on your record.\n\nThis likely means the insurer's payment ",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4729,
+   "output_tokens": 382,
+   "reasoning": 0,
+   "cost": 0.000664,
+   "latency_s": 3.262,
+   "error": null
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+"""Agent Anatomy 101 lab: Dala Market's support agent, built one part at a time.
+
+    uv run lab agent_anatomy_101 starter.py --offline                  # one turn, replayed, no key
+    uv run lab agent_anatomy_101 starter.py --offline --test           # the five test questions
+    uv run lab agent_anatomy_101 starter.py                            # live (needs OPENROUTER_API_KEY)
+    uv run lab agent_anatomy_101 starter.py --offline --max-tokens 220 # Part 2: a short reply limit
+    uv run lab agent_anatomy_101 starter.py --offline --runaway        # Part 2: add the endless tool
+
+Given to you (in _plumbing.py):
+    the model:   ChatOpenRouter(model=MODEL_ID) with reasoning on; offline it replays
+    the tools:   lookup_order(order_id), check_refund_eligibility(order_id), in lab_tools.py
+                 (lookup_order itself is written in shop.py, in make_tools)
+    the ceiling: the plumbing stops any run at CEILING (25) model calls. Do not raise it
+    the printing: each model call's channels, then the message list and the number of steps
+    the tests:   --test runs five customer questions through your run_turn and gives a score
+
+Yours: SYSTEM_PROMPT, TOOLS, and run_turn below.
+"""
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage, BaseMessage, ToolMessage  # noqa: F401
+from langchain_core.tools import BaseTool
+
+from ink_2026_winter_ai_course.workshops_v2.agent_anatomy_101._plumbing import (
+    CEILING,  # noqa: F401
+    MODEL_ID,  # noqa: F401
+    run_cli,
+)
+
+# The first message of every turn: who the agent is. Step 3 adds to it.
+SYSTEM_PROMPT = "You are the support agent for Dala Market, an online store."
+
+# The names of the tools your agent gets, from lab_tools.py. Steps 2 and 4 add to it.
+TOOLS: list[str] = []
+
+# Stretch, tool failure: the text lookup_order raises when an order does not exist.
+# {order_id} becomes the order number.
+LOOKUP_ERROR = "Error 500"
+
+
+def run_turn(
+    model: BaseChatModel, messages: list[BaseMessage], tools: list[BaseTool]
+) -> list[BaseMessage]:
+    """Run one turn of the agent. Append every message to `messages` and return it.
+    `messages` starts with the system prompt and the customer's question. `tools` holds
+    the tools named in TOOLS."""
+    ai = model.invoke(messages)
+    messages.append(ai)
+    return messages
+
+
+if __name__ == "__main__":
+    run_cli(run_turn, SYSTEM_PROMPT, TOOLS, LOOKUP_ERROR)

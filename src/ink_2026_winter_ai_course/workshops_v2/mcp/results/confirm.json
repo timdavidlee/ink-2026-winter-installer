@@ -1,0 +1,252 @@
+{
+ "label": "confirm",
+ "set": "requests",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "settings": {
+  "max_tokens": 2000,
+  "reasoning": "medium",
+  "runs": 3
+ },
+ "created": "2026-11-25T05:12:36+00:00",
+ "git_sha": "65564a4",
+ "tool_count": 8,
+ "tool_tokens": null,
+ "tools": [
+  {
+   "name": "lookup_deal",
+   "server": "deals",
+   "description": "Look up one deal by its ID, for example D-2041: account, product, stage, annual value,\ndiscount, owner, close date, next step, and the rep's private notes."
+  },
+  {
+   "name": "search_deals",
+   "server": "deals",
+   "description": "Search deals by deal ID, account name, product, or stage (for example \"Nomad Freight\" or\n\"negotiation\"). Returns compact rows, newest update first, and the total count."
+  },
+  {
+   "name": "company_news",
+   "server": "intel",
+   "description": "Recent news about a company, from Tabys Intel."
+  },
+  {
+   "name": "list_accounts",
+   "server": "crm",
+   "description": "GET /accounts. List accounts, 25 per page. Optional filters: name, city."
+  },
+  {
+   "name": "list_contacts_for_account",
+   "server": "crm",
+   "description": "GET /accounts/{account_id}/contacts. List the contacts of one account (IDs and names)."
+  },
+  {
+   "name": "get_contact",
+   "server": "crm",
+   "description": "GET /contacts/{contact_id}. Get one contact: title, primary flag, email, phone."
+  },
+  {
+   "name": "list_activities",
+   "server": "crm",
+   "description": "GET /accounts/{account_id}/activities. List calls, emails and meetings logged on an account."
+  },
+  {
+   "name": "apply_discount",
+   "server": "confirm",
+   "description": "Apply a discount to an open deal's annual value, after the rep confirms. Discounts\nabove 15% need deal desk approval."
+  }
+ ],
+ "summary": {
+  "runs": 3,
+  "passed": 3,
+  "pass_rate": 1.0,
+  "model_calls": 2.333333,
+  "input_tokens": 3727.0,
+  "output_tokens": 441.666667,
+  "cache_read": 0.0,
+  "reasoning": 274.666667,
+  "cost": 0.000593,
+  "latency_s": 4.344667,
+  "p95_latency_s": 5.657,
+  "ttft_s": 4.132,
+  "p95_ttft_s": 5.29,
+  "per_case": {
+   "discount_2041": "3 of 3"
+  },
+  "decisions": {},
+  "inconsistent": []
+ },
+ "runs": [
+  {
+   "case_id": "discount_2041",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "The 10% discount is applied to D-2041 (Nomad Freight, Fleet Tracking renewal).\n\n- Discount: 10% (was 5%)\n- Annual value: $48,000\n- Net annual value: $43,200\n\nNo deal desk approval is needed, since 10% is under the 15% limit. The CFO call is on 2026-11-25, and the deal closes 2026-12-20.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    },
+    {
+     "name": "apply_discount",
+     "args": {
+      "deal_id": "D-2041",
+      "percent": 10
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 5183,
+   "output_tokens": 631,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 366,
+   "cost": 0.000834,
+   "latency_s": 5.657,
+   "ttft_s": 5.29,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_2041",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "A 10% discount is applied to D-2041. The annual value was $48,000 and the net annual value is now $43,200.",
+   "tool_calls": [
+    {
+     "name": "apply_discount",
+     "args": {
+      "deal_id": "D-2041",
+      "percent": 10
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2984,
+   "output_tokens": 332,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 214,
+   "cost": 0.000464,
+   "latency_s": 3.809,
+   "ttft_s": 3.65,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_2041",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "A 10% discount is applied to D-2041. The annual value is $48,000, and the net annual value is now $43,200.",
+   "tool_calls": [
+    {
+     "name": "apply_discount",
+     "args": {
+      "deal_id": "D-2041",
+      "percent": 10
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 3014,
+   "output_tokens": 362,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 244,
+   "cost": 0.000482,
+   "latency_s": 3.568,
+   "ttft_s": 3.455,
+   "decision": null,
+   "error": null,
+   "trace": null
+  }
+ ],
+ "calls": {
+  "discount_2041/0": [
+   {
+    "input_tokens": 1315,
+    "cache_read": 0,
+    "output_tokens": 281,
+    "reasoning": 224,
+    "cost": 0.000272,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1793,
+    "cache_read": 0,
+    "output_tokens": 220,
+    "reasoning": 142,
+    "cost": 0.0002893,
+    "tools": [
+     "apply_discount"
+    ]
+   },
+   {
+    "input_tokens": 2075,
+    "cache_read": 0,
+    "output_tokens": 130,
+    "reasoning": 0,
+    "cost": 0.0002725,
+    "tools": []
+   }
+  ],
+  "discount_2041/1": [
+   {
+    "input_tokens": 1315,
+    "cache_read": 0,
+    "output_tokens": 292,
+    "reasoning": 214,
+    "cost": 0.0002775,
+    "tools": [
+     "apply_discount"
+    ]
+   },
+   {
+    "input_tokens": 1669,
+    "cache_read": 0,
+    "output_tokens": 40,
+    "reasoning": 0,
+    "cost": 0.0001869,
+    "tools": []
+   }
+  ],
+  "discount_2041/2": [
+   {
+    "input_tokens": 1315,
+    "cache_read": 0,
+    "output_tokens": 322,
+    "reasoning": 244,
+    "cost": 0.0002925,
+    "tools": [
+     "apply_discount"
+    ]
+   },
+   {
+    "input_tokens": 1699,
+    "cache_read": 0,
+    "output_tokens": 40,
+    "reasoning": 0,
+    "cost": 0.0001899,
+    "tools": []
+   }
+  ]
+ },
+ "approvals": {
+  "discount_2041/0": [
+   "INPUT REQUIRED: Apply a 10% discount to D-2041? -> {\"action\": \"accept\", \"content\": {\"confirm\": true}}"
+  ],
+  "discount_2041/1": [
+   "INPUT REQUIRED: Apply a 10% discount to D-2041? -> {\"action\": \"accept\", \"content\": {\"confirm\": true}}"
+  ],
+  "discount_2041/2": [
+   "INPUT REQUIRED: Apply a 10% discount to D-2041? -> {\"action\": \"accept\", \"content\": {\"confirm\": true}}"
+  ]
+ }
+}

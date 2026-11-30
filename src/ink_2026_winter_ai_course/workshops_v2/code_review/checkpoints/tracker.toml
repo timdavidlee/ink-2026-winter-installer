@@ -1,0 +1,275 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab.
+# Each [[node]] is one box. A node with `functions` is yours to write: it is "not started" while
+# every function is still the stub (a body with no code: a docstring, then at most
+# `raise NotImplementedError`, `pass`, or `...`), "written" once none is. A node with `constant`
+# is "written" once its value differs from checkpoints/start.py, so a constant node must be in
+# the lab's own file (starter.py), the only file with checkpoints.
+# `step` is the steps.toml step that writes it; `col` and `row` place it on the grid.
+# Steps 1, 3, 4, and 6 only read and run, so they have no box of their own.
+title = "Using AI for Code Reviews"
+lesson = "code_review.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["pr", "baseline", ""],
+  ["baseline", "pool", "30 runs"],
+  ["pr", "card", "its card"],
+  ["card", "block", ""],
+  ["block", "context_review", ""],
+  ["rule", "context_review", "in the prompt"],
+  ["pr", "five", "reviewed 5 times"],
+  ["five", "group", ""],
+  ["group", "vote", ""],
+  ["vote", "verify", "kept findings"],
+  ["files", "verify", ""],
+  ["verify_prompt", "verify", ""],
+  ["plan", "impl", ""],
+  ["impl", "focused", "with a focus"],
+  ["focused", "merge", ""],
+]
+
+[[lane]]
+label = "Part 0: the baseline"
+row = 0
+rows = 1
+
+[[lane]]
+label = "Part 1: context"
+row = 1
+rows = 2
+
+[[lane]]
+label = "Part 5: repeat, vote, verify"
+row = 3
+rows = 2
+
+[[lane]]
+label = "Stretch: Parts 3 and 4"
+row = 5
+rows = 1
+
+[[lane]]
+label = "Stretch: Parts 6 and 7"
+row = 6
+rows = 1
+
+# Part 0: given. One model call per review, 30 recorded reviews per PR.
+
+[[node]]
+id = "pr"
+label = "Pull request diff"
+col = 0
+row = 0
+
+[[node]]
+id = "baseline"
+label = "Baseline review"
+col = 1
+row = 0
+
+[[node]]
+id = "pool"
+label = "Pool of 30 reviews"
+col = 2
+row = 0
+
+# Part 1: the context block and its rule go into the same one-call review.
+
+[[node]]
+id = "card"
+label = "Context card"
+col = 1
+row = 1
+
+[[node]]
+id = "block"
+label = "Context block"
+step = 2
+file = "starter.py"
+functions = ["render_context"]
+col = 2
+row = 1
+
+[[node]]
+id = "context_review"
+label = "Review with context"
+col = 3
+row = 1
+
+[[node]]
+id = "rule"
+label = "Severity rule"
+step = 2
+file = "starter.py"
+constant = "CONTEXT_RULE"
+col = 3
+row = 2
+
+# Part 5: five reviews of one PR, grouped, voted, then each kept finding verified.
+
+[[node]]
+id = "five"
+label = "Five baseline reviews"
+col = 0
+row = 3
+
+[[node]]
+id = "group"
+label = "Group findings"
+step = 5
+file = "starter.py"
+functions = ["group"]
+col = 1
+row = 3
+
+[[node]]
+id = "vote"
+label = "Vote"
+step = 5
+file = "starter.py"
+functions = ["vote"]
+col = 2
+row = 3
+
+[[node]]
+id = "verify"
+label = "Verify a finding"
+step = 7
+file = "starter.py"
+functions = ["verify"]
+col = 3
+row = 3
+
+[[node]]
+id = "files"
+label = "The whole files"
+col = 2
+row = 4
+
+[[node]]
+id = "verify_prompt"
+label = "Verifier prompt"
+step = 7
+file = "starter.py"
+constant = "VERIFY_PROMPT"
+col = 3
+row = 4
+
+# Stretch (steps.toml step 8, stretch.py; lesson page steps 9 to 12). Part 2 is three values to set, so it has no box.
+
+[[node]]
+id = "plan"
+label = "Plan pass"
+step = 8
+file = "stretch.py"
+functions = ["plan_messages"]
+col = 0
+row = 5
+
+[[node]]
+id = "impl"
+label = "Implementation pass"
+step = 8
+file = "stretch.py"
+functions = ["impl_messages"]
+col = 1
+row = 5
+
+[[node]]
+id = "focused"
+label = "Focused passes"
+step = 8
+file = "stretch.py"
+functions = ["focused_messages"]
+col = 2
+row = 5
+
+[[node]]
+id = "merge"
+label = "Merge the passes"
+step = 8
+file = "stretch.py"
+functions = ["merge"]
+col = 3
+row = 5
+
+[[node]]
+id = "size"
+label = "Size check"
+step = 8
+file = "stretch.py"
+functions = ["size_check"]
+col = 0
+row = 6
+
+[[node]]
+id = "rereview"
+label = "Scoped re-review"
+step = 8
+file = "stretch.py"
+functions = ["rereview_messages"]
+col = 1
+row = 6
+
+[[node]]
+id = "tools"
+label = "Reviewer with tools"
+step = 8
+file = "stretch.py"
+functions = ["build_agent"]
+col = 2
+row = 6
+
+
+# Commands that need parts written first, and the nodes each needs. The commands that need
+# nothing (baseline, show, pool, lint) run from the start. stretch.py takes the finished core
+# from the checkpoints, so a stretch command needs only its own stretch parts.
+[[flow]]
+name = "context"
+run = "uv run lab code_review starter.py context --pr 1 --card b --offline"
+needs = ["block", "rule"]
+
+[[flow]]
+name = "vote"
+run = "uv run lab code_review starter.py vote --pr 5 --offline"
+needs = ["group", "vote"]
+
+[[flow]]
+name = "batch"
+run = "uv run lab code_review starter.py batch --pr 5 --offline"
+needs = ["group", "vote"]
+
+[[flow]]
+name = "batch, with verify"
+run = "uv run lab code_review starter.py batch --pr 5 --offline"
+needs = ["group", "vote", "verify_prompt", "verify"]
+
+[[flow]]
+name = "plan"
+run = "uv run lab code_review stretch.py plan --pr 3 --offline"
+needs = ["plan", "impl"]
+
+[[flow]]
+name = "focused"
+run = "uv run lab code_review stretch.py focused --pr 4 --offline"
+needs = ["focused", "merge"]
+
+[[flow]]
+name = "roles"
+run = "uv run lab code_review stretch.py roles --pr 4 --offline"
+needs = ["focused"]
+
+[[flow]]
+name = "split"
+run = "uv run lab code_review stretch.py split --pr 6 --offline"
+needs = ["size"]
+
+[[flow]]
+name = "rereview"
+run = "uv run lab code_review stretch.py rereview --pr 6 --offline"
+needs = ["rereview"]
+
+[[flow]]
+name = "tools"
+run = "uv run lab code_review stretch.py tools --pr 7 --offline"
+needs = ["tools"]

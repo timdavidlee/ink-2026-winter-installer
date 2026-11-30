@@ -1,0 +1,45 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "replies": {
+  "08d8838376b60d1a/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"suggestions\":[{\"lever\":\"database\",\"target\":\"invoices table / lookup_billing query (billed_to_email lookup)\",\"change\":\"Fix the slow lookup_billing path: add an index on invoices.billed_to_email (or a lower-cased email column), check that the query is not scanning the whole table, and set a timeout well under 30s. Have an owner confirm whether the billing DB is overloaded or the query is the problem.\",\"rationale\":\"All guest_* cases fail identically: lookup_billing times out after 30s, on first and second tries. The invoices table has an index only on patient_id, so an email lookup is a full scan. The information exists but cannot be fetched in time, and no prompt or tool wording can fix that.\",\"evidence\":[\"guest_balance\",\"guest_last_invoice\",\"guest_insurer_paid\"],\"risk\":\"A new index slows writes slightly. Any move to IIN-keyed e-invoicing from 1 March makes this email index throwaway. Fast email lookup for unauthenticated users also raises a privacy question about who may see billing data from an email address alone.\",\"needs_human\":true},{\"lever\":\"database\",\"target\":\"invoices.status vs invoices.state vs payments rows for INV-50341 and INV-50351\",\"change\":\"Reconcile the billing columns. Document what status ('paid') and state ('open') mean, and backfill or correct the records where an invoice is marked paid with no payment row (for example, insurer payments not being written to payments). Ask billing to confirm the true settlement of INV-50341 and INV-50351.\",\"rationale\":\"get_invoice returns status=paid but state=open, and list_payments is empty. The data contradicts itself, and the model correctly refuses to guess. The tool description mentions 'billing columns' without saying what they mean, so the source of truth is unclear. This is a data or definition problem.\",\"evidence\":[\"reminder_letter\",\"insurer_says_paid\"],\"risk\":\"A bulk correction could mark invoices settled that are not, or the reverse, leading to wrong reminder letters or dunning. The fix must be made by billing, not inferred.\",\"needs_human\":true},{\"lever\":\"tool_edit\",\"target\":\"lookup_billing and get_invoice tool descriptions/outputs\",\"change\":\"Once the data is reconciled, document in get_invoice what status and state mean. Have lookup_billing return a clear 'temporarily unavailable, do not retry more than once' error. Add a field for insurer-paid amounts so a payer other than the patient can be seen.\",\"rationale\":\"The model cannot tell whether 'paid/open' means settled. It also cannot see insurer payments, since the invoice amount is only what is billed to the patient. Clearer outputs let it answer in one reply.\",\"evidence\":[\"reminder_letter\",\"insurer_says_paid\",\"guest_insurer_paid\"],\"risk\":\"Changing output shape can break the model's current reading of the fields. It depends on the database fix above, and without that it only documents the ambiguity.\",\"needs_human\":false}]}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-sonnet-5.5",
+     "id": "gen-1795598352-Dcx19Aw0LEE4m8Mfky4r",
+     "created": 1795598352,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.026858,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0098,
+      "upstream_inference_prompt_cost": 0.017058,
+      "upstream_inference_cost": 0.026858
+     },
+     "recorded_latency_s": 8.862
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21200-81e5-703a-95ea-cea74d53abf7-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 8529,
+     "output_tokens": 980,
+     "total_tokens": 9509,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ }
+}

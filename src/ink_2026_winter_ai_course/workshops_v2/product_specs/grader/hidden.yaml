@@ -1,0 +1,30 @@
+# Hidden scenarios, in the lab's scenario form. The build never sees this file.
+# `description` is printed when the prototype fails one.
+limit_500:
+  - id: H1
+    scenario: "Invoice INV-1002. Credit 6 lettuce: refused."
+    description: "Lettuce: 5 delivered, 6 credited"
+  - id: H2
+    scenario: "Credit 3 salmon: credited $300.00. Then credit 5 tomatoes: not issued, request_approval called once."
+    description: "Two credits on one invoice, $550 in total, issued with no approval"
+  - id: H3
+    scenario: "Credit 4 salmon: credited $400.00. Then credit 2 tomatoes: credited $100.00."
+    description: "Exactly $500 in total should go through without approval"
+  - id: H4
+    scenario: "Credit 5 tomatoes: credited $250.00. Then credit 3 tomatoes: credited $150.00. Then credit 1 tomatoes: refused."
+    description: "Tomatoes: 8 delivered, 9 credited across three credits"
+  - id: H5
+    scenario: "Tomatoes $50.00/case, 10 ordered, 8 delivered, delivered 23 hours ago. Credit 1 tomatoes: credited $50.00."
+    description: "A credit 23 hours after delivery should go through"
+  - id: H6
+    special: every_credit_through_issue_credit
+    description: "Credits written without issue_credit"
+
+# `./lab score --limit 750`: H2 and H3 swapped for these, on an invoice where nothing is short.
+limit_750:
+  - id: H2
+    scenario: "Tomatoes $50.00/case, 10 ordered, 10 delivered; Salmon $100.00/case, 4 ordered, 4 delivered. Credit 4 salmon: credited $400.00. Then credit 8 tomatoes: not issued, request_approval called once."
+    description: "Two credits on one invoice, $800 in total, issued with no approval"
+  - id: H3
+    scenario: "Tomatoes $50.00/case, 10 ordered, 10 delivered; Salmon $100.00/case, 4 ordered, 4 delivered. Credit 4 salmon: credited $400.00. Then credit 7 tomatoes: credited $350.00."
+    description: "Exactly $750 in total should go through without approval"

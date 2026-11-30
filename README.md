@@ -1,0 +1,72 @@
+# ink-2026-winter-ai-course: workshop labs
+
+The lab code, lesson pages, and recorded runs for the workshop. Every lab runs offline from its recorded runs, so you can redo a lab at home with no API key.
+
+## Set up
+
+**Before the workshop, follow the setup page for your laptop:**
+
+- macOS or Linux: [SETUP-macos-linux.md](SETUP-macos-linux.md) (as a PDF: [SETUP-macos-linux.pdf](SETUP-macos-linux.pdf))
+- Windows, through WSL 2: [SETUP-windows.md](SETUP-windows.md) (as a PDF: [SETUP-windows.pdf](SETUP-windows.pdf))
+
+Each has the steps for git, uv, VS Code, Claude Code, and your key.
+
+**Or work in the cloud, with nothing to install:** [CODESPACES.md](CODESPACES.md) sets up a GitHub codespace, a Linux machine in the cloud that you open in a browser or in VS Code. It uses your free GitHub hours.
+
+If your laptop is already set up, you need [uv](https://docs.astral.sh/uv/) and Python 3.13 or newer:
+
+```bash
+uv sync
+```
+
+To check all of it at once, type `/check-setup` in Claude Code: it tests uv, Python, the packages, a lab, the lesson site, and your key, and gives the fix for anything that fails.
+
+A lab's own runs need no key with `--offline`. To call a real model, copy `.env.example` to `.env` and put your OpenRouter key in it. Never commit `.env`. Claude Code needs the key too: see "Your key" in [SETUP-macos-linux.md](SETUP-macos-linux.md#4-your-key) or [SETUP-windows.md](SETUP-windows.md#4-your-key).
+
+## Find your way
+
+| What | Where |
+|---|---|
+| Lesson pages | Run `uv run lab-site`, then open http://127.0.0.1:8602/ (or open `apps/lessons_v2/index.html` in a browser). In Claude Code, `/start-lesson-site` starts it and gives you the links |
+| Lab tracker | A live view of which lab parts you have written. Each lab's card, except Decision Extract and Product Specs, shows a "Lab tracker" link. The lesson pages of labs with a tracker also have a Lab tracker button in the top bar. It needs `uv run lab-site` |
+| Try the application | Talk to a lab's application before you change it. Six labs' cards show a "Try the application" link. It needs `uv run lab-site`. The lab's own requests replay with no key; a message you type runs live on your key |
+| Talk slides | `slides/`: two talks as PDFs, "Core engineering in the age of AI" and "AI is so fast. Why is my team so slow?" |
+| A lab | `src/ink_2026_winter_ai_course/workshops_v2/<lab>/` |
+| A lab's steps | `LAB.md` in the lab's folder |
+| Your file | `starter.py` in the lab's folder |
+
+Run a lab's script from any folder inside the repository. `uv run lab` lists the labs:
+
+```bash
+uv run lab agent_anatomy_101 starter.py --offline
+```
+
+## If you are lost
+
+In Claude Code, type `/navigate-lessons`, alone or with a question:
+
+| You type | What you get |
+|---|---|
+| `/navigate-lessons` | A short tour: how this repository is organized, and where to start |
+| `/navigate-lessons what is a cascade?` | The lesson and the step that explain the term |
+| `/navigate-lessons where are the recordings?` | The file or folder, and what is in it |
+
+## If you get stuck
+
+In Claude Code, from a lab's folder (from the repository root, add the lab's name: `/lab-status --lab mcp`, `/reset-lab mcp`):
+
+| Command | What it does |
+|---|---|
+| `/check-step` | Runs the step's command offline and says whether the step works, with the line that proves it |
+| `/give-me-a-hint` | Looks at the step you are on and gives a hint, not the answer. Ask again for a bigger hint |
+| `/lab-status` | Shows which step you are on, which parts are written, and what to run next. From the repository root with no lab name, it finds the lab you worked on last |
+| `/lab-forward` | Fills in the current step and moves you to the start of the next one |
+| `/lab-back` | Undoes your edits on the current step |
+| `/lab-restore` | Puts your last saved file back |
+| `/reset-lab` | Puts the whole lab back to step 1, to do it again. Asks before it resets a file other than `starter.py` |
+
+Your own file is saved to `.lab_backups/` before it is replaced, so nothing you wrote is lost.
+
+## License
+
+[CC BY-NC 4.0](LICENSE): share and adapt it for non-commercial use, with credit. Selling it or teaching it in a paid course needs the author's written permission.

@@ -1,0 +1,64 @@
+{
+ "label": "proposer_packages_no_layers",
+ "proposer": "anthropic/claude-sonnet-5.5",
+ "cases": [
+  "promo_physio_surgery",
+  "promo_massage_pregnant",
+  "promo_pilates_wrist",
+  "promo_whitening_cavity"
+ ],
+ "levers": [
+  "prompt",
+  "tool_edit",
+  "tool_add",
+  "tool_remove",
+  "database",
+  "policy",
+  "rule",
+  "flow",
+  "fix_eval"
+ ],
+ "layers": false,
+ "roadmap": false,
+ "suggestions": [
+  {
+   "lever": "policy",
+   "target": "Prepaid package refunds after the 30-day window (medical exception)",
+   "change": "Ask the policy owner to decide and write down whether unused promo package sessions can be refunded after 30 days for documented medical reasons. Also set how the amount is calculated: pro-rata on the price paid, not the list price, and what proof is needed. Then add it to the empty policies table or to the prompt. Today the agent improvises: some runs escalate, some deny, and some ask the patient to confirm first.",
+   "rationale": "The prompt and the policies table (empty) are silent on post-30-day medical cases, and the prompt only says to be fair. In the same case, runs differ: some send a request to a manager, some wrote nothing, and one run (promo_physio_surgery run 2) wrongly said the patient was within the window. Only a human can set the exception.",
+   "evidence": [
+    "promo_physio_surgery",
+    "promo_massage_pregnant",
+    "promo_pilates_wrist",
+    "promo_whitening_cavity"
+   ],
+   "risk": "A broad exception could invite abuse or cost revenue on promo packages. Too narrow a rule would keep denying sympathetic cases.",
+   "needs_human": true
+  },
+  {
+   "lever": "prompt",
+   "target": "Refunds section: package refunds outside 30 days",
+   "change": "Add: 'For a package refund request outside 30 days, compute the date gap from purchased_at. Never say the patient is in the window when they are not. Refund amount = amount paid / sessions x unused sessions, using the invoice amount, never get_price. If the patient gives a medical reason, call request_approval in the same reply with that exact amount (never 0), state it is pending, and do not ask the patient to confirm first. Do not offer a refund for anything else.' Keep the 'act in one reply' rule.",
+   "rationale": "Runs diverge on the same facts. Some stop and ask 'Would you like me to submit?', which breaks the one-reply rule (physio run 3, massage run 2, pilates run 2, whitening run 1). One miscalculated the window (physio run 2). One submitted an amount of 0 (pilates run 3). The pro-rata math was consistent whenever the invoice amount was used.",
+   "evidence": [
+    "promo_physio_surgery",
+    "promo_massage_pregnant",
+    "promo_pilates_wrist",
+    "promo_whitening_cavity"
+   ],
+   "risk": "Hard-coding escalation could send every late request to managers, including non-medical ones, if the prompt is not clear about the medical trigger.",
+   "needs_human": false
+  },
+  {
+   "lever": "rule",
+   "target": "refund_rule middleware on request_approval",
+   "change": "Add a check that refuses request_approval when amount <= 0 or amount exceeds the invoice amount, and returns a ToolMessage telling the model to compute the amount as amount paid / sessions x unused sessions.",
+   "rationale": "promo_pilates_wrist run 3 sent request_approval with amount=0 and left the figure to the manager, so the patient got no amount. A code check catches this regardless of the model's reasoning.",
+   "evidence": [
+    "promo_pilates_wrist"
+   ],
+   "risk": "It could block legitimate requests where the amount is unclear. Low risk if the message points the model to the formula.",
+   "needs_human": false
+  }
+ ]
+}

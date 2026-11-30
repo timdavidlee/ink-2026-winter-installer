@@ -1,0 +1,49 @@
+// The codespace for the workshop labs. CODESPACES.md, in the repository's root folder, has the steps.
+{
+  "name": "Workshop labs",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+
+  // Installs uv, the lab's packages, and Claude Code: the same steps as the SETUP pages.
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  // Claude Code through OpenRouter. The key itself is your Codespaces secret OPENROUTER_API_KEY,
+  // never this file: GitHub puts the secret in the codespace's environment.
+  "remoteEnv": {
+    "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}",
+    "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
+    "ANTHROPIC_AUTH_TOKEN": "${containerEnv:OPENROUTER_API_KEY}",
+    "ANTHROPIC_API_KEY": "",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "anthropic/claude-sonnet-5.5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "anthropic/claude-sonnet-5.5",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "anthropic/claude-haiku-5.5"
+  },
+
+  // Asks for the key when you create the codespace, if you have not saved it as a secret yet.
+  "secrets": {
+    "OPENROUTER_API_KEY": {
+      "description": "The OpenRouter key the instructor emailed you. It starts with sk-or-"
+    }
+  },
+
+  // The ports the labs use. Only the lesson site and a lab's web app are for your browser;
+  // the others are servers that the lab agent and Claude Code call inside the codespace.
+  "forwardPorts": [8602],
+  "portsAttributes": {
+    "8602": { "label": "Lesson site", "onAutoForward": "openBrowser" },
+    "8000": { "label": "Lab server (mcp, product_specs)", "onAutoForward": "notify" },
+    "8001": { "label": "mcp: Sauda CRM", "onAutoForward": "silent" },
+    "8002": { "label": "mcp: Tabys Intel", "onAutoForward": "silent" },
+    "8101": { "label": "tool_management: itops", "onAutoForward": "silent" },
+    "8102": { "label": "tool_management: peoplehub", "onAutoForward": "silent" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff", "anthropic.claude-code"],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
+        "claudeCode.disableLoginPrompt": true
+      }
+    }
+  }
+}

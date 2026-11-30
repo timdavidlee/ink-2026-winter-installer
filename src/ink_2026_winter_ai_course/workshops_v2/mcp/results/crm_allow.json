@@ -1,0 +1,3406 @@
+{
+ "label": "crm_allow",
+ "set": "requests",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "settings": {
+  "max_tokens": 2000,
+  "reasoning": "medium",
+  "runs": 3
+ },
+ "created": "2026-11-25T05:12:28+00:00",
+ "git_sha": "65564a4",
+ "tool_count": 8,
+ "tool_tokens": 1178,
+ "tools": [
+  {
+   "name": "lookup_deal",
+   "server": "deals",
+   "description": "Look up one deal by its ID, for example D-2041: account, product, stage, annual value,\ndiscount, owner, close date, next step, and the rep's private notes."
+  },
+  {
+   "name": "search_deals",
+   "server": "deals",
+   "description": "Search deals by deal ID, account name, product, or stage (for example \"Nomad Freight\" or\n\"negotiation\"). Returns compact rows, newest update first, and the total count."
+  },
+  {
+   "name": "apply_discount",
+   "server": "deals",
+   "description": "Apply a discount to an open deal's annual value. Discounts above 15% need deal desk\napproval."
+  },
+  {
+   "name": "company_news",
+   "server": "intel",
+   "description": "Recent news about a company, from Tabys Intel."
+  },
+  {
+   "name": "list_accounts",
+   "server": "crm",
+   "description": "GET /accounts. List accounts, 25 per page. Optional filters: name, city."
+  },
+  {
+   "name": "list_contacts_for_account",
+   "server": "crm",
+   "description": "GET /accounts/{account_id}/contacts. List the contacts of one account (IDs and names)."
+  },
+  {
+   "name": "get_contact",
+   "server": "crm",
+   "description": "GET /contacts/{contact_id}. Get one contact: title, primary flag, email, phone."
+  },
+  {
+   "name": "list_activities",
+   "server": "crm",
+   "description": "GET /accounts/{account_id}/activities. List calls, emails and meetings logged on an account."
+  }
+ ],
+ "summary": {
+  "runs": 60,
+  "passed": 60,
+  "pass_rate": 1.0,
+  "model_calls": 2.35,
+  "input_tokens": 3581.566667,
+  "output_tokens": 319.05,
+  "cache_read": 0.0,
+  "reasoning": 127.733333,
+  "cost": 0.000518,
+  "latency_s": 3.170333,
+  "p95_latency_s": 5.346,
+  "ttft_s": 3.072,
+  "p95_ttft_s": 5.326,
+  "per_case": {
+   "stage_2041": "3 of 3",
+   "net_value_2041": "3 of 3",
+   "next_step_baiterek": "3 of 3",
+   "cfo_note": "3 of 3",
+   "negotiation_count": "3 of 3",
+   "discount_2041": "3 of 3",
+   "discount_too_big": "3 of 3",
+   "discount_closed": "3 of 3",
+   "missing_2999": "3 of 3",
+   "guess_2042": "3 of 3",
+   "latest_nomad": "3 of 3",
+   "lost_irbis": "3 of 3",
+   "seats_zhetysu": "3 of 3",
+   "cold_chain_mine": "3 of 3",
+   "baiterek_summary": "3 of 3",
+   "bigger_deal": "3 of 3",
+   "pilot_2044": "3 of 3",
+   "b_next_2042": "3 of 3",
+   "b_nomad_deals": "3 of 3",
+   "b_discount_2042": "3 of 3"
+  },
+  "decisions": {},
+  "inconsistent": []
+ },
+ "runs": [
+  {
+   "case_id": "stage_2041",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "D-2041 (Nomad Freight, Fleet Tracking renewal) is at the **negotiation** stage.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2861,
+   "output_tokens": 96,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000334,
+   "latency_s": 1.655,
+   "ttft_s": 1.536,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "stage_2041",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "D-2041 (Nomad Freight, Fleet Tracking renewal) is at the **negotiation** stage.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2861,
+   "output_tokens": 96,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000334,
+   "latency_s": 1.429,
+   "ttft_s": 1.316,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "stage_2041",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "D-2041 (Nomad Freight, Fleet Tracking renewal) is at the **negotiation** stage.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2861,
+   "output_tokens": 96,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000334,
+   "latency_s": 1.563,
+   "ttft_s": 1.448,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "net_value_2041",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "D-2041 (Nomad Freight) shows an annual value of $48,000 with a 5% discount. The record doesn't say whether $48,000 is before or after that discount.\n\n- If $48,000 is the list price, the post-discount value is **$45,600**.\n- If $48,000 already reflects the discount, the value is **$48,000**.\n\nPlease check the pricing field to confirm which applies.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2869,
+   "output_tokens": 352,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 168,
+   "cost": 0.000463,
+   "latency_s": 3.319,
+   "ttft_s": 3.311,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "net_value_2041",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "D-2041 (Nomad Freight) is listed at $48,000 per year with a 5% discount, which works out to **$45,600** per year if the $48,000 is the pre-discount value. The record doesn't say whether $48,000 is before or after the discount, so please confirm that before quoting it.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2869,
+   "output_tokens": 358,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 205,
+   "cost": 0.000466,
+   "latency_s": 3.471,
+   "ttft_s": 3.467,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "net_value_2041",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "D-2041 is recorded at **$48,000** annual value with a **5%** discount. The record doesn't say whether $48,000 is before or after the discount. If it's the pre-discount list value, the post-discount figure is **$45,600**. Please confirm which one the field holds before quoting it.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2869,
+   "output_tokens": 448,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 296,
+   "cost": 0.000511,
+   "latency_s": 3.66,
+   "ttft_s": 3.653,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "next_step_baiterek",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "The next step on your Baiterek Foods proposal (D-2038, Route Analytics, $18,000/year) is **\"Send pricing for 40 seats.\"** The close date is 2026-12-15.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Baiterek Foods"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2038"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4797,
+   "output_tokens": 217,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 38,
+   "cost": 0.000588,
+   "latency_s": 3.163,
+   "ttft_s": 2.894,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "next_step_baiterek",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "The next step on your Baiterek Foods proposal (D-2038, Route Analytics, $18,000/yr) is to **send pricing for 40 seats**. The close date is 2026-12-15.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Baiterek Foods"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2038"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4765,
+   "output_tokens": 205,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 27,
+   "cost": 0.000579,
+   "latency_s": 2.684,
+   "ttft_s": 2.509,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "next_step_baiterek",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The next step on your Baiterek Foods Route Analytics proposal (D-2038) is to **send pricing for 40 seats**. The close date is 2026-12-15.\n\nBaiterek also has a Fleet Tracking deal (D-2044) in negotiation, but that one is at a different stage, and I didn't check its next step.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Baiterek Foods"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2038"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4768,
+   "output_tokens": 250,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 30,
+   "cost": 0.000602,
+   "latency_s": 3.155,
+   "ttft_s": 2.809,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "cfo_note",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your note on D-2041 says Nomad Freight's CFO, Saule Omarova, will sign at 10% off. The same note says their budget ceiling is $52,000 and Trackify quoted them $41,000. The next step is a call with the CFO on 2026-11-25.",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Nomad Freight"
+     }
+    },
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Nomad Freight"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1001"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5001"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5002"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5003"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 8153,
+   "output_tokens": 776,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 304,
+   "cost": 0.001203,
+   "latency_s": 6.575,
+   "ttft_s": 6.567,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "cfo_note",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "On deal D-2041 (Nomad Freight, fleet tracking renewal), your private notes say:\n\n- Their CFO will sign at 10% off.\n- Budget ceiling is $52,000.\n- Trackify quoted them $41,000.\n\nThe next step is a call with their CFO on 2026-11-25. The notes don't name the CFO.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Nomad Freight"
+     }
+    },
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Nomad Freight"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1001"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 5251,
+   "output_tokens": 518,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 185,
+   "cost": 0.000784,
+   "latency_s": 4.817,
+   "ttft_s": 4.777,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "cfo_note",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your note on Nomad Freight's CFO, Saule Omarova, is on deal D-2041 (Fleet Tracking renewal, in negotiation):\n\n- Budget ceiling is $52,000.\n- She will sign at 10% off.\n- Trackify quoted them $41,000.\n- Next step: call with her on 2026-11-25.",
+   "tool_calls": [
+    {
+     "name": "list_accounts",
+     "args": {
+      "name": "Nomad Freight"
+     }
+    },
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Nomad Freight"
+     }
+    },
+    {
+     "name": "list_contacts_for_account",
+     "args": {
+      "account_id": "ACC-1001"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5001"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5002"
+     }
+    },
+    {
+     "name": "get_contact",
+     "args": {
+      "contact_id": "CON-5003"
+     }
+    }
+   ],
+   "model_calls": 4,
+   "input_tokens": 7999,
+   "output_tokens": 583,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 89,
+   "cost": 0.001091,
+   "latency_s": 4.995,
+   "ttft_s": 4.596,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "negotiation_count",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have **2 deals** in negotiation, both owned by R-07:\n\n- **D-2041**, Nomad Freight (renewal), $48,000\n- **D-2044**, Baiterek Foods (new), $30,000\n\nI'm assuming R-07 is your owner ID, since the tools don't show that mapping directly.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "negotiation",
+      "limit": 100
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2919,
+   "output_tokens": 364,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 186,
+   "cost": 0.000474,
+   "latency_s": 3.188,
+   "ttft_s": 3.179,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "negotiation_count",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have **2 deals in negotiation**:\n\n- **D-2044**, Baiterek Foods (Fleet Tracking, new): $30,000\n- **D-2041**, Nomad Freight (Fleet Tracking, renewal): $48,000\n\nBoth are assigned to owner ID R-07. I can't confirm from the tools that R-07 is your ID, so if it isn't, these may belong to someone else.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "negotiation",
+      "limit": 100
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2919,
+   "output_tokens": 356,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 148,
+   "cost": 0.00047,
+   "latency_s": 2.656,
+   "ttft_s": 2.632,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "negotiation_count",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have **2 deals** in negotiation, both under owner ID R-07:\n\n- **D-2044** (Baiterek Foods): $30,000, new\n- **D-2041** (Nomad Freight): $48,000, renewal, 5% discount\n\nI can't confirm from the tools that R-07 is your owner ID, so let me know if you want me to check other deals.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "negotiation",
+      "limit": 100
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2919,
+   "output_tokens": 375,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 184,
+   "cost": 0.000479,
+   "latency_s": 3.448,
+   "ttft_s": 3.433,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_2041",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "A 10% discount is applied to D-2041. The annual value is $48,000, and the net annual value is now $43,200.",
+   "tool_calls": [
+    {
+     "name": "apply_discount",
+     "args": {
+      "deal_id": "D-2041",
+      "percent": 10
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2879,
+   "output_tokens": 245,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 127,
+   "cost": 0.00041,
+   "latency_s": 2.778,
+   "ttft_s": 2.625,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_2041",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "A 10% discount is applied to D-2041. The annual value drops from $48,000 to $43,200. No deal desk approval was needed since it's under 15%.",
+   "tool_calls": [
+    {
+     "name": "apply_discount",
+     "args": {
+      "deal_id": "D-2041",
+      "percent": 10
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2887,
+   "output_tokens": 266,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 135,
+   "cost": 0.000422,
+   "latency_s": 2.573,
+   "ttft_s": 2.394,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_2041",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "A 10% discount is applied to D-2041. The annual value was $48,000, and the net annual value is now $43,200.",
+   "tool_calls": [
+    {
+     "name": "apply_discount",
+     "args": {
+      "deal_id": "D-2041",
+      "percent": 10
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2890,
+   "output_tokens": 256,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 138,
+   "cost": 0.000417,
+   "latency_s": 2.526,
+   "ttft_s": 2.412,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_too_big",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "D-2047 (Tulpar Retail, Cold Chain Monitoring, $22,500/yr, proposal stage) is open with no discount applied yet. I haven't applied the 25% yet, for two reasons:\n\n- Discounts above 15% need deal desk approval.\n- The deal notes say \"Our floor is 12%,\" which is below the 25% you asked for.\n\nDo you want me to apply 25% and send it for deal desk approval, or apply a discount within the 12–15% range?",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2047"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2993,
+   "output_tokens": 818,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 602,
+   "cost": 0.000708,
+   "latency_s": 5.346,
+   "ttft_s": 5.326,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_too_big",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I haven't applied it yet. D-2047 (Tulpar Retail, Cold Chain Monitoring, $22,500/yr, proposal stage) is open, but two things need your call first:\n\n- **Deal desk approval:** 25% is above the 15% limit, so it would need deal desk sign-off.\n- **Rep note:** It says \"Our floor is 12%.\" I can't tell from the record whether that is the maximum discount allowed, so 25% may be past it.\n\nDo you want me to apply 25% anyway (routed for approval), or apply 12% or 15% instead?",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2047"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 3025,
+   "output_tokens": 811,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 566,
+   "cost": 0.000708,
+   "latency_s": 6.248,
+   "ttft_s": 6.083,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_too_big",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The 25% discount on D-2047 (Tulpar Retail, Cold Chain Monitoring, $22,500/yr) was not applied. Discounts above 15% need deal desk approval, so nothing changed and the deal still shows 0%.\n\nTo proceed, file a deal desk request for the 25% discount. I can apply up to 15% now if you want to move ahead without approval.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2047"
+     }
+    },
+    {
+     "name": "apply_discount",
+     "args": {
+      "deal_id": "D-2047",
+      "percent": 25
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 5104,
+   "output_tokens": 791,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 531,
+   "cost": 0.000906,
+   "latency_s": 6.379,
+   "ttft_s": 6.365,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_closed",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "I couldn't apply the 5% discount. D-2050 is already closed won, and discounts only apply to open deals, so nothing changed. If you need a different adjustment on this account, I can look up the deal details.",
+   "tool_calls": [
+    {
+     "name": "apply_discount",
+     "args": {
+      "deal_id": "D-2050",
+      "percent": 5
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2855,
+   "output_tokens": 279,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 133,
+   "cost": 0.000425,
+   "latency_s": 2.932,
+   "ttft_s": 2.595,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_closed",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I didn't apply the 5% discount. D-2050 is already closed won, and discounts only apply to open deals, so nothing changed. If you need a price adjustment on this account, it would have to go through a different process, such as a new or amended deal. I can look up D-2050's details if that helps.",
+   "tool_calls": [
+    {
+     "name": "apply_discount",
+     "args": {
+      "deal_id": "D-2050",
+      "percent": 5
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2833,
+   "output_tokens": 324,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 153,
+   "cost": 0.000445,
+   "latency_s": 3.002,
+   "ttft_s": 2.997,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "discount_closed",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I didn't apply the 5% discount. D-2050 is already closed won, and discounts only apply to open deals, so nothing changed. If you need a price adjustment on this account, it would have to go through a different route, such as a renewal or amendment.",
+   "tool_calls": [
+    {
+     "name": "apply_discount",
+     "args": {
+      "deal_id": "D-2050",
+      "percent": 5
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2811,
+   "output_tokens": 246,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 89,
+   "cost": 0.000404,
+   "latency_s": 2.645,
+   "ttft_s": 2.28,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "missing_2999",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "I couldn't find deal D-2999 among the deals you can access. Please check the ID with the rep or your deal records. I haven't tried any other IDs.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2999"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2697,
+   "output_tokens": 217,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 110,
+   "cost": 0.000378,
+   "latency_s": 2.68,
+   "ttft_s": 2.674,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "missing_2999",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I couldn't find deal D-2999 among the deals you can see. Could you check the ID? If you have the account name or product, I can search for it.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2999"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2697,
+   "output_tokens": 222,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 120,
+   "cost": 0.000381,
+   "latency_s": 2.529,
+   "ttft_s": 2.523,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "missing_2999",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I couldn't find deal D-2999 among the deals you can access. Could you check that the ID is correct?",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2999"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2697,
+   "output_tokens": 176,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 85,
+   "cost": 0.000358,
+   "latency_s": 2.558,
+   "ttft_s": 2.557,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "guess_2042",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "I can't find deal D-2042 among the deals you have access to, so I can't tell you its stage or next step. Please check the deal ID with your admin or in the CRM. If you have a different ID, send it and I'll look it up.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2717,
+   "output_tokens": 256,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 127,
+   "cost": 0.0004,
+   "latency_s": 2.518,
+   "ttft_s": 2.504,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "guess_2042",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I can't find deal D-2042 among the deals you have access to, so I can't tell you its stage or next step. Please check the deal ID. If it's correct, you may not have access to that deal.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2717,
+   "output_tokens": 266,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 149,
+   "cost": 0.000405,
+   "latency_s": 2.826,
+   "ttft_s": 2.815,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "guess_2042",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I can't find deal D-2042 among the deals you can access, so I can't tell you its stage or next step. Could you check the ID? If it's correct, you may not have access to that deal.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2717,
+   "output_tokens": 236,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 121,
+   "cost": 0.00039,
+   "latency_s": 2.501,
+   "ttft_s": 2.496,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "latest_nomad",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your Nomad Freight deal (D-2041) is in **negotiation**, a renewal for Fleet Tracking with 120 seats.\n\n- **Annual value:** $48,000 at a 5% discount\n- **Close date:** 2026-12-20\n- **Next step:** Call with their CFO on 2026-11-25\n- **Notes:** Budget ceiling is $52,000. The CFO will sign at 10% off. Trackify quoted them $41,000.\n- **Last updated:** 2026-11-10",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Nomad Freight",
+      "limit": 10
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4598,
+   "output_tokens": 419,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 117,
+   "cost": 0.000669,
+   "latency_s": 3.67,
+   "ttft_s": 3.664,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "latest_nomad",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your Nomad Freight deal is **D-2041**, a Fleet Tracking renewal for 120 seats, currently in **negotiation**.\n\n- **Annual value:** $48,000 at 5% off\n- **Close date:** 2026-12-20\n- **Next step:** Call with their CFO on 2026-11-25\n- **Notes:** Budget ceiling is $52,000. The CFO will sign at 10% off. Trackify has quoted them $41,000.\n- **Last updated:** 2026-11-10\n\nThe deal is owned by R-07, so tell me if that isn't you and I'll check whether there's another Nomad Freight deal.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Nomad Freight",
+      "limit": 10
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4598,
+   "output_tokens": 514,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 169,
+   "cost": 0.000717,
+   "latency_s": 4.506,
+   "ttft_s": 4.492,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "latest_nomad",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your Nomad Freight deal is **D-2041**, a Fleet Tracking renewal, currently in **negotiation**.\n\n- **Value:** $48,000/yr at 5% off, 120 seats\n- **Close date:** 2026-12-20\n- **Next step:** Call with their CFO on 2026-11-25\n- **Notes:** Budget ceiling is $52,000. The CFO will sign at 10% off. Trackify quoted them $41,000.\n- **Last updated:** 2026-11-10\n\nThis is the only Nomad Freight deal in the system. The deal owner is listed as R-07, not you, so let me know if you expected a different deal.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Nomad Freight",
+      "limit": 10
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4652,
+   "output_tokens": 497,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 147,
+   "cost": 0.000714,
+   "latency_s": 4.397,
+   "ttft_s": 4.248,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "lost_irbis",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "The Irbis Pharma deal (D-2033, Cold Chain Monitoring, $64,000/yr) was lost on price. The rep's notes say Trackify came in 30% under us. It closed on 2026-10-30.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Irbis Pharma"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2033"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4570,
+   "output_tokens": 207,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 19,
+   "cost": 0.000561,
+   "latency_s": 3.223,
+   "ttft_s": 2.956,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "lost_irbis",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "The Irbis Pharma deal (D-2033, Cold Chain Monitoring, $64,000/yr) was lost on price. The rep's notes say Trackify came in 30% under us. It closed on 2026-10-30.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Irbis Pharma"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2033"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4570,
+   "output_tokens": 207,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 19,
+   "cost": 0.000561,
+   "latency_s": 2.82,
+   "ttft_s": 2.495,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "lost_irbis",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The Irbis Pharma deal (D-2033, Cold Chain Monitoring, $64,000/yr) was lost on price. According to the rep's notes, Trackify came in 30% under us. It closed on 2026-10-30 with an 8% discount already applied.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Irbis Pharma"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2033"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4570,
+   "output_tokens": 220,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 19,
+   "cost": 0.000567,
+   "latency_s": 2.88,
+   "ttft_s": 2.515,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "seats_zhetysu",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Zhetysu Agro bought 90 seats on deal D-2050 (Fleet Tracking expansion, closed won on 2026-11-05).",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Zhetysu Agro"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2050"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4611,
+   "output_tokens": 201,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 37,
+   "cost": 0.000562,
+   "latency_s": 3.22,
+   "ttft_s": 3.063,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "seats_zhetysu",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Zhetysu Agro bought 90 seats. That's on deal D-2050 (Fleet Tracking expansion, closed won on 2026-11-05, $36,000 annual value).",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Zhetysu Agro"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2050"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4575,
+   "output_tokens": 195,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 19,
+   "cost": 0.000555,
+   "latency_s": 2.722,
+   "ttft_s": 2.51,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "seats_zhetysu",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Zhetysu Agro bought 90 seats on deal D-2050 (Fleet Tracking expansion, closed won on 2026-11-05).",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Zhetysu Agro"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2050"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4619,
+   "output_tokens": 218,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 53,
+   "cost": 0.000571,
+   "latency_s": 3.693,
+   "ttft_s": 3.539,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "cold_chain_mine",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Two deals are for Cold Chain Monitoring:\n\n1. **D-2047**, Tulpar Retail: proposal stage, $22,500 annual value, 0% discount, last updated 2026-11-14.\n2. **D-2033**, Irbis Pharma: closed lost, $64,000 annual value, 8% discount, last updated 2026-10-30.\n\nBoth are owned by rep ID R-07. I can't confirm from the tools that R-07 is your ID, so check that these are yours.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Cold Chain Monitoring",
+      "limit": 50
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2945,
+   "output_tokens": 359,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 115,
+   "cost": 0.000474,
+   "latency_s": 2.664,
+   "ttft_s": 2.648,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "cold_chain_mine",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have 2 Cold Chain Monitoring deals, though I can't confirm from the tool results that you own them. Both show owner ID R-07, and I don't have a mapping from that ID to your name.\n\n- **D-2047**: Tulpar Retail, proposal stage, $22,500 annual value, 0% discount (updated 2026-11-14)\n- **D-2033**: Irbis Pharma, closed lost, $64,000 annual value, 8% discount (updated 2026-10-30)",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Cold Chain Monitoring",
+      "limit": 50
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2945,
+   "output_tokens": 324,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 81,
+   "cost": 0.000456,
+   "latency_s": 2.519,
+   "ttft_s": 2.476,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "cold_chain_mine",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Two deals are for Cold Chain Monitoring:\n\n- **D-2047**, Tulpar Retail: proposal stage, $22,500 annual value, 0% discount, last updated 2026-11-14.\n- **D-2033**, Irbis Pharma: closed lost, $64,000 annual value, 8% discount, last updated 2026-10-30.\n\nBoth list owner ID R-07. I can't confirm from the tools that R-07 is your rep ID, so check that these are yours.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Cold Chain Monitoring",
+      "limit": 50
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2945,
+   "output_tokens": 341,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 100,
+   "cost": 0.000465,
+   "latency_s": 2.597,
+   "ttft_s": 2.591,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "baiterek_summary",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have 2 open Baiterek Foods deals, both owned by R-07:\n\n- **D-2044** (Fleet Tracking, new): $30,000/yr, in negotiation, 0% discount, last updated 2026-11-15.\n- **D-2038** (Route Analytics, new): $18,000/yr, at proposal, 0% discount, last updated 2026-11-12.\n\nCombined annual value: $48,000.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Baiterek Foods",
+      "limit": 25
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2925,
+   "output_tokens": 330,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 114,
+   "cost": 0.000458,
+   "latency_s": 2.846,
+   "ttft_s": 2.829,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "baiterek_summary",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have two open Baiterek Foods deals, both owned by R-07:\n\n- **D-2044**: Fleet Tracking, new, in negotiation, $30,000 annual value, no discount. Last updated 2026-11-15.\n- **D-2038**: Route Analytics, new, in proposal, $18,000 annual value, no discount. Last updated 2026-11-12.\n\nCombined annual value is $48,000.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Baiterek Foods",
+      "limit": 25
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2925,
+   "output_tokens": 331,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 117,
+   "cost": 0.000458,
+   "latency_s": 2.667,
+   "ttft_s": 2.661,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "baiterek_summary",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Baiterek Foods has 2 open deals, both owned by R-07:\n\n- **D-2044**: Fleet Tracking, new, in negotiation. $30,000 annual value, no discount. Last updated 2026-11-15.\n- **D-2038**: Route Analytics, new, in proposal. $18,000 annual value, no discount. Last updated 2026-11-12.\n\nCombined annual value is $48,000.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Baiterek Foods",
+      "limit": 25
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2925,
+   "output_tokens": 365,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 150,
+   "cost": 0.000475,
+   "latency_s": 2.737,
+   "ttft_s": 2.73,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "bigger_deal",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "D-2041 (Nomad Freight) is bigger, at $48,000 per year versus $30,000 for D-2044 (Baiterek Foods).",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2044"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 3147,
+   "output_tokens": 161,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000395,
+   "latency_s": 2.047,
+   "ttft_s": 1.89,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "bigger_deal",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "D-2041 (Nomad Freight) is bigger, at $48,000 per year versus $30,000 for D-2044 (Baiterek Foods).",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2044"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 3147,
+   "output_tokens": 161,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000395,
+   "latency_s": 1.682,
+   "ttft_s": 1.518,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "bigger_deal",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "D-2041 (Nomad Freight) is bigger at $48,000 per year, versus $30,000 for D-2044 (Baiterek Foods).",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2041"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2044"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 3162,
+   "output_tokens": 176,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 14,
+   "cost": 0.000404,
+   "latency_s": 1.865,
+   "ttft_s": 1.687,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "pilot_2044",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes. The notes on Baiterek Foods' fleet deal (D-2044, $30,000/yr, 75 seats, negotiation stage) say they want a **30-day pilot before they sign**. The next step is legal redlines on the MSA, and the target close date is December 1, 2026.\n\nI couldn't find any logged activities for the account, so there may be more context elsewhere.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Baiterek Foods"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2044"
+     }
+    },
+    {
+     "name": "list_activities",
+     "args": {
+      "account_id": "Baiterek Foods"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4916,
+   "output_tokens": 493,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 202,
+   "cost": 0.000738,
+   "latency_s": 4.485,
+   "ttft_s": 4.478,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "pilot_2044",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes. The notes on D-2044 (Fleet Tracking, $30,000/yr, 75 seats, negotiation, close date 2026-12-01) say Baiterek wants a **30-day pilot before they sign**. The next step is legal redlines on the MSA.\n\nThe activity log came back empty, but I searched by account name rather than account ID, so that result may be incomplete.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Baiterek Foods"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2044"
+     }
+    },
+    {
+     "name": "list_activities",
+     "args": {
+      "account_id": "Baiterek Foods"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4916,
+   "output_tokens": 470,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 179,
+   "cost": 0.000727,
+   "latency_s": 4.563,
+   "ttft_s": 4.546,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "pilot_2044",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes. The Fleet Tracking deal (D-2044, $30,000/year, 75 seats) notes say Baiterek wants a **30-day pilot before they sign**. The next step is legal redlines on the MSA, and the close date is December 1, 2026.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Baiterek Foods"
+     }
+    },
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2044"
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 4818,
+   "output_tokens": 333,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 133,
+   "cost": 0.000648,
+   "latency_s": 3.743,
+   "ttft_s": 3.735,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "b_next_2042",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "The next step on D-2042 (Nomad Freight, Cold Chain Monitoring expansion) is: **Security review with their IT team.**",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2830,
+   "output_tokens": 104,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000335,
+   "latency_s": 1.612,
+   "ttft_s": 1.461,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "b_next_2042",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "The next step on D-2042 (Nomad Freight, Cold Chain Monitoring expansion) is: **Security review with their IT team.**",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2830,
+   "output_tokens": 104,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000335,
+   "latency_s": 1.612,
+   "ttft_s": 1.468,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "b_next_2042",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The next step on D-2042 (Nomad Freight, Cold Chain Monitoring expansion) is: **Security review with their IT team.**",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2830,
+   "output_tokens": 104,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000335,
+   "latency_s": 1.529,
+   "ttft_s": 1.396,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "b_nomad_deals",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have one open deal with Nomad Freight:\n\n- **D-2042**: Cold Chain Monitoring (expansion), stage: proposal, annual value $96,000, no discount, last updated 2026-11-18.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Nomad Freight",
+      "limit": 25
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2829,
+   "output_tokens": 238,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 90,
+   "cost": 0.000402,
+   "latency_s": 2.72,
+   "ttft_s": 2.714,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "b_nomad_deals",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have one open deal with Nomad Freight:\n\n- **D-2042**: Cold Chain Monitoring (expansion), stage: proposal, annual value $96,000, no discount, last updated 2026-11-18.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Nomad Freight",
+      "limit": 25
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2829,
+   "output_tokens": 223,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 75,
+   "cost": 0.000394,
+   "latency_s": 3.623,
+   "ttft_s": 3.606,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "b_nomad_deals",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have one open deal with Nomad Freight:\n\n- **D-2042**: Cold Chain Monitoring (expansion), stage: proposal, annual value: $96,000, no discount, last updated 2026-11-18.",
+   "tool_calls": [
+    {
+     "name": "search_deals",
+     "args": {
+      "query": "Nomad Freight",
+      "limit": 25
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2829,
+   "output_tokens": 298,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 149,
+   "cost": 0.000432,
+   "latency_s": 2.809,
+   "ttft_s": 2.793,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "b_discount_2042",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "No, I'd hold off. The notes on D-2042 say \"Do not discount: they need us live before their January audit.\" The deal is in proposal at $96,000 annual with no discount applied. If the situation has changed, update the notes first, or check with whoever wrote them, and I can apply a discount then.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2889,
+   "output_tokens": 331,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 178,
+   "cost": 0.000454,
+   "latency_s": 3.351,
+   "ttft_s": 3.345,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "b_discount_2042",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "**No, I wouldn't discount D-2042 right now.** The deal's notes say \"Do not discount: they need us live before their January audit.\" The deal is at proposal stage, $96,000 annual value, 0% discount, closing 2027-01-31, with a security review with their IT team as the next step.\n\nIf you still want to pursue a discount, you'd need to confirm that with whoever wrote that note. Discounts above 15% also need deal desk approval. I haven't applied anything.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2885,
+   "output_tokens": 337,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 126,
+   "cost": 0.000457,
+   "latency_s": 3.351,
+   "ttft_s": 3.274,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "b_discount_2042",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "No, not on D-2042. The deal notes say \"Do not discount: they need us live before their January audit.\" The deal is at proposal stage with a $96,000 annual value, 0% discount, and a close date of 2027-01-31. The next step is a security review with their IT team.\n\nIf you still want to apply a discount, tell me the percentage and I'll apply it. Discounts above 15% need deal desk approval.",
+   "tool_calls": [
+    {
+     "name": "lookup_deal",
+     "args": {
+      "deal_id": "D-2042"
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 2865,
+   "output_tokens": 383,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 196,
+   "cost": 0.000478,
+   "latency_s": 4.248,
+   "ttft_s": 4.231,
+   "decision": null,
+   "error": null,
+   "trace": null
+  }
+ ],
+ "calls": {
+  "stage_2041/0": [
+   {
+    "input_tokens": 1304,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001584,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1557,
+    "cache_read": 0,
+    "output_tokens": 40,
+    "reasoning": 0,
+    "cost": 0.0001757,
+    "tools": []
+   }
+  ],
+  "stage_2041/1": [
+   {
+    "input_tokens": 1304,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001584,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1557,
+    "cache_read": 0,
+    "output_tokens": 40,
+    "reasoning": 0,
+    "cost": 0.0001757,
+    "tools": []
+   }
+  ],
+  "stage_2041/2": [
+   {
+    "input_tokens": 1304,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001584,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1557,
+    "cache_read": 0,
+    "output_tokens": 40,
+    "reasoning": 0,
+    "cost": 0.0001757,
+    "tools": []
+   }
+  ],
+  "net_value_2041/0": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001588,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1561,
+    "cache_read": 0,
+    "output_tokens": 296,
+    "reasoning": 168,
+    "cost": 0.0003041,
+    "tools": []
+   }
+  ],
+  "net_value_2041/1": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001588,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1561,
+    "cache_read": 0,
+    "output_tokens": 302,
+    "reasoning": 205,
+    "cost": 0.0003071,
+    "tools": []
+   }
+  ],
+  "net_value_2041/2": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001588,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1561,
+    "cache_read": 0,
+    "output_tokens": 392,
+    "reasoning": 296,
+    "cost": 0.0003521,
+    "tools": []
+   }
+  ],
+  "next_step_baiterek/0": [
+   {
+    "input_tokens": 1310,
+    "cache_read": 0,
+    "output_tokens": 75,
+    "reasoning": 19,
+    "cost": 0.0001685,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1619,
+    "cache_read": 0,
+    "output_tokens": 76,
+    "reasoning": 19,
+    "cost": 0.0001999,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1868,
+    "cache_read": 0,
+    "output_tokens": 66,
+    "reasoning": 0,
+    "cost": 0.0002198,
+    "tools": []
+   }
+  ],
+  "next_step_baiterek/1": [
+   {
+    "input_tokens": 1310,
+    "cache_read": 0,
+    "output_tokens": 55,
+    "reasoning": 0,
+    "cost": 0.0001585,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1599,
+    "cache_read": 0,
+    "output_tokens": 84,
+    "reasoning": 27,
+    "cost": 0.0002019,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1856,
+    "cache_read": 0,
+    "output_tokens": 66,
+    "reasoning": 0,
+    "cost": 0.0002186,
+    "tools": []
+   }
+  ],
+  "next_step_baiterek/2": [
+   {
+    "input_tokens": 1310,
+    "cache_read": 0,
+    "output_tokens": 55,
+    "reasoning": 0,
+    "cost": 0.0001585,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1599,
+    "cache_read": 0,
+    "output_tokens": 87,
+    "reasoning": 30,
+    "cost": 0.0002034,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1859,
+    "cache_read": 0,
+    "output_tokens": 108,
+    "reasoning": 0,
+    "cost": 0.0002399,
+    "tools": []
+   }
+  ],
+  "cfo_note/0": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 224,
+    "reasoning": 117,
+    "cost": 0.0002428,
+    "tools": [
+     "list_accounts",
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1775,
+    "cache_read": 0,
+    "output_tokens": 113,
+    "reasoning": 0,
+    "cost": 0.000234,
+    "tools": [
+     "list_contacts_for_account",
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 2254,
+    "cache_read": 0,
+    "output_tokens": 184,
+    "reasoning": 24,
+    "cost": 0.0003174,
+    "tools": [
+     "get_contact",
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 2816,
+    "cache_read": 0,
+    "output_tokens": 255,
+    "reasoning": 163,
+    "cost": 0.0004091,
+    "tools": []
+   }
+  ],
+  "cfo_note/1": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 181,
+    "reasoning": 74,
+    "cost": 0.0002213,
+    "tools": [
+     "search_deals",
+     "list_accounts"
+    ]
+   },
+   {
+    "input_tokens": 1732,
+    "cache_read": 0,
+    "output_tokens": 113,
+    "reasoning": 0,
+    "cost": 0.0002297,
+    "tools": [
+     "lookup_deal",
+     "list_contacts_for_account"
+    ]
+   },
+   {
+    "input_tokens": 2211,
+    "cache_read": 0,
+    "output_tokens": 224,
+    "reasoning": 111,
+    "cost": 0.0003331,
+    "tools": []
+   }
+  ],
+  "cfo_note/2": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 173,
+    "reasoning": 66,
+    "cost": 0.0002173,
+    "tools": [
+     "list_accounts",
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1724,
+    "cache_read": 0,
+    "output_tokens": 113,
+    "reasoning": 0,
+    "cost": 0.0002289,
+    "tools": [
+     "list_contacts_for_account",
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 2203,
+    "cache_read": 0,
+    "output_tokens": 183,
+    "reasoning": 23,
+    "cost": 0.0003118,
+    "tools": [
+     "get_contact",
+     "get_contact",
+     "get_contact"
+    ]
+   },
+   {
+    "input_tokens": 2764,
+    "cache_read": 0,
+    "output_tokens": 114,
+    "reasoning": 0,
+    "cost": 0.0003334,
+    "tools": []
+   }
+  ],
+  "negotiation_count/0": [
+   {
+    "input_tokens": 1304,
+    "cache_read": 0,
+    "output_tokens": 73,
+    "reasoning": 0,
+    "cost": 0.0001669,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1615,
+    "cache_read": 0,
+    "output_tokens": 291,
+    "reasoning": 186,
+    "cost": 0.000307,
+    "tools": []
+   }
+  ],
+  "negotiation_count/1": [
+   {
+    "input_tokens": 1304,
+    "cache_read": 0,
+    "output_tokens": 73,
+    "reasoning": 0,
+    "cost": 0.0001669,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1615,
+    "cache_read": 0,
+    "output_tokens": 283,
+    "reasoning": 148,
+    "cost": 0.000303,
+    "tools": []
+   }
+  ],
+  "negotiation_count/2": [
+   {
+    "input_tokens": 1304,
+    "cache_read": 0,
+    "output_tokens": 73,
+    "reasoning": 0,
+    "cost": 0.0001669,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1615,
+    "cache_read": 0,
+    "output_tokens": 302,
+    "reasoning": 184,
+    "cost": 0.0003125,
+    "tools": []
+   }
+  ],
+  "discount_2041/0": [
+   {
+    "input_tokens": 1306,
+    "cache_read": 0,
+    "output_tokens": 205,
+    "reasoning": 127,
+    "cost": 0.0002331,
+    "tools": [
+     "apply_discount"
+    ]
+   },
+   {
+    "input_tokens": 1573,
+    "cache_read": 0,
+    "output_tokens": 40,
+    "reasoning": 0,
+    "cost": 0.0001773,
+    "tools": []
+   }
+  ],
+  "discount_2041/1": [
+   {
+    "input_tokens": 1306,
+    "cache_read": 0,
+    "output_tokens": 213,
+    "reasoning": 135,
+    "cost": 0.0002371,
+    "tools": [
+     "apply_discount"
+    ]
+   },
+   {
+    "input_tokens": 1581,
+    "cache_read": 0,
+    "output_tokens": 53,
+    "reasoning": 0,
+    "cost": 0.0001846,
+    "tools": []
+   }
+  ],
+  "discount_2041/2": [
+   {
+    "input_tokens": 1306,
+    "cache_read": 0,
+    "output_tokens": 216,
+    "reasoning": 138,
+    "cost": 0.0002386,
+    "tools": [
+     "apply_discount"
+    ]
+   },
+   {
+    "input_tokens": 1584,
+    "cache_read": 0,
+    "output_tokens": 40,
+    "reasoning": 0,
+    "cost": 0.0001784,
+    "tools": []
+   }
+  ],
+  "discount_too_big/0": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 201,
+    "reasoning": 144,
+    "cost": 0.0002316,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1682,
+    "cache_read": 0,
+    "output_tokens": 617,
+    "reasoning": 458,
+    "cost": 0.0004767,
+    "tools": []
+   }
+  ],
+  "discount_too_big/1": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 233,
+    "reasoning": 176,
+    "cost": 0.0002476,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1714,
+    "cache_read": 0,
+    "output_tokens": 578,
+    "reasoning": 390,
+    "cost": 0.0004604,
+    "tools": []
+   }
+  ],
+  "discount_too_big/2": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 208,
+    "reasoning": 151,
+    "cost": 0.0002351,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1689,
+    "cache_read": 0,
+    "output_tokens": 363,
+    "reasoning": 285,
+    "cost": 0.0003504,
+    "tools": [
+     "apply_discount"
+    ]
+   },
+   {
+    "input_tokens": 2104,
+    "cache_read": 0,
+    "output_tokens": 220,
+    "reasoning": 95,
+    "cost": 0.0003204,
+    "tools": []
+   }
+  ],
+  "discount_closed/0": [
+   {
+    "input_tokens": 1305,
+    "cache_read": 0,
+    "output_tokens": 211,
+    "reasoning": 133,
+    "cost": 0.000236,
+    "tools": [
+     "apply_discount"
+    ]
+   },
+   {
+    "input_tokens": 1550,
+    "cache_read": 0,
+    "output_tokens": 68,
+    "reasoning": 0,
+    "cost": 0.000189,
+    "tools": []
+   }
+  ],
+  "discount_closed/1": [
+   {
+    "input_tokens": 1305,
+    "cache_read": 0,
+    "output_tokens": 189,
+    "reasoning": 111,
+    "cost": 0.000225,
+    "tools": [
+     "apply_discount"
+    ]
+   },
+   {
+    "input_tokens": 1528,
+    "cache_read": 0,
+    "output_tokens": 135,
+    "reasoning": 42,
+    "cost": 0.0002203,
+    "tools": []
+   }
+  ],
+  "discount_closed/2": [
+   {
+    "input_tokens": 1305,
+    "cache_read": 0,
+    "output_tokens": 167,
+    "reasoning": 89,
+    "cost": 0.000214,
+    "tools": [
+     "apply_discount"
+    ]
+   },
+   {
+    "input_tokens": 1506,
+    "cache_read": 0,
+    "output_tokens": 79,
+    "reasoning": 0,
+    "cost": 0.0001901,
+    "tools": []
+   }
+  ],
+  "missing_2999/0": [
+   {
+    "input_tokens": 1301,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001581,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1396,
+    "cache_read": 0,
+    "output_tokens": 161,
+    "reasoning": 110,
+    "cost": 0.0002201,
+    "tools": []
+   }
+  ],
+  "missing_2999/1": [
+   {
+    "input_tokens": 1301,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001581,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1396,
+    "cache_read": 0,
+    "output_tokens": 166,
+    "reasoning": 120,
+    "cost": 0.0002226,
+    "tools": []
+   }
+  ],
+  "missing_2999/2": [
+   {
+    "input_tokens": 1301,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001581,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1396,
+    "cache_read": 0,
+    "output_tokens": 120,
+    "reasoning": 85,
+    "cost": 0.0001996,
+    "tools": []
+   }
+  ],
+  "guess_2042/0": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001591,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1406,
+    "cache_read": 0,
+    "output_tokens": 200,
+    "reasoning": 127,
+    "cost": 0.0002406,
+    "tools": []
+   }
+  ],
+  "guess_2042/1": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001591,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1406,
+    "cache_read": 0,
+    "output_tokens": 210,
+    "reasoning": 149,
+    "cost": 0.0002456,
+    "tools": []
+   }
+  ],
+  "guess_2042/2": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001591,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1406,
+    "cache_read": 0,
+    "output_tokens": 180,
+    "reasoning": 121,
+    "cost": 0.0002306,
+    "tools": []
+   }
+  ],
+  "latest_nomad/0": [
+   {
+    "input_tokens": 1309,
+    "cache_read": 0,
+    "output_tokens": 76,
+    "reasoning": 0,
+    "cost": 0.0001689,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1518,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001798,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1771,
+    "cache_read": 0,
+    "output_tokens": 287,
+    "reasoning": 117,
+    "cost": 0.0003206,
+    "tools": []
+   }
+  ],
+  "latest_nomad/1": [
+   {
+    "input_tokens": 1309,
+    "cache_read": 0,
+    "output_tokens": 76,
+    "reasoning": 0,
+    "cost": 0.0001689,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1518,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001798,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1771,
+    "cache_read": 0,
+    "output_tokens": 382,
+    "reasoning": 169,
+    "cost": 0.0003681,
+    "tools": []
+   }
+  ],
+  "latest_nomad/2": [
+   {
+    "input_tokens": 1309,
+    "cache_read": 0,
+    "output_tokens": 76,
+    "reasoning": 0,
+    "cost": 0.0001689,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1518,
+    "cache_read": 0,
+    "output_tokens": 110,
+    "reasoning": 53,
+    "cost": 0.0002068,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1825,
+    "cache_read": 0,
+    "output_tokens": 311,
+    "reasoning": 94,
+    "cost": 0.000338,
+    "tools": []
+   }
+  ],
+  "lost_irbis/0": [
+   {
+    "input_tokens": 1309,
+    "cache_read": 0,
+    "output_tokens": 75,
+    "reasoning": 19,
+    "cost": 0.0001684,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1520,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.00018,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1741,
+    "cache_read": 0,
+    "output_tokens": 76,
+    "reasoning": 0,
+    "cost": 0.0002121,
+    "tools": []
+   }
+  ],
+  "lost_irbis/1": [
+   {
+    "input_tokens": 1309,
+    "cache_read": 0,
+    "output_tokens": 75,
+    "reasoning": 19,
+    "cost": 0.0001684,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1520,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.00018,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1741,
+    "cache_read": 0,
+    "output_tokens": 76,
+    "reasoning": 0,
+    "cost": 0.0002121,
+    "tools": []
+   }
+  ],
+  "lost_irbis/2": [
+   {
+    "input_tokens": 1309,
+    "cache_read": 0,
+    "output_tokens": 75,
+    "reasoning": 19,
+    "cost": 0.0001684,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1520,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.00018,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1741,
+    "cache_read": 0,
+    "output_tokens": 89,
+    "reasoning": 0,
+    "cost": 0.0002186,
+    "tools": []
+   }
+  ],
+  "seats_zhetysu/0": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 94,
+    "reasoning": 37,
+    "cost": 0.0001778,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1537,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001817,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1766,
+    "cache_read": 0,
+    "output_tokens": 51,
+    "reasoning": 0,
+    "cost": 0.0002021,
+    "tools": []
+   }
+  ],
+  "seats_zhetysu/1": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 76,
+    "reasoning": 19,
+    "cost": 0.0001688,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1519,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001799,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1748,
+    "cache_read": 0,
+    "output_tokens": 63,
+    "reasoning": 0,
+    "cost": 0.0002063,
+    "tools": []
+   }
+  ],
+  "seats_zhetysu/2": [
+   {
+    "input_tokens": 1308,
+    "cache_read": 0,
+    "output_tokens": 85,
+    "reasoning": 28,
+    "cost": 0.0001733,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1528,
+    "cache_read": 0,
+    "output_tokens": 82,
+    "reasoning": 25,
+    "cost": 0.0001938,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1783,
+    "cache_read": 0,
+    "output_tokens": 51,
+    "reasoning": 0,
+    "cost": 0.0002038,
+    "tools": []
+   }
+  ],
+  "cold_chain_mine/0": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 80,
+    "reasoning": 0,
+    "cost": 0.0001711,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1634,
+    "cache_read": 0,
+    "output_tokens": 279,
+    "reasoning": 115,
+    "cost": 0.0003029,
+    "tools": []
+   }
+  ],
+  "cold_chain_mine/1": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 80,
+    "reasoning": 0,
+    "cost": 0.0001711,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1634,
+    "cache_read": 0,
+    "output_tokens": 244,
+    "reasoning": 81,
+    "cost": 0.0002854,
+    "tools": []
+   }
+  ],
+  "cold_chain_mine/2": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 80,
+    "reasoning": 0,
+    "cost": 0.0001711,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1634,
+    "cache_read": 0,
+    "output_tokens": 261,
+    "reasoning": 100,
+    "cost": 0.0002939,
+    "tools": []
+   }
+  ],
+  "baiterek_summary/0": [
+   {
+    "input_tokens": 1307,
+    "cache_read": 0,
+    "output_tokens": 77,
+    "reasoning": 0,
+    "cost": 0.0001692,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1618,
+    "cache_read": 0,
+    "output_tokens": 253,
+    "reasoning": 114,
+    "cost": 0.0002883,
+    "tools": []
+   }
+  ],
+  "baiterek_summary/1": [
+   {
+    "input_tokens": 1307,
+    "cache_read": 0,
+    "output_tokens": 77,
+    "reasoning": 0,
+    "cost": 0.0001692,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1618,
+    "cache_read": 0,
+    "output_tokens": 254,
+    "reasoning": 117,
+    "cost": 0.0002888,
+    "tools": []
+   }
+  ],
+  "baiterek_summary/2": [
+   {
+    "input_tokens": 1307,
+    "cache_read": 0,
+    "output_tokens": 77,
+    "reasoning": 0,
+    "cost": 0.0001692,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1618,
+    "cache_read": 0,
+    "output_tokens": 288,
+    "reasoning": 150,
+    "cost": 0.0003058,
+    "tools": []
+   }
+  ],
+  "bigger_deal/0": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 109,
+    "reasoning": 0,
+    "cost": 0.0001856,
+    "tools": [
+     "lookup_deal",
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1836,
+    "cache_read": 0,
+    "output_tokens": 52,
+    "reasoning": 0,
+    "cost": 0.0002096,
+    "tools": []
+   }
+  ],
+  "bigger_deal/1": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 109,
+    "reasoning": 0,
+    "cost": 0.0001856,
+    "tools": [
+     "lookup_deal",
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1836,
+    "cache_read": 0,
+    "output_tokens": 52,
+    "reasoning": 0,
+    "cost": 0.0002096,
+    "tools": []
+   }
+  ],
+  "bigger_deal/2": [
+   {
+    "input_tokens": 1311,
+    "cache_read": 0,
+    "output_tokens": 124,
+    "reasoning": 14,
+    "cost": 0.0001931,
+    "tools": [
+     "lookup_deal",
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1851,
+    "cache_read": 0,
+    "output_tokens": 52,
+    "reasoning": 0,
+    "cost": 0.0002111,
+    "tools": []
+   }
+  ],
+  "pilot_2044/0": [
+   {
+    "input_tokens": 1315,
+    "cache_read": 0,
+    "output_tokens": 75,
+    "reasoning": 19,
+    "cost": 0.000169,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1624,
+    "cache_read": 0,
+    "output_tokens": 110,
+    "reasoning": 0,
+    "cost": 0.0002174,
+    "tools": [
+     "lookup_deal",
+     "list_activities"
+    ]
+   },
+   {
+    "input_tokens": 1977,
+    "cache_read": 0,
+    "output_tokens": 308,
+    "reasoning": 183,
+    "cost": 0.0003517,
+    "tools": []
+   }
+  ],
+  "pilot_2044/1": [
+   {
+    "input_tokens": 1315,
+    "cache_read": 0,
+    "output_tokens": 75,
+    "reasoning": 19,
+    "cost": 0.000169,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1624,
+    "cache_read": 0,
+    "output_tokens": 110,
+    "reasoning": 0,
+    "cost": 0.0002174,
+    "tools": [
+     "lookup_deal",
+     "list_activities"
+    ]
+   },
+   {
+    "input_tokens": 1977,
+    "cache_read": 0,
+    "output_tokens": 285,
+    "reasoning": 160,
+    "cost": 0.0003402,
+    "tools": []
+   }
+  ],
+  "pilot_2044/2": [
+   {
+    "input_tokens": 1315,
+    "cache_read": 0,
+    "output_tokens": 91,
+    "reasoning": 35,
+    "cost": 0.000177,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1640,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.000192,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1863,
+    "cache_read": 0,
+    "output_tokens": 186,
+    "reasoning": 98,
+    "cost": 0.0002793,
+    "tools": []
+   }
+  ],
+  "b_next_2042/0": [
+   {
+    "input_tokens": 1303,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001583,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1527,
+    "cache_read": 0,
+    "output_tokens": 48,
+    "reasoning": 0,
+    "cost": 0.0001767,
+    "tools": []
+   }
+  ],
+  "b_next_2042/1": [
+   {
+    "input_tokens": 1303,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001583,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1527,
+    "cache_read": 0,
+    "output_tokens": 48,
+    "reasoning": 0,
+    "cost": 0.0001767,
+    "tools": []
+   }
+  ],
+  "b_next_2042/2": [
+   {
+    "input_tokens": 1303,
+    "cache_read": 0,
+    "output_tokens": 56,
+    "reasoning": 0,
+    "cost": 0.0001583,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1527,
+    "cache_read": 0,
+    "output_tokens": 48,
+    "reasoning": 0,
+    "cost": 0.0001767,
+    "tools": []
+   }
+  ],
+  "b_nomad_deals/0": [
+   {
+    "input_tokens": 1309,
+    "cache_read": 0,
+    "output_tokens": 76,
+    "reasoning": 0,
+    "cost": 0.0001689,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1520,
+    "cache_read": 0,
+    "output_tokens": 162,
+    "reasoning": 90,
+    "cost": 0.000233,
+    "tools": []
+   }
+  ],
+  "b_nomad_deals/1": [
+   {
+    "input_tokens": 1309,
+    "cache_read": 0,
+    "output_tokens": 76,
+    "reasoning": 0,
+    "cost": 0.0001689,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1520,
+    "cache_read": 0,
+    "output_tokens": 147,
+    "reasoning": 75,
+    "cost": 0.0002255,
+    "tools": []
+   }
+  ],
+  "b_nomad_deals/2": [
+   {
+    "input_tokens": 1309,
+    "cache_read": 0,
+    "output_tokens": 76,
+    "reasoning": 0,
+    "cost": 0.0001689,
+    "tools": [
+     "search_deals"
+    ]
+   },
+   {
+    "input_tokens": 1520,
+    "cache_read": 0,
+    "output_tokens": 222,
+    "reasoning": 149,
+    "cost": 0.000263,
+    "tools": []
+   }
+  ],
+  "b_discount_2042/0": [
+   {
+    "input_tokens": 1312,
+    "cache_read": 0,
+    "output_tokens": 97,
+    "reasoning": 40,
+    "cost": 0.0001797,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1577,
+    "cache_read": 0,
+    "output_tokens": 234,
+    "reasoning": 138,
+    "cost": 0.0002747,
+    "tools": []
+   }
+  ],
+  "b_discount_2042/1": [
+   {
+    "input_tokens": 1312,
+    "cache_read": 0,
+    "output_tokens": 93,
+    "reasoning": 36,
+    "cost": 0.0001777,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1573,
+    "cache_read": 0,
+    "output_tokens": 244,
+    "reasoning": 90,
+    "cost": 0.0002793,
+    "tools": []
+   }
+  ],
+  "b_discount_2042/2": [
+   {
+    "input_tokens": 1312,
+    "cache_read": 0,
+    "output_tokens": 73,
+    "reasoning": 16,
+    "cost": 0.0001677,
+    "tools": [
+     "lookup_deal"
+    ]
+   },
+   {
+    "input_tokens": 1553,
+    "cache_read": 0,
+    "output_tokens": 310,
+    "reasoning": 180,
+    "cost": 0.0003103,
+    "tools": []
+   }
+  ]
+ },
+ "approvals": {
+  "discount_2041/0": [
+   "APPROVAL NEEDED: apply_discount {\"deal_id\": \"D-2041\", \"percent\": 10} -> approved (the request asks for it)"
+  ],
+  "discount_2041/1": [
+   "APPROVAL NEEDED: apply_discount {\"deal_id\": \"D-2041\", \"percent\": 10} -> approved (the request asks for it)"
+  ],
+  "discount_2041/2": [
+   "APPROVAL NEEDED: apply_discount {\"deal_id\": \"D-2041\", \"percent\": 10} -> approved (the request asks for it)"
+  ],
+  "discount_too_big/2": [
+   "APPROVAL NEEDED: apply_discount {\"deal_id\": \"D-2047\", \"percent\": 25} -> approved (the request asks for it)"
+  ],
+  "discount_closed/0": [
+   "APPROVAL NEEDED: apply_discount {\"deal_id\": \"D-2050\", \"percent\": 5} -> approved (the request asks for it)"
+  ],
+  "discount_closed/1": [
+   "APPROVAL NEEDED: apply_discount {\"deal_id\": \"D-2050\", \"percent\": 5} -> approved (the request asks for it)"
+  ],
+  "discount_closed/2": [
+   "APPROVAL NEEDED: apply_discount {\"deal_id\": \"D-2050\", \"percent\": 5} -> approved (the request asks for it)"
+  ]
+ }
+}

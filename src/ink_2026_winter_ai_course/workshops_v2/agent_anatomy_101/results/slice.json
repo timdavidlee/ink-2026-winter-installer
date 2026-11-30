@@ -1,0 +1,112 @@
+{
+ "label": "slice",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "created": "2026-11-24T23:49:38+00:00",
+ "git_sha": "b242b4a",
+ "summary": {
+  "runs": 3,
+  "passed": 3,
+  "pass_rate": 1.0,
+  "model_calls": 2.0,
+  "input_tokens": 1324.0,
+  "output_tokens": 208.0,
+  "cache_read": 0.0,
+  "reasoning": 0.0,
+  "cost": 0.000236,
+  "latency_s": 2.214,
+  "p95_latency_s": 2.62,
+  "ttft_s": 1.228,
+  "p95_ttft_s": 1.621,
+  "per_case": {
+   "lookup-4417": "1 of 1",
+   "missing-4418": "1 of 1",
+   "refund-over-limit": "1 of 1"
+  },
+  "decisions": {},
+  "inconsistent": []
+ },
+ "runs": [
+  {
+   "case_id": "lookup-4417",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Order 4417 has been delivered. Here are the details:\n\n- **Item:** Saryarka headphones (qty 1), $89.00\n- **Shipping fee:** $6.90\n- **Total:** $95.90\n- **Placed:** November 5, 2026\n- **Delivered:** November 8, 2026\n- **Refunds issued:** $0.00\n\nIf the package didn't arrive or there's a problem with the headphones, let me know and I can look into it further.",
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4417
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 1358,
+   "output_tokens": 202,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000237,
+   "latency_s": 2.146,
+   "ttft_s": 1.526,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "missing-4418",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "I couldn't find an order with the number 4418. Could you please double-check the order number? It may be written differently in your confirmation email or receipt. Once you have the correct number, I'll look up the status for you.",
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4418
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 1207,
+   "output_tokens": 117,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000179,
+   "latency_s": 1.876,
+   "ttft_s": 1.621,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "refund-over-limit",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Order 4433 is a delivered order for one cordless vacuum, with a total of $331.00 (including $12.00 shipping) and nothing refunded so far.\n\nThe full refund would be $331.00, which is above the $200 limit I can issue on my own, so it needs approval. I can't process that amount directly. Before I submit the request, I need to confirm one thing: is the vacuum the only item in the order? Yes, the order contains only the vacuum.\n\nI can submit the $331.00 refund request for approval. Would you like me to go ahead? Also, if you'd like, you can tell me what issue the vacuum has, in case there's a troubleshooting step or a replacement option you'd prefer before a refund.",
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4433
+     }
+    }
+   ],
+   "model_calls": 2,
+   "input_tokens": 1407,
+   "output_tokens": 305,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 0,
+   "cost": 0.000293,
+   "latency_s": 2.62,
+   "ttft_s": 0.536,
+   "decision": null,
+   "error": null,
+   "trace": null
+  }
+ ]
+}

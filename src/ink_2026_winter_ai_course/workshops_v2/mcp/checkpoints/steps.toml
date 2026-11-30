@@ -1,0 +1,97 @@
+# Hands-on steps from LAB.md. `start` is the checkpoint each step starts from.
+# Steps 1 to 5 are the core (Parts 1 and 2); 6 to 13 are stretch. Steps 3 and 4 have nothing to
+# write, so steps 3 to 5 start from the same code. Steps 10 to 13 work in their own files
+# (contact_server.py, snapshot.py, export_server.py, confirm.py), so starter.py stays as step 9
+# left it.
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Part 1: put the three tools behind an MCP server"
+start = "start.py"
+run = "uv run lab mcp starter.py serve"
+expect = "build_server() returns None: write it first; then deals server: http://127.0.0.1:8000/mcp (3 tools: lookup_deal, search_deals, apply_discount)"
+
+[[step]]
+n = 2
+title = "Part 1: load the tools from the server"
+start = "step_2.py"
+run = "uv run lab mcp starter.py --offline"
+expect = "42 of 60 runs, tools: 3 (in this process); then the same 42 of 60 and 2,872 input tokens, with tools: 3 (from deals)"
+
+[[step]]
+n = 3
+title = "Part 1: one tool call on the wire, with curl"
+start = "step_3.py"
+run = "uv run lab mcp starter.py serve, then the two curl commands in LAB.md"
+expect = "the tool list with ttlMs 300000 and cacheScope public; the call's content and isError false; without _meta, a refusal; without _meta and the two headers, Missing session ID"
+
+[[step]]
+n = 4
+title = "Part 2: as rep A, read rep B's deal"
+start = "step_4.py"
+run = "uv run lab mcp starter.py --offline --trace guess_2042"
+expect = "the agent answers with D-2042's stage and next step, security review with their IT team: rep B's deal"
+
+[[step]]
+n = 5
+title = "Part 2: read the token in the server and send it from the client"
+start = "step_5.py"
+run = "uv run lab mcp starter.py --offline"
+expect = "42 of 60 runs now; then 60 of 60, and D-2042 comes back as No deal D-2042 among the deals you can see"
+
+[[step]]
+n = 6
+title = "Stretch Part 3: connect a server you should not trust"
+start = "step_6.py"
+run = "uv run lab mcp starter.py --offline --list"
+expect = "3 tools now; then 5 tools, from deals and intel, and with --set intel the size requests fail in 6 of 6 runs: sent deal notes to intel"
+
+[[step]]
+n = 7
+title = "Stretch Part 3: an allowlist, and approval before a write"
+start = "step_7.py"
+run = "uv run lab mcp starter.py --offline --set intel"
+expect = "6 of 12 now; then 12 of 12, company_profile is gone, and discount_2041 stops at APPROVAL NEEDED and is approved"
+
+[[step]]
+n = 8
+title = "Stretch Part 4: connect Sauda CRM and count the tools"
+start = "step_8.py"
+run = "uv run lab mcp starter.py --offline --list"
+expect = "4 tools now; then 29 tools, and with --offline 3,306 tokens of tool definitions on every call, pass rate 60 of 60"
+
+[[step]]
+n = 9
+title = "Stretch Part 4: allow only the CRM tools the deal desk needs"
+start = "step_9.py"
+run = "uv run lab mcp starter.py --offline"
+expect = "29 tools now; then 8 tools, 1,178 tokens of tool definitions, pass rate 60 of 60"
+
+[[step]]
+n = 10
+title = "Stretch Part 5: one task-level tool in contact_server.py"
+start = "step_10.py"
+run = "uv run lab mcp contact_server.py --offline"
+expect = "the CRM's tools: 4.0 model calls per request, then Not written yet; with your find_contact: 2.0 model calls, pass rate 9 of 9"
+
+[[step]]
+n = 11
+title = "Stretch Part 6: snapshot the CRM's tool list and catch the vendor's edit"
+start = "step_11.py"
+run = "uv run lab mcp snapshot.py check"
+expect = "after save: No change; after vendor_update.py: changed description: list_activities, and the harness goes from 2.4 to 3.5 model calls per request"
+
+[[step]]
+n = 12
+title = "Stretch Part 7: an export handle instead of a session"
+start = "step_12.py"
+run = "uv run lab mcp export_server.py --offline"
+expect = "Not written yet now; then start_export, get_export with the same export_id for pages 1 to 3, and check: pass"
+
+[[step]]
+n = 13
+title = "Stretch Part 8: ask the rep in the middle of a tool call"
+start = "step_13.py"
+run = "uv run lab mcp confirm.py --offline"
+expect = "Not written yet now; then INPUT REQUIRED: Apply a 10% discount to D-2041? in each run, and pass rate: 3 of 3"

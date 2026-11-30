@@ -1,0 +1,1018 @@
+{
+ "pr": 2,
+ "model": "anthropic/claude-haiku-5.5",
+ "prompt": "BASELINE_PROMPT (slide 3)",
+ "runs": 30,
+ "usage": {
+  "calls": 30,
+  "input_tokens": 58650,
+  "output_tokens": 21404,
+  "cost": 0.016567
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate returns Decimal | None (per payments/fx.py), but the result is used without a None check. When the FX provider is unavailable or the pair is unknown, rate is None.",
+     "failure_scenario": "A checkout request for base=KZT quote=USD while the FX provider times out makes get_rate return None; line 26 then raises TypeError ('unsupported operand type(s) for *: NoneType and float'), resulting in an unhandled 500 instead of a clean error the checkout page can handle."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "blocking",
+     "claim": "The conversion divides by MINOR_UNITS[base] but the base currency is never validated against the supported set; an unknown base currency causes a KeyError.",
+     "failure_scenario": "A request with base=XYZ (not in MINOR_UNITS) reaches fx.get_rate and then line 27 raises KeyError, which surfaces as a 500 rather than a 400 Invalid error."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 33,
+     "severity": "should_fix",
+     "claim": "The response returns the marked-up rate but the quote_amount_minor is computed from the same customer_rate; the quote is not bound to any stored identifier, yet 'expires_in: 60' is advertised with no mechanism to honor it at payment time.",
+     "failure_scenario": "A customer obtains a quote, the rate moves, and the payment is later executed at a different rate than the 60-second quote the checkout page displayed, with no server-side record to reconcile against."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "The test only covers the happy path with a mocked rate and does not exercise the None-rate or unsupported-base-currency cases.",
+     "failure_scenario": "The None-rate crash at line 26 and the KeyError at line 27 would pass CI unnoticed because no test drives those branches."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the result is used directly without a None check. When the FX provider has no rate for the pair, rate is None.",
+     "failure_scenario": "A customer requests a quote for a pair the provider does not cover, or the provider times out (get_rate returns None). Line 26 then raises TypeError (None * Decimal), which surfaces as a 500 on the checkout page instead of a clean error, so the card holder cannot see a price."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Converted amount and displayed rate are computed with the markup applied to the rate, but the quote is not bounded: amount is parsed from an arbitrary string and there is no check that amount is positive or within a sane limit.",
+     "failure_scenario": "A request with amount '-100.00' or an extremely large value produces a negative or absurd quote_amount_minor that the checkout page may display or pass along unchecked."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "The function name getQuote is camelCase, inconsistent with the snake_case naming used elsewhere in the module and the rest of the Python codebase.",
+     "failure_scenario": "No runtime failure; it makes the handler harder to match against the repo's naming convention."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate returns Decimal | None (per payments/fx.py), but the result is used directly in arithmetic without a None check. When the FX provider times out or has no rate for the pair, rate is None.",
+     "failure_scenario": "A customer requests a quote for KZT->CNY while the FX provider is unreachable or lacks that pair. get_rate returns None, so `rate * (1 + markup)` raises TypeError and the endpoint returns a 500 instead of a clean error, breaking the checkout price display."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 36,
+     "severity": "should_fix",
+     "claim": "The response returns expires_in: 60 but the quote is not persisted or signed, so nothing enforces the 60-second validity. Clients may pay against a stale rate indefinitely.",
+     "failure_scenario": "A merchant displays a quote, the customer pays minutes later, and the server has no record of the quoted rate to honor or reject, so the converted amount can drift from what was shown."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "should_fix",
+     "claim": "The markup is applied as a multiplier on the rate with no rounding of the rate itself, and the returned rate string exposes the unrounded Decimal with arbitrary precision.",
+     "failure_scenario": "The rate field serializes long Decimal strings (e.g. 0.00213150000000000000...), which can confuse clients that parse it as a fixed-precision value and cause display mismatches against quote_amount_minor."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 12,
+     "severity": "nit",
+     "claim": "The test only covers the happy path and does not test the None-rate case or an unsupported quote currency.",
+     "failure_scenario": "The None-rate crash at line 24 goes undetected by the suite, so a regression to the unhandled path ships unnoticed."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate returns Decimal | None, but the result is used directly without a None check; when the FX provider has no rate for the pair, `rate * (1 + markup)` raises TypeError and the endpoint returns a 500 instead of a clean error.",
+     "failure_scenario": "A request GET /v1/fx/quote?base=KZT&quote=CNY&amount=10000 while the provider returns no rate for that pair (or times out and get_rate returns None) causes an unhandled TypeError on `None * Decimal`, surfacing as an internal server error to the merchant's checkout page."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "blocking",
+     "claim": "The customer rate is computed as rate * (1 + markup), i.e. the markup is applied in the direction that inflates the rate the customer is quoted, but the quoted rate is returned to the caller and the conversion uses the marked-up rate; the markup sign/direction is not justified and, combined with the converted amount, means the customer is shown a price that does not match the rate the merchant settles at.",
+     "failure_scenario": "For base=KZT, quote=USD, the customer is quoted a rate 1.5% higher than the market rate, so the displayed USD amount does not correspond to the rate actually used for settlement, creating a mismatch between quoted and charged amounts."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 23,
+     "severity": "should_fix",
+     "claim": "base is uppercased but not validated against a supported base list, and to_minor(amount, base) is called before the rate lookup, so an unknown base currency reaches MINOR_UNITS[base] with a KeyError rather than a clean Invalid error.",
+     "failure_scenario": "GET /v1/fx/quote?base=XYZ&quote=USD&amount=100 raises KeyError from MINOR_UNITS['XYZ'] at line 27 and returns a 500."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test only covers the happy path with a mocked rate and does not cover the None-rate case, the unsupported quote currency path, or an unknown base currency.",
+     "failure_scenario": "The None-rate TypeError described above would pass CI undetected because no test exercises get_rate returning None."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate returns Decimal | None (its declared return type), but the code uses rate without a None check; when the FX provider call fails or the pair is unavailable, rate is None.",
+     "failure_scenario": "A customer requests a quote for KZT->USD while the FX provider times out; get_rate returns None, then `rate * (1 + markup)` raises TypeError and the endpoint returns a 500 instead of a clean error, breaking the checkout page's price display."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 23,
+     "severity": "should_fix",
+     "claim": "base is not validated against a supported set before to_minor/MINOR_UNITS[base] is used; only quote is checked.",
+     "failure_scenario": "A request with base=XYZ (unknown currency) reaches MINOR_UNITS[base] at line 27 and raises a KeyError, producing a 500 rather than an Invalid error."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "should_fix",
+     "claim": "The markup is applied as a multiplier on the rate, which is then exposed as the customer-facing 'rate' and used to compute the converted amount, with no rounding of the rate itself and the quote is not bound to any stored record.",
+     "failure_scenario": "The response advertises expires_in=60 but nothing persists the quote, so a later payment can be charged at a different rate than the one shown to the customer, with no way to reconcile the quoted amount."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "The test only covers the happy path; there is no test for an unsupported quote currency or a None rate from get_rate.",
+     "failure_scenario": "The None-rate crash at line 24 and the invalid-base KeyError would not be caught by this test suite."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the code uses the result directly with no None check. The line 26 multiplication would raise TypeError.",
+     "failure_scenario": "If the FX provider has no rate for a pair (e.g. an unsupported or temporarily unavailable pair, or the upstream request times out and get_rate returns None), GET /v1/fx/quote raises TypeError and the merchant gets a 500 instead of a clean error response."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied in the wrong direction. The customer is quoted rate*(1+markup), so the customer receives more of the quote currency per unit of base than the mid rate, which overcharges the customer. The merchant or the business would normally expect the customer to pay more, i.e. the customer gets less per unit. Whether this is intended depends on the convention, but as written the customer_rate is inflated, so the quoted amount is higher than the market rate by 1.5%.",
+     "failure_scenario": "For base KZT to USD with mid rate 0.0021 and amount 10000.00 KZT, customer_rate is 0.0021315 and the quote shows more USD than the mid rate would give. A card holder is shown a price that is not what the FX provider would actually convert at, and the markup sign should be confirmed against the pricing spec before merge."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The quote endpoint does not validate base currency against a supported list, unlike quote. Any string that MINOR_UNITS happens to contain is accepted, and unknown bases raise a KeyError at line 27 that is not mapped to a client error.",
+     "failure_scenario": "GET /v1/fx/quote?base=XXX&quote=USD&amount=10 causes a KeyError from MINOR_UNITS[base] and a 500 response rather than a 400 Invalid error."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "The test asserts only the quote currency and the converted amount. It does not cover the None rate path or the rate/markup field, so the two blocking issues above are not exercised.",
+     "failure_scenario": "A regression where get_rate returns None goes undetected by the test suite."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate can return None (its signature is Decimal | None), but the code multiplies the result unconditionally, so an unavailable rate crashes the endpoint with a TypeError (500) instead of returning a clean error.",
+     "failure_scenario": "The FX provider times out or has no rate for a pair, so get_rate returns None; then rate * (1 + markup) raises TypeError and the checkout page shows a server error for the customer's price display."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The quote is computed as Decimal(amountMinor) / MINOR_UNITS[base] * customer_rate, where the markup is applied to the rate in the wrong direction for a customer buying the quote currency; the displayed amount may not reflect the intended spread.",
+     "failure_scenario": "A customer converting 10000 KZT to USD gets a quote_amount_minor that is 1.5% higher than the raw rate implies, i.e. the markup inflates the amount they receive rather than reducing it, which would be an underpayment-to-merchant error if the quote is later used to settle."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The endpoint takes `caller` and authenticates via current_merchant but never uses the caller's merchant identity or the conn parameter, so quotes are not scoped or logged per merchant.",
+     "failure_scenario": "A merchant requests many quotes with no audit trail or rate limit tied to their identity, making abuse of the FX provider quota untraceable."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "The test asserts only the quote currency and one amount, with no test for the None-rate path, the markup direction, or unsupported currencies.",
+     "failure_scenario": "The None-rate crash at line 24 would not be caught by this test suite and would ship to production unnoticed."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is annotated to return Decimal | None, but the result is used directly without a None check. If the FX provider is unavailable or the pair is unknown, rate is None and line 26 raises TypeError, returning a 500 to the checkout page.",
+     "failure_scenario": "Request GET /v1/fx/quote?base=KZT&quote=USD&amount=10000.00 while the FX provider times out or returns no rate for the pair: get_rate returns None, rate * (1 + markup) raises TypeError, and the card holder sees a server error instead of a handled 'rate unavailable' response."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "blocking",
+     "claim": "The markup is applied in the wrong direction for a customer quote. customer_rate = rate * (1 + markup) makes the customer receive more of the quote currency per unit of base, so the merchant/platform is paying the customer the markup instead of earning it.",
+     "failure_scenario": "With rate 0.0021 KZT->USD, the customer_rate is 0.0021315; a 10000.00 KZT amount yields 2132 minor USD units versus about 2100 at the market rate, so the customer is given roughly 1.5% extra value on every quote."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The endpoint returns the 'rate' and 'quote_amount_minor' fields with no record that the quote was issued, yet advertises expires_in=60 with no quote id; nothing can later verify that a payment honors a quoted rate.",
+     "failure_scenario": "A client shows a quote, the rate moves, and a later charge is processed at a different rate with no way to reconcile against the quote the customer saw."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test only asserts the quote currency and the converted amount for a single happy-path input. It does not cover the None rate path, the unsupported currency path, or the markup direction, so the two blocking defects above are not caught.",
+     "failure_scenario": "get_rate returning None or a markup sign error both pass this test suite unchanged."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate can return None (its signature is Decimal | None), but the code multiplies the result by (1 + markup) without checking for None.",
+     "failure_scenario": "When the FX provider times out or has no rate for the requested pair, get_rate returns None; rate * (1 + markup) then raises TypeError and the endpoint returns a 500 instead of a clean error to the checkout page."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied in the wrong direction for a customer-facing quote: customer_rate = rate * (1 + markup) gives the customer more of the quote currency per unit of base, so the merchant is not charging a spread against itself but overpaying the customer on a conversion that is expected to be a markup on what the customer pays.",
+     "failure_scenario": "For KZT->USD at a true rate of 0.0021, the customer is quoted a rate of about 0.00213, so the displayed USD amount is higher than the market value, misrepresenting the price the card holder will actually be charged; the sign of the markup should be verified against how the settlement side converts."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The handler takes base and quote from the query string but never validates base against a supported set, and to_minor(amount, base) is called before the rate lookup.",
+     "failure_scenario": "A request with base=XYZ and an unknown currency reaches MINOR_UNITS[base] and raises KeyError, producing a 500 rather than a 400 Invalid error."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test only checks the quote currency and one amount; it does not cover the None rate path, the unsupported quote currency path, or the markup direction.",
+     "failure_scenario": "The None-rate crash and the markup sign issue would both pass this test suite unnoticed."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate can return None (its signature is Decimal | None), but the code multiplies the result by (1 + markup) without checking for None.",
+     "failure_scenario": "When the FX provider times out or has no rate for the pair, get_rate returns None; rate * (1 + markup) then raises TypeError and the endpoint returns a 500 instead of a clean error to the checkout page."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied in the wrong direction for a customer-facing quote: customer_rate = rate * (1 + markup) makes the customer receive fewer units of the quote currency only if the rate is base-per-quote; the sign convention is not documented and the displayed rate is inconsistent with the converted amount's direction.",
+     "failure_scenario": "If fx.get_rate returns quote-per-base (as the test's 0.0021 KZT->USD implies), multiplying by 1.015 gives the customer more USD per KZT than the market rate, so the merchant absorbs the spread instead of earning markup on every quote."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Converting via Decimal(amountMinor) / MINOR_UNITS[base] followed by re-scaling by MINOR_UNITS[quote] relies on float-free Decimal arithmetic without an explicit context precision, so large amounts may lose precision silently.",
+     "failure_scenario": "Very large amounts with many-digit rates can be rounded by the default 28-digit context, producing a quote_amount_minor that differs by a minor unit from the exact result."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test only checks the quote currency and one amount, and does not cover the None rate path, the markup direction, or an unsupported quote currency.",
+     "failure_scenario": "The None-rate crash and the markup-direction error above both pass this test suite unnoticed."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "The function name getQuote is camelCase while the rest of the module and codebase use snake_case.",
+     "failure_scenario": "No runtime failure; inconsistent naming makes the router harder to scan."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate can return None (its signature is Decimal | None), but the code multiplies the result by (1 + markup) without checking for None.",
+     "failure_scenario": "When the FX provider times out or has no rate for a pair, get_rate returns None; `rate * (1 + markup)` then raises TypeError, so the checkout endpoint returns a 500 instead of a clean error, breaking price display for the card holder."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied in the wrong direction for the merchant's customer: customer_rate = rate * (1 + markup) makes the customer receive a worse price only if the sign convention is intended; combined with the quoted rate being returned to the customer as the rate, the displayed rate is not the one the payment will settle at unless the same markup is applied at charge time.",
+     "failure_scenario": "A customer sees a quote of X USD for 10000 KZT based on the marked-up rate, but if the charge path uses the raw provider rate, the settled amount differs from the displayed quote, causing a pricing mismatch and disputes."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The quote is returned with expires_in=60 but nothing stores or signs the quote, so the value cannot be honored at payment time.",
+     "failure_scenario": "A client holds a quote past 60 seconds or tampers with quote_amount_minor/rate; the server has no record to validate against when the payment is later created."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The conn dependency is injected but never used, and the caller's merchant identity is not checked against anything.",
+     "failure_scenario": "Dead dependency adds a DB connection per request for no reason; any authenticated merchant can query rates, which may be fine but is not scoped or rate-limited."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test only covers the happy path with a mocked rate and does not cover the None rate case, an unsupported quote currency, or a zero/negative amount.",
+     "failure_scenario": "The TypeError on a None rate or an invalid amount passes through to production untested."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate returns Decimal | None (its signature says so and fx.py declares it), but the code uses rate without checking for None. When the FX provider is unavailable or the pair is unknown, rate is None.",
+     "failure_scenario": "A request GET /v1/fx/quote?base=KZT&quote=CNY arrives while the FX provider times out, so get_rate returns None. Line 26 computes None * (1 + markup), raising a TypeError and returning a 500 to the checkout page instead of a clean error."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The customer-facing rate is marked up by multiplying the rate by (1 + markup), i.e. 1.015x. For a quote in the buyer's currency, a 1.5% markup on the rate should make the buyer pay more, but the test expects an amount computed from the raw rate, so the markup direction and its effect on the expected values are not validated. The test asserts 2132 but never checks the markup or the rounding path.",
+     "failure_scenario": "With rate 0.0021, customer_rate becomes 0.0021315, so 10000.00 KZT yields 2131.5 cents; the test expects 2132, which only passes because of the half-up rounding and no test pins the markup behaviour, so a regression in markup would go unnoticed."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The response returns amount_minor and quote_amount_minor but the quote is not bound to any stored record, while expires_in: 60 is advertised with no mechanism enforcing it.",
+     "failure_scenario": "A merchant displays a 60-second quote and later charges using the amount from the quote; nothing on the server validates that the quoted rate is still valid, so the advertised expiry is only cosmetic."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "The function name getQuote is camelCase, inconsistent with the snake_case used elsewhere in the module and in FastAPI route naming conventions.",
+     "failure_scenario": "Inconsistent naming makes the codebase harder to scan; no runtime impact."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the code uses the result directly without a None check. If the FX provider is unavailable or the pair is unknown, rate is None.",
+     "failure_scenario": "A checkout request for base=KZT quote=USD while the FX provider times out makes get_rate return None; line 26 then raises TypeError (None * Decimal) and the customer gets a 500 instead of a clean error, breaking the checkout price display."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "blocking",
+     "claim": "The markup is applied in the wrong direction for a customer-facing quote. Multiplying the rate by (1 + markup) gives the customer more of the quote currency per unit of base, i.e. a better price for the cardholder rather than a markup charged to them.",
+     "failure_scenario": "Quoting 10000 KZT to USD with a true rate of 0.0021 yields a customer rate of 0.002132, so the cardholder is shown and charged more USD-equivalent value than the market rate would give, while the merchant's intended spread is effectively paid out to the customer; the converted amount does not match the provider's rate plus a fee."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The endpoint takes the caller and merchant context but never checks that the caller is allowed to quote for the merchant, and the amount is accepted as a free string with no bounds check.",
+     "failure_scenario": "A very large or negative amount string passed to to_minor is converted without range validation, producing an absurd quote_amount_minor that the checkout page could display as a real price."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test asserts quote_amount_minor == 2132 for 10000.00 KZT at rate 0.0021, but the test does not exercise the None-rate path or the markup direction, so the defects above are not covered.",
+     "failure_scenario": "The suite passes while get_rate returning None or a mis-signed markup goes unnoticed in production."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate can return None (its signature is Decimal | None), but the code multiplies it directly by (1 + markup) without checking for None.",
+     "failure_scenario": "When the FX provider is unavailable or times out, get_rate returns None; then rate * (1 + markup) raises TypeError and the merchant endpoint returns a 500 instead of a controlled error, so checkout cannot display a price in the customer's currency."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied in the wrong direction for a customer-facing quote: the customer rate is inflated by 1.5%, which makes the quoted quote_amount_minor larger than the actual rate for the base currency, while the stated rate is also inflated, so the displayed price and the eventual settled amount can disagree.",
+     "failure_scenario": "For a KZT->USD quote, a customer sees a USD amount computed at a rate 1.5% higher than the market rate; if settlement uses the raw provider rate, the card holder is charged a different amount than the one quoted at checkout, creating a dispute and reconciliation mismatch."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The endpoint accepts an arbitrary base currency and only validates the quote currency; base is never checked against a supported list, and MINOR_UNITS[base] raises KeyError for unknown codes.",
+     "failure_scenario": "A request with base=XYZ causes to_minor or MINOR_UNITS[base] to raise a KeyError, which surfaces as a 500 rather than a 400 Invalid error."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test only checks the quote currency and one amount; it does not cover the None rate path, the markup direction, or the unsupported currency path.",
+     "failure_scenario": "A regression in the None-handling or markup logic would pass this test suite unnoticed."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the code uses rate without checking for None. When the FX provider is unavailable or has no rate for the pair, rate is None.",
+     "failure_scenario": "A checkout request for base=KZT quote=USD while the FX provider times out makes get_rate return None; line 26 then raises TypeError (None * Decimal), producing an unhandled 500 instead of a clean error, so the checkout page cannot show a price."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "should_fix",
+     "claim": "The markup is applied in the wrong direction for a customer-facing quote. Multiplying the rate by (1 + markup) gives the customer more of the quote currency per base unit, which is a discount to the customer, not a spread charged to them.",
+     "failure_scenario": "If the intent is to charge the cardholder 1.5% more, a 10000 KZT purchase is quoted as more USD-equivalent than the market rate would give, but the rate is inflated upward so the customer receives more foreign value per unit; the spread is inverted relative to the stated intent of the markup."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "The function name getQuote uses camelCase, inconsistent with snake_case used elsewhere in the module and the rest of the Python codebase.",
+     "failure_scenario": "No runtime failure; it makes the handler inconsistent with the project's naming convention."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate can return None (its signature is Decimal | None), but the code multiplies it directly without a None check.",
+     "failure_scenario": "If the FX provider times out or has no rate for a pair, get_rate returns None; line 26 then raises TypeError (None * Decimal), so the checkout page returns a 500 instead of a clean error to the merchant or customer."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "should_fix",
+     "claim": "The markup is applied as rate * (1 + markup), which increases the rate for the customer. The sign and direction are not documented, and the quote returns the marked-up rate as 'rate', so the customer-facing rate is not the provider's rate.",
+     "failure_scenario": "A merchant reconciling quotes against the provider's published rate will see a rate about 1.5% off and may assume a bug, and the direction of markup for a base/quote pair is easy to invert when the pair is reversed."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "getQuote does not validate that base is a supported currency. MINOR_UNITS[base] is indexed directly, so an unknown base raises KeyError.",
+     "failure_scenario": "A request with base=XYZ and amount=10 passes to_minor (if it accepts unknown codes) and then fails at MINOR_UNITS['XYZ'] with KeyError, producing a 500 rather than a 400 Invalid error."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "The function name getQuote is camelCase, while the rest of the module and the payments package use snake_case (get_rate, to_minor).",
+     "failure_scenario": "No runtime failure; inconsistent naming makes the router harder to scan and breaks the project's convention."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 8,
+     "severity": "should_fix",
+     "claim": "The test only covers the happy path with a mocked rate. It does not cover the None return from get_rate, an unsupported quote currency, or an unknown base currency.",
+     "failure_scenario": "The None-rate crash at line 26 and the KeyError on unknown base would both ship undetected because no test exercises them."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate can return None (its signature is Decimal | None), but the code multiplies the result without checking for None.",
+     "failure_scenario": "If the FX provider times out or has no rate for a pair, get_rate returns None; then `rate * (1 + markup)` raises TypeError and the endpoint returns a 500 to the checkout page instead of a clean error."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied to the rate as a multiplier, so a customer is charged 1.5% more than the market rate on the quote; the rate sent back to the client is also the marked-up rate, but the expires_in/quote is never bound to a stored quote id, so the price shown cannot be honored at payment time.",
+     "failure_scenario": "A merchant displays a quote of 2132 USD minor units for 10000 KZT; the quote is only valid for 60 seconds with no quote id, so the payment step can recompute at a different rate and charge a different amount than the one the card holder was shown."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 23,
+     "severity": "should_fix",
+     "claim": "base is uppercased but to_minor is called with amount and base without checking that base is a supported currency; an unknown base will raise a KeyError on MINOR_UNITS[base] at line 27 rather than a client error.",
+     "failure_scenario": "GET /v1/fx/quote?base=XXX&quote=USD&amount=1 passes the quote check, reaches MINOR_UNITS['XXX'] and returns a 500 instead of an Invalid error."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "The function name getQuote is camelCase, inconsistent with the snake_case used elsewhere in the module.",
+     "failure_scenario": "No runtime failure; it only makes the codebase less consistent."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate returns Decimal | None (per its signature in payments/fx.py), but the code multiplies rate by (1 + markup) without checking for None.",
+     "failure_scenario": "If the FX provider is unavailable or has no rate for the pair, get_rate returns None; then rate * (1 + markup) raises TypeError and the endpoint returns a 500 to the checkout page instead of a clean error for the customer."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied in the wrong direction for the customer's price: customer_rate = rate * (1 + markup) increases the amount of quote currency the customer receives per unit of base, which is the merchant's favour only if the customer is buying base; the displayed conversion is inconsistent with the rate sign convention and the test expectation is not verified against it.",
+     "failure_scenario": "For a KZT->USD quote, a 1.5% markup meant to lower what the customer gets is instead raising it, so the displayed USD amount overstates what the customer will actually be charged, leading to undercharging and disputes at settlement."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The endpoint takes the amount as a string and does not validate that it is positive, nor check for a non-numeric or excessively large value before to_minor.",
+     "failure_scenario": "A request with amount=\"-5\" or amount=\"1e308\" passes through to the conversion and yields a negative or absurd quote_amount_minor shown to the customer."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test only asserts the quote currency and one hard-coded amount; it does not cover the None rate path, the unsupported-currency path, or the markup direction.",
+     "failure_scenario": "The None-rate crash and the markup sign error above would both pass this test suite unnoticed."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 14,
+     "severity": "nit",
+     "claim": "The module-level name markup is a bare lowercase Decimal constant and the endpoint function getQuote uses camelCase, inconsistent with the snake_case used elsewhere in the module (amount_minor, customer_rate).",
+     "failure_scenario": "No runtime failure; it makes the module harder to read and to match against the rest of the codebase's conventions."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the result is used without a None check; a missing or failed rate will raise a TypeError on rate * (1 + markup) and return a 500 instead of a clean error.",
+     "failure_scenario": "The FX provider times out or has no rate for a pair, get_rate returns None, and GET /v1/fx/quote crashes with TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal', so the checkout page shows a server error instead of an unavailable-quote response."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied as rate * (1 + markup), which is a 1.5% increase on the rate; for a quote in a currency where we are buying the base, the merchant-facing rate direction is not checked, and the quoted rate returned to the customer is inflated in an unverified direction.",
+     "failure_scenario": "For base KZT and quote USD, a customer is quoted 1.5% more USD per KZT than the market rate, which may be intended, but the same formula applied to a pair quoted in the inverse direction would undercharge the customer, causing the displayed price to disagree with the amount actually settled."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The quote endpoint trusts the caller-supplied amount and returns an expiring quote with no binding to a stored quote id, so the quoted rate cannot be later verified at charge time.",
+     "failure_scenario": "A client requests a quote, then submits a payment reusing the displayed quote_amount_minor; nothing on the server links the charge to the quoted rate, so a stale or manipulated amount can be charged after the 60-second expiry."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "The test only covers the happy path and does not assert the rate field or the None-rate and unsupported-currency branches.",
+     "failure_scenario": "A regression in the None handling or the markup calculation would pass this test unnoticed."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate can return None (its signature is Decimal | None), but the code multiplies the result by (1 + markup) without checking for None.",
+     "failure_scenario": "When the FX provider times out or has no rate for a pair, get_rate returns None; rate * (1 + markup) then raises TypeError and the endpoint returns a 500 instead of a clean error to the checkout page."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The markup is applied to the rate in the wrong direction for a quote shown to the customer: multiplying the base->quote rate by 1.015 gives the customer more of the quote currency per unit of base, so the markup actually favors the customer.",
+     "failure_scenario": "For amount 10000.00 KZT, the customer is quoted a larger USD amount than the market rate, so the merchant's margin is negative rather than the intended 1.5% fee."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The amount is parsed with to_minor using the base currency but no validation that amount is positive, and the function name getQuote is camelCase, inconsistent with the snake_case used elsewhere in the module.",
+     "failure_scenario": "A negative or zero amount string is accepted and returns a negative or zero quote_amount_minor to the checkout page."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test asserts a hardcoded quote_amount_minor of 2132 but does not cover the None-rate path or the markup direction, so it would not catch either defect above.",
+     "failure_scenario": "A regression in rate handling or markup sign passes CI unnoticed because only the happy path with one rate is tested."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the code uses the result without checking for None.",
+     "failure_scenario": "If the FX provider times out or has no rate for the pair, get_rate returns None; then rate * (1 + markup) raises TypeError and the endpoint returns a 500 to the checkout page instead of a clean error."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Converted amount is computed with the markup applied to the rate, and the displayed rate is also the marked-up rate, but the quote is presented as a market conversion with no separate disclosure of the markup; the customer-facing rate silently includes a 1.5% spread.",
+     "failure_scenario": "A card holder compares the 'rate' field against the public FX rate and sees a 1.5% discrepancy they were not told about, which may be a consumer-disclosure issue."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "Function name getQuote uses camelCase while the rest of the module and codebase use snake_case.",
+     "failure_scenario": "Inconsistent naming makes the router harder to scan; no runtime impact."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the code uses the result directly with no None check. When the FX provider is unavailable or has no pair, rate is None.",
+     "failure_scenario": "A request for base=KZT quote=USD when the fx provider times out or returns no rate: get_rate returns None, then `rate * (1 + markup)` raises TypeError, producing an unhandled 500 on the checkout quote endpoint instead of a clean error to the caller."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The conversion divides by MINOR_UNITS[base] and multiplies by a rate that already sets the rate per major unit, but the markup is applied in the direction that makes the customer pay more only if rate is quoted as quote-per-base; the sign and direction of the markup relative to the rate convention is not verified or tested.",
+     "failure_scenario": "If the provider rate is base-per-quote (inverse), multiplying by (1+0.015) gives the customer a better rate than intended, so the merchant absorbs a loss on every quote; no test covers a non-trivial markup case to catch this."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 11,
+     "severity": "should_fix",
+     "claim": "The test asserts a hardcoded expected value (2132) without covering the None-rate path, the markup applied, or invalid quote currencies, so the missing None handling goes untested.",
+     "failure_scenario": "Patching get_rate to return None, as the provider outage would, makes the endpoint raise TypeError and the suite still passes because no test exercises that case."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "The function name getQuote uses camelCase while the rest of the Python module uses snake_case.",
+     "failure_scenario": "No runtime failure; it reads inconsistently with PEP 8 naming used elsewhere in payments-service."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the result is used directly without a None check; a missing or failed rate lookup crashes the endpoint with a TypeError (or propagates None into arithmetic).",
+     "failure_scenario": "The FX provider times out or has no rate for a pair, get_rate returns None, and the line 'customer_rate = rate * (1 + markup)' raises TypeError, returning a 500 to the checkout page instead of a clean error."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied as a multiplier on the rate, so the customer receives 1.5% more of the quote currency per unit of base; the sign/direction of the markup is inverted relative to a merchant-favourable spread only if intended, and it is quoted to the customer without any rounding of the displayed rate, so the displayed rate and the converted amount can disagree.",
+     "failure_scenario": "The returned 'rate' is customer_rate (already marked up) while quote_amount_minor is computed from the same value, but the rate string is unrounded Decimal (e.g. 0.0021315) while converted_minor is rounded to minor units, so a customer recomputing amount x rate gets a different figure than quote_amount_minor for small amounts."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The endpoint takes the raw 'amount' string and passes it to to_minor without verifying it is positive or finite; the quote is also not tied to any authenticated merchant scope beyond current_merchant being present.",
+     "failure_scenario": "A request with amount='-5' or amount='NaN' (if to_minor does not reject it) yields a negative or invalid quote_amount_minor that the checkout page may display as a real price."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "The test passes MagicMock() as the connection and never covers the None-rate path, the unsupported-currency path, or the markup arithmetic beyond one happy-path value.",
+     "failure_scenario": "The None-rate crash described above would not be caught by this test suite."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is declared to return Decimal | None, but the result is used directly in arithmetic with no None check.",
+     "failure_scenario": "If the FX provider times out or returns no rate for a pair, get_rate returns None; then `rate * (1 + markup)` raises TypeError and the endpoint returns a 500 instead of a clean error to the merchant's checkout page."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "blocking",
+     "claim": "Dividing by MINOR_UNITS[base] and then multiplying by MINOR_UNITS[quote] is applied to a rate that already came from the provider in major-unit terms; the markup is applied as a multiplier on the rate, so the customer is quoted rate*1.015 which is the wrong direction for a customer buying the quote currency with base currency.",
+     "failure_scenario": "For a customer converting KZT to USD, the markup increases the USD-per-KZT rate, so the customer receives more USD than the provider rate implies, meaning Tulpar Pay gives away the spread instead of charging it."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The endpoint accepts any caller-supplied amount string with no upper bound or positivity check before to_minor and conversion.",
+     "failure_scenario": "A request with amount='-5' or a very large value yields a negative or enormous quote_amount_minor returned to the checkout page, which may be displayed or trusted downstream."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 1,
+     "severity": "nit",
+     "claim": "Function name getQuote uses camelCase while the rest of the module and codebase conventions use snake_case.",
+     "failure_scenario": "Inconsistent naming makes the router harder to scan alongside other handlers; no runtime effect."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate can return None (its signature is Decimal | None), but the code multiplies the result by (1 + markup) without checking for None.",
+     "failure_scenario": "When the FX provider times out or has no rate for a pair, get_rate returns None; `rate * (1 + markup)` then raises TypeError and the endpoint returns a 500 to the checkout page instead of a clean error response."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The markup is applied to the rate in a way that makes the quoted rate and the converted amount inconsistent with the documented 'rate' field, and the markup direction is never justified; additionally the quote is returned with no lock or timestamp binding, despite 'expires_in': 60.",
+     "failure_scenario": "A caller multiplying amount_minor by the returned rate gets a different result than quote_amount_minor due to rounding applied only at the end, so the customer may be shown one price and charged another."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 23,
+     "severity": "should_fix",
+     "claim": "base is not validated against the supported currency set, only quote is.",
+     "failure_scenario": "A request with base=XXX reaches to_minor and fx.get_rate with an unknown currency, which can fail with a KeyError on MINOR_UNITS[base] at line 27 and surface as a 500."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "The test only covers the happy path and does not cover the None rate case or unsupported currencies.",
+     "failure_scenario": "The None-rate regression above would ship undetected because no test exercises get_rate returning None."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is typed to return Decimal | None, but the result is used directly without a None check. If the FX provider has no rate for the pair, rate is None.",
+     "failure_scenario": "A request for base=KZT quote=CNY when the provider returns no rate yields rate=None; line 26 then raises TypeError (None * Decimal), which surfaces as a 500 to the checkout page instead of a clean error, so the customer sees a broken price display."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied to the rate in the wrong direction for a quote shown to the card holder. Multiplying the rate by (1 + markup) makes the customer receive more quote currency per unit of base, which underprices the merchant's conversion instead of charging a markup.",
+     "failure_scenario": "For base=KZT quote=USD with a provider rate of 0.0021, customer_rate becomes 0.00213, so 10000.00 KZT quotes as more USD than the market rate would give, and the merchant absorbs the difference when it settles at the true rate."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 33,
+     "severity": "should_fix",
+     "claim": "The response returns the marked-up rate but the quote amount is not bound to any stored quote ID, and expires_in is advisory only. Nothing records the quote, so a later payment cannot be checked against the price the customer was shown.",
+     "failure_scenario": "A customer locks a quote, the rate moves, and the payment is executed at the current rate rather than the quoted one, with no server-side record to detect the mismatch."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test does not assert the rate or verify the markup behavior, and it mocks the connection without checking that the currency validation path is exercised.",
+     "failure_scenario": "The markup-direction bug at line 26 and the None-rate crash at line 24 both pass this test unchanged, so regressions in pricing go undetected."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is declared to return Decimal | None, but the result is used directly without a None check; an unavailable rate silently propagates into the arithmetic on line 26 and 27 and crashes with a TypeError (rate * (1 + markup) on None) returning a 500 to the checkout page.",
+     "failure_scenario": "When the FX provider times out or has no rate for a pair, get_rate returns None; GET /v1/fx/quote?base=KZT&quote=USD&amount=100.00 then raises TypeError: unsupported operand type(s) for *: 'NoneType' and 'decimal.Decimal' instead of a clean error the checkout can handle."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 27,
+     "severity": "blocking",
+     "claim": "The conversion uses the customer rate with the markup applied to the base amount in the wrong direction for the stated purpose, and the computed quote is then returned with a 60 second validity but no quote id is stored, so the quoted amount cannot be honored at payment time.",
+     "failure_scenario": "A merchant displays a quote of 2132 USD cents for 10000 KZT; the customer pays after the 60 second expiry or the rate moves, and nothing in this change lets the payment path verify or lock the quoted rate."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 23,
+     "severity": "should_fix",
+     "claim": "to_minor(amount, base) is called before validating that the base currency is supported, and base is not checked against any allowed list, so an unknown base yields a KeyError on MINOR_UNITS[base] instead of an Invalid error.",
+     "failure_scenario": "GET /v1/fx/quote?base=XXX&quote=USD&amount=5 hits MINOR_UNITS['XXX'] and raises KeyError, producing a 500 rather than a 400 validation error."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test asserts only one happy-path value and never covers the None rate path, unsupported quote currency, or unknown base currency, so the bugs above go undetected.",
+     "failure_scenario": "With get_rate mocked to return None, the test suite still passes its single case while the endpoint returns a 500 in production."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate returns Decimal | None, and the result is used without a None check. When the FX provider has no rate, rate is None.",
+     "failure_scenario": "A customer requests a quote for a pair the provider does not cover, e.g. GET /v1/fx/quote?base=KZT&quote=CNY&amount=100.00. get_rate returns None, then `rate * (1 + markup)` raises TypeError and the request returns a 500 instead of a clean client error."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "should_fix",
+     "claim": "The markup is applied as a multiplier to the rate for every direction, which always makes the customer's rate worse for the merchant's currency pair direction; the markup should be applied consistently to the quoted amount/rate in one place and documented.",
+     "failure_scenario": "If the provider rate is quoted as units-of-quote per unit-of-base, multiplying by 1.015 gives the customer more quote currency than the market rate, so the quote favors the customer rather than the platform, depending on which way the rate is quoted."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "Function name getQuote is camelCase while the rest of the module and router use snake_case.",
+     "failure_scenario": "No runtime failure; inconsistent naming makes the module harder to maintain."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 11,
+     "severity": "should_fix",
+     "claim": "The test covers only the happy path with a mocked rate. It does not cover the None rate case, an unsupported quote currency, or the rounding/markup math beyond one hard-coded value.",
+     "failure_scenario": "The None-rate crash at line 24 would pass CI unnoticed, so a provider outage for one pair would turn into 500 errors in production."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "get_rate is declared to return Decimal | None, but the result is used directly without a None check. When the FX provider has no rate for the pair, rate is None.",
+     "failure_scenario": "A request for a supported quote currency where the provider returns no rate makes `rate * (1 + markup)` raise TypeError, producing an unhandled 500 instead of a clean error to the checkout page."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "should_fix",
+     "claim": "The markup is applied as a multiplier to the rate in the direction that is customer-unfavourable or favourable depending on quote direction, and the rate is returned to the client as customer_rate with no documentation of the sign convention. Also the markup is a fixed 1.5% regardless of quote currency pair.",
+     "failure_scenario": "A merchant displays a price converted at a rate that silently differs from the provider rate by 1.5% in the wrong direction for some pairs, and the customer is charged a rate that does not match the displayed quote."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "nit",
+     "claim": "The handler name getQuote does not follow the snake_case convention used across the rest of the module and the payments package.",
+     "failure_scenario": "Inconsistent naming makes routing and grep-based lookups for quote handlers harder to maintain."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test only covers the happy path with a single mocked rate. It does not test the None rate case, an unsupported quote currency, or a zero or malformed amount.",
+     "failure_scenario": "The unhandled None-rate crash on line 24 is not caught by the test suite, so it would reach production undetected."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 24,
+     "severity": "blocking",
+     "claim": "fx.get_rate is annotated to return Decimal | None, but the code uses the result directly without a None check. When the FX provider is unavailable or the pair is unknown, rate is None.",
+     "failure_scenario": "A request for base=KZT quote=USD while the FX provider times out makes get_rate return None; line 26 then raises TypeError (None * Decimal), resulting in a 500 instead of a clean error, and the checkout page cannot show a price."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "The markup is applied as rate * (1 + markup), which increases the rate the customer receives for the base currency. The sign of the markup is inverted relative to a merchant/provider spread: the customer is quoted a rate that favors them, so Tulpar Pay absorbs the loss on every quote.",
+     "failure_scenario": "For 10000.00 KZT to USD with provider rate 0.0021, customer_rate becomes 0.0021315 and the customer receives more USD than the market rate, with the difference unrecovered by the platform on each conversion."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 18,
+     "severity": "should_fix",
+     "claim": "The quote is not bound to a persisted record, yet the response advertises expires_in=60. Nothing stores the rate or quote_id, so a later payment cannot be checked against the quoted rate.",
+     "failure_scenario": "A customer obtains a quote, the rate moves, and a payment is later executed at a different rate; the 60-second expiry is only a hint and is not enforced by the backend."
+    },
+    {
+     "file": "payments/api/fx_quotes.py",
+     "line": 23,
+     "severity": "should_fix",
+     "claim": "base is uppercased and passed to to_minor and MINOR_UNITS without validating that base is supported. An unknown base raises a KeyError on MINOR_UNITS[base] (or a non-Invalid error) rather than a 4xx Invalid response.",
+     "failure_scenario": "GET /v1/fx/quote?base=XXX&quote=USD&amount=10 causes an unhandled KeyError and a 500 response."
+    },
+    {
+     "file": "tests/test_fx_quotes.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "The test only checks the quote currency and one amount. It does not cover the None rate path, the markup direction, or the unsupported-currency error, so the defects above are not caught.",
+     "failure_scenario": "The test passes while get_rate returning None still produces a 500 in production."
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ]
+}

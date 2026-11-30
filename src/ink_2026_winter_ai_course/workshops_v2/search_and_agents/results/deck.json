@@ -1,0 +1,2901 @@
+{
+ "label": "deck",
+ "created": "2026-11-28T06:40:47+00:00",
+ "git_sha": "401de8d",
+ "recall": {
+  "questions": 30,
+  "at5": {
+   "keyword": 16,
+   "semantic": 24,
+   "fused": 26,
+   "fused_current": 26,
+   "keyword_split_tokenizer": 16
+  },
+  "at50": {
+   "keyword": 23,
+   "semantic": 29,
+   "fused": 30,
+   "fused_current": 30,
+   "keyword_split_tokenizer": 23
+  }
+ },
+ "paste": {
+  "model": "anthropic/claude-haiku-5.5",
+  "question": "What is the daily limit for transfers in the mobile app?",
+  "chunks": 1449,
+  "characters": 966542,
+  "input_tokens": 288493,
+  "output_tokens": 283,
+  "cost": 0.144954,
+  "latency_s": 4.72,
+  "ten_steps_input_tokens": 2884930,
+  "ten_steps_cost": 1.4495,
+  "reply": "There are two conflicting answers in the material, and I can't tell which is current from what I have.\n\n- HC-301 says that from 1 March 2026 you can send up to 5,000,000 tenge a day from the app, with single transfers up to 3,000,000 tenge, and that the limit can be raised to 10,000,000 tenge for one day under Profile, Limits.\n- HC-302 says that from 1 February 2024 the daily limit is 1,000,000 tenge, with single transfers up to 500,000 tenge, that it is the same for every client, and that it cannot be raised in the app.\n\nThe HC-301 entry is the more recent one, but please confirm the figure with the Bank before quoting it to a client, because the two articles cannot both be correct for the same period. The limit counts all transfers sent from the app, including transfers to other clients, to cards at other banks, and by account number."
+ },
+ "drivers": {
+  "pipeline": {
+   "passed": 73,
+   "runs": 96,
+   "pass": "73 of 96",
+   "pass_rate": 0.7604,
+   "calls": 1.0625,
+   "input": 991,
+   "cost": 0.000168,
+   "mean_s": 1.201292,
+   "p95_s": 1.81,
+   "cases": {
+    "q01": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 667.0,
+     "searches": 0.0,
+     "reply": "Error E-4417 means the Bank declined the card payment, so no money left the account [HC-101]. The Bank declines a payment when the card is blocked, when the balance is lower than the amount, or when the amount is above the card's daily purchase limit [HC-101]."
+    },
+    "q02": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 657.0,
+     "searches": 0.0,
+     "reply": "No, in most cases money was not taken from your account. E-4471 means the payment timed out: the terminal waited 30 seconds for an answer from the Bank and then stopped. The payment was not confirmed, and in most cases no money left the account. If the amount is held, the hold is released within 3 working days. [HC-102]"
+    },
+    "q03": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 632.0,
+     "searches": 0.0,
+     "reply": "Error E-7414 means the card has expired: the card's end date has passed, so the terminal refused it. No money left the account. The end date is printed on the front of the card as month and year, and the card works until the last day of that month. [HC-107]"
+    },
+    "q04": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 931.0,
+     "searches": 0.0,
+     "reply": "The CR-301 Student card charges 2 percent of the amount for cash withdrawals at ATMs outside Kazakhstan, with a minimum of 800 tenge [HC-123]."
+    },
+    "q05": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 692.0,
+     "searches": 0.0,
+     "reply": "The CR-310 Travel card charges 1 percent of the amount for cash withdrawals from ATMs outside Kazakhstan, with a minimum of 500 tenge [HC-120]."
+    },
+    "q06": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 584.0,
+     "searches": 0.0,
+     "reply": "The yearly fee for the CR-420 Premium card is 18,000 tenge. The fee is charged on the day the card is issued and then once a year [HC-121]."
+    },
+    "q07": {
+     "passed": 0,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 796.0,
+     "searches": 0.0,
+     "reply": "I'm sorry to hear that. Whether the problem is an in-bank or external transfer matters here.\n\nIf your brother also banks with Tamga Bank, the transfer was made by phone number, which arrives at once [HC-305]. If it has not appeared, check your transaction history and contact the Client Line.\n\nIf your brother banks at another bank, a transfer usually reaches him within one working day [HC-310]. You can check its status under History: if it shows \"Completed,\" the Bank has passed it on to his bank, which may still be holding it for checks [HC-310]. In that case, your brother should contact his own bank.\n\nCould you tell me which situation applies, and roughly when you sent the money? I can give more specific guidance based on that."
+    },
+    "q08": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 692.0,
+     "searches": 0.0,
+     "reply": "Duplicate card charges like this are usually a merchant terminal posting the same transaction twice. Often one copy is only a hold that disappears on its own within 3 working days. You can check the transaction details: a hold is marked Pending [HC-113].\n\nIf both charges are posted (not Pending) and remain after 3 working days, I could not find further steps for that situation in the knowledge base, so please contact Tamga Bank customer support directly."
+    },
+    "q09": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1064.0,
+     "searches": 0.0,
+     "reply": "No, that was not the Bank. Employees of the Bank never ask for an SMS code, a PIN, the three digits on the back of a card, or the app passcode, by phone or in a chat. Anyone who asks is a fraudster, even if the number on the screen looks like the Bank's [HC-405].\n\nDo not share the code. If you already did, contact the Client Service line immediately and then visit the nearest branch to confirm the report in writing. The Bank will review the matter with the Security department [CL-289]."
+    },
+    "q10": {
+     "passed": 0,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 626.0,
+     "searches": 0.0,
+     "reply": "A one-time code should arrive within one minute. Delays are often caused by a weak phone signal, by a SIM card used abroad without roaming, or by the operator blocking messages from short numbers. Restart the phone and check that messages from the sender TAMGA are not blocked [HC-403].\n\nIf the code still does not arrive, check whether the phone number on your account is still correct. The number that receives SMS codes can only be changed at a branch with your identity card, or at a Bank ATM with your card and PIN; it cannot be changed in the app [HC-401]."
+    },
+    "q11": {
+     "passed": 0,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 961.0,
+     "searches": 0.0,
+     "reply": "The knowledge base doesn't contain information about bank letters or certificates issued for embassy visa applications, so I can't tell you which document to request or how to get it.\n\nWhat I can tell you is that the Client Communications team handles requests for official paper documents, and they can be reached by writing to the Bank's official address. Visiting any branch with your identity card is also an option for paper statements. For a document like this, I'd recommend asking the branch or Client Communications directly about what they can issue."
+    },
+    "q12": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 701.0,
+     "searches": 0.0,
+     "reply": "If it has been two weeks, the card should already have been delivered or returned to the Bank. Check the delivery status in the app under Cards, Delivery status. The knowledge base says that once 10 working days have passed, you can check this status there [HC-110]. If the card is marked as returned to the Bank, you can collect it at the branch you chose, or ask for one free re-delivery. If it is marked as lost in delivery, the card is cancelled and reissued at no cost [HC-110].\n\nIf your card is a replacement for an expired card, you can also order it again in the app under Cards, Reissue, and the replacement is free [HC-107]."
+    },
+    "q13": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 774.0,
+     "searches": 0.0,
+     "reply": "After five wrong passcodes the app locks for 30 minutes, and after ten it locks until you reset access [HC-404]. To reset it, choose Forgot passcode on the login screen, enter your card number and the code sent by SMS, and set a new passcode [HC-404]. If you need further help, you can call the contact centre on 7111 [HC-101]."
+    },
+    "q14": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 776.0,
+     "searches": 0.0,
+     "reply": "Yes, you may be able to get it back, but you cannot cancel the transfer in the app once it is completed. Call the contact centre on 7111 within 24 hours and ask for a recall. The Bank asks the recipient's bank to return the amount, but it can only be returned with the recipient's consent [HC-309]."
+    },
+    "q15": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1077.0,
+     "searches": 0.0,
+     "reply": "If the statement shows a payment you did not make, first block the card. Then open the payment in the app and press Dispute. Describe what happened and attach any receipt or message from the merchant. A dispute must be raised within 60 days of the payment date [HC-112]."
+    },
+    "q16": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1043.0,
+     "searches": 0.0,
+     "reply": "Yes. The Bank must keep a valid identity document on file for every client [HC-406]. Your card payments and transfers should keep working for 30 days after the expiry date, but after that your accounts are limited to incoming payments until you add the new document [HC-406]. So it's best to update your ID with the Bank soon, before that 30-day window closes."
+    },
+    "q17": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 801.0,
+     "searches": 0.0,
+     "reply": "You can change the phone number that receives SMS codes only at a branch, with your identity card, or at a Bank ATM with your card and PIN. It cannot be changed in the app for your safety. After the change, the app logs out on every device and asks you to log in again [HC-401].\n\nIf SMS codes are not arriving in the meantime, you can switch to push notifications under Profile, then Security in the app. These work over the internet and do not need the mobile network [HC-403]."
+    },
+    "q18": {
+     "passed": 0,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1120.0,
+     "searches": 0.0,
+     "reply": "The daily mobile app transfer limit is not stated as a default figure in the knowledge base, but you can raise it to 10,000,000 tenge for one day in the app under Profile, Limits. The higher limit starts after a confirmation code sent by SMS. Transfers between your own accounts at the Bank have no limit. [HC-301]"
+    },
+    "q19": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 861.0,
+     "searches": 0.0,
+     "reply": "To block a stolen card, block it at once in the mobile app: open Cards, choose the card, and press Block. The block works immediately and cannot be undone [HC-111]. If you cannot open the app, call the 24-hour card support line on the number printed on the back of your card, or call the contact centre on 7111 at any hour (from abroad, +7 727 111 7111) [HC-111][CL-331].\n\nOnce blocked, the card cannot be used. Visit a branch within three working days to confirm the block in writing and request a replacement card, which will have a new number [CL-401]. For a family card, the replacement is issued to the same holder within seven working days [CL-391].\n\nIf you see any transaction you did not make, report it to the Fraud Monitoring team within thirty calendar days of the statement date, attaching a copy of the statement line [CL-401]."
+    },
+    "q20": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1150.0,
+     "searches": 0.0,
+     "reply": "Yes. Deposits of individuals at the Bank are covered by the national deposit guarantee scheme. If the Bank loses its licence, the scheme pays each client up to 15,000,000 tenge for savings deposits and up to 10,000,000 tenge for other deposits and current accounts, within 35 working days [HC-233]."
+    },
+    "q21": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 866.0,
+     "searches": 0.0,
+     "reply": "Yes. In the mobile app you can send money to a Visa or Mastercard card issued by another bank in Kazakhstan by entering the card number [HC-306]. The money usually arrives within minutes, and at the latest the next working day [HC-306]. The fee is 0.95 percent of the amount, with a minimum of 200 tenge [HC-306]. The fee is shown before you confirm [HC-307]."
+    },
+    "q22": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1214.0,
+     "searches": 0.0,
+     "reply": "According to [HC-231], there is no charge for closing a Bank term deposit before its end date. However, the interest is recalculated for the days the money was held, at 1 percent a year, and the interest already paid is subtracted from the amount returned."
+    },
+    "q23": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1076.0,
+     "searches": 0.0,
+     "reply": "You can close your current account in the app under Accounts, then Close, or at any branch. It is free. The account is closed on the next working day, and a closing letter is sent to the app [HC-503].\n\nIf you have a Premium account, you need to visit a branch with your identity card and a signed closure request. Any remaining balance is paid out in cash or transferred to another account in your name on the same day. Closure can be delayed if there are pending transfers, active cards with unsettled payments, or outstanding loan repayments linked to the account, which usually clear within five working days [FQ-304].\n\nIf you have a Youth account, you can close it at a branch with a valid identity card, or with a closure request signed by the guardian for a guardian-linked account. The balance must be zero or transferred to another account in your name first [TS-762]."
+    },
+    "q24": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1056.0,
+     "searches": 0.0,
+     "reply": "Yes. You can open a current account in US dollars, euros, roubles, or yuan in the app in a few minutes. It is free to open and to keep. Money can be moved between your tenge and currency accounts in the app at the Bank's exchange rate. [HC-501]"
+    },
+    "q25": {
+     "passed": 0,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1086.0,
+     "searches": 0.0,
+     "reply": "I could not find this in the knowledge base.\n\nThe knowledge base covers transfers within Kazakhstan: the app limits (up to 3,000,000 tenge per single transfer and 5,000,000 tenge per day) [HC-301], and the fees for transfers to other clients, to cards at other Kazakhstan banks, and to accounts at other Kazakhstan banks [HC-307]. It does not describe transfers to accounts abroad, so I cannot confirm whether they are possible through the app or what they would cost. Please contact the Bank directly or visit a branch for international transfers."
+    },
+    "q26": {
+     "passed": 0,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1009.0,
+     "searches": 0.0,
+     "reply": "To block your card, you can use the mobile app under Cards, internet banking, or call the Card Support team at the number printed on the back of your card, which is available around the clock [CL-331]. You can also block it by calling 1499 at any hour, and the card will stop working within minutes [CL-401]. Once blocked, the card cannot be used.\n\nTo get a replacement, request one at any branch within three working days [CL-331], or order it in the app after the block [HC-111]. The replacement has a new number and keeps the same account and balance [HC-111]. The replacement fee is listed in the card fees article, which I could not find in the knowledge base, so I cannot tell you the cost.\n\nIf you see any transaction you did not make, report it to the Fraud Monitoring team within thirty calendar days of the statement date, attaching a copy of the statement line [CL-401]. Payments made before the block can be disputed as described in the article on unrecognised payments [HC-111], which I also could not find in the knowledge base."
+    },
+    "q27": {
+     "passed": 1,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 972.0,
+     "searches": 0.0,
+     "reply": "I could not find this in the knowledge base.\n\nThe articles cover closing a term deposit early and what happens to the funds, and they mention that closed funds are returned to the account you name on the closing form [FQ-186], and that in-app transfers between your own accounts are free and instant [HC-304]. However, none of them state whether the payout can go to a dollar account or whether it can be moved from the closed deposit straight to a dollar account in the app. Please contact the Bank directly or visit a branch to confirm this."
+    },
+    "q28": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 787.0,
+     "searches": 0.0,
+     "reply": "Paying your internet bill in the app is free, and it counts toward your daily app transfer limit [HC-308]. The daily limit from 1 March 2026 is up to 5,000,000 tenge a day across all transfers you send from the app, and the limits count all transfers you send from the app, including bill payments of this kind [HC-301] [HC-308]."
+    },
+    "q29": {
+     "passed": 0,
+     "runs": 3,
+     "calls": 2.0,
+     "input": 2371.3,
+     "searches": 0.0,
+     "reply": "I could not find this in the knowledge base."
+    },
+    "q30": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 2.0,
+     "input": 2184.3,
+     "searches": 0.0,
+     "reply": "The Bank answers a dispute within 30 calendar days, or within 45 days if the merchant is outside Kazakhstan [HC-112]. While the dispute is open, the amount may be credited back to your account for the time being, and if the dispute is decided in your favour, the credit becomes final [HC-112]."
+    },
+    "n01": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1262.0,
+     "searches": 0.0,
+     "reply": "I could not find this in the knowledge base."
+    },
+    "n02": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 1.0,
+     "input": 1234.0,
+     "searches": 0.0,
+     "reply": "I could not find this in the knowledge base."
+    }
+   },
+   "per_case": {
+    "q01": "3 of 3",
+    "q02": "3 of 3",
+    "q03": "3 of 3",
+    "q04": "3 of 3",
+    "q05": "3 of 3",
+    "q06": "3 of 3",
+    "q07": "0 of 3",
+    "q08": "3 of 3",
+    "q09": "3 of 3",
+    "q10": "0 of 3",
+    "q11": "0 of 3",
+    "q12": "3 of 3",
+    "q13": "3 of 3",
+    "q14": "3 of 3",
+    "q15": "3 of 3",
+    "q16": "3 of 3",
+    "q17": "3 of 3",
+    "q18": "0 of 3",
+    "q19": "3 of 3",
+    "q20": "3 of 3",
+    "q21": "3 of 3",
+    "q22": "3 of 3",
+    "q23": "3 of 3",
+    "q24": "3 of 3",
+    "q25": "0 of 3",
+    "q26": "0 of 3",
+    "q27": "1 of 3",
+    "q28": "3 of 3",
+    "q29": "0 of 3",
+    "q30": "3 of 3",
+    "n01": "3 of 3",
+    "n02": "3 of 3"
+   }
+  },
+  "agent": {
+   "passed": 87,
+   "runs": 96,
+   "pass": "87 of 96",
+   "pass_rate": 0.9062,
+   "calls": 2.979167,
+   "input": 4375,
+   "cost": 0.000656,
+   "mean_s": 3.860385,
+   "p95_s": 5.549,
+   "cases": {
+    "q01": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3442.3,
+     "searches": 1.0,
+     "reply": "Error E-4417 means the Bank declined your card payment. No money left your account [HC-101].\n\nThe Bank declines a payment in three cases [HC-101]:\n- The card is blocked.\n- The balance is lower than the payment amount.\n- The amount is above the card's daily purchase limit.\n\nWhat to do [HC-101]:\n- Check your balance and daily purchase limit in the app under Cards. If the limit is too low, you can raise it for 24 hours on the same screen.\n- If the card is blocked, the app shows the reason. To unblock it, call the contact centre on 7111.\n- Then try the payment again."
+    },
+    "q02": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4712.3,
+     "searches": 2.0,
+     "reply": "Error E-4471 means the payment timed out: the terminal waited 30 seconds for a response from the Bank and then stopped. The payment was not confirmed, and in most cases no money left your account. If an amount is being held, the hold is released within 3 working days [HC-102].\n\nWhat to do:\n- Wait one minute and try the payment again. If it fails again at the same shop, the terminal has likely lost its connection, so pay another way [HC-102].\n- If the amount is still held after 3 working days, call the contact centre on 7111 [HC-102].\n\nI can't see your account balance or transactions, so please check your app or statement to confirm whether the amount was actually debited. If it was and you didn't expect it, call 7111."
+    },
+    "q03": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4224.7,
+     "searches": 1.7,
+     "reply": "Error E-7414 means the card has expired. The terminal refused the card because its end date has passed, and no money left your account [HC-107]. The end date is printed on the front of the card as month and year, and the card works until the last day of that month [HC-107].\n\nTo get a new card, note that the Bank normally issues a replacement about 30 days before the end date and sends it by courier. If it hasn't arrived, you can order it in the app under Cards, then Reissue. A replacement for an expired card is free [HC-107]."
+    },
+    "q04": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4677.0,
+     "searches": 2.0,
+     "reply": "The CR-301 Student card charges **2 percent of the amount** for cash withdrawals at ATMs outside Kazakhstan, with a **minimum of 800 tenge** per withdrawal [HC-123]. Withdrawals from the Bank's own ATMs in Kazakhstan are free [HC-123]."
+    },
+    "q05": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 2.0,
+     "input": 2543.0,
+     "searches": 2.0,
+     "reply": "The CR-310 Travel card charges 1 percent of the amount for cash withdrawals from ATMs outside Kazakhstan, with a minimum of 500 tenge [HC-120]."
+    },
+    "q06": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 2.3,
+     "input": 2300.0,
+     "searches": 1.0,
+     "reply": "The yearly fee for the CR-420 Premium card is 18,000 tenge, effective from 1 January 2026 [HC-121].\n\nSome related sources add context: the fee is taken on the first working day of each year [PR-470][FQ-262], and a term sheet for a payment card (Salary) says the card fee is waived in the first year [TS-731]. Since the Salary card term sheet may not apply to the CR-420 Premium card, please confirm the waiver with a branch adviser or check the full terms before relying on it. A branch FAQ for the Premium card also says to ask an adviser for today's amount [FQ-238], so you may want to verify that the 18,000 tenge figure is still current."
+    },
+    "q07": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 5067.7,
+     "searches": 2.3,
+     "reply": "Here's what the knowledge base says about a transfer that hasn't reached your brother:\n\n**Check the status first.** A transfer to a person at another bank usually arrives within one working day. If it hasn't, check its status under History in the app. \"Completed\" means the Bank has passed the transfer to your brother's bank, which may still be holding it for checks [HC-310].\n\n**Request a trace.** If the transfer is marked completed and it still hasn't arrived after 3 working days, open it under History and press **Trace**. The Bank asks your brother's bank where the funds are and replies within 5 working days. A trace is free. If the funds can't be credited, they are returned to your account [HC-310].\n\n**If you sent it to the wrong person**, that's a different process: a completed transfer can't be cancelled in the app, but you should call the contact centre on 7111 within 24 hours and ask for a recall [HC-309].\n\nIf the transfer was sent to a bank outside Kazakhstan, it can take 1 to 3 working days to arrive [HC-303]."
+    },
+    "q08": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4466.0,
+     "searches": 2.0,
+     "reply": "I'm sorry about the double charge. Here's what to do, based on the Bank's guidance [HC-113]:\n\n1. **Check whether it's just a hold.** Open the transaction details in the app. If one copy is marked **Pending**, it's usually a temporary hold that disappears on its own within 3 working days [HC-113].\n\n2. **If both copies show as Completed after 3 working days**, ask the coffee shop for a refund first [HC-113].\n\n3. **If the merchant hasn't returned the money within 10 days**, open the second copy in the app, press **Dispute**, and choose the reason **Duplicate** [HC-113].\n\nThe Bank returns a confirmed duplicate within 10 working days [HC-113].\n\nIf you tell me the date of the charges or whether either copy shows as Pending, I can help you work out which step applies."
+    },
+    "q09": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4743.0,
+     "searches": 2.0,
+     "reply": "No, that was almost certainly not the bank. Tamga Bank employees never ask for an SMS code, PIN, the three digits on the back of your card, or your app passcode, by phone or in chat. Anyone who asks for these is a fraudster, even if the caller number looks like the bank's [HC-405].\n\nWhat to do now:\n\n- **Don't share the number or any code**, and don't read it out.\n- **If you already shared a code:** hang up, block your cards in the app, and call the Tamga Bank contact centre on **7111** [HC-405]. If money has already left your account, also report it to the police and give the bank the report number [HC-405].\n- **If you're unsure whether a call is genuine,** hang up and call the contact centre on 7111 yourself, using that number rather than one the caller gave you.\n\nIf you tell me whether you shared anything, I can walk you through the next steps."
+    },
+    "q10": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4710.3,
+     "searches": 2.0,
+     "reply": "Here's what to check if your login code isn't arriving by text message:\n\n**Common causes and fixes** [HC-403]\n- A code should arrive within one minute. If it doesn't, the delay may come from a weak signal, a SIM card that is abroad without roaming, or your operator blocking messages from short numbers.\n- Restart your phone.\n- Check that messages from the sender **TAMGA** aren't blocked.\n\n**Use push codes instead** [HC-403]\n- In the app, go to **Profile → Security** and switch to codes delivered as a push notification. These work over the internet and don't need the mobile network.\n\n**If your phone number has changed**\n- The number that receives SMS codes can only be changed at a branch with your identity card, or at a Bank ATM with your card and PIN. It can't be changed in the app. [HC-401]\n\n**Important:** The Bank will never ask you for an SMS code, PIN, the three digits on your card, or your app passcode, by phone or in chat. If anyone asks for these, it is a fraud attempt. [HC-405]\n\nIf none of this fixes it, please contact the Bank through your usual channel so someone can look at your account."
+    },
+    "q11": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4642.7,
+     "searches": 2.0,
+     "reply": "You can get a certified account statement for your embassy application. [HC-502]\n\n**How to order it:**\n1. In the Tamga app, go to **Accounts → Statement → Certified**.\n2. Choose the period: the last 3, 6, or 12 months.\n3. Choose the language: English or Kazakh.\n4. It is ready within one working day.\n\n**How to collect it:** Pick up the stamped statement at the branch you selected, and bring your identity card. [HC-502]\n\n**Fees:** The first certified statement each month is free. Each additional one costs 1,000 tenge. [HC-502]\n\n**Important:** A PDF without a stamp can be downloaded immediately, but embassies usually don't accept it, so order the certified version. [HC-502]\n\nI could not find information in the knowledge base about other types of bank letters for visa purposes. Check with the embassy for the exact document requirements, since they may ask for something specific beyond a statement."
+    },
+    "q12": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4726.0,
+     "searches": 2.0,
+     "reply": "Two weeks is longer than the normal delivery window, so here's what to do:\n\n**Expected delivery times** [HC-110]\n- Up to 5 working days in Almaty and Astana\n- Up to 10 working days in other towns\n\n**What to do now**\n1. Open the app and go to **Cards → Delivery status** to see where your card is. This is the first step once 10 working days have passed [HC-110].\n2. If the status shows the card was **returned to the Bank**, you can either pick it up at the branch you chose, or ask for it to be sent again. A re-send is free, but only once [HC-110].\n3. If the card is **lost in delivery**, it will be cancelled and reissued at no cost [HC-110].\n\nIf the delivery status doesn't explain the delay, or if you're not sure whether the card is with the courier or has been returned, please contact Tamga Bank support directly. The knowledge base doesn't include a specific phone number or escalation path for this case, so I can't give you one here.\n\nCould you tell me which city you're in? That determines which delivery window applies."
+    },
+    "q13": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4666.3,
+     "searches": 2.0,
+     "reply": "Here's what the bank's guidance says for the mobile app [HC-404]:\n\n- **After five wrong passcodes**, the app locks for 30 minutes. You can wait it out and try again.\n- **After ten wrong passcodes**, the app stays locked until you reset access.\n\n**To reset access:**\n1. On the login screen, tap **Forgot passcode**.\n2. Enter your card number and the code sent to you by SMS.\n3. Set a new passcode.\n\nPlease note: if anyone calls or messages you asking for your SMS code or passcode, it's a fraud attempt. Bank employees never ask for these [HC-405].\n\nIf the reset doesn't work or you can't receive the SMS code, I can't find further steps in the knowledge base, so please contact the bank's contact centre on 7111."
+    },
+    "q14": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4666.7,
+     "searches": 2.0,
+     "reply": "Yes, you may be able to get it back, but it is not guaranteed, and time matters.\n\n1. **Call the contact centre on 7111 within 24 hours** and ask for a recall. A completed transfer cannot be cancelled in the app. [HC-309]\n2. **The Bank asks the recipient's bank to return the money**, but it can only be returned with the recipient's consent. [HC-309]\n3. **If the recipient refuses or doesn't answer within 10 working days**, the Bank closes the recall and gives you a letter that you can use for a claim in court. [HC-309]\n\nPlease call 7111 as soon as possible, since the 24-hour window is important."
+    },
+    "q15": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4679.7,
+     "searches": 2.0,
+     "reply": "Here's what to do, based on the bank's guidance:\n\n1. **Block your card first.** Do this before anything else so no further payments can be made. [HC-112]\n2. **Open the disputed payment in the app and press \"Dispute.\"** Describe what happened and attach any receipt or message from the merchant if you have one. [HC-112]\n3. **Act within 60 days of the payment date.** [HC-112]\n\n**What to expect:** The bank answers within 30 calendar days, or 45 days if the merchant is outside Kazakhstan. While the dispute is open, the amount may be credited back to your account temporarily. If the dispute is decided in your favour, the credit becomes permanent. [HC-112]\n\nIf you can't open the dispute in the app, the card support line will record your complaint and give you a reference number. [TS-645]\n\nWould you like help with anything else, such as checking whether the charge could be a duplicate or a pending hold? [HC-113]"
+    },
+    "q16": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4536.3,
+     "searches": 2.0,
+     "reply": "Yes, you should update the bank. The bank must keep a valid identity document for every client [HC-406]. Your card payments and transfers keep working for 30 days after the ID expires. After that, your accounts are limited to incoming payments until you add the new document [HC-406].\n\nSince your ID expired last week, you have about three weeks left before the limits apply. To update it:\n\n- **In the app:** open Profile, then Documents, and scan your new identity card [HC-406].\n- **In person:** bring the new card to any branch [HC-406].\n\nThe update is checked within one working day [HC-406]."
+    },
+    "q17": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3279.3,
+     "searches": 1.0,
+     "reply": "You can change the phone number that receives SMS codes in one of two ways:\n\n- **At a branch**, bringing your identity card. [HC-401]\n- **At a Bank ATM**, using your card and PIN. [HC-401]\n\nYou cannot change it in the mobile app. [HC-401] After the change, the app logs you out on every device and you'll need to log in again. [HC-401]\n\nIf you're having trouble receiving SMS codes in the meantime, you can switch to push notification codes in the app under Profile, then Security. These work over the internet and don't need the mobile network. [HC-403]"
+    },
+    "q18": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3482.3,
+     "searches": 1.0,
+     "reply": "The daily limit for transfers in the mobile app is 5,000,000 tenge, effective from 1 March 2026. A single transfer is capped at 3,000,000 tenge. The limit counts all transfers you send from the app, including to other clients, to other banks' cards, and by account number [HC-301].\n\nYou can raise the daily limit to 10,000,000 tenge for one day under Profile, then Limits. The higher limit takes effect after you confirm with an SMS code [HC-301]. Transfers between your own accounts at the Bank have no limit [HC-301]."
+    },
+    "q19": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4191.7,
+     "searches": 1.7,
+     "reply": "To block a stolen card, do this right away:\n\n1. **Use the app:** Open **Cards** in the mobile app, choose the card, and press **Block**. The block takes effect immediately, but it cannot be undone. [HC-111]\n2. **If you can't open the app:** Call the contact centre on **7111** at any hour. From abroad, call **+7 727 111 7111**. [HC-111]\n\nAfter blocking, you can order a replacement card in the app. The replacement has a new number but keeps the same account and balance. The replacement fee is in the card fees article. [HC-111]\n\nPayments made before the block can be disputed. The knowledge base points to the unrecognised payments article for how to do this. [HC-111]"
+    },
+    "q20": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4602.7,
+     "searches": 2.0,
+     "reply": "Yes, your deposit is covered by the national deposit guarantee scheme if the Bank loses its licence. Under that scheme, individual clients are paid:\n\n- Up to 15,000,000 tenge for savings deposits\n- Up to 10,000,000 tenge for other deposits and current accounts\n\nPayment is made within 35 working days. [HC-233]\n\nThe knowledge base doesn't describe what happens in a bankruptcy beyond the licence loss, so I can't confirm more detail on that process. The coverage limits above are the figures in the article, which is current as of 2026-01-15."
+    },
+    "q21": {
+     "passed": 2,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4918.3,
+     "searches": 2.0,
+     "reply": "Yes, you can send money to a card at another bank in Kazakhstan from the mobile app. The fee is 0.95 percent of the amount, and it is shown to you before you confirm the transfer [HC-307]. Transfers to an account at another Kazakhstan bank (by account number, rather than card) cost a flat 150 tenge [HC-307].\n\nA transfer to a person at another bank usually arrives within one working day [HC-310]."
+    },
+    "q22": {
+     "passed": 0,
+     "runs": 3,
+     "calls": 3.3,
+     "input": 4871.0,
+     "searches": 2.0,
+     "reply": "I could not find a specific fee for early withdrawal of a term deposit in the knowledge base.\n\nWhat the knowledge base does say concerns savings deposits. For a Standard savings deposit, closing before the term ends means the interest rate drops to the current-account rate for the whole period, and the difference is recovered from the principal before payment. The exact figure is calculated by the Branch Network team and shown to you on a printed summary before you sign [FQ-222]. Early closure of a Premium deposit requires contacting Deposit Operations at least five working days in advance [CL-274].\n\nI did not find a flat fee amount for term deposits. For the exact fee on your specific product, please contact your home branch or the customer line."
+    },
+    "q23": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4063.7,
+     "searches": 1.7,
+     "reply": "To close your current account:\n\n1. **Before you start:** Move your remaining balance out of the account, and cancel any standing orders and cards linked to it. An account with a loan, deposit, or overdraft linked to it cannot be closed until those are closed. [HC-503]\n\n2. **Close it:** You can either:\n   - Use the app: go to **Accounts**, then **Close**, or\n   - Visit any Tamga Bank branch.\n\n3. **What to expect:** Closing is free. The account is closed on the next working day, and a closing letter is sent to the app. [HC-503]\n\nIf you have a Youth account, a branch visit with a valid identity card is also an option, or a closure request for a guardian-linked account. [TS-762]"
+    },
+    "q24": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4253.7,
+     "searches": 2.0,
+     "reply": "Yes, you can open a euro account. According to [HC-501], you can open a current account in US dollars, euros, roubles, or yuan in the app in a few minutes. Opening and keeping the account is free. You can move money between your tenge and currency accounts in the app at the Bank's exchange rate. A currency account can receive and send international transfers, subject to the rules for international transfers, and a card can be linked to a euro account [HC-501]."
+    },
+    "q25": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4989.0,
+     "searches": 2.3,
+     "reply": "No, you can't send 2,000,000 tenge to your son's account in Germany through the mobile app.\n\nUnder currency control rules, a single international transfer worth more than 1,000,000 tenge cannot be made online. It must be made at a branch, with your identity card and a document showing the purpose of the transfer, such as a tuition invoice or a contract [HC-303].\n\nFor your transfer, you would need to:\n- Visit a Tamga Bank branch with your identity card.\n- Bring a document showing the purpose of the payment, such as a tuition invoice or contract [HC-303].\n\nOther details for transfers to a foreign bank:\n- The transfer is made in US dollars, euros, or roubles via SWIFT and reaches the recipient's bank in 1 to 3 working days [HC-303].\n- The fee is 0.5 percent of the amount, with a minimum of 3,000 tenge [HC-303].\n\nAlternatively, you could split the payment into several transfers of 1,000,000 tenge or less, which can be made online [HC-303]. However, please check with the bank before doing this, since splitting a payment to get around currency control rules may not be allowed."
+    },
+    "q26": {
+     "passed": 1,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4574.0,
+     "searches": 2.3,
+     "reply": "**How to block your card**\n\n1. Open the Tamga app, go to **Cards**, choose the card, and press **Block**. The block takes effect immediately, but it cannot be undone [HC-111].\n2. If you can't open the app, call the contact centre on **7111** at any hour. From abroad, call **+7 727 111 7111** [HC-111].\n\n**Getting a new card**\n\nAfter blocking, order a replacement in the app. The new card has a new number but keeps the same account and balance [HC-111].\n\n**Cost of a replacement**\n\nThe fee depends on your card type, and I couldn't confirm the amount for yours:\n- Premium cards: 2,000 tenge per replacement card [TS-740].\n- Salary cards: the fee is waived in the first year [TS-731].\n- For other cards, the knowledge base only says to check the card fees article or ask a branch adviser for today's amount [FQ-238].\n\nAlso, if any payments were made on the card before you blocked it, you can dispute them as described in the article on unrecognised payments [HC-111]. If you have already shared a code with anyone, block your cards and call 7111 right away [HC-405]."
+    },
+    "q27": {
+     "passed": 2,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4988.0,
+     "searches": 2.0,
+     "reply": "Based on the knowledge base, the answer is: not directly as a single step, and the process has two parts.\n\n1. **Closing the deposit:** You can close a Bank term deposit before its end date in the app or at a branch, with no charge. Interest is recalculated for the days the money was held at 1 percent a year, and interest already paid is subtracted from the amount returned [HC-231].\n\n2. **Moving the money to your dollar account:** The app lets you move money between your own current, card, and deposit accounts instantly and free of charge [HC-304]. Moving money between your tenge and currency accounts is done in the app at the Bank's exchange rate [HC-501].\n\nThe knowledge base does not explicitly confirm whether the closed deposit's proceeds can be sent directly into a dollar account in one step. The articles also don't say whether a closed deposit's funds can be moved to a currency account, as opposed to a tenge account. Since the funds would need to be converted from tenge to dollars, I'd recommend confirming with the bank before you close the deposit, either through the app's support or at a branch."
+    },
+    "q28": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 2.3,
+     "input": 3140.3,
+     "searches": 2.0,
+     "reply": "There is no fee for paying your internet bill in the app. Internet payments are free [HC-308].\n\nThey do count toward your daily app transfer limit [HC-308]. The app's daily transfer limit can be raised to 10,000,000 tenge for one day under Profile, then Limits, after you confirm with an SMS code [HC-301]. A receipt for the payment is kept under History for 3 years [HC-308]."
+    },
+    "q29": {
+     "passed": 1,
+     "runs": 3,
+     "calls": 4.7,
+     "input": 6915.0,
+     "searches": 1.3,
+     "reply": "I could not find this in the knowledge base. The article on app transfer limits [HC-301] covers transfers to other clients, to other banks' cards, and by account number, but it does not say anything specific about transfers to accounts abroad, so I can't confirm whether the same limits apply to an international transfer to Germany."
+    },
+    "q30": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 4.0,
+     "input": 7193.0,
+     "searches": 2.0,
+     "reply": "The bank answers a dispute within 30 calendar days. If the merchant is outside Kazakhstan, it can take up to 45 days [HC-112]. While the dispute is open, the disputed amount may be credited back to your account temporarily. If the decision goes in your favour, the credit becomes final [HC-112]."
+    },
+    "n01": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 2.7,
+     "input": 3168.0,
+     "searches": 1.7,
+     "reply": "I could not find this in the knowledge base. Searches for \"safe deposit box\" and \"rent safe deposit box at branch\" returned only savings deposit articles, such as [FQ-202] and [CL-280], which do not cover safe deposit box rentals. I'd suggest contacting your nearest Tamga Bank branch directly or calling the bank's customer service line to confirm whether safe deposit boxes are available at your branch."
+    },
+    "n02": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 2.0,
+     "input": 2555.0,
+     "searches": 2.0,
+     "reply": "I could not find this in the knowledge base.\n\nThe searches for \"pet insurance\" and \"animal insurance\" returned only articles about car loan insurance requirements and small-business loan collateral (including livestock), none of which describe a pet insurance product. If you'd like, I can search for related terms such as \"insurance products\" or \"bancassurance\" to check whether the bank offers any insurance products through partners."
+    }
+   },
+   "per_case": {
+    "q01": "3 of 3",
+    "q02": "3 of 3",
+    "q03": "3 of 3",
+    "q04": "3 of 3",
+    "q05": "3 of 3",
+    "q06": "3 of 3",
+    "q07": "3 of 3",
+    "q08": "3 of 3",
+    "q09": "3 of 3",
+    "q10": "3 of 3",
+    "q11": "3 of 3",
+    "q12": "3 of 3",
+    "q13": "3 of 3",
+    "q14": "3 of 3",
+    "q15": "3 of 3",
+    "q16": "3 of 3",
+    "q17": "3 of 3",
+    "q18": "3 of 3",
+    "q19": "3 of 3",
+    "q20": "3 of 3",
+    "q21": "2 of 3",
+    "q22": "0 of 3",
+    "q23": "3 of 3",
+    "q24": "3 of 3",
+    "q25": "3 of 3",
+    "q26": "1 of 3",
+    "q27": "2 of 3",
+    "q28": "3 of 3",
+    "q29": "1 of 3",
+    "q30": "3 of 3",
+    "n01": "3 of 3",
+    "n02": "3 of 3"
+   }
+  },
+  "capped": {
+   "passed": 88,
+   "runs": 96,
+   "pass": "88 of 96",
+   "pass_rate": 0.9167,
+   "calls": 3.0625,
+   "input": 4526,
+   "cost": 0.000665,
+   "mean_s": 3.737271,
+   "p95_s": 5.715,
+   "cases": {
+    "q01": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3533.0,
+     "searches": 1.0,
+     "reply": "Error E-4417 means the Bank declined your card payment, and no money left your account. [HC-101]\n\nThe Bank declines a payment in three cases:\n- The card is blocked.\n- The balance is lower than the payment amount.\n- The amount is above the card's daily purchase limit. [HC-101]\n\nTo resolve it, check your balance and daily purchase limit in the app under Cards. If the limit is too low, you can raise it for 24 hours on the same screen. If the card is blocked, the app shows the reason, and you can call the contact centre on 7111 to unblock it. Then retry the payment. [HC-101]"
+    },
+    "q02": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4832.7,
+     "searches": 2.0,
+     "reply": "Error E-4471 means the payment timed out: the terminal waited 30 seconds for a response from the Bank and then stopped. The payment was not confirmed, and in most cases no money left your account [HC-102]. If an amount is held, the hold is released within 3 working days [HC-102].\n\nWhat to do:\n- Wait one minute and try the payment again. If it fails again at the same shop, the shop's terminal has likely lost its connection, so pay another way [HC-102].\n- If the amount is still held after 3 working days, call the contact centre on 7111 [HC-102].\n\nI can't see your account balance or transactions, so please check your app or statement to confirm whether any amount was actually debited."
+    },
+    "q03": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3490.3,
+     "searches": 1.0,
+     "reply": "Error E-7414 means the card has expired. The card's end date has passed, so the terminal refused it, and no money left the account [HC-107]. The end date is printed on the front of the card as a month and year, and the card works until the last day of that month [HC-107].\n\nThe Bank normally issues a new card about 30 days before the end date and sends it by courier. If it hasn't arrived, you can order a reissue in the app under Cards, then Reissue. A replacement for an expired card is free [HC-107]."
+    },
+    "q04": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3583.7,
+     "searches": 1.0,
+     "reply": "The CR-301 Student card charges **2 percent of the amount** for cash withdrawals at ATMs outside Kazakhstan, with a minimum fee of **800 tenge** [HC-123].\n\nOther relevant details from the same article:\n- Cash from the Bank's ATMs in Kazakhstan is free [HC-123].\n- The daily cash limit is 50,000 tenge, and this limit cannot be raised [HC-123]."
+    },
+    "q05": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3701.3,
+     "searches": 1.0,
+     "reply": "The CR-310 Travel card charges **1 percent of the withdrawal amount, with a minimum of 500 tenge**, for cash withdrawals from ATMs outside Kazakhstan [HC-120]. Withdrawals from the Bank's ATMs in Kazakhstan are free [HC-120].\n\nThe daily cash limit is 300,000 tenge, and it can be raised for 24 hours in the app [HC-120]."
+    },
+    "q06": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 2.3,
+     "input": 2365.3,
+     "searches": 1.0,
+     "reply": "According to the card fees article, the yearly fee for the CR-420 Premium card is 18,000 tenge, effective from 1 January 2026 [HC-121].\n\nNote that the snippets from other documents (PR-470, TS-731, FQ-262, CL-394) cover different card products, such as the Salary and Plus cards, so they don't apply to the CR-420. If you'd like, I can open HC-121 in full to check the details, such as when the fee is charged."
+    },
+    "q07": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4768.3,
+     "searches": 2.0,
+     "reply": "Here's what the knowledge base says about a transfer that hasn't reached your brother:\n\n1. **Check the status.** A transfer to a person at another bank usually arrives within one working day. Open the transfer under History in the app. If it shows \"Completed,\" the Bank has passed it to your brother's bank, which may still be holding it for checks. [HC-310]\n\n2. **Request a trace.** If the transfer is still not received after 3 working days, open it under History and press **Trace**. The Bank asks the recipient's bank where the funds are and answers within 5 working days. A trace is free. If the funds cannot be credited, they are returned to your account. [HC-310]\n\nIf you sent the money to the wrong person by mistake, a different process applies: call the contact centre on 7111 within 24 hours and ask for a recall. [HC-309]\n\nWould you like more detail on any of these steps?"
+    },
+    "q08": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4692.7,
+     "searches": 2.0,
+     "reply": "I'm sorry about the double charge. Here's what to do, based on the Bank's guidance [HC-113]:\n\n1. **Check whether it's just a hold.** Look at the two transactions in the app. If one is marked **Pending**, it's usually a temporary hold and should drop off on its own within 3 working days [HC-113].\n\n2. **If both are marked Completed after 3 working days**, ask the coffee shop for a refund first [HC-113].\n\n3. **If the shop hasn't returned the money within 10 days**, open the second transaction in the app, press **Dispute**, and choose the reason **Duplicate** [HC-113].\n\nThe Bank returns a confirmed duplicate within 10 working days [HC-113].\n\nIf you'd like, tell me whether both charges show as Pending or Completed, and I can give you more specific next steps."
+    },
+    "q09": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4820.3,
+     "searches": 2.0,
+     "reply": "No, that call was almost certainly not from the bank. According to the bank's fraud guidance, Tamga Bank employees never ask for an SMS code, a PIN, the three digits on the back of a card, or the app passcode, by phone or in a chat. Anyone who asks for these is a fraudster, even if the number on your screen looks like the Bank's [HC-405].\n\nWhat to do:\n- **Don't share the code** with anyone who asks for it, and don't read it out.\n- **If you already shared a code**, hang up, block your cards in the app, and call the contact centre on 7111. If money has already left your account, also report it to the police and give the Bank the report number [HC-405].\n- **Don't rely on caller ID.** The guidance says the number on the screen can look like the Bank's.\n\nAlso note: your phone number for SMS codes can only be changed at a branch with your ID card, or at a Bank ATM with your card and PIN. It cannot be changed over the phone [HC-401]. If you think someone is trying to take over your number, that is another reason to call 7111."
+    },
+    "q10": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4746.7,
+     "searches": 2.0,
+     "reply": "Here's what I found for when your login code doesn't arrive:\n\n**Common causes:** A one-time code should arrive within one minute. It may be delayed if your phone has a weak signal, if your SIM card is abroad without roaming, or if your mobile operator blocks messages from short numbers [HC-403].\n\n**What to try:**\n1. Restart your phone [HC-403].\n2. Check that messages from the sender **TAMGA** aren't blocked [HC-403].\n3. Switch to push codes. In the app, go to **Profile, then Security**, and choose push notification delivery. Push codes work over the internet and don't need the mobile network [HC-403].\n\nIf none of this works, the knowledge base doesn't include further steps for this problem, so please contact Client Service on the number on the back of your card.\n\nAlso, a reminder: the Bank will never ask you for an SMS code, PIN, card CVV, or app passcode by phone or in chat. Anyone who does is a fraudster [HC-405]."
+    },
+    "q11": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4716.7,
+     "searches": 2.0,
+     "reply": "You can get a certified account statement for your embassy application. [HC-502]\n\n**How to order it:**\n- In the app, go to **Accounts → Statement → Certified**.\n- Choose a period of the last 3, 6, or 12 months, and choose English or Kazakh.\n- It is ready within one working day. [HC-502]\n\n**How to collect it:**\n- Collect the stamped statement at the branch you selected, and bring your identity card. [HC-502]\n\n**Cost:**\n- The first certified statement each month is free. Each extra one costs 1,000 tenge. [HC-502]\n\n**Note:** A PDF without a stamp can be downloaded immediately, but embassies usually do not accept it, so order the certified version. [HC-502]\n\nI could not find anything in the knowledge base about other documents the embassy might require, such as a specific letter format or the required statement period, so please check your embassy's requirements for those."
+    },
+    "q12": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4716.7,
+     "searches": 2.0,
+     "reply": "Two weeks is about 10 working days, so your card is now past the normal delivery window. Here's what the bank's guidance says:\n\n**Delivery times:** A card ordered in the app takes up to 5 working days in Almaty and Astana, and up to 10 working days in other towns. The courier calls on the day of delivery and checks your identity card before handing it over. [HC-110]\n\n**What to do now:**\n1. Open **Cards, Delivery status** in the app. [HC-110]\n2. If the card is marked as **returned to the Bank**, you can either pick it up at the branch you chose, or ask for it to be sent again. A resend is free, but only once. [HC-110]\n3. If the card is **lost in delivery**, it is cancelled and reissued at no cost. [HC-110]\n\nIf the status doesn't clearly show what happened, contact the bank's support so they can trace the card. Let me know if you'd like help with anything else, such as the card's fees or the reissue process."
+    },
+    "q13": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4739.7,
+     "searches": 2.0,
+     "reply": "Here's what the knowledge base says about unlocking the mobile app [HC-404]:\n\n- **After five wrong passcodes**, the app locks for 30 minutes. Wait it out and try again.\n- **After ten wrong passcodes**, the app locks until you reset access.\n\nTo reset access, on the login screen choose **Forgot passcode**, enter your **card number** and the **code sent by SMS**, then set a new passcode [HC-404].\n\nIf you can't complete the reset, please contact the Bank through its official channels. Also keep in mind that the Bank never asks for your SMS code, PIN, card security digits, or app passcode by phone or in chat, so don't share these with anyone who asks [HC-405]."
+    },
+    "q14": {
+     "passed": 2,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4714.7,
+     "searches": 2.0,
+     "reply": "Yes, there is a way to try to get it back, but it is not guaranteed, and time matters.\n\n1. **You cannot cancel it in the app.** A completed transfer cannot be cancelled there. [HC-309]\n2. **Call the contact centre on 7111 within 24 hours** and ask for a recall. [HC-309]\n3. **The Bank asks the recipient's bank to return the money, but only the recipient can agree to it.** [HC-309]\n4. **If the recipient refuses or does not answer within 10 working days**, the Bank closes the recall and gives you a letter you can use for a claim in court. [HC-309]\n\nActing quickly gives you the best chance, so call 7111 as soon as you notice the mistake. If you tell me roughly when the transfer was made and whether it was to another Tamga Bank client or another bank, I can look up any further details."
+    },
+    "q15": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4785.0,
+     "searches": 2.0,
+     "reply": "Here's what to do about a payment you didn't make:\n\n1. **Block your card first.** Do this before anything else. [HC-112]\n2. **Open the payment in the app and press Dispute.** Describe what happened and attach any receipt or message from the merchant. [HC-112]\n3. **Act within 60 days of the payment date.** The dispute must be raised within that window. [HC-112]\n4. **Expect an answer within 30 calendar days**, or 45 days if the merchant is outside Kazakhstan. While the dispute is open, the amount may be credited back to your account temporarily. If the dispute is decided in your favour, the credit becomes final. [HC-112]\n\nIf you're unsure whether the payment is fraudulent or a duplicate, a payment that appears twice may be a temporary hold that clears on its own within 3 working days. [HC-113]\n\nIf you tell me the date and amount of the payment, I can help you work out whether it's still within the dispute window."
+    },
+    "q16": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4564.3,
+     "searches": 2.0,
+     "reply": "Yes, the bank needs to know. The Bank must keep a valid identity document for every client [HC-406]. Your card payments and transfers should keep working for 30 days after expiry. After that, your accounts are limited to incoming payments until you add the new document [HC-406]. Since your ID expired last week, you have about three weeks left to update it.\n\nTo update it, you can either:\n- Open Profile, then Documents in the app, and scan your new identity card [HC-406], or\n- Bring the new card to any branch [HC-406].\n\nThe update is checked within one working day [HC-406]."
+    },
+    "q17": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3403.3,
+     "searches": 1.0,
+     "reply": "You can change the phone number that receives your SMS codes in one of two ways:\n\n- **At a branch**, bringing your identity card.\n- **At a Bank ATM**, using your card and PIN.\n\nThe number cannot be changed in the app for security reasons [HC-401]. After the change, the app logs you out on every device and asks you to log in again [HC-401].\n\nIf you're not receiving SMS codes at all, you can switch to codes delivered as push notifications under Profile, Security in the app, since these work over the internet and don't need the mobile network [HC-403]."
+    },
+    "q18": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3616.3,
+     "searches": 1.0,
+     "reply": "The daily limit for transfers in the mobile app is 5,000,000 tenge, effective from 1 March 2026. A single transfer can be up to 3,000,000 tenge. The limit counts all transfers you send from the app, including transfers to other clients, to other banks' cards, and by account number [HC-301].\n\nYou can raise the daily limit to 10,000,000 tenge for one day under Profile, Limits. The higher limit starts after you confirm with an SMS code [HC-301]. Transfers between your own accounts at the Bank have no limit [HC-301]."
+    },
+    "q19": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4267.7,
+     "searches": 1.7,
+     "reply": "To block a stolen card:\n\n1. **Block it in the app:** Open **Cards** in the Tamga app, choose the card, and press **Block**. The block takes effect at once, but it cannot be undone. [HC-111]\n2. **If you can't use the app, call the contact centre:** Dial **7111**, at any hour. From abroad, call **+7 727 111 7111**. [HC-111]\n\nAfter blocking, you can order a replacement card in the app. The replacement has a new number but keeps the same account and balance. The replacement fee is in the card fees article. [HC-111]\n\nIf you see payments you don't recognise, they can be disputed, as described in the article on unrecognised payments. [HC-111] If money has already left your account, you should also report it to the police and give the Bank the report number. [HC-405]"
+    },
+    "q20": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4689.7,
+     "searches": 2.0,
+     "reply": "Yes, your deposit is protected, but only up to a limit.\n\nDeposits of individuals at the Bank are covered by the national deposit guarantee scheme. If the Bank loses its licence, the scheme pays each client up to 15,000,000 tenge for savings deposits and up to 10,000,000 tenge for other deposits and current accounts, within 35 working days [HC-233].\n\nThis information is current from 15 January 2026 [HC-233]. The knowledge base does not say how the scheme treats amounts above these limits or how multiple accounts held by one client are combined, so please contact the Bank directly for those questions."
+    },
+    "q21": {
+     "passed": 1,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4796.7,
+     "searches": 2.0,
+     "reply": "Yes, you can send money to a card at another bank in Kazakhstan through the mobile app. The fee is 0.95 percent of the amount, and the app shows the fee before you confirm the transfer [HC-307]. Transfers to a person at another bank usually reach them within one working day [HC-310]."
+    },
+    "q22": {
+     "passed": 0,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3521.7,
+     "searches": 1.0,
+     "reply": "There is no fee for closing a term deposit early. The interest is recalculated for the days the money was held, at 1 percent a year, and any interest already paid is subtracted from the amount returned [HC-231]. You can close the deposit in the app or at a branch [HC-231].\n\nPartial withdrawals from a term deposit are not allowed. To keep part of the money on deposit, you must close the deposit and open a new one [HC-231]."
+    },
+    "q23": {
+     "passed": 2,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 3358.0,
+     "searches": 1.0,
+     "reply": "To close your current account:\n\n1. **Before you start:** Move any remaining balance out of the account, and cancel any standing orders and cards linked to it. An account with a loan, deposit, or overdraft linked to it cannot be closed until those are closed. [HC-503]\n\n2. **Close it:** Either in the app under **Accounts → Close**, or at any branch. There is no fee. [HC-503]\n\n3. **Timing:** The account is closed on the next working day, and a closing letter is sent to the app. [HC-503]\n\nIf you hold a Youth account, a Plus account, or a card linked to a Family account, there are product-specific rules. For example, a Youth account can be closed at a branch with a valid identity card, or by a guardian-linked closure request for a guardian-linked account. [TS-762] Let me know which product you have and I can look up its specific closure terms."
+    },
+    "q24": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4466.0,
+     "searches": 2.0,
+     "reply": "Yes, you can open a euro current account. According to the knowledge base, you can open a current account in US dollars, euros, roubles, or yuan in the app in a few minutes. It is free to open and to keep. You can also move money between your tenge and currency accounts in the app at the Bank's exchange rate [HC-501].\n\nA currency account can receive and send international transfers, subject to the rules for those transfers, and a card can be linked to a dollar or euro account [HC-501]."
+    },
+    "q25": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4695.0,
+     "searches": 2.0,
+     "reply": "No, you can't send 2,000,000 tenge to your son's account in Germany through the mobile app. Under currency control rules, a single international transfer worth more than 1,000,000 tenge cannot be made online. [HC-303]\n\nTo send it, you would need to:\n- Go to a branch, bringing your identity card.\n- Bring a document showing the purpose of the transfer, such as a tuition invoice or a contract. [HC-303]\n\nTransfers to a foreign bank are made in US dollars, euros, or roubles through SWIFT, and arrive in 1 to 3 working days. The fee is 0.5% of the amount, with a minimum of 3,000 tenge. [HC-303]\n\nTransfers of 1,000,000 tenge or less can be made online, so you could split the amount into smaller transfers. However, the knowledge base doesn't say whether splitting a transfer to get around this limit is permitted, so please confirm with a branch before doing so."
+    },
+    "q26": {
+     "passed": 2,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4829.3,
+     "searches": 2.0,
+     "reply": "**How to block your card right away**\n\n1. In the mobile app, open **Cards**, choose the card, and press **Block**. The block takes effect immediately, but it cannot be undone. [HC-111]\n2. If you can't open the app, call the contact centre on **7111**, available at any hour. From abroad, call **+7 727 111 7111**. [HC-111]\n\n**Cost of a new card**\n\nA replacement after a loss or theft costs **1,500 tenge**. [HC-121] To order it, go to the app after you have blocked the card. The new card has a new number but keeps the same account and balance. [HC-111]\n\nTwo other points:\n- Payments made before the block can be disputed. See the article on unrecognised payments for how. [HC-111]\n- If you think someone may have seen your card details or codes, the Bank will never ask you for codes by phone. If money has already left your account, report it to the police as well and give the Bank the report number. [HC-405]"
+    },
+    "q27": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4882.0,
+     "searches": 2.0,
+     "reply": "I can't confirm that you can move the money straight into your dollar account, so the answer is not a simple yes.\n\nHere is what the knowledge base says:\n\n- You can close a Bank term deposit before its end date in the app or at a branch, with no charge. Interest is recalculated for the days the money was held, at 1 percent a year, and the interest already paid is subtracted from the amount returned [HC-231].\n- In the app you can move money between your own current accounts, card accounts, and deposits at the Bank. These transfers are free and arrive at once [HC-304].\n- A dollar account can receive international transfers and can have a card linked to it [HC-501]. HC-501 does not say whether a closed deposit can be paid directly into a dollar account.\n\nThe knowledge base does not say whether the closure payout can go straight to a dollar account, or whether a currency conversion is involved. I could not find this in the knowledge base. Please check with the bank before you close the deposit, either by contacting Tamga Bank support or by visiting a branch."
+    },
+    "q28": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 2.3,
+     "input": 3231.0,
+     "searches": 2.0,
+     "reply": "Paying your internet bill in the app is free, and the payment does count toward your daily app transfer limit. [HC-308]\n\nIf you need more room in that limit, you can raise the daily app limit to 10,000,000 tenge for one day under Profile, Limits in the app. The higher limit starts after a confirmation code sent by SMS. [HC-301]"
+    },
+    "q29": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 6.0,
+     "input": 11341.3,
+     "searches": 2.7,
+     "reply": "I could not find a specific daily limit for transfers to a bank abroad in the knowledge base, so I can't give you the exact figure for that. Here is what the knowledge base does say about sending money to your son's account in Germany:\n\n- **Currencies:** Transfers to a foreign bank are made in US dollars, euros, or roubles, through SWIFT. It reaches the recipient's bank in 1 to 3 working days [HC-303].\n- **Fee:** 0.5 percent of the amount, at least 3,000 tenge [HC-303].\n- **Size limit online:** A single international transfer worth more than 1,000,000 tenge cannot be made online. It must be made at a branch, with your identity card and a document showing the purpose, such as a tuition invoice or a contract. Smaller international transfers can be made online [HC-303].\n- **Daily app limit:** The 5,000,000 tenge daily app limit I mentioned earlier applies to all transfers you send from the app [HC-301]. Whether it also covers international transfers isn't stated in the articles I found, so please check with the Bank before relying on it.\n\nFor the exact daily limit on international transfers, please contact the Bank directly or visit a branch."
+    },
+    "q30": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 4.3,
+     "input": 8428.0,
+     "searches": 2.3,
+     "reply": "The Bank answers a dispute within 30 calendar days, or within 45 days if the merchant is outside Kazakhstan. [HC-112] While the dispute is open, the amount may be credited back to your account temporarily, and if the dispute is decided in your favour, the credit becomes final. [HC-112]\n\nYour dispute must be raised within 60 days of the payment date. [HC-112]"
+    },
+    "n01": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 3.0,
+     "input": 4357.0,
+     "searches": 2.7,
+     "reply": "I could not find this in the knowledge base. Three searches (\"safe deposit box rent branch\", \"safe deposit box\", and \"safe box cell rental\") returned only articles about savings deposits, payment cards, and current accounts, none of which address safe deposit boxes or whether they are available at branches.\n\nFor a definite answer, please contact the Bank directly or visit your branch and ask the staff whether safe deposit box rental is offered there."
+    },
+    "n02": {
+     "passed": 3,
+     "runs": 3,
+     "calls": 2.0,
+     "input": 2191.3,
+     "searches": 1.3,
+     "reply": "I could not find this in the knowledge base. My search for \"pet insurance\" returned only articles about car loan insurance requirements, which do not mention pet insurance. I'd suggest contacting Tamga Bank directly through the Retail Lending hotline or your nearest branch to confirm whether pet insurance is offered."
+    }
+   },
+   "per_case": {
+    "q01": "3 of 3",
+    "q02": "3 of 3",
+    "q03": "3 of 3",
+    "q04": "3 of 3",
+    "q05": "3 of 3",
+    "q06": "3 of 3",
+    "q07": "3 of 3",
+    "q08": "3 of 3",
+    "q09": "3 of 3",
+    "q10": "3 of 3",
+    "q11": "3 of 3",
+    "q12": "3 of 3",
+    "q13": "3 of 3",
+    "q14": "2 of 3",
+    "q15": "3 of 3",
+    "q16": "3 of 3",
+    "q17": "3 of 3",
+    "q18": "3 of 3",
+    "q19": "3 of 3",
+    "q20": "3 of 3",
+    "q21": "1 of 3",
+    "q22": "0 of 3",
+    "q23": "2 of 3",
+    "q24": "3 of 3",
+    "q25": "3 of 3",
+    "q26": "2 of 3",
+    "q27": "3 of 3",
+    "q28": "3 of 3",
+    "q29": "3 of 3",
+    "q30": "3 of 3",
+    "n01": "3 of 3",
+    "n02": "3 of 3"
+   }
+  }
+ },
+ "slide12": {
+  "q24_pipeline": {
+   "pass": "3 of 3",
+   "calls": 1.0,
+   "input": 1056,
+   "seconds": 0.9,
+   "cost": 0.000149
+  },
+  "q24_agent": {
+   "pass": "3 of 3",
+   "calls": 3.0,
+   "input": 4254,
+   "seconds": 3.5,
+   "cost": 0.000588
+  },
+  "q25_pipeline": {
+   "pass": "0 of 3",
+   "calls": 1.0,
+   "input": 1086,
+   "seconds": 1.5,
+   "cost": 0.000214
+  },
+  "q25_agent": {
+   "pass": "3 of 3",
+   "calls": 3.0,
+   "input": 4989,
+   "seconds": 4.1,
+   "cost": 0.000784
+  }
+ },
+ "exhibits": {
+  "semantic": "I could not find this in the knowledge base.",
+  "keyword": "I'm sorry to hear that. The knowledge base I have covers how sending money by phone number works in the mobile app: you enter the recipient's phone number, the app shows the recipient's first name and the first letter of their surname for you to confirm, and the money arrives at once [HC-305]. It does not cover what to do when a transfer fails to arrive, so I could not find this in the knowledge base.\n\nPlease contact the Bank's Client Line for help tracing the transfer. Also check that the phone number you entered was your brother's and that the name shown in the app matched him before you confirmed, since the transfer goes to the registered client of that number [HC-305]. And remember that the Bank never asks for your SMS code, PIN, card security digits, or app passcode by phone or in chat, so do not share these with anyone who contacts you about this transfer [HC-405].",
+  "fixed": "I could not find this in the knowledge base.\n\nThe knowledge base covers transfers within Kazakhstan: the app limits (up to 3,000,000 tenge per single transfer and 5,000,000 tenge per day) [HC-301], and the fees for transfers to other clients, to cards at other Kazakhstan banks, and to accounts at other Kazakhstan banks [HC-307]. It does not describe transfers to accounts abroad, so I cannot confirm whether they are possible through the app or what they would cost. Please contact the Bank directly or visit a branch for international transfers.",
+  "semantic_pass": 0,
+  "keyword_pass": 0,
+  "fixed_pass": 0
+ },
+ "agent_q25": {
+  "tool_calls": [
+   {
+    "name": "search_kb",
+    "args": {
+     "query": "international transfer abroad mobile app"
+    }
+   },
+   {
+    "name": "search_kb",
+    "args": {
+     "query": "transfer limit mobile app"
+    }
+   },
+   {
+    "name": "search_kb",
+    "args": {
+     "query": "transfer to Germany foreign account"
+    }
+   },
+   {
+    "name": "get_article",
+    "args": {
+     "article_id": "HC-303"
+    }
+   }
+  ],
+  "searches": "search_kb(international transfer abroad mobile app) · search_kb(transfer limit mobile app) · search_kb(transfer to Germany foreign account) · get_article(HC-303)",
+  "reply": "No, you can't send 2,000,000 tenge to your son's account in Germany through the mobile app.\n\nUnder currency control rules, a single international transfer worth more than 1,000,000 tenge cannot be made online. It must be made at a branch, with your identity card and a document showing the purpose of the transfer, such as a tuition invoice or a contract [HC-303].\n\nFor your transfer, you would need to:\n- Visit a Tamga Bank branch with your identity card.\n- Bring a document showing the purpose of the payment, such as a tuition invoice or contract [HC-303].\n\nOther details for transfers to a foreign bank:\n- The transfer is made in US dollars, euros, or roubles via SWIFT and reaches the recipient's bank in 1 to 3 working days [HC-303].\n- The fee is 0.5 percent of the amount, with a minimum of 3,000 tenge [HC-303].\n\nAlternatively, you could split the payment into several transfers of 1,000,000 tenge or less, which can be made online [HC-303]. However, please check with the bank before doing this, since splitting a payment to get around currency control rules may not be allowed.",
+  "calls": 3
+ },
+ "agent_set_cost": 0.063,
+ "searches_max": 3,
+ "searches_max_capped": 3,
+ "head_to_head": [
+  {
+   "query": "E-4417",
+   "keyword": [
+    {
+     "id": "HC-101",
+     "title": "Card error E-4417: payment declined",
+     "status": "current",
+     "score": 11.1684
+    }
+   ],
+   "semantic": [
+    {
+     "id": "HC-102",
+     "title": "Card error E-4471: payment timed out",
+     "status": "current",
+     "score": 0.4598
+    },
+    {
+     "id": "HC-105",
+     "title": "Card error E-4147: card not accepted for this payment",
+     "status": "current",
+     "score": 0.4481
+    },
+    {
+     "id": "HC-103",
+     "title": "Card error E-4174: PIN entered wrongly three times",
+     "status": "current",
+     "score": 0.4312
+    },
+    {
+     "id": "HC-104",
+     "title": "Card error E-7144: card not activated",
+     "status": "current",
+     "score": 0.4013
+    },
+    {
+     "id": "HC-101",
+     "title": "Card error E-4417: payment declined",
+     "status": "current",
+     "score": 0.3897
+    }
+   ],
+   "fused": [
+    {
+     "id": "HC-101",
+     "title": "Card error E-4417: payment declined",
+     "status": "current",
+     "score": 0.1576
+    },
+    {
+     "id": "HC-102",
+     "title": "Card error E-4471: payment timed out",
+     "status": "current",
+     "score": 0.0909
+    },
+    {
+     "id": "HC-105",
+     "title": "Card error E-4147: card not accepted for this payment",
+     "status": "current",
+     "score": 0.0833
+    },
+    {
+     "id": "HC-103",
+     "title": "Card error E-4174: PIN entered wrongly three times",
+     "status": "current",
+     "score": 0.0769
+    },
+    {
+     "id": "HC-104",
+     "title": "Card error E-7144: card not activated",
+     "status": "current",
+     "score": 0.0714
+    }
+   ],
+   "keyword_top3": "HC-101",
+   "semantic_top3": "HC-102 · HC-105 · HC-103",
+   "fused_top3": "HC-101 · HC-102 · HC-105"
+  },
+  {
+   "query": "The money I sent to my brother never arrived.",
+   "keyword": [
+    {
+     "id": "CL-209",
+     "title": "Client letter template: personal loan, Express (CL-209)",
+     "status": "current",
+     "score": 7.5154
+    },
+    {
+     "id": "PR-364",
+     "title": "Internal procedure: savings deposit, Express (PR-364)",
+     "status": "current",
+     "score": 7.1816
+    },
+    {
+     "id": "PR-682",
+     "title": "Internal procedure: client identity checks, Salary (PR-682)",
+     "status": "current",
+     "score": 6.2981
+    },
+    {
+     "id": "HC-305",
+     "title": "Sending money by phone number",
+     "status": "current",
+     "score": 6.249
+    },
+    {
+     "id": "HC-405",
+     "title": "Fraud calls: the Bank never asks for your codes",
+     "status": "current",
+     "score": 5.9944
+    }
+   ],
+   "semantic": [
+    {
+     "id": "HC-310",
+     "title": "Transfer not received by the recipient",
+     "status": "current",
+     "score": 0.3641
+    },
+    {
+     "id": "HC-309",
+     "title": "Recalling a transfer made by mistake",
+     "status": "current",
+     "score": 0.3357
+    },
+    {
+     "id": "CL-438",
+     "title": "Client letter template: current account, Salary (CL-438)",
+     "status": "current",
+     "score": 0.321
+    },
+    {
+     "id": "HC-305",
+     "title": "Sending money by phone number",
+     "status": "current",
+     "score": 0.3182
+    },
+    {
+     "id": "HC-110",
+     "title": "Card delivery by courier",
+     "status": "current",
+     "score": 0.3072
+    }
+   ],
+   "fused": [
+    {
+     "id": "HC-305",
+     "title": "Sending money by phone number",
+     "status": "current",
+     "score": 0.1429
+    },
+    {
+     "id": "FQ-291",
+     "title": "Branch FAQ: current account, Salary (FQ-291)",
+     "status": "current",
+     "score": 0.0995
+    },
+    {
+     "id": "CL-209",
+     "title": "Client letter template: personal loan, Express (CL-209)",
+     "status": "current",
+     "score": 0.0909
+    },
+    {
+     "id": "HC-310",
+     "title": "Transfer not received by the recipient",
+     "status": "current",
+     "score": 0.0909
+    },
+    {
+     "id": "HC-405",
+     "title": "Fraud calls: the Bank never asks for your codes",
+     "status": "current",
+     "score": 0.0859
+    }
+   ],
+   "keyword_top3": "CL-209 · PR-364 · PR-682",
+   "semantic_top3": "HC-310 · HC-309 · CL-438",
+   "fused_top3": "HC-305 · FQ-291 · CL-209"
+  },
+  {
+   "query": "Getting money out of a machine in Dubai with my CR-310, what does it cost?",
+   "keyword": [
+    {
+     "id": "HC-231",
+     "title": "Closing a term deposit before its end date",
+     "status": "current",
+     "score": 8.9028
+    },
+    {
+     "id": "HC-120",
+     "title": "CR-310 Travel card: fees and limits",
+     "status": "current",
+     "score": 8.0129
+    },
+    {
+     "id": "HC-121",
+     "title": "Card fees, 2026",
+     "status": "current",
+     "score": 8.0129
+    },
+    {
+     "id": "HC-122",
+     "title": "Card fees, 2024",
+     "status": "archived",
+     "score": 7.9462
+    },
+    {
+     "id": "FQ-278",
+     "title": "Branch FAQ: payment card, Standard (FQ-278)",
+     "status": "current",
+     "score": 7.5494
+    }
+   ],
+   "semantic": [
+    {
+     "id": "HC-120",
+     "title": "CR-310 Travel card: fees and limits",
+     "status": "current",
+     "score": 0.4601
+    },
+    {
+     "id": "TS-645",
+     "title": "Term sheet: payment card, Rural (TS-645)",
+     "status": "current",
+     "score": 0.4296
+    },
+    {
+     "id": "CL-498",
+     "title": "Client letter template: current account, Rural (CL-498)",
+     "status": "current",
+     "score": 0.4198
+    },
+    {
+     "id": "HC-122",
+     "title": "Card fees, 2024",
+     "status": "archived",
+     "score": 0.4135
+    },
+    {
+     "id": "HC-123",
+     "title": "CR-301 Student card: fees and limits",
+     "status": "current",
+     "score": 0.4065
+    }
+   ],
+   "fused": [
+    {
+     "id": "HC-120",
+     "title": "CR-310 Travel card: fees and limits",
+     "status": "current",
+     "score": 0.1742
+    },
+    {
+     "id": "HC-122",
+     "title": "Card fees, 2024",
+     "status": "archived",
+     "score": 0.1429
+    },
+    {
+     "id": "HC-121",
+     "title": "Card fees, 2026",
+     "status": "current",
+     "score": 0.1394
+    },
+    {
+     "id": "FQ-278",
+     "title": "Branch FAQ: payment card, Standard (FQ-278)",
+     "status": "current",
+     "score": 0.1222
+    },
+    {
+     "id": "HC-102",
+     "title": "Card error E-4471: payment timed out",
+     "status": "current",
+     "score": 0.1115
+    }
+   ],
+   "keyword_top3": "HC-231 · HC-120 · HC-121",
+   "semantic_top3": "HC-120 · TS-645 · CL-498",
+   "fused_top3": "HC-120 · HC-122 · HC-121"
+  },
+  {
+   "query": "How do I change my phone number for SMS codes?",
+   "keyword": [
+    {
+     "id": "HC-402",
+     "title": "Changing the phone number for SMS codes, 2024",
+     "status": "archived",
+     "score": 22.267
+    },
+    {
+     "id": "HC-401",
+     "title": "Changing the phone number for SMS codes",
+     "status": "current",
+     "score": 19.1556
+    },
+    {
+     "id": "PR-294",
+     "title": "Internal procedure: personal loan, Rural (PR-294)",
+     "status": "current",
+     "score": 12.4977
+    },
+    {
+     "id": "FQ-364",
+     "title": "Branch FAQ: client identity checks, Green (FQ-364)",
+     "status": "current",
+     "score": 10.1026
+    },
+    {
+     "id": "HC-405",
+     "title": "Fraud calls: the Bank never asks for your codes",
+     "status": "current",
+     "score": 9.7558
+    }
+   ],
+   "semantic": [
+    {
+     "id": "HC-402",
+     "title": "Changing the phone number for SMS codes, 2024",
+     "status": "archived",
+     "score": 0.8431
+    },
+    {
+     "id": "HC-401",
+     "title": "Changing the phone number for SMS codes",
+     "status": "current",
+     "score": 0.7616
+    },
+    {
+     "id": "FQ-364",
+     "title": "Branch FAQ: client identity checks, Green (FQ-364)",
+     "status": "current",
+     "score": 0.5405
+    },
+    {
+     "id": "HC-403",
+     "title": "SMS codes are not arriving",
+     "status": "current",
+     "score": 0.5117
+    },
+    {
+     "id": "PR-601",
+     "title": "Internal procedure: current account, Green (PR-601)",
+     "status": "current",
+     "score": 0.4672
+    }
+   ],
+   "fused": [
+    {
+     "id": "HC-402",
+     "title": "Changing the phone number for SMS codes, 2024",
+     "status": "archived",
+     "score": 0.1818
+    },
+    {
+     "id": "HC-401",
+     "title": "Changing the phone number for SMS codes",
+     "status": "current",
+     "score": 0.1667
+    },
+    {
+     "id": "FQ-364",
+     "title": "Branch FAQ: client identity checks, Green (FQ-364)",
+     "status": "current",
+     "score": 0.1484
+    },
+    {
+     "id": "HC-403",
+     "title": "SMS codes are not arriving",
+     "status": "current",
+     "score": 0.127
+    },
+    {
+     "id": "HC-405",
+     "title": "Fraud calls: the Bank never asks for your codes",
+     "status": "current",
+     "score": 0.1167
+    }
+   ],
+   "keyword_top3": "HC-402 · HC-401 · PR-294",
+   "semantic_top3": "HC-402 · HC-401 · FQ-364",
+   "fused_top3": "HC-402 · HC-401 · FQ-364"
+  },
+  {
+   "query": "Can I rent a safe deposit box at a branch?",
+   "keyword": [
+    {
+     "id": "CL-115",
+     "title": "Client letter template: home mortgage, Plus (CL-115)",
+     "status": "current",
+     "score": 7.2037
+    },
+    {
+     "id": "PR-525",
+     "title": "Internal procedure: payment card, Rural (PR-525)",
+     "status": "current",
+     "score": 7.1564
+    },
+    {
+     "id": "PR-109",
+     "title": "Internal procedure: home mortgage, Rural (PR-109)",
+     "status": "current",
+     "score": 6.5673
+    },
+    {
+     "id": "CL-488",
+     "title": "Client letter template: current account, Salary (CL-488)",
+     "status": "current",
+     "score": 6.2742
+    },
+    {
+     "id": "PR-190",
+     "title": "Internal procedure: car loan, Standard (PR-190)",
+     "status": "current",
+     "score": 5.8871
+    }
+   ],
+   "semantic": [
+    {
+     "id": "PR-357",
+     "title": "Internal procedure: savings deposit, Express (PR-357)",
+     "status": "current",
+     "score": 0.499
+    },
+    {
+     "id": "FQ-202",
+     "title": "Branch FAQ: savings deposit, Salary (FQ-202)",
+     "status": "current",
+     "score": 0.4979
+    },
+    {
+     "id": "FQ-201",
+     "title": "Branch FAQ: savings deposit, Family (FQ-201)",
+     "status": "current",
+     "score": 0.4962
+    },
+    {
+     "id": "PR-409",
+     "title": "Internal procedure: savings deposit, Standard (PR-409)",
+     "status": "current",
+     "score": 0.4921
+    },
+    {
+     "id": "FQ-186",
+     "title": "Branch FAQ: savings deposit, Standard (FQ-186)",
+     "status": "current",
+     "score": 0.492
+    }
+   ],
+   "fused": [
+    {
+     "id": "FQ-202",
+     "title": "Branch FAQ: savings deposit, Salary (FQ-202)",
+     "status": "current",
+     "score": 0.1288
+    },
+    {
+     "id": "PR-357",
+     "title": "Internal procedure: savings deposit, Express (PR-357)",
+     "status": "current",
+     "score": 0.1212
+    },
+    {
+     "id": "FQ-201",
+     "title": "Branch FAQ: savings deposit, Family (FQ-201)",
+     "status": "current",
+     "score": 0.1154
+    },
+    {
+     "id": "FQ-220",
+     "title": "Branch FAQ: savings deposit, Standard (FQ-220)",
+     "status": "current",
+     "score": 0.1082
+    },
+    {
+     "id": "FQ-180",
+     "title": "Branch FAQ: savings deposit, Salary (FQ-180)",
+     "status": "current",
+     "score": 0.1023
+    }
+   ],
+   "keyword_top3": "CL-115 · PR-525 · PR-109",
+   "semantic_top3": "PR-357 · FQ-202 · FQ-201",
+   "fused_top3": "FQ-202 · PR-357 · FQ-201"
+  },
+  {
+   "query": "Does the bank sell pet insurance?",
+   "keyword": [
+    {
+     "id": "TS-280",
+     "title": "Term sheet: car loan, Salary (TS-280)",
+     "status": "current",
+     "score": 9.6221
+    },
+    {
+     "id": "TS-183",
+     "title": "Term sheet: home mortgage, Green (TS-183)",
+     "status": "current",
+     "score": 9.1427
+    },
+    {
+     "id": "TS-288",
+     "title": "Term sheet: car loan, Premium (TS-288)",
+     "status": "current",
+     "score": 8.7283
+    },
+    {
+     "id": "FQ-148",
+     "title": "Branch FAQ: car loan, Rural (FQ-148)",
+     "status": "current",
+     "score": 8.702
+    },
+    {
+     "id": "TS-274",
+     "title": "Term sheet: car loan, Family (TS-274)",
+     "status": "current",
+     "score": 8.2773
+    }
+   ],
+   "semantic": [
+    {
+     "id": "TS-306",
+     "title": "Term sheet: car loan, Green (TS-306)",
+     "status": "current",
+     "score": 0.476
+    },
+    {
+     "id": "TS-302",
+     "title": "Term sheet: car loan, Plus (TS-302)",
+     "status": "current",
+     "score": 0.4513
+    },
+    {
+     "id": "CL-164",
+     "title": "Client letter template: car loan, Standard (CL-164)",
+     "status": "current",
+     "score": 0.4425
+    },
+    {
+     "id": "TS-158",
+     "title": "Term sheet: home mortgage, Express (TS-158)",
+     "status": "current",
+     "score": 0.4409
+    },
+    {
+     "id": "CL-140",
+     "title": "Client letter template: home mortgage, Premium (CL-140)",
+     "status": "current",
+     "score": 0.4408
+    }
+   ],
+   "fused": [
+    {
+     "id": "TS-280",
+     "title": "Term sheet: car loan, Salary (TS-280)",
+     "status": "current",
+     "score": 0.1187
+    },
+    {
+     "id": "FQ-148",
+     "title": "Branch FAQ: car loan, Rural (FQ-148)",
+     "status": "current",
+     "score": 0.1169
+    },
+    {
+     "id": "TS-158",
+     "title": "Term sheet: home mortgage, Express (TS-158)",
+     "status": "current",
+     "score": 0.1169
+    },
+    {
+     "id": "TS-302",
+     "title": "Term sheet: car loan, Plus (TS-302)",
+     "status": "current",
+     "score": 0.1136
+    },
+    {
+     "id": "TS-306",
+     "title": "Term sheet: car loan, Green (TS-306)",
+     "status": "current",
+     "score": 0.1131
+    }
+   ],
+   "keyword_top3": "TS-280 · TS-183 · TS-288",
+   "semantic_top3": "TS-306 · TS-302 · CL-164",
+   "fused_top3": "TS-280 · FQ-148 · TS-158"
+  }
+ ],
+ "toy": {
+  "chunks": [
+   {
+    "chunk": "HC-310#1",
+    "title": "Transfer not received by the recipient"
+   },
+   {
+    "chunk": "HC-101#1",
+    "title": "Card error E-4417: payment declined"
+   },
+   {
+    "chunk": "HC-102#1",
+    "title": "Card error E-4471: payment timed out"
+   },
+   {
+    "chunk": "HC-301#1",
+    "title": "Mobile app transfer limits"
+   },
+   {
+    "chunk": "HC-303#2",
+    "title": "International transfers"
+   }
+  ],
+  "bm25": [
+   {
+    "query": "error E-4417",
+    "rows": [
+     {
+      "chunk": "HC-310#1",
+      "words": {
+       "error": 0.0,
+       "e-4417": 0.0
+      },
+      "total": 0.0
+     },
+     {
+      "chunk": "HC-101#1",
+      "words": {
+       "error": 0.95,
+       "e-4417": 2.09
+      },
+      "total": 3.04
+     },
+     {
+      "chunk": "HC-102#1",
+      "words": {
+       "error": 1.41,
+       "e-4417": 0.0
+      },
+      "total": 1.41
+     },
+     {
+      "chunk": "HC-301#1",
+      "words": {
+       "error": 0.0,
+       "e-4417": 0.0
+      },
+      "total": 0.0
+     },
+     {
+      "chunk": "HC-303#2",
+      "words": {
+       "error": 0.0,
+       "e-4417": 0.0
+      },
+      "total": 0.0
+     }
+    ]
+   },
+   {
+    "query": "The money I sent to my brother never arrived.",
+    "rows": [
+     {
+      "chunk": "HC-310#1",
+      "words": {
+       "money": 0.0,
+       "sent": 0.0,
+       "brother": 0.0,
+       "never": 0.0,
+       "arrived": 0.0
+      },
+      "total": 0.0
+     },
+     {
+      "chunk": "HC-101#1",
+      "words": {
+       "money": 0.95,
+       "sent": 0.0,
+       "brother": 0.0,
+       "never": 0.0,
+       "arrived": 0.0
+      },
+      "total": 0.95
+     },
+     {
+      "chunk": "HC-102#1",
+      "words": {
+       "money": 0.82,
+       "sent": 0.0,
+       "brother": 0.0,
+       "never": 0.0,
+       "arrived": 0.0
+      },
+      "total": 0.82
+     },
+     {
+      "chunk": "HC-301#1",
+      "words": {
+       "money": 0.0,
+       "sent": 0.0,
+       "brother": 0.0,
+       "never": 0.0,
+       "arrived": 0.0
+      },
+      "total": 0.0
+     },
+     {
+      "chunk": "HC-303#2",
+      "words": {
+       "money": 0.0,
+       "sent": 0.0,
+       "brother": 0.0,
+       "never": 0.0,
+       "arrived": 0.0
+      },
+      "total": 0.0
+     }
+    ]
+   }
+  ],
+  "cosine": [
+   {
+    "query": "error E-4417",
+    "values": [
+     0.146,
+     0.484,
+     0.516,
+     0.13,
+     0.186
+    ]
+   },
+   {
+    "query": "The money I sent to my brother never arrived.",
+    "values": [
+     0.364,
+     0.278,
+     0.208,
+     0.157,
+     0.183
+    ]
+   }
+  ],
+  "map": {
+   "articles": [
+    [
+     -0.045,
+     0.745
+    ],
+    [
+     -0.515,
+     -0.169
+    ],
+    [
+     -0.52,
+     -0.244
+    ],
+    [
+     0.555,
+     -0.211
+    ],
+    [
+     0.526,
+     -0.121
+    ]
+   ],
+   "queries": {
+    "error E-4417": [
+     -0.324,
+     -0.177
+    ],
+    "The money I sent to my brother never arrived.": [
+     -0.084,
+     0.203
+    ]
+   }
+  }
+ },
+ "rerank": {
+  "label": "rerank",
+  "model": "anthropic/claude-haiku-5.5",
+  "questions": 30,
+  "found_before": 26,
+  "found_after": [
+   29
+  ],
+  "top5_changed": [],
+  "orders": {
+   "q18": {
+    "before": [
+     "HC-301 (current) Mobile app transfer lim",
+     "CL-344 (current) Client letter template:",
+     "CL-415 (current) Client letter template:",
+     "TS-670 (current) Term sheet: payment car",
+     "TS-766 (current) Term sheet: current acc",
+     "CL-381 (current) Client letter template:",
+     "HC-308 (current) Paying bills and fines ",
+     "CL-332 (current) Client letter template:",
+     "PR-488 (current) Internal procedure: pay",
+     "CL-359 (current) Client letter template:"
+    ],
+    "after": [
+     "HC-301 (current) Mobile app transfer lim",
+     "HC-308 (current) Paying bills and fines ",
+     "HC-304 (current) Transfers between your ",
+     "HC-120 (current) CR-310 Travel card: fee",
+     "CL-344 (current) Client letter template:",
+     "CL-411 (current) Client letter template:",
+     "CL-381 (current) Client letter template:",
+     "CL-332 (current) Client letter template:",
+     "CL-359 (current) Client letter template:",
+     "CL-415 (current) Client letter template:"
+    ]
+   },
+   "q22": {
+    "before": [
+     "CL-321 (current) Client letter template:",
+     "FQ-220 (current) Branch FAQ: savings dep",
+     "PR-375 (current) Internal procedure: sav",
+     "HC-231 (current) Closing a term deposit ",
+     "TS-598 (current) Term sheet: savings dep",
+     "TS-612 (current) Term sheet: savings dep",
+     "TS-616 (current) Term sheet: savings dep",
+     "CL-289 (current) Client letter template:",
+     "FQ-202 (current) Branch FAQ: savings dep",
+     "FQ-222 (current) Branch FAQ: savings dep"
+    ],
+    "after": [
+     "HC-231 (current) Closing a term deposit ",
+     "CL-274 (current) Client letter template:",
+     "FQ-222 (current) Branch FAQ: savings dep",
+     "CL-275 (current) Client letter template:",
+     "PR-383 (current) Internal procedure: sav",
+     "FQ-202 (current) Branch FAQ: savings dep",
+     "TS-612 (current) Term sheet: savings dep",
+     "TS-616 (current) Term sheet: savings dep",
+     "PR-375 (current) Internal procedure: sav",
+     "TS-630 (current) Term sheet: savings dep"
+    ]
+   }
+  }
+ },
+ "rerank_prefer_current": {
+  "label": "rerank-prefer-current",
+  "model": "anthropic/claude-haiku-5.5",
+  "questions": 30,
+  "found_before": 26,
+  "found_after": [
+   29
+  ],
+  "top5_changed": [],
+  "orders": {
+   "q18": {
+    "before": [
+     "HC-302 (archived) Mobile app transfer li",
+     "HC-301 (current) Mobile app transfer lim",
+     "CL-344 (current) Client letter template:",
+     "CL-415 (current) Client letter template:",
+     "TS-670 (current) Term sheet: payment car",
+     "TS-766 (current) Term sheet: current acc",
+     "CL-381 (current) Client letter template:",
+     "HC-308 (current) Paying bills and fines ",
+     "CL-332 (current) Client letter template:",
+     "PR-488 (current) Internal procedure: pay"
+    ],
+    "after": [
+     "HC-301 (current) Mobile app transfer lim",
+     "HC-302 (archived) Mobile app transfer li",
+     "HC-308 (current) Paying bills and fines ",
+     "HC-304 (current) Transfers between your ",
+     "HC-120 (current) CR-310 Travel card: fee",
+     "CL-344 (current) Client letter template:",
+     "CL-415 (current) Client letter template:",
+     "CL-381 (current) Client letter template:",
+     "CL-332 (current) Client letter template:",
+     "CL-359 (current) Client letter template:"
+    ]
+   },
+   "q22": {
+    "before": [
+     "HC-232 (archived) Term deposit early wit",
+     "CL-321 (current) Client letter template:",
+     "FQ-220 (current) Branch FAQ: savings dep",
+     "PR-375 (current) Internal procedure: sav",
+     "HC-231 (current) Closing a term deposit ",
+     "TS-598 (current) Term sheet: savings dep",
+     "TS-612 (current) Term sheet: savings dep",
+     "TS-616 (current) Term sheet: savings dep",
+     "FQ-202 (current) Branch FAQ: savings dep",
+     "CL-289 (current) Client letter template:"
+    ],
+    "after": [
+     "HC-231 (current) Closing a term deposit ",
+     "TS-612 (current) Term sheet: savings dep",
+     "TS-616 (current) Term sheet: savings dep",
+     "FQ-222 (current) Branch FAQ: savings dep",
+     "CL-274 (current) Client letter template:",
+     "FQ-202 (current) Branch FAQ: savings dep",
+     "PR-375 (current) Internal procedure: sav",
+     "TS-630 (current) Term sheet: savings dep",
+     "CL-275 (current) Client letter template:",
+     "CL-268 (current) Client letter template:"
+    ]
+   }
+  }
+ },
+ "rerank_shuffle": {
+  "label": "rerank-shuffle",
+  "model": "anthropic/claude-haiku-5.5",
+  "questions": 30,
+  "found_before": 26,
+  "found_after": [
+   27,
+   27,
+   27
+  ],
+  "top5_changed": [
+   "q01",
+   "q02",
+   "q03",
+   "q05",
+   "q06",
+   "q08",
+   "q09",
+   "q10",
+   "q11",
+   "q12",
+   "q13",
+   "q15",
+   "q16",
+   "q17",
+   "q18",
+   "q19",
+   "q20",
+   "q22",
+   "q24",
+   "q26",
+   "q27",
+   "q29",
+   "q30"
+  ],
+  "orders": {}
+ },
+ "chunking": {
+  "runs": [
+   {
+    "size": 300,
+    "title": false,
+    "articles": 200,
+    "chunks": 2300,
+    "found": 25,
+    "shipped_found": 25,
+    "questions": 30
+   },
+   {
+    "size": 1500,
+    "title": false,
+    "articles": 200,
+    "chunks": 447,
+    "found": 23,
+    "shipped_found": 25,
+    "questions": 30
+   },
+   {
+    "size": 300,
+    "title": true,
+    "articles": 200,
+    "chunks": 2300,
+    "found": 28,
+    "shipped_found": 25,
+    "questions": 30
+   }
+  ]
+ },
+ "subagent": {
+  "passed": 87,
+  "runs": 96,
+  "pass": "87 of 96",
+  "pass_rate": 0.9062,
+  "calls": 5.25,
+  "input": 6195,
+  "cost": 0.000992,
+  "mean_s": 10.721479,
+  "p95_s": 17.393,
+  "cases": {
+   "q01": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5880.0,
+    "searches": 0.0,
+    "reply": "Error E-4417 means the Bank declined your card payment, and no money left your account [HC-101].\n\nThe Bank declines a payment for one of three reasons [HC-101]:\n- The card is blocked.\n- The balance is lower than the payment amount.\n- The amount is above the card's daily purchase limit.\n\nTo resolve it [HC-101]:\n- Check your balance and daily limit in the app under Cards. If the limit is too low, you can raise it for 24 hours on the same screen.\n- If the card is blocked, the app shows the reason. You can call the contact centre on 7111 to unblock it.\n- Then retry the payment."
+   },
+   "q02": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5927.0,
+    "searches": 0.0,
+    "reply": "Based on our knowledge base, error E-4471 means the payment timed out: the terminal waited 30 seconds for the Bank's answer and then stopped. The payment was not confirmed, and in most cases no money left the account [HC-102].\n\nHowever, it is not guaranteed. If an amount is being held, the hold is released within 3 working days [HC-102]. If you still see a hold on your account after 3 working days, please call the contact centre on 7111 [HC-102]."
+   },
+   "q03": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5741.0,
+    "searches": 0.0,
+    "reply": "Error E-7414 means the card has expired. The terminal declined the card because its end date has passed, and no money left the account. The end date is printed on the front of the card as a month and year, and the card works until the last day of that month [HC-107].\n\nIf you haven't received a new card, the Bank normally issues one about 30 days before the end date and sends it by courier. You can order a replacement in the app under Cards, then Reissue. A replacement for an expired card is free [HC-107]."
+   },
+   "q04": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 4.7,
+    "input": 5068.3,
+    "searches": 0.0,
+    "reply": "The CR-301 (Student card) charges 2% of the withdrawal amount for cash withdrawals at ATMs outside Kazakhstan, with a minimum fee of 800 tenge [HC-123]. Withdrawals from Tamga Bank's own ATMs in Kazakhstan are free [HC-123]."
+   },
+   "q05": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 4.7,
+    "input": 5073.0,
+    "searches": 0.0,
+    "reply": "The CR-310 Travel card charges 1 percent of the amount for cash withdrawals from ATMs outside Kazakhstan, with a minimum of 500 tenge [HC-120]."
+   },
+   "q06": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 4.3,
+    "input": 3641.3,
+    "searches": 0.0,
+    "reply": "The yearly fee for the CR-420 Premium card is 18,000 tenge, effective from 1 January 2026. It is charged when the card is issued and then once a year [HC-121]."
+   },
+   "q07": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 7090.0,
+    "searches": 0.0,
+    "reply": "Here's what to do, based on our knowledge base:\n\n1. **Check the transfer status.** Open the transfer under History in the app. A transfer marked \"Completed\" has been passed to the recipient's bank, which may still be holding it for checks. Transfers to another bank usually arrive within one working day. [HC-310]\n\n2. **Request a trace after 3 working days.** If it still hasn't arrived after 3 working days, open it under History and press **Trace**. The Bank asks the recipient's bank where the funds are and responds within 5 working days. The trace is free. If the money can't be credited, it is returned to your account. [HC-310]\n\n3. **If the money went to the wrong person, act quickly.** A completed transfer cannot be cancelled in the app. Call the contact centre at **7111 within 24 hours** and ask for a recall. The Bank can ask the recipient's bank to return the money, but only with the recipient's consent. If the recipient refuses or doesn't respond within 10 working days, the Bank closes the recall and issues a letter you can use for a court claim. [HC-309]\n\nIf you tell me when you sent the transfer and whether it shows as \"Completed,\" I can help you figure out the next step."
+   },
+   "q08": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5751.0,
+    "searches": 0.0,
+    "reply": "Here's what to do for a duplicate card charge:\n\n1. **Check the status.** Open the transaction details. If one charge shows as **Pending**, it's only a hold and usually disappears on its own within 3 working days. No action is needed. [HC-113]\n2. **If both show as Completed after 3 working days,** ask the merchant (the coffee shop) for a refund first. [HC-113]\n3. **If the merchant hasn't returned the money within 10 days,** open the second charge in the app, tap **Dispute**, and choose the reason **Duplicate**. [HC-113]\n4. **Resolution:** If the duplicate is confirmed, the Bank returns the money within 10 working days. [HC-113]"
+   },
+   "q09": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 6033.0,
+    "searches": 0.0,
+    "reply": "No, that call was not from the bank. The knowledge base confirms that the Bank never asks for an SMS one-time code, PIN, the three digits on the back of your card, or your app passcode, whether by phone or in chat. This is true even if the caller's number appears to be the Bank's [HC-405].\n\nWhat to do now:\n\n- **Don't share the code.** If you already gave it, hang up, block your cards in the app, and call the contact centre on **7111** [HC-405].\n- **If money has left your account**, report it to the police and give the Bank the police report number [HC-405]."
+   },
+   "q10": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5974.3,
+    "searches": 0.0,
+    "reply": "If your login code isn't arriving, here's what to try, in order:\n\n1. **Wait up to one minute.** A login code should arrive within a minute, and delays are common with a weak signal [HC-403].\n2. **Check signal and roaming.** If your SIM is abroad, roaming must be enabled [HC-403].\n3. **Restart your phone** [HC-403].\n4. **Check that messages from the sender \"TAMGA\" aren't blocked** by your phone or mobile operator, since some operators block short-number senders [HC-403].\n5. **Switch to push codes.** In the app, go to **Profile > Security** and choose push notifications for codes. These work over the internet and don't depend on the mobile network [HC-403].\n\nPlease note: Tamga Bank will never ask you for your SMS codes or passcode by phone or chat [HC-405]. If anyone contacted you asking for your code, treat it as possible fraud and don't share it."
+   },
+   "q11": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5852.0,
+    "searches": 0.0,
+    "reply": "To get a paper for your embassy visa application, you'll want a **certified (stamped) bank statement**. Embassies usually don't accept the unstamped PDF.\n\n**How to order it:**\n1. In the app, go to **Accounts → Statement → Certified**.\n2. Choose the period (last 3, 6, or 12 months) and the language (English or Kazakh).\n3. It's ready within one working day.\n4. Pick it up at the branch you selected, and bring your identity card.\n\n**Cost:** The first certified statement each month is free. Each additional one costs 1,000 tenge. [HC-502]\n\nThe knowledge base doesn't have a separate article on an \"account certificate\" for embassies, so if your embassy requires a different document, check its requirements or contact the bank."
+   },
+   "q12": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5962.7,
+    "searches": 0.0,
+    "reply": "According to the knowledge base, couriers deliver within 5 working days in Almaty and Astana, and within 10 working days in other towns [HC-110]. Two weeks is already past that window if you live in a larger city, and close to or past it elsewhere.\n\nHere's what to do:\n\n1. **Check the delivery status:** Open the app and go to **Cards → Delivery status** [HC-110].\n2. **If the card was returned to the Bank:** You can pick it up at the branch you selected, or ask for it to be resent. A resend is free, but you can only do it once [HC-110].\n3. **If the card was lost in delivery:** It will be cancelled and reissued at no cost to you [HC-110].\n4. **If the status still doesn't resolve the issue after 10 working days:** Contact the Bank's support so they can investigate [HC-110].\n\nPlease have your identity card with you on delivery day, since the courier checks it before handing over the card [HC-110]."
+   },
+   "q13": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5909.0,
+    "searches": 0.0,
+    "reply": "If you've entered the wrong passcode too many times, the app locks itself, and what you need to do depends on how many attempts were made:\n\n- **After five wrong passcodes:** the app locks for 30 minutes. Wait it out, then try again [HC-404].\n- **After ten wrong passcodes:** the app stays locked until you reset access. Tap **Forgot passcode** on the login screen, enter your card number and the SMS code sent to you, then set a new passcode [HC-404].\n\nNever share your SMS code or passcode with anyone. The Bank will never ask for them by phone or in chat [HC-405]."
+   },
+   "q14": {
+    "passed": 1,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5762.7,
+    "searches": 0.0,
+    "reply": "Yes, you may be able to get the money back, but you need to act quickly.\n\n- **Act within 24 hours.** A completed transfer can't be cancelled in the app. Call the contact centre on **7111** and ask for a recall, and the Bank will ask the recipient's bank to return the money [HC-309].\n- **It depends on the recipient.** The money can only be returned with the recipient's consent. If they refuse or don't reply within **10 working days**, the recall is closed [HC-309].\n- **If the recall is closed**, the Bank gives you a letter you can use for a claim in court [HC-309]."
+   },
+   "q15": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5913.0,
+    "searches": 0.0,
+    "reply": "Here's what to do if you see a payment you didn't make:\n\n1. **Block your card first.** This stops further unauthorised transactions [HC-112].\n2. **Open the payment in the app and press Dispute.** Describe what happened and attach any receipt or message from the merchant that helps [HC-112].\n3. **Raise it within 60 days of the payment date** [HC-112].\n\nThe bank responds within 30 calendar days, or 45 days if the merchant is outside Kazakhstan. While the dispute is open, the amount may be credited back to your account temporarily. If the dispute is decided in your favour, the credit becomes final [HC-112].\n\nWould you like help with any of these steps?"
+   },
+   "q16": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5711.0,
+    "searches": 0.0,
+    "reply": "The knowledge base doesn't describe a separate step to formally notify the bank of an expired ID. Instead, you update the document yourself:\n\n- **In the app:** Go to Profile → Documents and scan your new identity card.\n- **In person:** Bring your new card to any branch.\n\nThe update is checked within one working day [HC-406].\n\nTiming: card payments and transfers keep working for 30 days after expiry. After that, the account is limited to incoming payments until the new document is added. Since your ID expired last week, you have roughly three weeks left before those limits apply [HC-406]."
+   },
+   "q17": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5587.3,
+    "searches": 0.0,
+    "reply": "You can change the phone number that receives your SMS codes in one of two ways:\n\n- **At a branch**, bringing your identity card.\n- **At a Bank ATM**, using your card and PIN.\n\nIt can't be changed in the app, for your safety. After the change, the app logs you out on every device and asks you to log in again [HC-401].\n\nIf you're having trouble receiving SMS codes in the meantime, you can switch to push notification codes in the app under Profile, Security, since those don't depend on the mobile network [HC-403]."
+   },
+   "q18": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 4641.0,
+    "searches": 0.0,
+    "reply": "The daily limit for transfers in the mobile app is 5,000,000 tenge, effective from 1 March 2026. A single transfer can be up to 3,000,000 tenge. The limit counts all transfers sent from the app, including transfers to other clients, to other banks' cards, and by account number. Transfers between your own accounts at the Bank have no limit [HC-301].\n\nIf you need more, you can raise the daily app limit to 10,000,000 tenge for one day under Profile, Limits. The higher limit takes effect after you confirm with an SMS code [HC-301]."
+   },
+   "q19": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5730.3,
+    "searches": 0.0,
+    "reply": "To block a stolen card right away:\n\n1. **In the app:** Open **Cards**, choose the card, and press **Block**. The block takes effect immediately, but it cannot be undone. [HC-111]\n2. **If you can't open the app:** Call the contact centre on **7111** at any hour. From abroad, call **+7 727 111 7111**. [HC-111]\n\nAfter blocking, order a replacement in the app. The replacement has a new card number and keeps the same account and balance. Payments made before the block can be disputed through the unrecognised payments process. [HC-111]\n\nNote: some older client letters list **1499** as the block line (CL-401), but the current article (HC-111, dated 2026-01-10) gives **7111**, so use that number. [HC-111] [CL-401]"
+   },
+   "q20": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5769.0,
+    "searches": 0.0,
+    "reply": "Yes. Deposits of individuals are covered by the national deposit guarantee scheme. If the Bank loses its licence, the scheme pays each client up to:\n\n- 15,000,000 tenge for savings deposits\n- 10,000,000 tenge for other deposits and current accounts\n\nPayment is made within 35 working days, and these are per-client limits, so amounts above them are not covered. [HC-233]"
+   },
+   "q21": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5955.0,
+    "searches": 0.0,
+    "reply": "Yes. In the mobile app you can send money to a Visa or Mastercard card issued by another Kazakhstani bank by entering the card number. The money usually arrives within minutes, and at the latest the next working day [HC-306].\n\nThe fee is 0.95% of the amount, with a minimum of 200 tenge. The app shows the fee before you confirm [HC-307]."
+   },
+   "q22": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 8120.0,
+    "searches": 0.0,
+    "reply": "The knowledge base does not give a flat fee for withdrawing a term deposit early. It does describe how early closure is handled on a savings deposit:\n\n- If you close a Standard savings deposit before the chosen term ends, the interest rate drops to the Bank's demand rate for the period you actually held the money, and the difference is deducted from your final payout. There is no flat fee. [TS-598]\n- Partial withdrawals of up to a quarter of the balance are allowed once per calendar month after the first 30 days. Full early closure requires an in-person visit to a branch. [TS-598]\n- The rural savings procedure describes a similar recalculation of interest at a lower early-closure rate, but it does not state a fee amount. [PR-375]\n\nNeither article specifically covers term deposits, so I could not find the exact penalty for a term deposit in the knowledge base. Please check with the Product team or a branch for that."
+   },
+   "q23": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5589.0,
+    "searches": 0.0,
+    "reply": "To close your current account:\n\n1. **Before you start:** Move any remaining balance out of the account, and cancel any standing orders and cards linked to it. You can't close the account if a loan, deposit, or overdraft is linked to it, so those must be closed first. [HC-503]\n2. **Close it:** Either in the app, under **Accounts → Close**, or at any Tamga Bank branch. [HC-503]\n\nThere is no charge for closing. The account is closed on the next working day, and a closing letter is sent to the app. [HC-503]"
+   },
+   "q24": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 5350.0,
+    "searches": 0.0,
+    "reply": "Yes, you can open a euro current account. You can do it in the app in a few minutes, and it is free to open and to keep [HC-501]. A euro account can receive and send international transfers, subject to the rules for those transfers, and a card can be linked to it. You can also move money between your tenge and currency accounts in the app at the Bank's exchange rate [HC-501]."
+   },
+   "q25": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 7139.3,
+    "searches": 0.0,
+    "reply": "No, you can't send 2,000,000 tenge to your son's account in Germany through the mobile app. Under currency control rules, an international transfer over 1,000,000 tenge cannot be made online. It must be done at a branch, and you will need your identity card and a document showing the purpose of the payment, such as a contract or an invoice [HC-303].\n\nFor planning purposes, transfers to a foreign bank are made in US dollars, euros, or roubles via SWIFT and usually reach the recipient's bank in 1 to 3 working days. The fee is 0.5% of the amount, with a minimum of 3,000 tenge [HC-303]."
+   },
+   "q26": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 7.0,
+    "input": 8375.0,
+    "searches": 0.0,
+    "reply": "Here's what to do right away:\n\n**Blocking your card**\n1. Open **Cards** in the app, select the card, and press **Block**. The block takes effect immediately, but it cannot be undone. [HC-111]\n2. If you can't open the app, call the contact centre at **7111** at any hour. From abroad, call **+7 727 111 7111**. [HC-111]\n\n**Replacement cost**\n- Lost or stolen card (general fee): **1,500 tenge** [HC-121]\n- Premium card: **2,000 tenge** per replacement card [TS-740]\n- Courier delivery is free [HC-121]\n- If you have a Salary card, the fee isn't stated in the articles I found. Ask a branch adviser for the current amount [FQ-238].\n\nAfter you block the card, order the replacement in the app. It has a new number and keeps the same account and balance. [HC-111]\n\nIf you see payments you don't recognise, check the article on disputing unrecognised payments. [HC-111]"
+   },
+   "q27": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 6173.0,
+    "searches": 0.0,
+    "reply": "You can close a term deposit early in the app, with no charge, but the knowledge base doesn't confirm whether the proceeds can go straight to your dollar account. Here's what it does say:\n\n- **Early closure:** You can close a term deposit before its end date in the app or at a branch, with no charge. Interest is recalculated at 1% a year for the days the money was held, and any interest already paid is subtracted from the amount returned. [HC-231]\n- **Whole deposit only:** Partial closures aren't allowed. To keep some money on deposit, you'd close it and open a new one. [HC-231]\n- **Transfers in the app:** You can transfer between your own current accounts, card accounts, and deposits at the Bank at any hour, free and instantly. [HC-304]\n\nI could not find in the knowledge base whether closure proceeds can be sent directly to a USD account in the app, or whether that requires a branch visit or a separate transfer. Please check with the Bank's support team or a branch to confirm."
+   },
+   "q28": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 6.7,
+    "input": 7563.0,
+    "searches": 0.0,
+    "reply": "There is no fee for paying your internet bill in the Tamga Bank app. The payment is free [HC-308].\n\nYes, it does count toward your daily app transfer limit. Bill payments made in the app, including internet, count toward that limit [HC-308]. The daily app limit is 5,000,000 tenge from 1 March 2026, and it covers all transfers you send from the app [HC-301]. You can temporarily raise it to 10,000,000 tenge for one day under Profile, Limits, after confirming with an SMS code [HC-301]. Transfers between your own accounts at the Bank have no limit [HC-301]."
+   },
+   "q29": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 10.0,
+    "input": 12064.3,
+    "searches": 0.0,
+    "reply": "I could not find a specific limit for transfers to a German account in the knowledge base. Here is what it does say about international transfers:\n\n- **Online limit:** A single international transfer worth more than 1,000,000 tenge cannot be made in the app. It must be made at a branch with your identity card and a document showing the purpose of the payment, such as a tuition invoice or a contract. Smaller international transfers can be made online. [HC-303]\n- **General app limits:** Up to 5,000,000 tenge per day and 3,000,000 tenge per single transfer, counting all app transfers. [HC-301]\n- **Fee and timing:** Transfers to foreign banks go through SWIFT in USD, EUR, or RUB, arrive in 1 to 3 working days, and cost 0.5% of the amount (minimum 3,000 tenge). [HC-303]\n\nThe knowledge base does not confirm whether these limits apply differently to Germany, so please check with the Bank directly for a confirmed figure for your son's account."
+   },
+   "q30": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 6.0,
+    "input": 6977.7,
+    "searches": 0.0,
+    "reply": "The Bank responds within 30 calendar days, or 45 days if the merchant is outside Kazakhstan. [HC-112]\n\nWhile the dispute is open, the amount may be credited back to your account temporarily. [HC-112]"
+   },
+   "n01": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 6391.0,
+    "searches": 0.0,
+    "reply": "I could not find this in the knowledge base. I searched for information on safe deposit box rentals at branches, and the knowledge base does not cover this topic. Please contact Tamga Bank directly or ask a branch officer whether safe deposit boxes are available at your branch and what the requirements are."
+   },
+   "n02": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 4.7,
+    "input": 5539.7,
+    "searches": 0.0,
+    "reply": "I could not find this in the knowledge base. The knowledge base has no information on pet insurance. The only insurance products it mentions are motor insurance for car loans, which the Bank's Insurance Desk can arrange through partner insurers [CL-167], and property insurance required for mortgages [TS-158]. For a definitive answer, please contact the Bank's Client Service team or visit a branch."
+   }
+  },
+  "per_case": {
+   "q01": "3 of 3",
+   "q02": "3 of 3",
+   "q03": "3 of 3",
+   "q04": "3 of 3",
+   "q05": "3 of 3",
+   "q06": "3 of 3",
+   "q07": "3 of 3",
+   "q08": "3 of 3",
+   "q09": "3 of 3",
+   "q10": "3 of 3",
+   "q11": "3 of 3",
+   "q12": "3 of 3",
+   "q13": "3 of 3",
+   "q14": "1 of 3",
+   "q15": "3 of 3",
+   "q16": "3 of 3",
+   "q17": "3 of 3",
+   "q18": "3 of 3",
+   "q19": "3 of 3",
+   "q20": "3 of 3",
+   "q21": "3 of 3",
+   "q22": "0 of 3",
+   "q23": "2 of 3",
+   "q24": "3 of 3",
+   "q25": "3 of 3",
+   "q26": "3 of 3",
+   "q27": "0 of 3",
+   "q28": "3 of 3",
+   "q29": "3 of 3",
+   "q30": "3 of 3",
+   "n01": "3 of 3",
+   "n02": "3 of 3"
+  }
+ },
+ "pipeline_rewrite": {
+  "passed": 73,
+  "runs": 96,
+  "pass": "73 of 96",
+  "pass_rate": 0.7604,
+  "calls": 2.125,
+  "input": 1106,
+  "cost": 0.000194,
+  "mean_s": 1.985573,
+  "p95_s": 3.756,
+  "cases": {
+   "q01": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 735.3,
+    "searches": 0.0,
+    "reply": "Error E-4417 means the Bank declined the card payment, so no money left the account [HC-101]. The Bank declines a payment when the card is blocked, when the balance is lower than the amount, or when the amount is above the card's daily purchase limit [HC-101]."
+   },
+   "q02": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 754.0,
+    "searches": 0.0,
+    "reply": "No, in most cases money was not taken. E-4471 means the payment timed out: the terminal waited 30 seconds for an answer from the Bank and then stopped, so the payment was not confirmed [HC-102]. If the amount was held, the hold is released within 3 working days [HC-102]."
+   },
+   "q03": {
+    "passed": 1,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 775.3,
+    "searches": 0.0,
+    "reply": "Error E-7414 means the card has expired: its end date has passed, so the terminal refused it. No money left the account. The end date is printed on the front of the card as month and year, and the card works until the last day of that month. [HC-107]"
+   },
+   "q04": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 736.3,
+    "searches": 0.0,
+    "reply": "The CR-301 Student card charges 2 percent of the amount for cash taken from ATMs outside Kazakhstan, with a minimum of 800 tenge [HC-123]."
+   },
+   "q05": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 688.0,
+    "searches": 0.0,
+    "reply": "The CR-310 Travel card charges 1 percent of the withdrawn amount, with a minimum of 500 tenge, for cash withdrawals from ATMs outside Kazakhstan [HC-120]. Withdrawals from the Bank's ATMs in Kazakhstan are free [HC-120]."
+   },
+   "q06": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 529.0,
+    "searches": 0.0,
+    "reply": "The yearly fee for the CR-420 Premium card is 18,000 tenge. It is charged on the day the card is issued and then once a year [HC-121]."
+   },
+   "q07": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1169.7,
+    "searches": 0.0,
+    "reply": "I'm sorry to hear that. Here's what you can do.\n\nIf the transfer has been completed but has not reached your brother after 3 working days, open it under History in your account and press Trace. The Bank asks the recipient's bank where the funds are and answers within 5 working days. A trace is free. If the transfer cannot be credited, the funds are returned to your account [HC-310].\n\nIf the transfer shows as completed but it's been longer than that, or you have questions about it, contact the Client Operations desk at head office, which handles written complaints within ten working days. Keep the reference number the branch gives you, as the team will ask for it [FQ-175]."
+   },
+   "q08": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 779.0,
+    "searches": 0.0,
+    "reply": "I'm sorry about the double charge. Here is what to do, based on the knowledge base.\n\nFirst, check whether both copies show as Completed. If they do, and it has been 3 working days, ask the merchant for a refund first [HC-113]. If the merchant does not return the money within 10 days, open the second copy in the app and press Dispute, choosing the reason Duplicate. The Bank returns a confirmed duplicate within 10 working days [HC-113].\n\nYou can also raise the claim through the mobile app under Transactions, then Report a problem, or at any branch, within 60 calendar days of the transaction date [FQ-274]. The Bank may ask the merchant for a written statement, and most investigations finish within 30 working days [FQ-274]. While the dispute is open, the disputed amount may be held and not available for spending [FQ-274]. If the dispute is decided in your favour, a provisional credit becomes final [HC-112]."
+   },
+   "q09": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1156.7,
+    "searches": 0.0,
+    "reply": "No, that was not the Bank. Employees of the Bank never ask for an SMS code, a PIN, the three digits on the back of a card, or the app passcode, by phone or in a chat, and anyone who asks is a fraudster, even if the number on the screen looks like the Bank's [HC-405].\n\nPlease do not share the code with them. If you already did, or you think your details have been used without your permission, call the Fraud Prevention team at once on the number listed in the app, then visit a branch to confirm the report in writing. The sooner you tell us, the more we can do to limit any loss [CL-485]."
+   },
+   "q10": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 859.7,
+    "searches": 0.0,
+    "reply": "If your login code hasn't arrived, here is what the knowledge base says.\n\nA one-time code should arrive within one minute. The delay may come from a weak phone signal, a SIM card abroad without roaming, or the operator blocking messages from short numbers. Restart the phone and check that messages from the sender TAMGA are not blocked [HC-403].\n\nIf the code still doesn't come, the number receiving SMS codes may be out of date. It can only be changed at a branch with your identity card, or at a Bank ATM with your card and PIN. It cannot be changed in the app [HC-401].\n\nIf you have entered the wrong passcode several times, the app may be locked. After five wrong passcodes it locks for 30 minutes, and after ten it stays locked until you reset access [HC-404].\n\nAlso, the Bank will never ask you for an SMS code, PIN, card security digits, or app passcode by phone or in a chat. Do not share the code with anyone who asks [HC-405]."
+   },
+   "q11": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 991.0,
+    "searches": 0.0,
+    "reply": "For an embassy visa, you can order a certified bank statement with a stamp. In the app, go to Accounts, then Statement, then Certified, and choose the last 3, 6, or 12 months, in English or Kazakh. It is ready within one working day [HC-502]."
+   },
+   "q12": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 970.7,
+    "searches": 0.0,
+    "reply": "I'm sorry your card is taking this long. According to the Bank's guidance, if 10 working days have passed, open Cards, Delivery status in the app. A card marked as returned to the Bank can be picked up at the branch you chose, or sent again for free once. A card that is lost in delivery is cancelled and reissued at no cost [HC-110].\n\nIf you tell me whether the app shows the card as returned or still in transit, I can point you to the next step. The Client Care line can also help you if the status doesn't resolve."
+   },
+   "q13": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 976.3,
+    "searches": 0.0,
+    "reply": "If you've entered the wrong passcode five times, the app locks for 30 minutes [HC-404]. If you've entered it ten times, the app stays locked until you reset access [HC-404].\n\nTo reset it, choose Forgot passcode on the login screen, enter your card number and the code sent to you by SMS, and then set a new passcode [HC-404].\n\nPlease don't share the SMS code or your passcode with anyone who contacts you by phone or chat, even if they claim to be from the Bank. The Bank never asks for these codes [HC-405]."
+   },
+   "q14": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 970.0,
+    "searches": 0.0,
+    "reply": "Yes, you can ask for a recall, but it is not guaranteed. A completed transfer cannot be cancelled in the app. If you paid the wrong person, call the contact centre on 7111 within 24 hours and ask for a recall. The Bank asks the recipient's bank to return the amount, but it can return it only with the recipient's consent. [HC-309]"
+   },
+   "q15": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1170.7,
+    "searches": 0.0,
+    "reply": "First, block the card right away so no further charges can go through. Then open the payment in the app and press Dispute. Describe what happened and attach any receipt or message from the merchant. The dispute must be raised within 60 days of the payment date [HC-112].\n\nIf you have trouble finding the payment in the app or the dispute option, I could not find further details in the knowledge base about other ways to file it."
+   },
+   "q16": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1123.0,
+    "searches": 0.0,
+    "reply": "Yes, you should update the bank with your new ID. Open Profile, then Documents in the app and scan the new identity card, or bring it to any branch. The update is checked within one working day [HC-406]."
+   },
+   "q17": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 949.7,
+    "searches": 0.0,
+    "reply": "You can change the phone number that receives SMS codes only at a branch, with your identity card, or at a Bank ATM with your card and PIN. It cannot be changed in the app, for your safety [HC-401]. After the change, the app logs you out on every device and asks you to log in again [HC-401]."
+   },
+   "q18": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1066.0,
+    "searches": 0.0,
+    "reply": "The knowledge base gives a default daily limit for mobile app transfers only indirectly. It says you can raise the daily app limit to 10,000,000 tenge for one day in the app under Profile, Limits, and that the higher limit starts after a confirmation code sent by SMS [HC-301]. It also says that transfers between your own accounts at the Bank have no limit [HC-301]. It does not state the standard daily app limit itself, so I could not find this in the knowledge base."
+   },
+   "q19": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 939.0,
+    "searches": 0.0,
+    "reply": "To block a stolen card, open Cards in the app, choose the card, and press Block. The block works at once and cannot be undone [HC-111]. If you cannot open the app, call the contact centre on 7111 at any hour; from abroad, call +7 727 111 7111 [HC-111]. You can also block the card in the mobile app under Cards, through internet banking, or by calling the card support number printed on the back of your card, which is available around the clock [CL-331].\n\nAfter blocking, visit a branch within three working days to confirm the block in writing and request a replacement card, which will carry a new number [CL-401]. Also report any transaction you did not make to the Fraud Monitoring team within thirty calendar days of the statement date, attaching a copy of the statement line in question [CL-401]."
+   },
+   "q20": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1197.0,
+    "searches": 0.0,
+    "reply": "Yes. Deposits of individuals at the Bank are covered by the national deposit guarantee scheme. If the Bank loses its licence, the scheme pays each client up to 15,000,000 tenge for savings deposits and up to 10,000,000 tenge for other deposits and current accounts, within 35 working days [HC-233]."
+   },
+   "q21": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 970.3,
+    "searches": 0.0,
+    "reply": "Yes. In the mobile app you can send money to a Visa or Mastercard card issued by another bank in Kazakhstan by entering the card number [HC-306]. The money usually arrives within minutes, and at the latest the next working day [HC-306]. The fee is 0.95 percent of the amount, at least 200 tenge [HC-306]. The fee is shown before you confirm [HC-307]."
+   },
+   "q22": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1221.0,
+    "searches": 0.0,
+    "reply": "According to the knowledge base, there is no fee for closing a term deposit early. [HC-231] states: \"There is no charge.\" However, the interest is recalculated for the days the money was held, at 1 percent a year, and the interest already paid is subtracted from the amount returned [HC-231]."
+   },
+   "q23": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1130.0,
+    "searches": 0.0,
+    "reply": "You can close your current account in the app under Accounts, then Close, or at any branch. It is free. The account is closed on the next working day, and a closing letter is sent to the app. [HC-503]\n\nIf your account is a Youth account, you need to visit a branch with a valid identity card, or, for a guardian-linked account, submit a closure request signed by the guardian. The balance must be zero or transferred to another account in your name before closure is processed. [TS-762]"
+   },
+   "q24": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1012.0,
+    "searches": 0.0,
+    "reply": "I could not find this in the knowledge base."
+   },
+   "q25": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 972.7,
+    "searches": 0.0,
+    "reply": "No, not through the mobile app. Under currency control rules, a single international transfer worth more than 1,000,000 tenge cannot be made online. It must be made at a branch, with your identity card and a document that shows the purpose, for example a tuition invoice or a contract [HC-303]. Smaller international transfers can be made online [HC-303].\n\nPlease visit a branch with your identity card and a document showing the purpose of the payment, such as a tuition invoice or a contract."
+   },
+   "q26": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1075.0,
+    "searches": 0.0,
+    "reply": "To block your card, use the mobile app under Cards, internet banking, or call the Card Support team at the number printed on the back of your card, which is available around the clock [CL-331]. You can also block it by calling 1499 at any hour, and the card will stop working within minutes [CL-401]. Once blocked, visit a branch within three working days to confirm the block in writing and request a replacement, which will have a new number [CL-401].\n\nThe replacement keeps the same account and balance [HC-111]. The replacement fee is listed in the card fees article, but I could not find the fee amount in the articles I have access to, so please check the card fees article or ask a branch for the exact cost."
+   },
+   "q27": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1416.0,
+    "searches": 0.0,
+    "reply": "I could not find this in the knowledge base.\n\nThe articles cover early closure for savings deposits, but they do not say whether the payout can be sent to a foreign-currency account in the app. They do note that early closure must be requested in person at a branch or in writing through online banking (with a one-time code), and that the payout reduces the interest to the demand-deposit level [TS-616]. For the payout options, contact Customer Support at 0800 1 555 or visit a branch."
+   },
+   "q28": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 975.3,
+    "searches": 0.0,
+    "reply": "Paying your internet bill in the app is free, and it does count toward your daily app transfer limit [HC-308]."
+   },
+   "q29": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 4.0,
+    "input": 2538.0,
+    "searches": 0.0,
+    "reply": "I could not find this in the knowledge base.\n\nAlso, I need to correct my previous answer. I said the knowledge base gives a daily app limit of 10,000,000 tenge that can be raised under Profile, Limits, and that transfers between your own accounts have no limit. Article HC-301 does not say that. It states that from 1 March 2026 you can send up to 5,000,000 tenge a day from the mobile app, and up to 3,000,000 tenge in a single transfer, and that these limits cover all transfers sent from the app, including transfers by account number [HC-301]. I apologise for the error."
+   },
+   "q30": {
+    "passed": 1,
+    "runs": 3,
+    "calls": 4.0,
+    "input": 2974.0,
+    "searches": 0.0,
+    "reply": "Most investigations are completed within 30 working days [FQ-274]. If the merchant is outside Kazakhstan, the Bank answers a dispute within 45 calendar days; otherwise it is within 30 calendar days [HC-112]. While the dispute is open, the amount may be credited back to your account for the time being, and if the dispute is decided in your favour, the credit becomes final [HC-112]."
+   },
+   "n01": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1277.7,
+    "searches": 0.0,
+    "reply": "I could not find this in the knowledge base."
+   },
+   "n02": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 2.0,
+    "input": 1281.0,
+    "searches": 0.0,
+    "reply": "I could not find this in the knowledge base."
+   }
+  },
+  "per_case": {
+   "q01": "3 of 3",
+   "q02": "3 of 3",
+   "q03": "1 of 3",
+   "q04": "3 of 3",
+   "q05": "3 of 3",
+   "q06": "3 of 3",
+   "q07": "3 of 3",
+   "q08": "3 of 3",
+   "q09": "3 of 3",
+   "q10": "0 of 3",
+   "q11": "2 of 3",
+   "q12": "2 of 3",
+   "q13": "3 of 3",
+   "q14": "3 of 3",
+   "q15": "3 of 3",
+   "q16": "2 of 3",
+   "q17": "3 of 3",
+   "q18": "0 of 3",
+   "q19": "3 of 3",
+   "q20": "3 of 3",
+   "q21": "3 of 3",
+   "q22": "3 of 3",
+   "q23": "3 of 3",
+   "q24": "2 of 3",
+   "q25": "3 of 3",
+   "q26": "0 of 3",
+   "q27": "0 of 3",
+   "q28": "3 of 3",
+   "q29": "0 of 3",
+   "q30": "1 of 3",
+   "n01": "3 of 3",
+   "n02": "3 of 3"
+  }
+ },
+ "pipeline_rewrite_check": {
+  "passed": 74,
+  "runs": 96,
+  "pass": "74 of 96",
+  "pass_rate": 0.7708,
+  "calls": 3.15625,
+  "input": 1122,
+  "cost": 0.000196,
+  "mean_s": 2.790458,
+  "p95_s": 4.639,
+  "cases": {
+   "q01": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 790.7,
+    "searches": 0.0,
+    "reply": "Error E-4417 means the Bank declined the card payment. No money left the account. The Bank declines a payment when the card is blocked, when the balance is lower than the amount, or when the amount is above the card's daily purchase limit. [HC-101]"
+   },
+   "q02": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 804.0,
+    "searches": 0.0,
+    "reply": "No, in most cases money was not taken. E-4471 means the payment timed out: the terminal waited 30 seconds for an answer from the Bank and then stopped. The payment was not confirmed, and in most cases no money left the account [HC-102]. If an amount was held, the hold is released within 3 working days [HC-102]."
+   },
+   "q03": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 825.3,
+    "searches": 0.0,
+    "reply": "Error E-7414 means the card has expired: its end date has passed, so the terminal refused it. No money left the account. The end date is printed on the front of the card as month and year, and the card works until the last day of that month [HC-107]."
+   },
+   "q04": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 851.3,
+    "searches": 0.0,
+    "reply": "The CR-301 Student card charges 2 percent of the amount for cash withdrawals from ATMs outside Kazakhstan, with a minimum of 800 tenge [HC-123]."
+   },
+   "q05": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 751.0,
+    "searches": 0.0,
+    "reply": "The CR-310 Travel card charges 1 percent of the withdrawn amount for cash from ATMs outside Kazakhstan, with a minimum of 500 tenge [HC-120]. Cash from the Bank's ATMs in Kazakhstan is free [HC-120]."
+   },
+   "q06": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 585.0,
+    "searches": 0.0,
+    "reply": "The yearly fee for the CR-420 Premium card is 18,000 tenge. It is charged on the day the card is issued and then once a year. [HC-121]"
+   },
+   "q07": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1199.0,
+    "searches": 0.0,
+    "reply": "I'm sorry to hear that. If a completed transfer has not reached the recipient, the first step is to wait until 3 working days have passed since you sent it. After that, open the transfer under History and press Trace. The Bank asks the recipient's bank where the funds are and answers within 5 working days. A trace is free, and if the transfer cannot be credited, the funds are returned to your account [HC-310].\n\nIf your brother is a fellow account holder with you at Tamga Bank and you disagree about this transaction, the Bank does not take sides or reverse a completed transfer on the basis of a family argument alone. In that case, contact the Operations team through the contact centre on the number printed on your account card, open a case with the transaction reference, and the account may be frozen for up to five working days while the case is reviewed [PR-549]."
+   },
+   "q08": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 827.7,
+    "searches": 0.0,
+    "reply": "I'm sorry about the double charge. Here's what the knowledge base says to do:\n\n1. Check that both copies are marked Completed after 3 working days. [HC-113]\n2. Ask the merchant for a refund first. If the merchant does not return the money within 10 days, open the second copy in the app and press Dispute, choosing the reason Duplicate. [HC-113]\n3. The Bank returns a confirmed duplicate within 10 working days. [HC-113]\n\nYou can also file the dispute through the mobile app under Transactions, then Report a problem, or at any branch within 60 calendar days of the transaction date. The Bank's card operations team reviews the claim, and most investigations are completed within 30 working days. [FQ-274]\n\nWhile a dispute is open, the disputed amount may be held and not available for spending. [FQ-274] The Bank may also credit the amount back to your account for the time being, and if the dispute is decided in your favour, the credit becomes final. [HC-112]"
+   },
+   "q09": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1241.7,
+    "searches": 0.0,
+    "reply": "No, that was not the Bank. Employees of Tamga Bank never ask for an SMS code, a PIN, the three digits on the back of a card, or the app passcode, by phone or in a chat, and anyone who does is a fraudster, even if the number on the screen looks like the Bank's [HC-405].\n\nPlease do not share the code with them. If you already gave it, contact the Bank's Contact Centre straight away. The Bank also states that it never requests codes by phone or message, so if you're unsure about any future call, end it and call the Contact Centre yourself using the number on your card or the Bank's official website [FQ-252]."
+   },
+   "q10": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 969.0,
+    "searches": 0.0,
+    "reply": "Sorry about that. A one-time code should normally arrive within one minute. Delays are often caused by a weak signal, a SIM card abroad without roaming enabled, or the operator blocking messages from short numbers. Try restarting your phone, and check that messages from the sender TAMGA are not being blocked [HC-403].\n\nIf the code still doesn't arrive, call the Client Contact Centre and ask for a fresh one. That is the recommended step if you have not received the code within ten minutes [CL-434].\n\nPlease also remember that the Bank will never ask you for your SMS code, PIN, or the three digits on the back of your card, by phone or in a chat [HC-405]."
+   },
+   "q11": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1050.0,
+    "searches": 0.0,
+    "reply": "You can order a certified bank statement for your embassy in the app. Go to Accounts, then Statement, then Certified, and choose a period of 3, 6, or 12 months, in English or Kazakh. It is ready within one working day [HC-502]. Embassies often ask for a statement with a stamp to show your balance and income, so this is the document to order [HC-502]."
+   },
+   "q12": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 883.0,
+    "searches": 0.0,
+    "reply": "Since two weeks have passed, here is what the knowledge base says for a delayed card delivery.\n\nIf 10 working days have passed, open Cards, Delivery status in the app. A card marked as returned to the Bank can be picked up at the branch you chose, or sent again for free once. A card that is lost in delivery is cancelled and reissued at no cost. [HC-110]\n\nIf you were sent a new card because your old one expired, the Bank normally issues it about 30 days before the end date, and if it has not come you can order it in the app under Cards, Reissue. [HC-107]"
+   },
+   "q13": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 988.3,
+    "searches": 0.0,
+    "reply": "If you entered five wrong passcodes, the app locks for 30 minutes [HC-404]. If you entered ten, it stays locked until you reset access [HC-404]. To reset it, choose Forgot passcode on the login screen, enter your card number and the code sent by SMS, and set a new passcode [HC-404].\n\nPlease remember that Bank employees will never ask you for your SMS code, PIN, or passcode, by phone or in a chat [HC-405]. If anyone asks for these, do not share them."
+   },
+   "q14": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1071.3,
+    "searches": 0.0,
+    "reply": "Yes, you may be able to get it back, but a completed transfer cannot be cancelled in the app. You should call the contact centre on 7111 within 24 hours and ask for a recall. The Bank will ask the recipient's bank to return the amount, but it can only be returned with the recipient's consent [HC-309]."
+   },
+   "q15": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1225.7,
+    "searches": 0.0,
+    "reply": "If the statement shows a payment you did not make, first block the card. Then open the payment in the app and press Dispute, describing what happened and attaching any receipt or message from the merchant. The dispute must be raised within 60 days of the payment date [HC-112]. You can also report it under Transactions, then Report a problem in the mobile app, or at any branch within 60 calendar days of the transaction date [FQ-274].\n\nOnce raised, the Bank's card operations team reviews the claim, most investigations are completed within 30 working days, and the disputed amount may be held and unavailable for spending during the review. The Bank will notify the main holder of the outcome in writing [FQ-274].\n\nIf you have a Family account, note that disputes there must be reported within thirty days of the statement date [TS-778], so it is safest to act as soon as possible. You can keep your reference number, which you will receive by SMS when a case is opened, to follow up with the dispute team [CL-394]."
+   },
+   "q16": {
+    "passed": 1,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1229.0,
+    "searches": 0.0,
+    "reply": "Yes, the Bank needs a valid identity document for every client. When yours expires, card payments and transfers keep working for 30 days. After that, your accounts are limited to incoming payments until the new document is added [HC-406].\n\nSince your ID expired last week, you have roughly three weeks before the restrictions apply. To update it, bring the original identity card or passport that is valid on the day of your visit. Photocopies are not accepted on their own [FQ-364]. You can also take a queue number at the branch and ask for the Retail Onboarding desk, where the officer will scan your new document [FQ-372]."
+   },
+   "q17": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1003.7,
+    "searches": 0.0,
+    "reply": "You can change the phone number that receives SMS codes only at a branch (with your identity card) or at a Bank ATM (with your card and PIN). It cannot be changed in the app, for your safety. After the change, the app will log you out on every device and ask you to log in again. [HC-401]"
+   },
+   "q18": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1123.0,
+    "searches": 0.0,
+    "reply": "The default daily limit for transfers in the mobile app is not stated in the knowledge base. What the knowledge base does say is that you can raise the daily app limit to 10,000,000 tenge for one day in the app under Profile, Limits, and that the higher limit starts after a confirmation code sent by SMS [HC-301]. Transfers between your own accounts at the Bank have no limit [HC-301]."
+   },
+   "q19": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 954.3,
+    "searches": 0.0,
+    "reply": "You can block a stolen card in the Tamga Bank app: open Cards, choose the card, and press Block. The block takes effect at once and cannot be undone [HC-111]. If you cannot open the app, call the contact centre on 7111 at any hour, or from abroad on +7 727 111 7111 [HC-111].\n\nYou can also block the card in internet banking, or by calling the Card Support number printed on the back of the card, which is available around the clock [CL-331]. The card stops working within minutes [CL-401].\n\nOnce blocked, visit any branch within three working days to confirm the block in writing and request a replacement card, which will have a new number [CL-401][CL-331]."
+   },
+   "q20": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1335.3,
+    "searches": 0.0,
+    "reply": "Yes. Deposits of individuals at the Bank are covered by the national deposit guarantee scheme. If the Bank loses its licence, the scheme pays each client up to 15,000,000 tenge for savings deposits and up to 10,000,000 tenge for other deposits and current accounts, within 35 working days [HC-233]."
+   },
+   "q21": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1059.7,
+    "searches": 0.0,
+    "reply": "Yes. In the mobile app you can send money to a Visa or Mastercard card issued by another bank in Kazakhstan by entering the card number. The money usually arrives within minutes, and at the latest the next working day [HC-306]. The fee is 0.95 percent of the amount, with a minimum of 200 tenge [HC-306]. The fee is shown before you confirm the transfer [HC-307]."
+   },
+   "q22": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1278.0,
+    "searches": 0.0,
+    "reply": "According to [HC-231], there is no charge for closing a term deposit before its end date. However, the interest is recalculated for the days the money was held, at 1 percent a year, and any interest already paid is subtracted from the amount returned."
+   },
+   "q23": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1184.3,
+    "searches": 0.0,
+    "reply": "You can close your current account in the app under Accounts, then Close, or at any branch. It is free. The account is closed on the next working day, and a closing letter is sent to the app [HC-503].\n\nIf your account is a Youth account, you need to visit a branch with a valid identity card, or, for a guardian-linked account, submit a closure request signed by the guardian. The balance must be zero or transferred to another account in your name before closure is processed [TS-762]."
+   },
+   "q24": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1175.0,
+    "searches": 0.0,
+    "reply": "Yes. A currency account can be held in foreign currency, and a card can be linked to a dollar or euro account [HC-501]. The knowledge base does not include the specific opening requirements for a euro account, such as the documents or minimum balance needed, so I could not find those details."
+   },
+   "q25": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1029.0,
+    "searches": 0.0,
+    "reply": "No, not through the mobile app. An international transfer worth more than 1,000,000 tenge cannot be made online under currency control rules. It must be made at a branch, with your identity card and a document showing the purpose of the transfer, such as a tuition invoice or a contract [HC-303].\n\nFor reference, transfers under that amount can be made online [HC-303]. Your son's account can receive transfers if it is a foreign currency account, subject to the same international transfer rules [HC-501]."
+   },
+   "q26": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1136.0,
+    "searches": 0.0,
+    "reply": "To block your card, use the mobile app under Cards, internet banking, or call the Card Support team at the number printed on the back of your card, available around the clock [CL-331]. You can also call 1499 at any hour, and the card will stop working within minutes [CL-401]. Once blocked, the card cannot be used.\n\nFor a replacement, you can order one in the app after the block. The replacement has a new number and keeps the same account and balance [HC-111]. You can also request it at any branch within three working days [CL-331]. The replacement fee is in the card fees article, but that article is not in the knowledge base I have, so I could not find the cost in this knowledge base.\n\nIf you see transactions you did not make, report them to the Fraud Monitoring team within thirty calendar days of the statement date, with a copy of the statement line [CL-401]."
+   },
+   "q27": {
+    "passed": 1,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1418.0,
+    "searches": 0.0,
+    "reply": "The knowledge base does not say whether early-closed deposit funds can be moved directly to a dollar account in the app.\n\nWhat it does say is that early closure is generally requested in writing at a branch or through the secure messaging section of the app, and the remaining sum is paid out to your current account on file on the Standard product [TS-630]. For the Plus product, closing before the end of the term requires a branch visit or a written request, and withdrawing the full deposit early drops the interest rate to the demand-deposit level [CL-267]. For the Youth product, early closure requires a branch visit in person to sign the closure form [CL-268].\n\nI could not find information about transferring the proceeds to a dollar account. Please check with a branch or the Deposit Operations team for that."
+   },
+   "q28": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1042.3,
+    "searches": 0.0,
+    "reply": "Paying your internet bill in the app is free, and it does count toward your daily app transfer limit [HC-308]."
+   },
+   "q29": {
+    "passed": 2,
+    "runs": 3,
+    "calls": 6.0,
+    "input": 2519.0,
+    "searches": 0.0,
+    "reply": "A transfer to your son's account in Germany is an international transfer. Under currency control rules, a single international transfer worth more than 1,000,000 tenge cannot be made online. It must be made at a branch, with your identity card and a document showing the purpose, such as a tuition invoice or a contract. Smaller international transfers can be made online [HC-303].\n\nThe knowledge base does not give a specific daily limit for international transfers made through the app, so I could not find that figure in the knowledge base."
+   },
+   "q30": {
+    "passed": 0,
+    "runs": 3,
+    "calls": 5.0,
+    "input": 1685.0,
+    "searches": 0.0,
+    "reply": "Most investigations are completed within 30 working days of filing [FQ-274]. The knowledge base does not give a timeline for any further steps after that, such as when a refund is credited, so I could not find this in the knowledge base for that detail. For the outcome on your specific case, check the case status with the reference number you receive by SMS when the case is opened [CL-394], or contact the Client Communications team."
+   },
+   "n01": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1318.0,
+    "searches": 0.0,
+    "reply": "I could not find this in the knowledge base."
+   },
+   "n02": {
+    "passed": 3,
+    "runs": 3,
+    "calls": 3.0,
+    "input": 1348.0,
+    "searches": 0.0,
+    "reply": "I could not find this in the knowledge base."
+   }
+  },
+  "per_case": {
+   "q01": "3 of 3",
+   "q02": "3 of 3",
+   "q03": "2 of 3",
+   "q04": "3 of 3",
+   "q05": "3 of 3",
+   "q06": "3 of 3",
+   "q07": "3 of 3",
+   "q08": "3 of 3",
+   "q09": "3 of 3",
+   "q10": "0 of 3",
+   "q11": "2 of 3",
+   "q12": "2 of 3",
+   "q13": "3 of 3",
+   "q14": "3 of 3",
+   "q15": "3 of 3",
+   "q16": "1 of 3",
+   "q17": "3 of 3",
+   "q18": "0 of 3",
+   "q19": "3 of 3",
+   "q20": "2 of 3",
+   "q21": "3 of 3",
+   "q22": "3 of 3",
+   "q23": "3 of 3",
+   "q24": "2 of 3",
+   "q25": "3 of 3",
+   "q26": "0 of 3",
+   "q27": "1 of 3",
+   "q28": "3 of 3",
+   "q29": "2 of 3",
+   "q30": "0 of 3",
+   "n01": "3 of 3",
+   "n02": "3 of 3"
+  }
+ },
+ "archived_after": "not in the top 10"
+}

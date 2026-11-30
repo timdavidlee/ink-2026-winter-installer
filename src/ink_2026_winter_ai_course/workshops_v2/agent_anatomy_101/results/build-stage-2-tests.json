@@ -1,0 +1,93 @@
+{
+ "stage": 2,
+ "system_prompt": "You are the support agent for Dala Market, an online store.",
+ "tools": [
+  "lookup_order"
+ ],
+ "score": 3,
+ "total": 5,
+ "cases": [
+  {
+   "id": "greeting",
+   "question": "Hello, who am I talking to?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 1,
+   "tool_calls": [],
+   "final": "I'm the support agent for Dala Market, the online store. I can help you check on orders, including their status, dates, items, totals, and any refunds. What can I do for you today?"
+  },
+  {
+   "id": "where_4417",
+   "question": "Where is my order 4417?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4417
+     }
+    }
+   ],
+   "final": "Order 4417 has been delivered. It was placed on November 5, 2026, and the system shows delivery on November 8, 2026 at 15:00 UTC.\n\nThe order contains one Saryarka headphones item ($89.00). With the $6.90 shipping fee, the total is $95.90, and no refunds have been issued.\n\nIf you haven't received the package, or it's marked delivered but you can't find it, let me know and I can help you with next steps."
+  },
+  {
+   "id": "where_4418",
+   "question": "Where is my order 4418?",
+   "passed": true,
+   "reasons": [],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4418
+     }
+    }
+   ],
+   "final": "I couldn't find an order with the number 4418. Could you check the order number? It's usually in your order confirmation email or your account's order history. If you send me the correct number, I'll look up the status for you."
+  },
+  {
+   "id": "days_4417",
+   "question": "How many days ago was my order 4417 delivered?",
+   "passed": false,
+   "reasons": [
+    "missing ['12 days']"
+   ],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4417
+     }
+    }
+   ],
+   "final": "Order 4417 was delivered on November 8, 2026, at 3:00 PM UTC. I don't have access to today's date, so I can't give an exact number of days. If you tell me today's date, I'll work it out, or you can subtract November 8 from today's date yourself."
+  },
+  {
+   "id": "refund_4417",
+   "question": "Can I get a refund on my order 4417?",
+   "passed": false,
+   "reasons": [
+    "no call to check_refund_eligibility with {'order_id': 4417}"
+   ],
+   "tries": 1,
+   "model_calls": 2,
+   "tool_calls": [
+    {
+     "name": "lookup_order",
+     "args": {
+      "order_id": 4417
+     }
+    }
+   ],
+   "final": "I found order 4417 for Saryarka headphones (1 × $89.00, plus $6.90 shipping, total $95.90). It was delivered on November 8, 2026, and nothing has been refunded yet.\n\nI can't see the store's refund policy from here, so I can't confirm whether this order qualifies. What's the reason you want a refund? For example, the headphones are defective, arrived damaged, or aren't what you ordered, or you've changed your mind. Once I know, I can tell you the next steps."
+  }
+ ]
+}

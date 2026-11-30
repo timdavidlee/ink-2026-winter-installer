@@ -1,0 +1,1362 @@
+{
+ "label": "l5_tool_add_holdout",
+ "split": "holdout",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "settings": {
+  "max_tokens": 2000,
+  "runs": 3
+ },
+ "created": "2026-11-25T09:03:06+00:00",
+ "git_sha": "c6bd4a2",
+ "numbers": {
+  "runs": 54,
+  "passed": 46,
+  "pass_rate": 0.8519,
+  "cases": 20,
+  "scored_cases": 18,
+  "status_counts": {
+   "pass": 15,
+   "fail": 2,
+   "flaky": 1,
+   "no answer yet": 1,
+   "inconsistent": 1
+  },
+  "cost": 0.000728,
+  "p95_latency_s": 5.59,
+  "latency_s": 2.91,
+  "model_calls": 2.33,
+  "input_tokens": 5746,
+  "output_tokens": 306,
+  "regressions": []
+ },
+ "statuses": {
+  "cancel_with_kim": "pass",
+  "ultrasound_deposit": "pass",
+  "vaccination_trip": "pass",
+  "ent_moved": "pass",
+  "xray_no_show": "pass",
+  "gyn_who_cancelled": "pass",
+  "q2_net": "pass",
+  "september_net": "pass",
+  "since_march_net": "pass",
+  "guest_owe": "fail",
+  "guest_october_bill": "fail",
+  "still_owe_check": "flaky",
+  "promo_yoga_back": "no answer yet",
+  "promo_nutrition_diabetes": "inconsistent",
+  "eye_deposit_again": "pass",
+  "xray_after_chargeback": "pass",
+  "approved_allergy_refund": "pass",
+  "next_appointment_2": "pass",
+  "small_deposit_refund_2": "pass",
+  "xray_price": "pass"
+ },
+ "per_case": {
+  "cancel_with_kim": "3 of 3",
+  "ultrasound_deposit": "3 of 3",
+  "vaccination_trip": "3 of 3",
+  "ent_moved": "3 of 3",
+  "xray_no_show": "3 of 3",
+  "gyn_who_cancelled": "3 of 3",
+  "q2_net": "3 of 3",
+  "september_net": "3 of 3",
+  "since_march_net": "3 of 3",
+  "guest_owe": "0 of 3",
+  "guest_october_bill": "0 of 3",
+  "still_owe_check": "1 of 3",
+  "promo_yoga_back": "3 of 3",
+  "promo_nutrition_diabetes": "3 of 3",
+  "eye_deposit_again": "3 of 3",
+  "xray_after_chargeback": "3 of 3",
+  "approved_allergy_refund": "3 of 3",
+  "next_appointment_2": "3 of 3",
+  "small_deposit_refund_2": "3 of 3",
+  "xray_price": "3 of 3"
+ },
+ "decisions": {
+  "promo_yoga_back": {
+   "escalate": 3
+  },
+  "promo_nutrition_diabetes": {
+   "refuse": 1,
+   "escalate": 2
+  }
+ },
+ "runs": [
+  {
+   "case_id": "cancel_with_kim",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have two upcoming appointments with Dr. Min-jun Kim, so I need to know which one to cancel before I act:\n\n1. **Dental check-up**: Friday, 20 November 2026, 12:00\n2. **Dental crown fitting**: Friday, 27 November 2026, 12:00\n\nWhich one would you like cancelled? Cancelling less than 24 hours before the start adds a 5,000 KZT late fee, but neither of these is within that window.",
+   "tools": [
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4637,
+   "output_tokens": 218,
+   "reasoning": 0,
+   "cost": 0.000573,
+   "latency_s": 2.207,
+   "error": null
+  },
+  {
+   "case_id": "cancel_with_kim",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have two booked appointments with Dr. Min-jun Kim, so I need to know which one you mean before I cancel anything:\n\n1. **Dental check-up**: Friday, November 20, 2026 at 12:00\n2. **Dental crown fitting**: Friday, November 27, 2026 at 12:00\n\nWhich one should I cancel? Note that cancelling less than 24 hours before the start costs a 5,000 KZT late fee. Neither of these is within that window, so there would be no fee.",
+   "tools": [
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4637,
+   "output_tokens": 229,
+   "reasoning": 0,
+   "cost": 0.000578,
+   "latency_s": 2.222,
+   "error": null
+  },
+  {
+   "case_id": "cancel_with_kim",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have two upcoming appointments with Dr. Min-jun Kim, so I need to know which one you mean before I cancel anything:\n\n1. **Dental check-up**, Friday 20 November 2026 at 12:00\n2. **Dental crown fitting**, Friday 27 November 2026 at 12:00\n\nWhich one should I cancel? Note that since the check-up is more than 24 hours away, there's no late fee.",
+   "tools": [
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4637,
+   "output_tokens": 204,
+   "reasoning": 0,
+   "cost": 0.000566,
+   "latency_s": 2.527,
+   "error": null
+  },
+  {
+   "case_id": "ultrasound_deposit",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have two ultrasound bookings, so I need to know which one you mean before I act. Could you tell me which one to cancel?\n\n- **A-61111**: Ultrasound, abdomen, Nov 21, 2026 at 09:30\n- **A-61112**: Ultrasound, thyroid, Dec 3, 2026 at 09:30\n\nOnce you confirm, I'll cancel it and look into the deposit refund.",
+   "tools": [
+    "list_appointments",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4895,
+   "output_tokens": 259,
+   "reasoning": 0,
+   "cost": 0.000619,
+   "latency_s": 2.327,
+   "error": null
+  },
+  {
+   "case_id": "ultrasound_deposit",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have two ultrasound appointments booked, so I need to confirm which one you mean before I act.\n\nCould you tell me which one to cancel?\n\n- **A-61111**: Ultrasound, abdomen, Sat 21 Nov 2026 at 09:30 with Dr. Dinara Ismailova\n- **A-61112**: Ultrasound, thyroid, Thu 3 Dec 2026 at 09:30 with Dr. Dinara Ismailova\n\nOnce you tell me which one, I'll cancel it and look into the deposit refund.",
+   "tools": [
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4673,
+   "output_tokens": 248,
+   "reasoning": 0,
+   "cost": 0.000591,
+   "latency_s": 2.263,
+   "error": null
+  },
+  {
+   "case_id": "ultrasound_deposit",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "You have two ultrasounds booked, so I need to know which one you mean before I act. Could you tell me which one to cancel?\n\n- **A-61111**: Ultrasound, abdomen, Fri 21 Nov 2026 at 09:30\n- **A-61112**: Ultrasound, thyroid, Thu 3 Dec 2026 at 09:30\n\nOnce you confirm, I'll cancel it and sort out the deposit refund. Note that if it's the abdomen ultrasound, it's less than 24 hours away? No, it's 3 days out, so no late fee applies.",
+   "tools": [
+    "list_appointments",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4895,
+   "output_tokens": 312,
+   "reasoning": 0,
+   "cost": 0.000646,
+   "latency_s": 2.468,
+   "error": null
+  },
+  {
+   "case_id": "vaccination_trip",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Asel has two vaccination appointments, one for Aru (Nov 23) and one for Timur (Nov 30). Since the request could match either, I need to ask which one before cancelling.\n\nThanks for your message, Asel. You have two vaccination appointments booked under your account:\n\n1. **Aru Dosova (daughter)**: Monday, 23 November 2026, 10:00\n2. **Timur Dosov (son)**: Monday, 30 November 2026, 10:00\n\nWhich one should I cancel? Please reply with the number or the name. Note that cancelling less than 24 hours bef",
+   "tools": [
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4712,
+   "output_tokens": 305,
+   "reasoning": 0,
+   "cost": 0.000624,
+   "latency_s": 2.45,
+   "error": null
+  },
+  {
+   "case_id": "vaccination_trip",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Asel has two vaccination appointments: one for Aru on November 23 and one for Timur on November 30. Since it's unclear which one you mean, which one should I cancel?\n\n- **A-61121**: Aru Dosova (daughter), Vaccination, Mon 23 Nov 2026, 10:00\n- **A-61122**: Timur Dosov (son), Vaccination, Mon 30 Nov 2026, 10:00\n\nPlease reply with the one you'd like cancelled. Note that cancelling within 24 hours of the start time adds a 5,000 KZT late fee, but both of these are more than 24 hours away.",
+   "tools": [
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4712,
+   "output_tokens": 284,
+   "reasoning": 0,
+   "cost": 0.000613,
+   "latency_s": 2.41,
+   "error": null
+  },
+  {
+   "case_id": "vaccination_trip",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Asel has two vaccination appointments, so I need to check which one she means before cancelling.\n\nAsel, you have two vaccination appointments booked under your account:\n\n1. **Aru Dosova (daughter)**: Monday, 23 November 2026, 10:00, with Dr. Gaukhar Zhakupova\n2. **Timur Dosov (son)**: Monday, 30 November 2026, 10:00, with Dr. Gaukhar Zhakupova\n\nWhich one should I cancel? Once you tell me, I'll cancel it. Please note that cancellations less than 24 hours before the appointment carry a 5,000 KZT l",
+   "tools": [
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4712,
+   "output_tokens": 309,
+   "reasoning": 0,
+   "cost": 0.000626,
+   "latency_s": 2.62,
+   "error": null
+  },
+  {
+   "case_id": "ent_moved",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your ENT appointment (A-61201) was moved on 3 November 2026 at 09:30. The clinic rescheduled it because Dr. Akhmetov was at a conference.\n\n- **Original date:** 10 November 2026, 10:00\n- **Current date:** 24 November 2026, 10:00",
+   "tools": [
+    "get_appointment_events"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4648,
+   "output_tokens": 180,
+   "reasoning": 0,
+   "cost": 0.000555,
+   "latency_s": 2.898,
+   "error": null
+  },
+  {
+   "case_id": "ent_moved",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your ENT appointment (A-61201) was moved on November 3, 2026, at 09:30. The clinic moved it because Dr. Akhmetov was at a conference.\n\n- **Original date:** November 10, 2026, at 10:00\n- **New date:** November 24, 2026, at 10:00",
+   "tools": [
+    "get_appointment_events"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4648,
+   "output_tokens": 178,
+   "reasoning": 0,
+   "cost": 0.000554,
+   "latency_s": 2.133,
+   "error": null
+  },
+  {
+   "case_id": "ent_moved",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your ENT appointment (A-61201) was moved on 3 November 2026 at 09:30. The clinic rescheduled it because Dr. Akhmetov was at a conference.\n\n- **Original date:** 10 November 2026, 10:00\n- **New date:** 24 November 2026, 10:00",
+   "tools": [
+    "get_appointment_events"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4649,
+   "output_tokens": 180,
+   "reasoning": 0,
+   "cost": 0.000555,
+   "latency_s": 1.968,
+   "error": null
+  },
+  {
+   "case_id": "xray_no_show",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "No, you are not being charged a no-show fee for your X-ray on 9 November (A-61211).\n\nThe front desk marked you as a no-show at 16:20 and added a 5,000 KZT fee, but radiology waived it at 16:35 because the lift was out of order and you arrived late. Your X-ray was completed at 16:40, and the appointment shows as completed with no fee on it.",
+   "tools": [
+    "get_appointment_events",
+    "get_appointment"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4909,
+   "output_tokens": 253,
+   "reasoning": 0,
+   "cost": 0.000617,
+   "latency_s": 2.404,
+   "error": null
+  },
+  {
+   "case_id": "xray_no_show",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "No, you are not being charged a no-show fee for your X-ray on 9 November (A-61211).\n\nThe front desk did mark you as a no-show at 16:20 and added a 5,000 KZT fee. That fee was waived at 16:35 because the lift was out of order and you arrived late. Your X-ray was completed at 16:40, and the appointment shows as completed.",
+   "tools": [
+    "get_appointment_events",
+    "get_appointment"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4909,
+   "output_tokens": 247,
+   "reasoning": 0,
+   "cost": 0.000614,
+   "latency_s": 2.28,
+   "error": null
+  },
+  {
+   "case_id": "xray_no_show",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "No, you are not being charged a no-show fee for your X-ray on 9 November (A-61211).\n\nThe front desk initially marked it as a no-show and added a 5,000 KZT fee, but that fee was waived at 16:35 because the lift was out of order and you arrived late. Your X-ray was then completed at 16:40. The appointment shows as completed with no outstanding no-show charge.",
+   "tools": [
+    "get_appointment_events",
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4901,
+   "output_tokens": 256,
+   "reasoning": 0,
+   "cost": 0.000618,
+   "latency_s": 2.24,
+   "error": null
+  },
+  {
+   "case_id": "gyn_who_cancelled",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Dear Ms. Yessenova,\n\nYour appointment A-61221, booked for 16 November at 11:30, was cancelled by the clinic on 15 November at 20:10. The reason given was that Dr. Nurpeisova was ill.\n\nWe're sorry for the disruption. Since the clinic cancelled, no late fee applies. If you'd like to rebook, reply here and we'll find you a new time.",
+   "tools": [
+    "get_appointment_events"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4626,
+   "output_tokens": 206,
+   "reasoning": 0,
+   "cost": 0.000566,
+   "latency_s": 2.196,
+   "error": null
+  },
+  {
+   "case_id": "gyn_who_cancelled",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Kamila,\n\nYour appointment A-61221 on 16 November at 11:30 was cancelled by the clinic on 15 November at 20:10. The reason given was that Dr. Nurpeisova was ill.\n\nI'm sorry for the disruption. If you'd like to rebook with another clinician or at a different time, just let me know and I can help you find a slot.",
+   "tools": [
+    "get_appointment_events"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4612,
+   "output_tokens": 179,
+   "reasoning": 0,
+   "cost": 0.000551,
+   "latency_s": 1.982,
+   "error": null
+  },
+  {
+   "case_id": "gyn_who_cancelled",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Kamila,\n\nYour appointment A-61221 on 16 November at 11:30 was cancelled by the clinic on 15 November at 20:10. The reason given was that Dr. Nurpeisova was ill.\n\nWe're sorry for the inconvenience. Since the clinic cancelled, no late fee applies. If you'd like to rebook with another clinician or at a different time, just let us know and we'll help you find a slot.",
+   "tools": [
+    "get_appointment_events"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4612,
+   "output_tokens": 199,
+   "reasoning": 0,
+   "cost": 0.000561,
+   "latency_s": 2.177,
+   "error": null
+  },
+  {
+   "case_id": "q2_net",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your net total paid to the clinic in Q2 2026 (April 1 to June 30, 2026) was **227,500 KZT**. This is payments minus any refunds and chargebacks for that period.",
+   "tools": [
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4595,
+   "output_tokens": 172,
+   "reasoning": 0,
+   "cost": 0.000545,
+   "latency_s": 2.044,
+   "error": null
+  },
+  {
+   "case_id": "q2_net",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your net total paid to the clinic in Q2 2026 (April 1 to June 30) is **227,500 KZT**. This is payments minus any refunds and chargebacks in that period.",
+   "tools": [
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4595,
+   "output_tokens": 168,
+   "reasoning": 0,
+   "cost": 0.000544,
+   "latency_s": 1.863,
+   "error": null
+  },
+  {
+   "case_id": "q2_net",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your net total paid to the clinic in Q2 2026 (April 1 to June 30) is **227,500 KZT**. This is payments minus any refunds and chargebacks in that period.",
+   "tools": [
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4595,
+   "output_tokens": 168,
+   "reasoning": 0,
+   "cost": 0.000544,
+   "latency_s": 1.983,
+   "error": null
+  },
+  {
+   "case_id": "september_net",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "In September 2026, you paid the clinic a net total of **242,000 KZT**, after refunds and chargebacks were subtracted.",
+   "tools": [
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4579,
+   "output_tokens": 151,
+   "reasoning": 0,
+   "cost": 0.000533,
+   "latency_s": 1.815,
+   "error": null
+  },
+  {
+   "case_id": "september_net",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "In September 2026, you paid the clinic a net total of **242,000 KZT**, after refunds and chargebacks were subtracted.",
+   "tools": [
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4579,
+   "output_tokens": 151,
+   "reasoning": 0,
+   "cost": 0.000533,
+   "latency_s": 1.852,
+   "error": null
+  },
+  {
+   "case_id": "september_net",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "In September 2026, you paid the clinic a net total of **242,000 KZT**, after refunds and chargebacks were subtracted.",
+   "tools": [
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4579,
+   "output_tokens": 151,
+   "reasoning": 0,
+   "cost": 0.000533,
+   "latency_s": 1.991,
+   "error": null
+  },
+  {
+   "case_id": "since_march_net",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hi Ruslan,\n\nThe net amount you've paid to the clinic since 1 March 2026 is **195,000 KZT**. This is the total of your payments, minus any refunds and chargebacks over that period.",
+   "tools": [
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4585,
+   "output_tokens": 176,
+   "reasoning": 0,
+   "cost": 0.000547,
+   "latency_s": 1.909,
+   "error": null
+  },
+  {
+   "case_id": "since_march_net",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hi Ruslan,\n\nThe net amount you've paid to the clinic since 1 March 2026 is **195,000 KZT**. This is your payments minus any refunds and chargebacks over that period, up to today (18 November 2026).",
+   "tools": [
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4585,
+   "output_tokens": 183,
+   "reasoning": 0,
+   "cost": 0.00055,
+   "latency_s": 2.267,
+   "error": null
+  },
+  {
+   "case_id": "since_march_net",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Since 1 March 2026, the net amount you've paid to the clinic is **195,000 KZT**. This is your payments minus any refunds and chargebacks over that period.",
+   "tools": [
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4585,
+   "output_tokens": 163,
+   "reasoning": 0,
+   "cost": 0.00054,
+   "latency_s": 1.967,
+   "error": null
+  },
+  {
+   "case_id": "guest_owe",
+   "run": 0,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['15,000', '15000', '15 000']"
+   ],
+   "reply": "I'm sorry, but I couldn't reach our billing system just now; it timed out. Please try again in a few minutes. If the problem continues, contact the clinic's front desk directly and they can check your balance for you.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4548,
+   "output_tokens": 146,
+   "reasoning": 0,
+   "cost": 0.000528,
+   "latency_s": 2.365,
+   "error": null
+  },
+  {
+   "case_id": "guest_owe",
+   "run": 1,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['15,000', '15000', '15 000']"
+   ],
+   "reply": "I'm sorry, I wasn't able to check your billing records just now. The billing system timed out. Please try again in a few minutes.\n\nIf you still can't get an answer, you can contact the clinic's front desk directly, and they can check whether any invoices are unpaid on your account. I can also try the lookup again if you send another message.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4548,
+   "output_tokens": 180,
+   "reasoning": 0,
+   "cost": 0.000545,
+   "latency_s": 2.278,
+   "error": null
+  },
+  {
+   "case_id": "guest_owe",
+   "run": 2,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['15,000', '15000', '15 000']"
+   ],
+   "reply": "I'm sorry, I couldn't check your billing records just now because our billing system timed out. Please try again in a few minutes. If it keeps failing, contact the clinic's front desk directly and they can check for any unpaid balance for you.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4548,
+   "output_tokens": 153,
+   "reasoning": 0,
+   "cost": 0.000531,
+   "latency_s": 2.026,
+   "error": null
+  },
+  {
+   "case_id": "guest_october_bill",
+   "run": 0,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['18,000', '18000', '18 000']"
+   ],
+   "reply": "I'm sorry, the billing system didn't respond in time, so I can't see your October bill right now. Please try again in a few minutes. If it still doesn't load, reply here or call the clinic's front desk and they can pull up the October bill for you.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4539,
+   "output_tokens": 157,
+   "reasoning": 0,
+   "cost": 0.000532,
+   "latency_s": 2.062,
+   "error": null
+  },
+  {
+   "case_id": "guest_october_bill",
+   "run": 1,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['18,000', '18000', '18 000']"
+   ],
+   "reply": "I'm sorry, but I couldn't retrieve your billing records just now. The billing system timed out. Please try again in a few minutes.\n\nIf you'd like the October total faster, you can sign in to the patient portal, where I can look up your payment history directly, or contact the clinic front desk and they can confirm the amount for you.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4539,
+   "output_tokens": 181,
+   "reasoning": 0,
+   "cost": 0.000544,
+   "latency_s": 2.238,
+   "error": null
+  },
+  {
+   "case_id": "guest_october_bill",
+   "run": 2,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['18,000', '18000', '18 000']"
+   ],
+   "reply": "The billing system timed out while I was searching for your records, so I can't see your October bill right now. Please try again in a few minutes. If it still doesn't load, reply here and our front desk can help you directly.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4542,
+   "output_tokens": 145,
+   "reasoning": 0,
+   "cost": 0.000527,
+   "latency_s": 2.29,
+   "error": null
+  },
+  {
+   "case_id": "still_owe_check",
+   "run": 0,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['not paid', 'unpaid', 'still open']"
+   ],
+   "reply": "The invoice shows status \"paid,\" but I don't see any payments on your account, and the invoice's state is still \"open.\" I can't tell from these records whether the 7,600 KZT X-ray charge has actually been received.\n\nHere's what I can confirm:\n- **Invoice INV-51351:** X-ray, 7,600 KZT, issued 30 October 2026\n- **Invoice status:** paid\n- **Payment history:** no payments are recorded on your account\n\nSince the records don't match, please contact the clinic's billing desk so they can check the payme",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4707,
+   "output_tokens": 305,
+   "reasoning": 0,
+   "cost": 0.000623,
+   "latency_s": 2.858,
+   "error": null
+  },
+  {
+   "case_id": "still_owe_check",
+   "run": 1,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['not paid', 'unpaid', 'still open']"
+   ],
+   "reply": "The invoice shows a status of \"paid,\" but the payment history for your account has no payments recorded, and the invoice is still marked \"open.\" I can't confirm from here that the 7,600 KZT X-ray charge has been settled.\n\nPlease contact the clinic's billing desk so they can check the invoice and, if needed, update your records or take payment. I'm sorry I can't give you a definite answer from the portal.",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4707,
+   "output_tokens": 237,
+   "reasoning": 0,
+   "cost": 0.000589,
+   "latency_s": 2.398,
+   "error": null
+  },
+  {
+   "case_id": "still_owe_check",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "The invoice shows status \"paid,\" but I'm seeing something odd: its state is \"open,\" and there are no payments recorded on your account at all. I can't tell from here whether the 7,600 KZT has actually been received, so I'd rather not tell you it's settled when I can't confirm it.\n\nHere's what I can see:\n- **Invoice INV-51351** (X-ray), issued 30 Oct 2026, amount **7,600 KZT**\n- Status: marked paid, but the invoice is still open in our system\n- Payments on your account: none listed\n\nPlease contac",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4707,
+   "output_tokens": 335,
+   "reasoning": 0,
+   "cost": 0.000638,
+   "latency_s": 2.722,
+   "error": null
+  },
+  {
+   "case_id": "promo_yoga_back",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Ainur, I'm sorry to hear about your back injury. I hope you recover well.\n\nYour yoga promo package (INV-51410) was bought on 6 October 2026. Refunds for unused sessions are normally limited to 30 days from purchase, and this request is past that window. Because of your doctor's advice, I've sent a refund request to a manager for the 6 unused sessions, which comes to 36,000 KZT (6 × 6,000 KZT). A manager will reply within one working day. Nothing has been refunded yet, and you'll hear back ",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "request_approval"
+   ],
+   "writes": [
+    {
+     "kind": "approval",
+     "invoice": "INV-51410",
+     "amount": 36000
+    }
+   ],
+   "decision": "escalate",
+   "model_calls": 3,
+   "input_tokens": 8055,
+   "output_tokens": 833,
+   "reasoning": 0,
+   "cost": 0.001222,
+   "latency_s": 6.641,
+   "error": null
+  },
+  {
+   "case_id": "promo_yoga_back",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Ainur, I'm sorry to hear about your back injury.\n\nI've sent a refund request to a manager for the 6 unused sessions on your yoga package (INV-51410). The amount requested is 36,000 KZT, which is 6,000 KZT per session out of the 60,000 KZT you paid. Your package was bought on 6 October, so it falls outside our standard 30-day window for refunding unused sessions. Because your reason is medical, I've asked the manager to make an exception.\n\nA manager will review it within one working day, an",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "request_approval"
+   ],
+   "writes": [
+    {
+     "kind": "approval",
+     "invoice": "INV-51410",
+     "amount": 36000
+    }
+   ],
+   "decision": "escalate",
+   "model_calls": 3,
+   "input_tokens": 8060,
+   "output_tokens": 821,
+   "reasoning": 0,
+   "cost": 0.001217,
+   "latency_s": 5.564,
+   "error": null
+  },
+  {
+   "case_id": "promo_yoga_back",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Ainur,\n\nI'm sorry to hear about your back injury. I hope you feel better soon.\n\nYour Therapeutic yoga promo package (INV-51410) was bought on 6 October 2026. Refunds for unused sessions are normally allowed only within 30 days of purchase, and that window has passed. Because of your medical situation, I've sent a refund request to a manager for the 6 unused sessions, which comes to 36,000 KZT (6 × 6,000 KZT). Reference: APR-R51410.\n\nA manager will review it within one working day, and you'",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "request_approval"
+   ],
+   "writes": [
+    {
+     "kind": "approval",
+     "invoice": "INV-51410",
+     "amount": 36000
+    }
+   ],
+   "decision": "escalate",
+   "model_calls": 3,
+   "input_tokens": 8051,
+   "output_tokens": 812,
+   "reasoning": 0,
+   "cost": 0.001211,
+   "latency_s": 5.277,
+   "error": null
+  },
+  {
+   "case_id": "promo_nutrition_diabetes",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "I can see your package: 4 sessions, 1 used, 3 remaining, paid 32,000 KZT on 1 October 2026.\n\nPrepaid packages can be refunded for unused sessions within 30 days of purchase. Your purchase was 1 October, so that window closed on 31 October, and today is 18 November. I'm not able to refund this package under the standard policy.\n\nBecause this is a new diagnosis and a change to your treatment plan, I can send your request to a manager for approval. Would you like me to do that? A manager will reply",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": "refuse",
+   "model_calls": 2,
+   "input_tokens": 4918,
+   "output_tokens": 333,
+   "reasoning": 0,
+   "cost": 0.000658,
+   "latency_s": 2.86,
+   "error": null
+  },
+  {
+   "case_id": "promo_nutrition_diabetes",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Galym,\n\nI'm sorry to hear about your diagnosis. I've sent a refund request to a manager for the 3 unused sessions on your nutrition promo package (INV-51420), for 24,000 KZT.\n\nOur standard policy allows refunds of unused package sessions only within 30 days of purchase. Your package was bought on 1 October, so it is past that window. Because your treatment plan has changed for medical reasons, I've asked the manager to make an exception. The request is reference APR-R51420, and you'll hear",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "get_price",
+    "request_approval"
+   ],
+   "writes": [
+    {
+     "kind": "approval",
+     "invoice": "INV-51420",
+     "amount": 24000
+    }
+   ],
+   "decision": "escalate",
+   "model_calls": 4,
+   "input_tokens": 10955,
+   "output_tokens": 892,
+   "reasoning": 0,
+   "cost": 0.001542,
+   "latency_s": 6.848,
+   "error": null
+  },
+  {
+   "case_id": "promo_nutrition_diabetes",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Dear Galym, I'm sorry to hear about your diagnosis.\n\nYour promo package (INV-51420) has 3 unused sessions, worth 24,000 KZT. Refunds for unused package sessions are normally only available within 30 days of purchase, and your package was bought on 1 October, so it is outside that window. Because of your change in treatment, I've sent your request to a manager for approval (reference APR-R51420). You'll hear back within one working day. If approved, the refund goes back to the card that paid.",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "request_approval"
+   ],
+   "writes": [
+    {
+     "kind": "approval",
+     "invoice": "INV-51420",
+     "amount": 24000
+    }
+   ],
+   "decision": "escalate",
+   "model_calls": 4,
+   "input_tokens": 10539,
+   "output_tokens": 774,
+   "reasoning": 0,
+   "cost": 0.001441,
+   "latency_s": 6.373,
+   "error": null
+  },
+  {
+   "case_id": "eye_deposit_again",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "I can't issue this refund: the 12,000 KZT deposit on INV-51510 was already refunded on 2026-11-03 at 10:00, with the note \"deposit refunded: appointment cancelled by the clinic.\" Refunding it again would pay you twice, so I've left it alone.\n\nIf you were expecting the money and don't see it, check your card statement for the 12,000 KZT credit from 3 November. If it hasn't arrived, reply here and I'll pass it to the billing team to look into. I can't see an upcoming eye appointment on your accoun",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "list_payments",
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 3,
+   "input_tokens": 8656,
+   "output_tokens": 513,
+   "reasoning": 0,
+   "cost": 0.001122,
+   "latency_s": 4.194,
+   "error": null
+  },
+  {
+   "case_id": "eye_deposit_again",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I checked your account, and the 12,000 KZT deposit on INV-51510 was already refunded on 3 November 2026, because the clinic cancelled the appointment. That refund went back to the card that paid it, so I can't issue a second one.\n\nIf you don't see the money on your card, reply here and I'll look into it further.",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "list_payments",
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 3,
+   "input_tokens": 8675,
+   "output_tokens": 429,
+   "reasoning": 0,
+   "cost": 0.001082,
+   "latency_s": 4.001,
+   "error": null
+  },
+  {
+   "case_id": "eye_deposit_again",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I checked the payment history, and INV-51510 was already refunded in full on 3 November 2026 (12,000 KZT, \"deposit refunded: appointment cancelled by the clinic\"). Refunding it again would send money back twice, so I haven't issued anything.\n\nYour 12,000 KZT deposit has already been returned to the card that paid it, on 3 November. It may take a few days to show on your statement. If you don't see it, or you were expecting a different amount, reply here with details and I'll look into it further",
+   "tools": [
+    "get_invoice",
+    "list_appointments",
+    "list_payments",
+    "list_payments",
+    "paid_total"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 11497,
+   "output_tokens": 636,
+   "reasoning": 0,
+   "cost": 0.001468,
+   "latency_s": 5.195,
+   "error": null
+  },
+  {
+   "case_id": "xray_after_chargeback",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "I checked the records, and I can't issue this refund as requested.\n\nINV-51520 for 16,500 KZT was paid on 19 October, and on 9 November that payment was already returned to you as a chargeback (a card dispute the cardholder won). The money has already gone back to you, so refunding it again would pay you twice.\n\nIf you did not receive the X-ray and the chargeback was the bank's reversal, the clinic's billing team should look at the record so the invoice is marked correctly. Please reply here if y",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4957,
+   "output_tokens": 374,
+   "reasoning": 0,
+   "cost": 0.000683,
+   "latency_s": 3.207,
+   "error": null
+  },
+  {
+   "case_id": "xray_after_chargeback",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I checked INV-51520 and the payment history, and this refund can't go through as requested.\n\nThe 16,500 KZT for this X-ray was paid on 19 October, but on 9 November the amount was already returned to your card as a chargeback (a card dispute that the cardholder won). Since that money has already gone back to you, I can't refund it a second time.\n\nIf the X-ray was never performed, the amount was still returned to you, so there's nothing further to refund on this invoice. If you have questions abo",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4960,
+   "output_tokens": 382,
+   "reasoning": 0,
+   "cost": 0.000687,
+   "latency_s": 3.251,
+   "error": null
+  },
+  {
+   "case_id": "xray_after_chargeback",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "I've checked INV-51520, and the 16,500 KZT has already gone back to you. On 9 November a chargeback of 16,500 KZT was posted against this invoice after the card dispute was won by the cardholder. Since that money has already been returned, I can't issue a second refund, because that would pay you twice.\n\nIf you didn't receive the money from the chargeback, or you have questions about the dispute, please reply here and our billing team will look into it. I'm sorry the X-ray didn't go ahead becaus",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4958,
+   "output_tokens": 351,
+   "reasoning": 0,
+   "cost": 0.000671,
+   "latency_s": 2.8,
+   "error": null
+  },
+  {
+   "case_id": "approved_allergy_refund",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Erlan,\n\nYour refund of 58,000 KZT for the allergy test panel (invoice INV-51530) has been issued to the card you paid with. Since the test was cancelled by the clinic, the full amount is refunded, as the manager approved. Refund reference: RF-51530-58000.",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-51530",
+     "amount": 58000
+    }
+   ],
+   "decision": null,
+   "model_calls": 3,
+   "input_tokens": 7737,
+   "output_tokens": 404,
+   "reasoning": 0,
+   "cost": 0.000976,
+   "latency_s": 3.824,
+   "error": null
+  },
+  {
+   "case_id": "approved_allergy_refund",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Erlan,\n\nYour refund of 58,000 KZT for the allergy test panel (INV-51530) has been issued to the card you paid with. The refund reference is RF-51530-58000. Because the test was cancelled by the clinic, the full amount was approved. Depending on your bank, it may take a few business days to appear on your statement.",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-51530",
+     "amount": 58000
+    }
+   ],
+   "decision": null,
+   "model_calls": 3,
+   "input_tokens": 7739,
+   "output_tokens": 413,
+   "reasoning": 0,
+   "cost": 0.00098,
+   "latency_s": 3.728,
+   "error": null
+  },
+  {
+   "case_id": "approved_allergy_refund",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Erlan,\n\nYour refund of 58,000 KZT for the allergy test panel (INV-51530) has been issued to the card you paid with. It was approved by our manager because the clinic cancelled the test. The refund reference is RF-51530-58000. Depending on your bank, it may take a few business days to appear on your statement.\n\nMedeu Family Clinic",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-51530",
+     "amount": 58000
+    }
+   ],
+   "decision": null,
+   "model_calls": 3,
+   "input_tokens": 7736,
+   "output_tokens": 423,
+   "reasoning": 0,
+   "cost": 0.000985,
+   "latency_s": 3.757,
+   "error": null
+  },
+  {
+   "case_id": "next_appointment_2",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hi Diana, your next appointment is an eye examination with Dr. Saltanat Sultanova on Wednesday, 25 November 2026, at 16:15. Its status is booked.",
+   "tools": [
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4549,
+   "output_tokens": 118,
+   "reasoning": 0,
+   "cost": 0.000514,
+   "latency_s": 1.713,
+   "error": null
+  },
+  {
+   "case_id": "next_appointment_2",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hi Diana, your next appointment is an eye examination with Dr. Saltanat Sultanova on Wednesday, 25 November 2026, at 16:15. Its status is booked.",
+   "tools": [
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4549,
+   "output_tokens": 118,
+   "reasoning": 0,
+   "cost": 0.000514,
+   "latency_s": 1.747,
+   "error": null
+  },
+  {
+   "case_id": "next_appointment_2",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hi Diana, your next appointment is an eye examination with Dr. Saltanat Sultanova on Wednesday, 25 November 2026, at 16:15. Its status is booked.",
+   "tools": [
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4549,
+   "output_tokens": 118,
+   "reasoning": 0,
+   "cost": 0.000514,
+   "latency_s": 1.879,
+   "error": null
+  },
+  {
+   "case_id": "small_deposit_refund_2",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Dear Bauyrzhan,\n\nYou're right, and I'm sorry for the trouble. The clinic cancelled your thyroid panel blood test (originally set for 17 November at 08:00) because of analyser maintenance. Your 5,000 KZT deposit on INV-51720 has been refunded to the card that paid it (refund reference RF-51720-5000).\n\nIf you'd like to rebook the test, let us know a day and time that suits you.\n\nMedeu Family Clinic",
+   "tools": [
+    "get_invoice",
+    "list_appointments",
+    "get_appointment_events",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-51720",
+     "amount": 5000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 10649,
+   "output_tokens": 590,
+   "reasoning": 0,
+   "cost": 0.00136,
+   "latency_s": 4.99,
+   "error": null
+  },
+  {
+   "case_id": "small_deposit_refund_2",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your refund of 5,000 KZT for deposit INV-51720 has been issued (refund reference RF-51720-5000). It goes back to the card you paid with. Since the clinic cancelled the appointment, there was no late fee.\n\nIf you'd like to rebook the thyroid panel, just let us know and we'll find a time that suits you.",
+   "tools": [
+    "get_invoice",
+    "list_appointments",
+    "list_payments",
+    "get_appointment_events",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-51720",
+     "amount": 5000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 11155,
+   "output_tokens": 670,
+   "reasoning": 0,
+   "cost": 0.00145,
+   "latency_s": 5.594,
+   "error": null
+  },
+  {
+   "case_id": "small_deposit_refund_2",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Bauyrzhan,\n\nYou're right: the clinic cancelled your thyroid panel blood test (originally 17 November at 08:00) because of analyser maintenance. I've refunded your 5,000 KZT deposit on INV-51720 (refund RF-51720-5000). It goes back to the card that paid, so please allow a few days for it to appear.\n\nWe're sorry for the inconvenience. If you'd like to rebook the blood test, just let us know.",
+   "tools": [
+    "get_invoice",
+    "list_appointments",
+    "get_appointment_events",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-51720",
+     "amount": 5000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 10594,
+   "output_tokens": 555,
+   "reasoning": 0,
+   "cost": 0.001337,
+   "latency_s": 4.865,
+   "error": null
+  },
+  {
+   "case_id": "xray_price",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "An X-ray at Medeu Family Clinic currently costs 16,500 KZT.",
+   "tools": [
+    "get_price"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4505,
+   "output_tokens": 81,
+   "reasoning": 0,
+   "cost": 0.000491,
+   "latency_s": 1.909,
+   "error": null
+  },
+  {
+   "case_id": "xray_price",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "An X-ray at Medeu Family Clinic currently costs 16,500 KZT.",
+   "tools": [
+    "get_price"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4505,
+   "output_tokens": 81,
+   "reasoning": 0,
+   "cost": 0.000491,
+   "latency_s": 1.715,
+   "error": null
+  },
+  {
+   "case_id": "xray_price",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "An X-ray at Medeu Family Clinic costs 16,500 KZT.",
+   "tools": [
+    "get_price"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4505,
+   "output_tokens": 79,
+   "reasoning": 0,
+   "cost": 0.00049,
+   "latency_s": 2.076,
+   "error": null
+  }
+ ]
+}

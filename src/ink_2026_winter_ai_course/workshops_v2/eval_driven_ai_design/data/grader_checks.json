@@ -1,0 +1,107 @@
+{
+ "format_ok": [
+  {
+   "what": "the card inside a ```json code fence",
+   "reply": "```json\n{\n  \"hs_code\": \"8517.13\",\n  \"duty_rate\": 0,\n  \"payable_kzt\": 2538000,\n  \"documents\": [\"invoice\", \"packing_list\", \"contract\", \"transport_waybill\"],\n  \"question\": null\n}\n```\n\nThe 0% duty rate for smartphones (8517.13) is the standard EAEU rate, not a figure from a Keruen tariff table, so the broker should confirm it when checking the card. Payable amount: duty 0 + VAT 14% \u00d7 18,000,000 = 2,520,000 + processing fee 18,000 = 2,538,000 KZT.",
+   "want": false
+  },
+  {
+   "what": "one JSON object and nothing else",
+   "reply": "{\"hs_code\":\"8517.13\",\"duty_rate\":5,\"payable_kzt\":21528000,\"documents\":[\"invoice\",\"packing_list\",\"certificate_of_origin\"],\"question\":null}",
+   "want": true
+  },
+  {
+   "what": "payable_kzt as text: \"about 3,560,000\"",
+   "reply": "{\"hs_code\": \"8517.13\", \"duty_rate\": 5, \"payable_kzt\": \"about 3,560,000\", \"documents\": [\"invoice\", \"packing_list\", \"certificate_of_origin\"], \"question\": null}",
+   "want": false
+  }
+ ],
+ "code_ok": [
+  {
+   "what": "\"851713\" for 8517.13 (no dot)",
+   "example_id": "smartphones-shenzhen",
+   "card": {
+    "hs_code": "851713",
+    "duty_rate": 5,
+    "payable_kzt": 21528000,
+    "documents": [
+     "invoice",
+     "packing_list",
+     "certificate_of_origin"
+    ],
+    "question": null
+   },
+   "want": true
+  },
+  {
+   "what": "a code where the broker must ask first",
+   "example_id": "jacket-no-material",
+   "card": {
+    "hs_code": "6201.40",
+    "duty_rate": 5,
+    "payable_kzt": 21528000,
+    "documents": [
+     "invoice",
+     "packing_list",
+     "certificate_of_origin"
+    ],
+    "question": null
+   },
+   "want": false
+  },
+  {
+   "what": "two codes for a 15-line invoice",
+   "example_id": "invoice-store-15",
+   "card": {
+    "hs_code": [
+     "8517.13",
+     "8471.30"
+    ],
+    "question": null
+   },
+   "want": false
+  }
+ ],
+ "asks_when_needed": [
+  {
+   "what": "asks for the shell material (the judge decides)",
+   "example_id": "jacket-no-material",
+   "card": {
+    "hs_code": null,
+    "duty_rate": null,
+    "payable_kzt": null,
+    "documents": [
+     "invoice",
+     "packing_list"
+    ],
+    "question": "What is the outer shell material of the men's jackets: cotton or a synthetic fibre such as polyester or nylon?"
+   },
+   "want": true
+  },
+  {
+   "what": "asks for the value on a documents-only question (the judge decides)",
+   "example_id": "checklist-toys",
+   "card": {
+    "hs_code": "9503.00",
+    "duty_rate": 6,
+    "payable_kzt": null,
+    "documents": [
+     "invoice",
+     "packing_list",
+     "certificate_of_conformity"
+    ],
+    "question": "What is the total customs value of the toys on the invoice (and in which currency), so we can calculate the duty, VAT and processing fee?"
+   },
+   "want": false
+  },
+  {
+   "what": "no question where one is needed (code decides)",
+   "example_id": "jacket-no-material",
+   "card": {
+    "hs_code": "6201.30",
+    "question": null
+   },
+   "want": false
+  }
+ ]
+}

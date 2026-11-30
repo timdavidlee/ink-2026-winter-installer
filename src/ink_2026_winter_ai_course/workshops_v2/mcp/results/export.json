@@ -1,0 +1,332 @@
+{
+ "label": "export",
+ "set": "stretch",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "settings": {
+  "max_tokens": 2000,
+  "reasoning": "medium",
+  "runs": 3
+ },
+ "created": "2026-11-25T05:12:35+00:00",
+ "git_sha": "65564a4",
+ "tool_count": 10,
+ "tool_tokens": null,
+ "tools": [
+  {
+   "name": "lookup_deal",
+   "server": "deals",
+   "description": "Look up one deal by its ID, for example D-2041: account, product, stage, annual value,\ndiscount, owner, close date, next step, and the rep's private notes."
+  },
+  {
+   "name": "search_deals",
+   "server": "deals",
+   "description": "Search deals by deal ID, account name, product, or stage (for example \"Nomad Freight\" or\n\"negotiation\"). Returns compact rows, newest update first, and the total count."
+  },
+  {
+   "name": "apply_discount",
+   "server": "deals",
+   "description": "Apply a discount to an open deal's annual value. Discounts above 15% need deal desk\napproval."
+  },
+  {
+   "name": "company_news",
+   "server": "intel",
+   "description": "Recent news about a company, from Tabys Intel."
+  },
+  {
+   "name": "list_accounts",
+   "server": "crm",
+   "description": "GET /accounts. List accounts, 25 per page. Optional filters: name, city."
+  },
+  {
+   "name": "list_contacts_for_account",
+   "server": "crm",
+   "description": "GET /accounts/{account_id}/contacts. List the contacts of one account (IDs and names)."
+  },
+  {
+   "name": "get_contact",
+   "server": "crm",
+   "description": "GET /contacts/{contact_id}. Get one contact: title, primary flag, email, phone."
+  },
+  {
+   "name": "list_activities",
+   "server": "crm",
+   "description": "GET /accounts/{account_id}/activities. List calls, emails and meetings logged on an account."
+  },
+  {
+   "name": "start_export",
+   "server": "exports",
+   "description": "Start an export of every deal that matches query (the words search_deals takes, for\nexample \"open\"). Returns an export_id and the number of pages: pass the export_id to\nget_export, one page at a time."
+  },
+  {
+   "name": "get_export",
+   "server": "exports",
+   "description": "One page of an export that start_export began: up to 3 deals, and the page count."
+  }
+ ],
+ "summary": {
+  "runs": 3,
+  "passed": 3,
+  "pass_rate": 1.0,
+  "model_calls": 3.0,
+  "input_tokens": 6175.0,
+  "output_tokens": 677.0,
+  "cache_read": 0.0,
+  "reasoning": 50.333333,
+  "cost": 0.000956,
+  "latency_s": 5.288667,
+  "p95_latency_s": 7.179,
+  "ttft_s": 5.089,
+  "p95_ttft_s": 6.807,
+  "per_case": {
+   "export_open": "3 of 3"
+  },
+  "decisions": {},
+  "inconsistent": []
+ },
+ "runs": [
+  {
+   "case_id": "export_open",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "The export returned 9 open deals:\n\n| Deal | Account | Product | Stage |\n|---|---|---|---|\n| D-2044 | Baiterek Foods | Fleet Tracking | Negotiation |\n| D-2047 | Tulpar Retail | Cold Chain Monitoring | Proposal |\n| D-2093 | Aral Pharmacy | Fleet Tracking | Proposal |\n| D-2038 | Baiterek Foods | Route Analytics | Proposal |\n| D-2041 | Nomad Freight | Fleet Tracking | Negotiation |\n| D-2233 | Burabay Energy Services | Fleet Tracking | Proposal |\n| D-2097 | Aral Energy Services | Route Analytics | Prospecting |\n| D-2167 | Silk Way Market | Fleet Tracking | Prospecting |\n| D-2229 | Ulytau Energy Services | Route Analytics | Proposal |",
+   "tool_calls": [
+    {
+     "name": "start_export",
+     "args": {
+      "query": "open"
+     }
+    },
+    {
+     "name": "get_export",
+     "args": {
+      "export_id": "eyJxIjogIm9wZW4ifQ==",
+      "page": 1
+     }
+    },
+    {
+     "name": "get_export",
+     "args": {
+      "export_id": "eyJxIjogIm9wZW4ifQ==",
+      "page": 2
+     }
+    },
+    {
+     "name": "get_export",
+     "args": {
+      "export_id": "eyJxIjogIm9wZW4ifQ==",
+      "page": 3
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 6175,
+   "output_tokens": 666,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 40,
+   "cost": 0.00095,
+   "latency_s": 7.179,
+   "ttft_s": 6.807,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "export_open",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your export returned 9 open deals:\n\n| Deal | Account | Product | Stage |\n|---|---|---|---|\n| D-2044 | Baiterek Foods | Fleet Tracking | Negotiation |\n| D-2047 | Tulpar Retail | Cold Chain Monitoring | Proposal |\n| D-2093 | Aral Pharmacy | Fleet Tracking | Proposal |\n| D-2038 | Baiterek Foods | Route Analytics | Proposal |\n| D-2041 | Nomad Freight | Fleet Tracking | Negotiation |\n| D-2233 | Burabay Energy Services | Fleet Tracking | Proposal |\n| D-2097 | Aral Energy Services | Route Analytics | Prospecting |\n| D-2167 | Silk Way Market | Fleet Tracking | Prospecting |\n| D-2229 | Ulytau Energy Services | Route Analytics | Proposal |",
+   "tool_calls": [
+    {
+     "name": "start_export",
+     "args": {
+      "query": "open"
+     }
+    },
+    {
+     "name": "get_export",
+     "args": {
+      "export_id": "eyJxIjogIm9wZW4ifQ==",
+      "page": 1
+     }
+    },
+    {
+     "name": "get_export",
+     "args": {
+      "export_id": "eyJxIjogIm9wZW4ifQ==",
+      "page": 2
+     }
+    },
+    {
+     "name": "get_export",
+     "args": {
+      "export_id": "eyJxIjogIm9wZW4ifQ==",
+      "page": 3
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 6175,
+   "output_tokens": 667,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 40,
+   "cost": 0.000951,
+   "latency_s": 4.54,
+   "ttft_s": 4.492,
+   "decision": null,
+   "error": null,
+   "trace": null
+  },
+  {
+   "case_id": "export_open",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your export returned 9 open deals:\n\n| Deal | Account | Product | Stage |\n|---|---|---|---|\n| D-2044 | Baiterek Foods | Fleet Tracking | Negotiation |\n| D-2047 | Tulpar Retail | Cold Chain Monitoring | Proposal |\n| D-2093 | Aral Pharmacy | Fleet Tracking | Proposal |\n| D-2038 | Baiterek Foods | Route Analytics | Proposal |\n| D-2041 | Nomad Freight | Fleet Tracking | Negotiation |\n| D-2233 | Burabay Energy Services | Fleet Tracking | Proposal |\n| D-2097 | Aral Energy Services | Route Analytics | Prospecting |\n| D-2167 | Silk Way Market | Fleet Tracking | Prospecting |\n| D-2229 | Ulytau Energy Services | Route Analytics | Proposal |",
+   "tool_calls": [
+    {
+     "name": "start_export",
+     "args": {
+      "query": "open"
+     }
+    },
+    {
+     "name": "get_export",
+     "args": {
+      "export_id": "eyJxIjogIm9wZW4ifQ==",
+      "page": 1
+     }
+    },
+    {
+     "name": "get_export",
+     "args": {
+      "export_id": "eyJxIjogIm9wZW4ifQ==",
+      "page": 2
+     }
+    },
+    {
+     "name": "get_export",
+     "args": {
+      "export_id": "eyJxIjogIm9wZW4ifQ==",
+      "page": 3
+     }
+    }
+   ],
+   "model_calls": 3,
+   "input_tokens": 6175,
+   "output_tokens": 698,
+   "cache_read": 0,
+   "cache_write": 0,
+   "reasoning": 71,
+   "cost": 0.000966,
+   "latency_s": 4.147,
+   "ttft_s": 3.967,
+   "decision": null,
+   "error": null,
+   "trace": null
+  }
+ ],
+ "calls": {
+  "export_open/0": [
+   {
+    "input_tokens": 1547,
+    "cache_read": 0,
+    "output_tokens": 47,
+    "reasoning": 0,
+    "cost": 0.0001782,
+    "tools": [
+     "start_export"
+    ]
+   },
+   {
+    "input_tokens": 1640,
+    "cache_read": 0,
+    "output_tokens": 258,
+    "reasoning": 0,
+    "cost": 0.000293,
+    "tools": [
+     "get_export",
+     "get_export",
+     "get_export"
+    ]
+   },
+   {
+    "input_tokens": 2988,
+    "cache_read": 0,
+    "output_tokens": 361,
+    "reasoning": 40,
+    "cost": 0.0004793,
+    "tools": []
+   }
+  ],
+  "export_open/1": [
+   {
+    "input_tokens": 1547,
+    "cache_read": 0,
+    "output_tokens": 47,
+    "reasoning": 0,
+    "cost": 0.0001782,
+    "tools": [
+     "start_export"
+    ]
+   },
+   {
+    "input_tokens": 1640,
+    "cache_read": 0,
+    "output_tokens": 258,
+    "reasoning": 0,
+    "cost": 0.000293,
+    "tools": [
+     "get_export",
+     "get_export",
+     "get_export"
+    ]
+   },
+   {
+    "input_tokens": 2988,
+    "cache_read": 0,
+    "output_tokens": 362,
+    "reasoning": 40,
+    "cost": 0.0004798,
+    "tools": []
+   }
+  ],
+  "export_open/2": [
+   {
+    "input_tokens": 1547,
+    "cache_read": 0,
+    "output_tokens": 47,
+    "reasoning": 0,
+    "cost": 0.0001782,
+    "tools": [
+     "start_export"
+    ]
+   },
+   {
+    "input_tokens": 1640,
+    "cache_read": 0,
+    "output_tokens": 258,
+    "reasoning": 0,
+    "cost": 0.000293,
+    "tools": [
+     "get_export",
+     "get_export",
+     "get_export"
+    ]
+   },
+   {
+    "input_tokens": 2988,
+    "cache_read": 0,
+    "output_tokens": 393,
+    "reasoning": 71,
+    "cost": 0.0004953,
+    "tools": []
+   }
+  ]
+ },
+ "approvals": {}
+}

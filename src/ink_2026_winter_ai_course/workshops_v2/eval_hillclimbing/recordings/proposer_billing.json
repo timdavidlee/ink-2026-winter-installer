@@ -1,0 +1,45 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "replies": {
+  "da5d6f8174c0bec4/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"suggestions\":[{\"lever\":\"database\",\"target\":\"invoices / billing lookup by billed_to_email (lookup_billing backend)\",\"change\":\"Fix the slow lookup_billing query: add an index on invoices.billed_to_email (none exists; only patient_id is indexed), or a normalized lowercase email column, so lookups return in well under the timeout. Have the billing owner check why the query scans the table.\",\"rationale\":\"All 8 guest runs across 3 cases hit the same 30s timeout on lookup_billing, on every retry. The schema has indexes on patient_id but none on billed_to_email, so the by-email lookup is a full scan. The model behaved sensibly (retried, then deferred); the information was not reachable in time.\",\"evidence\":[\"guest_balance\",\"guest_last_invoice\",\"guest_insurer_paid\"],\"risk\":\"Index adds small write overhead. If the cause is something else (load, locking), the timeouts persist. Needs verification against the real query plan.\",\"needs_human\":true},{\"lever\":\"policy\",\"target\":\"Invoices marked status=paid, state=open with no payment rows (insurer-paid or unreconciled invoices)\",\"change\":\"Decide and record how the agent should treat an invoice whose status is 'paid' but has no payment rows and state 'open'. For example: say it's marked paid, that no payment is recorded, and that insurer payments are reconciled by billing, so open a billing-desk follow-up. Also say whether the patient owes anything in the meantime. Add this to the policies table (currently empty) and the prompt.\",\"rationale\":\"Both cases show invoice status=paid with an empty payment list. The agent could not tell whether it's an insurer payment not yet booked or a data error, and nobody has decided what to tell the patient. Replies were hedged and differed between the cases. The policies table is empty, so there is nothing to act on.\",\"evidence\":[\"reminder_letter\",\"insurer_says_paid\"],\"risk\":\"A wrong rule could tell patients they owe nothing when they do, or trigger needless collections. Finance needs to define status vs state semantics.\",\"needs_human\":true},{\"lever\":\"tool_edit\",\"target\":\"get_invoice / lookup_billing descriptions\",\"change\":\"Document the billing columns: what 'status' (paid) vs 'state' (open) mean, and that insurer payments may appear only as status with no payments rows. Also add that lookup_billing may time out and that the agent should offer a handoff to the front desk after one retry.\",\"rationale\":\"The agent saw status=paid and state=open and had to guess at their meaning, and reported the mismatch to patients as unexplained. The tool descriptions say nothing about these columns.\",\"evidence\":[\"reminder_letter\",\"insurer_says_paid\",\"guest_balance\"],\"risk\":\"If the descriptions state semantics that aren't true in the data, the agent will assert wrong things confidently. Confirm with the billing owner first.\",\"needs_human\":false}]}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-sonnet-5.5",
+     "id": "gen-1795598282-vVgldUR5HtRenZjYVm2m",
+     "created": 1795598282,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.024548,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.00962,
+      "upstream_inference_prompt_cost": 0.014928,
+      "upstream_inference_cost": 0.024548
+     },
+     "recorded_latency_s": 8.36
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211ff-6e18-74fa-a57e-0f949d2d8aaf-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 7464,
+     "output_tokens": 962,
+     "total_tokens": 8426,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ }
+}

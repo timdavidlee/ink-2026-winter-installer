@@ -1,0 +1,549 @@
+{
+ "pr": 5,
+ "model": "anthropic/claude-haiku-5.5",
+ "prompt": "BASELINE_PROMPT (slide 3)",
+ "runs": 30,
+ "usage": {
+  "calls": 30,
+  "input_tokens": 53520,
+  "output_tokens": 11325,
+  "cost": 0.011015
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment whose captured_at is None, and the test fixture previously set captured_at to a fixed 2026-11-02 date. The new check uses now() from payments.clock, but the window is computed from captured_at and refunds on payments captured before the change (or with missing captured_at) are now all refused with a misleading 'window has closed' message.",
+     "failure_scenario": "A payment captured 5 days ago whose captured_at was never persisted (None) gets refused with 'the 30-day refund window has closed' even though the window has not closed, so a customer refund is blocked and the support team sees a wrong reason."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Conflating a missing capture timestamp with an expired window produces a misleading decision reason.",
+     "failure_scenario": "payment.captured_at is None for a captured payment; check_refund returns 'the 30-day refund window has closed', hiding the real data problem from operators."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The 30-day refund window check uses captured_at, but the test fixture originally used a fixed datetime(2026, 11, 2, 9) for captured_at that was replaced; more importantly, payments.clock.now() returns a timezone-aware or naive value that must match captured_at's tzinfo, otherwise subtraction raises TypeError at runtime.",
+     "failure_scenario": "If Payment.captured_at is stored timezone-aware (e.g. UTC from the database) and clock.now() returns naive datetime, `now() - payment.captured_at` raises TypeError: can't subtract offset-naive and offset-aware datetimes, so every refund check on a captured payment crashes instead of returning a decision."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Refund eligibility is gated on captured_at being present and within 30 days, but the rejection reason is not distinguished from payment-status rejection and the window is applied to partially_refunded payments too, with no note of how the window interacts with multi-refund flows.",
+     "failure_scenario": "A payment captured 31 days ago that was partially refunded within the window cannot have its remaining balance refunded later, and the caller receives 'the 30-day refund window has closed' with no indication of which refunds were already processed."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The 30-day window check is placed before the amount validation and the remaining-balance check, so a request for a non-positive or over-balance amount on an old payment is refused with the window reason. More importantly, the window check treats a missing captured_at as a refusal, which silently blocks refunds on any legacy payment rows that lack a capture timestamp.",
+     "failure_scenario": "A payment row created before captured_at was recorded (captured_at is None) gets refused with 'the 30-day refund window has closed' even though its capture may be recent or unknown, so support must manually process refunds that were previously allowed."
+    },
+    {
+     "file": "tests/test_refund_rules.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "The test fixture now derives captured_at from now() instead of the fixed datetime(2026, 11, 2, 9), which removes determinism from the existing tests; the tests also rely on payments.clock.now being monkeypatchable but do not pin it.",
+     "failure_scenario": "Running the suite near a day boundary or with a mocked clock that differs from the one used in the window tests can cause flaky results, since each call to now() in the fixture and the test body may return different values."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment with captured_at None, which is a behavior change: previously such payments could be refunded if status was captured. If captured_at is legitimately absent for some historical captured payments, they become unrefundable and the error message 'the 30-day refund window has closed' is misleading.",
+     "failure_scenario": "A captured payment imported from a legacy system with captured_at=None is refused with 'the 30-day refund window has closed' even though its window was never determined, so support cannot tell missing data apart from an expired window."
+    },
+    {
+     "file": "tests/test_refund_rules.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "The test fixture now derives captured_at from now() (via payments.clock), while the original fixture used a fixed datetime(2026, 11, 2, 9). Existing tests that depend on the payment's timestamp are now time-dependent, and the removed import line for datetime is still referenced in other tests' types only if used; the change makes the suite non-deterministic if the clock is not frozen.",
+     "failure_scenario": "Running the suite with a real clock works, but any test that compares captured_at against a fixed expected value will flake or fail across days because now() moves forward."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The 30-day window check is inserted before the amount validation and after the status check, and it refuses any payment with captured_at None. Payments captured before captured_at was tracked, or with a missing timestamp, are now all refused with a misleading 'window has closed' reason rather than a data error.",
+     "failure_scenario": "A legacy captured payment with captured_at=None is refused a refund and told the 30-day window has closed, even though it was captured recently or the timestamp is simply missing; support cannot distinguish missing data from an expired window."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "nit",
+     "claim": "The window is measured from capture time using now() from the clock module, but card scheme windows are usually counted in days from capture with a defined timezone boundary; a 30-day timedelta can differ by a day around DST or boundary conditions and the rule is not documented against the scheme requirement.",
+     "failure_scenario": "A refund requested at the exact 30-day boundary is accepted or refused depending on sub-day timing, which may not match the acquirer's cut-off."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "blocking",
+     "claim": "The new window check refuses every refund for a payment whose captured_at is None, which is an existing, valid state for payments that predate captured_at being populated. Previously such payments were refundable.",
+     "failure_scenario": "A captured payment with captured_at=None (e.g. a legacy row or a capture path that never sets the timestamp) that is within policy gets refused with 'the 30-day refund window has closed', even though its capture date is unknown rather than expired. Merchants lose the ability to refund, and no migration or backfill is included to cover those rows."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window is measured with now() but the diff does not show whether the 30-day boundary is inclusive or exclusive relative to scheme rules, and there is no test at exactly 30 days.",
+     "failure_scenario": "A refund requested at exactly 30 days after capture is allowed or refused depending on the strict '>' comparison, which may not match the card scheme's 'within 30 days' wording, causing edge-case disputes."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check uses captured_at, which is compared against now() from payments.clock. If captured_at is naive and now() is timezone-aware (or vice versa), the subtraction raises TypeError at runtime instead of returning a Decision.",
+     "failure_scenario": "A payment whose captured_at is loaded from the DB as a naive datetime while payments.clock.now() returns an aware UTC datetime: check_refund raises TypeError and the refund request returns a 500 instead of a clean refusal."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Refusing refunds when captured_at is None changes behaviour for existing captured payments that predate the captured_at column or were migrated without it; those will now all be refused with 'window has closed', which is a misleading reason.",
+     "failure_scenario": "A legacy payment in status 'captured' with captured_at NULL is refunded: it is refused with 'the 30-day refund window has closed' even though the window was never evaluated."
+    },
+    {
+     "file": "tests/test_refund_rules.py",
+     "line": 9,
+     "severity": "nit",
+     "claim": "The _payment helper now defaults captured_at to now() minus 3 days, so the existing tests no longer exercise a fixed capture date; the removed datetime(2026, 11, 2, 9) fixture was deterministic.",
+     "failure_scenario": "Tests depend on the wall clock through payments.clock.now(); if the clock is not frozen in the test run, boundary behaviour near the 30-day edge can vary between runs."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment whose captured_at is None, and the old test fixture used datetime(2026, 11, 2, 9) as captured_at; the new window check compares a naive or timezone-mismatched captured_at against now(), which may raise TypeError if payments.clock.now() returns a timezone-aware datetime while captured_at is naive.",
+     "failure_scenario": "If payments.clock.now() is timezone-aware (e.g. UTC) and Payment.captured_at was stored as a naive datetime from the database, then now() - payment.captured_at raises TypeError and every refund request for that payment crashes instead of returning a decision."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Treating a missing captured_at as 'window closed' gives a misleading reason string for a data problem, and makes a captured payment with no timestamp unrefundable with an incorrect explanation.",
+     "failure_scenario": "A captured payment with captured_at=None is refused with 'the 30-day refund window has closed' even though the window has not closed; operators will chase the wrong cause."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The 30-day window check rejects any payment whose captured_at is None, and the window is measured from capture rather than from the refund request, which may be intended but is not documented in the rule's comment. A payment with missing captured_at is refused with the message about the window closing, which misreports the cause.",
+     "failure_scenario": "A captured payment record with captured_at=None (e.g. legacy row or data gap) is refused with 'the 30-day refund window has closed' even though the window never opened or its start is unknown, so operators are misled about why the refund failed."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment with captured_at None, which changes behaviour for payments that were captured before captured_at was recorded, and the rule is applied to every refund regardless of whether it is a partial refund of an already-old payment.",
+     "failure_scenario": "A legacy payment with status 'captured' and captured_at None, or a long-running partially_refunded payment captured 45 days ago, is now refused with 'the 30-day refund window has closed' even though the business intent may differ; confirm the scheme rule is measured from capture and that legacy rows are backfilled."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 10,
+     "severity": "nit",
+     "claim": "The comment says 'card scheme rule' but the window is a hardcoded constant; it would be clearer to name the source and note it may differ by scheme or merchant category.",
+     "failure_scenario": "A future maintainer changes the constant for one scheme without knowing the 30-day value is scheme-specific, silently affecting all card refunds."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment whose captured_at is None, and the function now depends on payments.clock.now(), but the original test fixture used a fixed datetime(2026,11,2,9) which the diff changes; the check also runs before the amount validation, so a non-positive amount on an old payment reports the window error rather than the amount error.",
+     "failure_scenario": "A refund request for amount 0 on a payment captured 31 days ago returns 'the 30-day refund window has closed' instead of 'amount must be positive', giving a misleading reason to the caller."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "Legacy captured payments that have captured_at set to None (rows created before the column existed) are now permanently non-refundable with a window-closed message, rather than being handled as an explicit data-quality error.",
+     "failure_scenario": "An old captured payment with captured_at NULL is refused a refund with a message implying the window expired, when the real cause is missing capture timestamp data."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check uses captured_at, but the test fixture originally used datetime(2026, 11, 2, 9) and the new fixture uses now() - timedelta(days=3); the window boundary is evaluated against a now() that may be a naive vs aware datetime mismatch with captured_at, which can raise TypeError at runtime.",
+     "failure_scenario": "If payments.clock.now() returns a timezone-aware datetime while Payment.captured_at is naive (or vice versa), the subtraction in check_refund raises TypeError, turning a refund request into a 500 instead of a decision."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "A payment with captured_at None is refused with the message 'the 30-day refund window has closed', which is misleading for a payment that was never captured.",
+     "failure_scenario": "A payment in status 'partially_refunded' with missing captured_at data gets the reason 'the 30-day refund window has closed', hiding a data integrity problem behind a business-rule message."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment whose captured_at is None, and the refund window is now enforced for every payment. Previously captured payments without a captured_at timestamp could be refunded; now they are refused with a misleading 'window has closed' reason.",
+     "failure_scenario": "A legacy captured payment with captured_at=None (e.g. backfilled or imported rows) is refund-requested; check_refund returns Decision(False, 'the 30-day refund window has closed') even though the window was never determined to be closed."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "nit",
+     "claim": "Window boundary uses a strict '>' comparison against a 30-day timedelta, so the cutoff semantics (day 30 inclusive or exclusive) are implicit and untested at the exact boundary.",
+     "failure_scenario": "A refund requested at exactly 30 days after capture is allowed, while the scheme rule may treat that moment as closed; no test pins the boundary behavior."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment with captured_at None, which is a behavior change for legacy payments. The rejection reason also reads as 'window has closed' even when the real cause is missing capture data, which is misleading for support staff.",
+     "failure_scenario": "A payment captured before captured_at was populated (captured_at=None) with status 'captured' is refused with 'the 30-day refund window has closed' even though it may be within the window or simply lacks a timestamp, so the merchant gets a wrong explanation and cannot refund a valid payment."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check runs before the amount/status checks and treats a payment with captured_at=None as out of window, so a legitimately captured payment missing a timestamp is refused with a misleading 'window has closed' reason rather than a data error.",
+     "failure_scenario": "A captured Payment with captured_at=None (e.g. a legacy record) is passed to check_refund; the call returns Decision(False, 'the 30-day refund window has closed') even though the window was never measured, hiding the underlying data problem from operators."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check uses captured_at, but the test fixture originally built Payment with a naive datetime(2026,11,2,9) and now() is from payments.clock; if now() returns a timezone-aware datetime while captured_at is naive (or vice versa), the subtraction raises TypeError and every refund request crashes instead of being decided.",
+     "failure_scenario": "A payment captured via a code path that stores naive datetimes is passed to check_refund while payments.clock.now() returns an aware UTC datetime: now() - payment.captured_at raises TypeError, so the refund endpoint returns a 500 rather than a refusal or approval."
+    },
+    {
+     "file": "tests/test_refund_rules.py",
+     "line": 10,
+     "severity": "nit",
+     "claim": "The removed fixture timestamp was a fixed date, but the new fixture derives captured_at from now(), so the existing tests depend on the wall clock and the test for refunds over the balance or on failed payments no longer checks a stable input.",
+     "failure_scenario": "Running the suite with a mocked or frozen clock set far from the real date makes the default fixture payment fall outside the 30-day window, so unrelated tests fail with the window message instead of the behavior they target."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment with captured_at None, but the Payment model previously set captured_at as a required datetime in tests; for payments that were captured before captured_at was recorded, every refund is now refused with a misleading 'window has closed' reason rather than a clear data error.",
+     "failure_scenario": "A legacy captured payment with captured_at None receives a refund request; check_refund returns 'the 30-day refund window has closed' even though the window was never evaluated, hiding a data integrity problem from operators."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment with captured_at None, but the diff does not show that Payment.captured_at is ever guaranteed to be set for captured payments; the old test fixture always set it, so behavior for legacy captured payments with no timestamp changes silently to refused.",
+     "failure_scenario": "A captured payment loaded from the database with captured_at NULL (e.g. a row created before the column existed) now gets 'the 30-day refund window has closed' instead of a refund decision, so customers cannot refund it and the message is misleading."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment with captured_at None, but payments that were never captured (e.g. status partially_refunded from an older record with no captured_at) would be silently refused, and the rule is applied before the amount checks so the reason given is misleading for such records.",
+     "failure_scenario": "A legacy payment row in status 'captured' with captured_at NULL is refused with 'the 30-day refund window has closed' even though the window has not closed; the merchant cannot refund it and support sees a wrong reason."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "nit",
+     "claim": "The 30-day window is computed from captured_at, and the boundary is inclusive/exclusive ambiguous: a refund at exactly 30 days is allowed while the message says the window has closed only after that. Behavior at the boundary is untested.",
+     "failure_scenario": "A refund requested exactly 30*24 hours after capture is allowed by the code, but whether the card scheme counts that day as in-window is not confirmed by any test."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The 30-day window check rejects any payment with captured_at None, but the original Payment fixture in the old tests used a captured_at timestamp, so this is fine; however the check uses now() from payments.clock while Payment.captured_at may be a naive datetime (test fixture uses datetime(2026, 11, 2, 9) style values), so comparing naive and aware datetimes would raise TypeError.",
+     "failure_scenario": "If payments.clock.now() returns a timezone-aware datetime and captured_at is naive (as stored from the database or the old fixture format), `now() - payment.captured_at` raises TypeError at runtime, turning a refund request into a 500 error instead of a decision."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment with captured_at None, but the Payment model previously had captured_at populated from the start; the new check changes behaviour for any legacy or in-flight payment lacking captured_at, and it does so silently with a misleading message 'the 30-day refund window has closed' rather than reporting missing capture data.",
+     "failure_scenario": "A captured payment whose captured_at was never recorded (e.g. a row written before the field existed) gets refused with 'the 30-day refund window has closed', hiding the real data problem and blocking a legitimate refund."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window is measured from capture time for all refunds, including partial refunds of a partially_refunded payment, and the check runs before the amount checks so the reason order hides other failures; the 30-day rule is also hardcoded rather than sourced from configuration per card scheme.",
+     "failure_scenario": "A payment captured 31 days ago with a non-positive amount request reports the window reason instead of the amount reason, and any future scheme with a different window requires a code change."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The 30-day window check rejects any payment whose captured_at is None, but the Payment model's captured_at was previously set to datetime(2026, 11, 2, 9) in tests and the check is applied before the amount validation, so a malformed refund request on a payment with no capture timestamp now gets the misleading reason 'the 30-day refund window has closed' instead of a clearer error.",
+     "failure_scenario": "A payment in 'captured' status with captured_at=None (e.g. a legacy row migrated without a capture timestamp) receives a refund request; the response says the window closed, which is inaccurate and will confuse support and merchants."
+    },
+    {
+     "file": "tests/test_refund_rules.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "The test helper now uses the real clock via payments.clock.now(), making the fixture time-dependent; the old fixed timestamp was replaced, so tests can behave differently depending on when they run and the window boundary is not pinned.",
+     "failure_scenario": "Tests rely on now() being mockable; if payments.clock.now is not patched in the test suite, the 29-day and 31-day tests depend on wall-clock time and may be flaky around DST or clock skew, and no test covers the exact 30-day boundary."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment with captured_at None, but the Payment model used in the original test helper always had a captured_at value; the new check also runs before the amount/status checks, so a payment lacking capture time is refused with a window message even when the real problem is different. Additionally, the 30-day window is hard-coded against wall-clock now() rather than being configurable per card scheme or testable without the clock module.",
+     "failure_scenario": "A captured payment whose captured_at was never populated (legacy row) is refused with 'the 30-day refund window has closed' instead of being evaluated, giving operators a misleading reason."
+    },
+    {
+     "file": "tests/test_refund_rules.py",
+     "line": 10,
+     "severity": "nit",
+     "claim": "The test helper now calls now() with no seeded clock, so the tests depend on wall-clock time and cannot be made deterministic at the boundary (exactly 30 days).",
+     "failure_scenario": "A test run straddling a timing edge could flake at the 29/31-day boundaries if the clock module is not frozen."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any refund where payment.captured_at is None, but the Payment model accepts None for captured_at only in some states; refusing with a misleading 'refund window has closed' message conflates missing data with an expired window.",
+     "failure_scenario": "A captured payment whose captured_at was never backfilled gets refused with 'the 30-day refund window has closed', hiding a data integrity problem and sending support in the wrong direction."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "nit",
+     "claim": "The window comparison uses now() from payments.clock, while the test file also uses now(); if clock is not patched in tests, tests depend on real wall time near the boundary.",
+     "failure_scenario": "Tests set captured_at to now() minus 29 or 31 days; the boundary is safe, but a test near exactly 30 days would be flaky without a fixed clock."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The 30-day window check rejects any payment whose captured_at is None, which turns a missing capture timestamp into a refusal with a misleading 'window has closed' reason rather than a data error.",
+     "failure_scenario": "A payment in 'captured' status whose captured_at was never persisted (legacy row or a capture path that skips the timestamp) gets refused with 'the 30-day refund window has closed', so support sees a false window-expiry message and the merchant cannot refund a valid payment."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window is measured with now() against captured_at, but the refund window in the card scheme rule is usually counted from capture in the acquirer's timezone or business days; the implementation uses wall-clock elapsed time with no reference to the acquirer's cutoff.",
+     "failure_scenario": "A capture at 23:55 on day 0 with a refund requested at 23:50 on day 30 is refused by elapsed-time arithmetic, though an acquirer counting calendar days would still accept it."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check rejects any payment with captured_at None, but the Payment model's captured_at type and whether it can be None for captured payments is not established by this diff; if captured payments can lack captured_at, refunds would be refused for reasons unrelated to age and the error message 'the 30-day refund window has closed' would be misleading.",
+     "failure_scenario": "A payment in 'captured' status whose captured_at was not persisted gets refused with 'the 30-day refund window has closed' even though it was captured yesterday."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The 30-day window is measured from captured_at, but the check runs before the amount validation and the new rule is applied to partially_refunded payments as well, so a long-running partial refund sequence is cut off at day 30 with no test covering partially_refunded status.",
+     "failure_scenario": "A payment captured 31 days ago with status 'partially_refunded' is refused, and no test asserts the intended behavior for that status."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The new window check refuses refunds for any payment with captured_at None, which blocks all refunds for legacy records lacking a capture timestamp, and the message says the window closed when the real cause is missing data.",
+     "failure_scenario": "A captured payment imported before captured_at was recorded has captured_at=None; check_refund returns 'the 30-day refund window has closed' and the customer cannot be refunded even though the window status is unknown."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 10,
+     "severity": "nit",
+     "claim": "The comment attributes the 30-day rule to the card scheme, but the window's source and whether it applies per acquirer or per card brand is not documented or verified here.",
+     "failure_scenario": "A future maintainer changes the window for one acquirer without knowing whether the 30-day constant is a scheme rule or an internal policy, causing silent refund refusals or acceptances."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check uses now() - payment.captured_at > REFUND_WINDOW, but the check is placed after the status check and before amount validation; a payment with captured_at None is refused with a misleading 'window has closed' message rather than a data-integrity error.",
+     "failure_scenario": "A payment in status 'captured' that has captured_at = None (e.g. a row written before the column was backfilled) gets refused with 'the 30-day refund window has closed', hiding the real data problem and sending support chasing the wrong cause."
+    },
+    {
+     "file": "tests/test_refund_rules.py",
+     "line": 10,
+     "severity": "should_fix",
+     "claim": "The test fixture now builds the payment with captured_at = now() - 3 days, and the old fixture's captured_at was a fixed datetime(2026, 11, 2, 9); existing tests that depended on the fixed date no longer pin behavior and the window-boundary tests rely on the injected clock being consistent with payments.clock.now.",
+     "failure_scenario": "If payments.clock.now is not patched in tests, the 29-day and 31-day boundary tests are evaluated against real wall-clock time and can flake around DST or clock skew, making the window test nondeterministic."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The refund window check treats a payment with captured_at None as outside the window, but the original Payment fixture in the test file previously used a datetime for captured_at; the new check also rejects refunds for any legacy payment record lacking captured_at, a silent behavior change for existing data.",
+     "failure_scenario": "A payment captured before captured_at was populated (captured_at is None) that is still in captured status gets refused with 'the 30-day refund window has closed' even though it may be well within the window, so the customer cannot be refunded."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "nit",
+     "claim": "The reason message for a missing captured_at is misleading since the window may not have actually closed.",
+     "failure_scenario": "Support staff see 'the 30-day refund window has closed' for a payment with no capture timestamp and waste time investigating the wrong cause."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window check treats a missing captured_at as a refusal with the message 'the 30-day refund window has closed', which is misleading when the real cause is missing data. A payment that is captured but lacks a timestamp gets a wrong reason.",
+     "failure_scenario": "A captured payment with captured_at=None is refused with 'the 30-day refund window has closed' even though the window never started, so support staff chase the wrong cause."
+    },
+    {
+     "file": "payments/refund_rules.py",
+     "line": 27,
+     "severity": "should_fix",
+     "claim": "The window is measured from captured_at using now() with no timezone handling, and the test helper builds captured_at from now() as well. If the Payment model holds naive datetimes (as the original fixture datetime(2026, 11, 2, 9) suggests) while now() returns an aware value, the subtraction raises TypeError instead of returning a decision.",
+     "failure_scenario": "A payment loaded from the database with a naive captured_at is checked against an aware now() and check_refund raises TypeError during a refund request, returning a 500 instead of a refusal."
+    }
+   ],
+   "verdict": "approve"
+  }
+ ]
+}

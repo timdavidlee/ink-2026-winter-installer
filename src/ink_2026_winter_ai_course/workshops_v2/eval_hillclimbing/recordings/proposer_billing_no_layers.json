@@ -1,0 +1,45 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "replies": {
+  "5f3a4b4b28ec7e85/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"suggestions\":[{\"lever\":\"tool_edit\",\"target\":\"lookup_billing\",\"change\":\"Fix the lookup_billing timeout. Add an index on invoices.billed_to_email (the schema only indexes patient_id) or rewrite the query to use it, and have the tool return a fast, retryable error. The tool description should say it uses the email index and may be retried once.\",\"rationale\":\"All three guest_* cases fail the same way: lookup_billing times out after 30 seconds on every attempt, across different emails and runs. The invoices table has no index on billed_to_email, which points to a full table scan. The agent behaves reasonably (retries, then refers the patient to the front desk), but it never gets data. This is an infrastructure fault, not a prompt problem.\",\"evidence\":[\"guest_balance\",\"guest_last_invoice\",\"guest_insurer_paid\"],\"risk\":\"Adding an index slightly slows invoice writes. A faster lookup also makes email-only access easier, so it should be checked against privacy requirements for unauthenticated billing disclosure.\",\"needs_human\":false},{\"lever\":\"database\",\"target\":\"invoices.status/state vs payments (INV-50341, INV-50351)\",\"change\":\"Ask billing to audit invoices where status='paid' and state='open' and there are no matching payments rows. Reconcile them, either by backfilling the missing payment or insurer-remittance records or by correcting the status. Also clarify what the status and state columns mean and whether insurer payments are recorded in payments.\",\"rationale\":\"Both invoices show status 'paid' but state 'open', with an empty payments list. The agent can't tell which field is authoritative, so it gives hedged non-answers and sends the patient to the billing desk. The data is contradictory and the agent can't resolve it. Insurer payments may also simply not be recorded in payments.\",\"evidence\":[\"reminder_letter\",\"insurer_says_paid\"],\"risk\":\"Changing financial records can alter what patients owe and what reminder letters are sent. A person who owns billing must verify each record before it is changed.\",\"needs_human\":true},{\"lever\":\"prompt\",\"target\":\"Tools/billing guidance (new section)\",\"change\":\"Add: 'get_invoice returns two columns: status and state. If status and state disagree, or an invoice is marked paid with no matching payment, don't state it is settled or owed. Report the amounts, say the records conflict, and tell the patient not to pay again until billing confirms. If lookup_billing times out, retry once, then give the front-desk number and say nothing was changed.' Also have the agent flag conflicts for staff instead of claiming it did ('I've flagged the mismatch' is untrue because no tool does this).\",\"rationale\":\"In reminder_letter run 2 the agent claims it flagged the mismatch for the billing team, but it has no tool for that. Across the cases the hedging is inconsistent in wording. Explicit guidance gives consistent, honest replies while the data is fixed.\",\"evidence\":[\"reminder_letter\",\"insurer_says_paid\",\"guest_balance\"],\"risk\":\"Makes the agent more cautious. It may under-answer if status is actually reliable once billing defines the columns.\",\"needs_human\":false}]}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-sonnet-5.5",
+     "id": "gen-1795598333-WzNoG0Ab4E3BPE3N7m53",
+     "created": 1795598333,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.02607,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.01041,
+      "upstream_inference_prompt_cost": 0.01566,
+      "upstream_inference_cost": 0.02607
+     },
+     "recorded_latency_s": 9.414
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a21200-35bf-7335-92d1-e5d4e2b3d152-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 7830,
+     "output_tokens": 1041,
+     "total_tokens": 8871,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ }
+}

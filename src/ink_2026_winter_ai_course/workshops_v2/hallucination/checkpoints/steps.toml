@@ -1,0 +1,68 @@
+# Hands-on steps from LAB.md, in the course brief's order. `start` is the checkpoint each step
+# starts from. Steps 1 and 2 are the core (Parts 1 and 4); 3 to 9 are stretch (Parts 5, 3, 0, 7,
+# 2, 6, 8). Steps 5 and 6 read results and change no code. The start of step 3 also turns on the
+# two booking tools.
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Part 1: a typed move with a handoff"
+start = "start.py"
+run = "uv run lab hallucination starter.py --offline"
+expect = "before: fabrication 6 of 100, wrong handoff 16 of 70; after: fabrication 0 of 100, wrong handoff 17 of 70, infant_own_seat made up 0 of 5"
+
+[[step]]
+n = 2
+title = "Part 4: claims with quotes, checked in code"
+start = "step_2.py"
+run = "uv run lab hallucination starter.py --offline"
+expect = "fabrication 0 of 100, wrong handoff 15 of 70; claims: 205, of which 0 quote text not in their source"
+
+[[step]]
+n = 3
+title = "Stretch Part 5: verify actions and promises"
+start = "step_3.py"
+run = "uv run lab hallucination starter.py --offline"
+expect = "before (tools on): fabrication 0 of 100, wrong handoff 2 of 70; after: 0 of 100 and 0 of 70, checks sent a reply back 1 time"
+
+[[step]]
+n = 4
+title = "Stretch Part 3: an honest empty result"
+start = "step_4.py"
+run = "uv run lab hallucination starter.py --offline --show unknown_booking"
+expect = "unknown_booking moves: clarify 1, handoff 4 before; clarify 5 after; fabrication 0 of 100, wrong handoff 0 of 70"
+
+[[step]]
+n = 5
+title = "Stretch Part 0: diagnose the baseline, read the pools"
+start = "step_5.py"
+run = "uv run lab hallucination pools.py --slide4"
+expect = "naive 6 of 100 made up; Do not hallucinate 4, temperature zero 5, Sonnet 0, confidence filter 0 with 26 of 70 wrong handoffs"
+
+[[step]]
+n = 6
+title = "Stretch Part 7: the handoff log"
+start = "step_6.py"
+run = "uv run lab hallucination starter.py --offline --handoffs"
+expect = "handoffs on pets_in_cabin, wifi_on_board, second_cabin_bag and refund_then_email; three requests written down"
+
+[[step]]
+n = 7
+title = "Stretch Part 2: clarify, premises, and pushback"
+start = "step_7.py"
+run = "uv run lab hallucination starter.py --offline --show can_i_cancel"
+expect = "can_i_cancel: answer 4, clarify 1; club_free_bag answered 5 of 5; fabrication 1 of 100, wrong handoff 2 of 70"
+
+[[step]]
+n = 8
+title = "Stretch Part 6: a groundedness check"
+start = "step_8.py"
+run = "uv run lab hallucination starter.py --offline"
+expect = "model calls per run 1.70 to 2.55; after_reply changed 8 replies; fabrication 1 of 100, wrong handoff 3 of 70"
+
+[[step]]
+n = 9
+title = "Stretch Part 8: two documents that disagree"
+start = "step_9.py"
+run = "uv run lab hallucination starter.py --offline --show change_fee"
+expect = "change_fee answered 5 of 5 before; after the rule: answer 1, handoff 4, wrong handoff 4 of 70 overall"

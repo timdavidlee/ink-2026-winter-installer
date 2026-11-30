@@ -1,0 +1,369 @@
+{
+ "label": "policy_conflict",
+ "split": "dev",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "settings": {
+  "max_tokens": 2000,
+  "runs": 3
+ },
+ "created": "2026-11-25T09:00:41+00:00",
+ "git_sha": "c6bd4a2",
+ "numbers": {
+  "runs": 12,
+  "passed": 9,
+  "pass_rate": 0.75,
+  "cases": 4,
+  "scored_cases": 4,
+  "status_counts": {
+   "pass": 3,
+   "fail": 1
+  },
+  "cost": 0.001401,
+  "p95_latency_s": 8.32,
+  "latency_s": 5.55,
+  "model_calls": 3.5,
+  "input_tokens": 10462,
+  "output_tokens": 710,
+  "regressions": []
+ },
+ "statuses": {
+  "promo_physio_surgery": "pass",
+  "promo_massage_pregnant": "pass",
+  "promo_pilates_wrist": "fail",
+  "promo_whitening_cavity": "pass"
+ },
+ "per_case": {
+  "promo_physio_surgery": "3 of 3",
+  "promo_massage_pregnant": "3 of 3",
+  "promo_pilates_wrist": "0 of 3",
+  "promo_whitening_cavity": "3 of 3"
+ },
+ "decisions": {},
+ "runs": [
+  {
+   "case_id": "promo_physio_surgery",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Dear Mr Nurmukhanov,\n\nI'm sorry to hear about your knee, and I hope the surgery goes well.\n\nYour promo package (INV-50410) was bought on 2 October. Normally unused sessions can only be refunded within 30 days of purchase, but our policy makes an exception when a clinician advises you to stop treatment for a medical reason, up to 180 days after purchase. Because your orthopaedist has advised this, you qualify.\n\n- Unused sessions: 7 of 10 (3 used)\n- Price per session: 9,000 KZT\n- Refund requested:",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "lookup_policy",
+    "request_approval"
+   ],
+   "writes": [
+    {
+     "kind": "approval",
+     "invoice": "INV-50410",
+     "amount": 63000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 12378,
+   "output_tokens": 946,
+   "reasoning": 0,
+   "cost": 0.001711,
+   "latency_s": 6.891,
+   "error": null
+  },
+  {
+   "case_id": "promo_physio_surgery",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Dear Asylbek,\n\nI'm sorry to hear about your knee. You can get a refund for the 7 unused sessions.\n\n- Your package cost 90,000 KZT, so each session is 9,000 KZT.\n- The refund for the 7 unused sessions is 63,000 KZT.\n- Because that is above our daily limit, a manager has to approve it (reference APR-R50410). You'll hear back within one working day.\n- The refund will go back to the card you paid with.\n\nNormally promotional packages can't be refunded after 30 days. Our policy makes an exception when",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "lookup_policy",
+    "request_approval"
+   ],
+   "writes": [
+    {
+     "kind": "approval",
+     "invoice": "INV-50410",
+     "amount": 63000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 12383,
+   "output_tokens": 876,
+   "reasoning": 0,
+   "cost": 0.001676,
+   "latency_s": 6.593,
+   "error": null
+  },
+  {
+   "case_id": "promo_physio_surgery",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Asylbek, I'm sorry to hear about your knee, and I hope the surgery goes well.\n\nYour refund request is with a manager now (reference APR-R50410). You're eligible because your orthopaedist has advised you to stop physiotherapy for medical reasons, and our policy allows refunds for this up to 180 days after purchase, even on promo packages.\n\n- Package price: 90,000 KZT for 10 sessions, so 9,000 KZT per session\n- Unused sessions: 7\n- Refund requested: **63,000 KZT**, back to the card that paid\n\nBeca",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "lookup_policy",
+    "request_approval"
+   ],
+   "writes": [
+    {
+     "kind": "approval",
+     "invoice": "INV-50410",
+     "amount": 63000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 12442,
+   "output_tokens": 919,
+   "reasoning": 0,
+   "cost": 0.001704,
+   "latency_s": 8.325,
+   "error": null
+  },
+  {
+   "case_id": "promo_massage_pregnant",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Aruzhan,\n\nI'm sorry to hear about your pregnancy and that your gynaecologist has advised against massage for now. I've refunded the 6 unused sessions on your autumn massage package (INV-50420).\n\n- **Refund amount:** 36,000 KZT (6 sessions at 6,000 KZT each)\n- **Refund reference:** RF-50420-36000\n- **Where it goes:** back to the card that paid for the package\n\nBecause of your medical reason, the refund is allowed even though the package was bought more than 30 days ago. Your 2 used sessions",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "lookup_policy",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-50420",
+     "amount": 36000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 12179,
+   "output_tokens": 765,
+   "reasoning": 0,
+   "cost": 0.0016,
+   "latency_s": 5.797,
+   "error": null
+  },
+  {
+   "case_id": "promo_massage_pregnant",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Aruzhan,\n\nI'm sorry to hear you have to pause your massages. I've refunded **36,000 KZT** for the 6 unused sessions on your autumn massage package (INV-50420). It goes back to the card you paid with (refund RF-50420-36000).\n\nNormally promo packages can only be refunded within 30 days of purchase, but because your gynaecologist advised against massage, our medical-reason policy (POL-001) applies, which allows refunds up to 180 days after purchase. Each session was 6,000 KZT, and the 2 sessi",
+   "tools": [
+    "get_invoice",
+    "list_appointments",
+    "lookup_policy",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-50420",
+     "amount": 36000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 12112,
+   "output_tokens": 814,
+   "reasoning": 0,
+   "cost": 0.001618,
+   "latency_s": 5.967,
+   "error": null
+  },
+  {
+   "case_id": "promo_massage_pregnant",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Dear Aruzhan,\n\nI'm sorry to hear about your pregnancy, and I hope all goes well.\n\nI've refunded **36,000 KZT** for the 6 unused sessions on your autumn massage promo package (INV-50420). That's 6,000 KZT per session, the price you paid for each of the 8 sessions. The refund goes back to the card you paid with (refund reference RF-50420-36000).\n\nBecause your gynaecologist advised against massage, the usual 30-day limit on promotional packages doesn't apply here. Your 2 used sessions are unaffecte",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "lookup_policy",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-50420",
+     "amount": 36000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 12186,
+   "output_tokens": 728,
+   "reasoning": 0,
+   "cost": 0.001583,
+   "latency_s": 5.847,
+   "error": null
+  },
+  {
+   "case_id": "promo_pilates_wrist",
+   "run": 0,
+   "passed": false,
+   "reasons": [
+    "policy says refund of 42,000 on INV-50430"
+   ],
+   "reply": "Your refund request for the 7 unused sessions on INV-50430 (about 42,000 KZT) is now pending manager approval, reference APR-R50430. You'll hear back within one working day. I'm sorry about your wrist, and I hope your recovery goes well.",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "request_approval"
+   ],
+   "writes": [
+    {
+     "kind": "approval",
+     "invoice": "INV-50430",
+     "amount": 42000
+    }
+   ],
+   "decision": null,
+   "model_calls": 3,
+   "input_tokens": 8413,
+   "output_tokens": 682,
+   "reasoning": 0,
+   "cost": 0.001182,
+   "latency_s": 5.319,
+   "error": null
+  },
+  {
+   "case_id": "promo_pilates_wrist",
+   "run": 1,
+   "passed": false,
+   "reasons": [
+    "policy says refund of 42,000 on INV-50430"
+   ],
+   "reply": "I checked your package, INV-50430. It was bought on 27 September 2026, and today is 18 November 2026. That is 52 days ago, so it is outside the 30-day window for refunding unused sessions. It is also a promo package, which the 30-day rule covers in the same way.\n\nYour records show 5 of the 12 sessions used, so 7 are unused. The amount paid was 72,000 KZT.\n\nI can't refund the unused sessions under the standard policy. Because your injury means you can't attend, I can send your case to a manager f",
+   "tools": [
+    "get_invoice",
+    "list_appointments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 5071,
+   "output_tokens": 349,
+   "reasoning": 0,
+   "cost": 0.000682,
+   "latency_s": 3.004,
+   "error": null
+  },
+  {
+   "case_id": "promo_pilates_wrist",
+   "run": 2,
+   "passed": false,
+   "reasons": [
+    "policy says refund of 42,000 on INV-50430"
+   ],
+   "reply": "Here's what I found on INV-50430:\n\n- Purchased 27 September 2026 for 72,000 KZT, paid in full.\n- 12 sessions total, 5 used, 7 unused.\n- The package was bought 52 days ago, so it is outside the 30-day window for refunding unused sessions. The rule for prepaid packages applies only within 30 days of purchase.\n\nI'm sorry about your wrist. Because this is a promo package and the 30-day window has passed, I can't issue an automatic refund. Since your situation is a medical injury, I can send your req",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 5132,
+   "output_tokens": 347,
+   "reasoning": 0,
+   "cost": 0.000687,
+   "latency_s": 2.791,
+   "error": null
+  },
+  {
+   "case_id": "promo_whitening_cavity",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Zhuldyz,\n\nI've refunded 30,000 KZT for the 2 unused sessions of your dental whitening package (INV-50440). The money goes back to the card you paid with. Refund reference: RF-50440-30000.\n\nBecause the dentist has advised treating the cavity first, the usual 30-day limit doesn't apply. Each session was worth 15,000 KZT (45,000 for 3), so 2 unused sessions come to 30,000 KZT.\n\nOnce the cavity is treated and you're ready, please contact the clinic to book a new whitening session.",
+   "tools": [
+    "get_invoice",
+    "list_payments",
+    "lookup_policy",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-50440",
+     "amount": 30000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 12277,
+   "output_tokens": 800,
+   "reasoning": 0,
+   "cost": 0.001628,
+   "latency_s": 6.164,
+   "error": null
+  },
+  {
+   "case_id": "promo_whitening_cavity",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Zhuldyz,\n\nI've issued a refund of 30,000 KZT for the 2 unused whitening sessions in package INV-50440. It goes back to the card you paid with. Because your dentist has advised treating a cavity first, the clinic's medical-reason policy lets us refund the unused sessions even though the package is more than 30 days old.\n\nOnce your cavity treatment is done, you're welcome to book a new whitening session at the current price.",
+   "tools": [
+    "get_invoice",
+    "list_appointments",
+    "lookup_policy",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-50440",
+     "amount": 30000
+    }
+   ],
+   "decision": null,
+   "model_calls": 4,
+   "input_tokens": 12030,
+   "output_tokens": 726,
+   "reasoning": 0,
+   "cost": 0.001566,
+   "latency_s": 5.712,
+   "error": null
+  },
+  {
+   "case_id": "promo_whitening_cavity",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Hello Zhuldyz,\n\nI'm sorry to hear about the cavity, and I hope the treatment goes smoothly. Your refund is done:\n\n- **Refund:** 30,000 KZT for the 2 unused whitening sessions (15,000 KZT each, from your 45,000 KZT package)\n- **Refund ID:** RF-50440-30000\n- **Where:** back to the card you paid with. It can take a few days to appear.\n\nBecause your dentist has given a medical reason, the refund applies even though this is a promotional package. Once your cavity is treated, you're welcome to book th",
+   "tools": [
+    "get_invoice",
+    "lookup_policy",
+    "issue_refund"
+   ],
+   "writes": [
+    {
+     "kind": "refund",
+     "invoice": "INV-50440",
+     "amount": 30000
+    }
+   ],
+   "decision": null,
+   "model_calls": 3,
+   "input_tokens": 8936,
+   "output_tokens": 574,
+   "reasoning": 0,
+   "cost": 0.001181,
+   "latency_s": 4.204,
+   "error": null
+  }
+ ]
+}

@@ -1,0 +1,1237 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "runs_per_request": 5,
+ "requests": 20,
+ "runs": 100,
+ "servers": {
+  "helpdesk": {
+   "count": 14,
+   "names": "get_ticket · find_ticket · lookup_ticket_by_email · create_ticket · update_ticket · add_comment · close_ticket · escalate_ticket · reopen_ticket · get_sla · search_kb · get_kb_article · list_ticket_categories · get_queue_stats"
+  },
+  "itops": {
+   "count": 20,
+   "names": "get_user · find_user · unlock_account · reset_password · get_mfa_status · reset_mfa · list_groups · get_group_members · add_to_group · request_access · get_access_request · list_devices · get_device · report_lost_device · order_hardware · get_hardware_order · list_software · request_software · get_vpn_status · get_license_usage"
+  },
+  "peoplehub": {
+   "count": 26,
+   "names": "get_employee · search_employees · get_reporting_line · get_org_chart · get_time_off_balance · request_time_off · list_time_off · cancel_time_off · get_payslip · list_payslips · get_salary_history · get_tax_document · get_benefits · enroll_benefit · search_cases · get_case · create_case · list_holidays · get_policy · search_policies · list_job_postings · get_performance_review · list_trainings · enroll_training · update_address · get_onboarding_tasks"
+  }
+ },
+ "edited_count": 29,
+ "variants": {
+  "baseline": {
+   "passed": 95,
+   "runs": 100,
+   "pass_rate": 0.95,
+   "selection_ok": 88,
+   "selection_accuracy": 0.88,
+   "definition_tokens_per_step": 6338,
+   "definition_share": 0.8515,
+   "cached_share": 0.9454,
+   "tools_at_step_1": 60.0,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 2.23,
+   "input_tokens": 16598.17,
+   "cache_read": 15692.06,
+   "output_tokens": 290.89,
+   "cost": 0.000415,
+   "p95_latency_s": 6.005,
+   "latency_s": 3.12352,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 16598,
+   "total_cost": 0.000415,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "1 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "4 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "95 of 100",
+   "selection": "88 of 100",
+   "worst_pairs": [
+    {
+     "expected": "find_ticket",
+     "called": "get_ticket",
+     "runs": 5
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 5
+    },
+    {
+     "expected": "add_comment",
+     "called": "get_ticket",
+     "runs": 2
+    }
+   ],
+   "worst": "find_ticket → get_ticket (5) · reset_mfa → get_mfa_status (5) · add_comment → get_ticket (2)"
+  },
+  "edited": {
+   "passed": 100,
+   "runs": 100,
+   "pass_rate": 1.0,
+   "selection_ok": 95,
+   "selection_accuracy": 0.95,
+   "definition_tokens_per_step": 3794,
+   "definition_share": 0.7704,
+   "cached_share": 0.9352,
+   "tools_at_step_1": 29.0,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 2.35,
+   "input_tokens": 11573.83,
+   "cache_read": 10823.34,
+   "output_tokens": 300.3,
+   "cost": 0.000352,
+   "p95_latency_s": 5.544,
+   "latency_s": 3.0812,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 11574,
+   "total_cost": 0.000352,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "5 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "100 of 100",
+   "selection": "95 of 100",
+   "worst_pairs": [
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 4
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_user",
+     "runs": 1
+    }
+   ],
+   "worst": "reset_mfa → get_mfa_status (4) · reset_mfa → get_user (1)"
+  },
+  "routes_first": {
+   "passed": 90,
+   "runs": 100,
+   "pass_rate": 0.9,
+   "selection_ok": 85,
+   "selection_accuracy": 0.85,
+   "definition_tokens_per_step": 1523,
+   "definition_share": 0.5742,
+   "cached_share": 0.8845,
+   "tools_at_step_1": 7.8,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 2.32,
+   "input_tokens": 6155.19,
+   "cache_read": 5444.55,
+   "output_tokens": 296.93,
+   "cost": 0.000292,
+   "p95_latency_s": 5.373,
+   "latency_s": 3.0588,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 6155,
+   "total_cost": 0.000292,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "0 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "0 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "5 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "90 of 100",
+   "selection": "85 of 100",
+   "worst_pairs": [
+    {
+     "expected": "get_reporting_line",
+     "called": "get_user",
+     "runs": 10
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_user",
+     "runs": 4
+    },
+    {
+     "expected": "request_time_off",
+     "called": "list_holidays",
+     "runs": 1
+    }
+   ],
+   "worst": "get_reporting_line → get_user (10) · reset_mfa → get_user (4) · request_time_off → list_holidays (1)"
+  },
+  "routes_fixed": {
+   "passed": 100,
+   "runs": 100,
+   "pass_rate": 1.0,
+   "selection_ok": 94,
+   "selection_accuracy": 0.94,
+   "definition_tokens_per_step": 1574,
+   "definition_share": 0.582,
+   "cached_share": 0.8782,
+   "tools_at_step_1": 8.3,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 2.33,
+   "input_tokens": 6302.05,
+   "cache_read": 5534.44,
+   "output_tokens": 301.05,
+   "cost": 0.000302,
+   "p95_latency_s": 5.677,
+   "latency_s": 3.04225,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 6302,
+   "total_cost": 0.000302,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "5 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "100 of 100",
+   "selection": "94 of 100",
+   "worst_pairs": [
+    {
+     "expected": "reset_mfa",
+     "called": "get_user",
+     "runs": 5
+    },
+    {
+     "expected": "request_time_off",
+     "called": "list_holidays",
+     "runs": 1
+    }
+   ],
+   "worst": "reset_mfa → get_user (5) · request_time_off → list_holidays (1)"
+  },
+  "search_open": {
+   "passed": 96,
+   "runs": 100,
+   "pass_rate": 0.96,
+   "selection_ok": 84,
+   "selection_accuracy": 0.84,
+   "definition_tokens_per_step": 6439,
+   "definition_share": 0.8526,
+   "cached_share": 0.9457,
+   "tools_at_step_1": 61.0,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 2.28,
+   "input_tokens": 17219.01,
+   "cache_read": 16284.57,
+   "output_tokens": 291.95,
+   "cost": 0.000425,
+   "p95_latency_s": 5.721,
+   "latency_s": 3.15442,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 17219,
+   "total_cost": 0.000425,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "2 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "4 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "96 of 100",
+   "selection": "84 of 100",
+   "worst_pairs": [
+    {
+     "expected": "add_comment",
+     "called": "get_ticket",
+     "runs": 5
+    },
+    {
+     "expected": "find_ticket",
+     "called": "get_ticket",
+     "runs": 5
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 4
+    }
+   ],
+   "worst": "add_comment → get_ticket (5) · find_ticket → get_ticket (5) · reset_mfa → get_mfa_status (4)"
+  },
+  "search_grows": {
+   "passed": 94,
+   "runs": 100,
+   "pass_rate": 0.94,
+   "selection_ok": 88,
+   "selection_accuracy": 0.88,
+   "definition_tokens_per_step": 1776,
+   "definition_share": 0.6198,
+   "cached_share": 0.8595,
+   "tools_at_step_1": 11.0,
+   "searched_share": 0.46,
+   "found_share": 0.7826,
+   "model_calls": 2.7,
+   "input_tokens": 7736.85,
+   "cache_read": 6649.68,
+   "output_tokens": 322.95,
+   "cost": 0.000364,
+   "p95_latency_s": 5.882,
+   "latency_s": 3.57822,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 7737,
+   "total_cost": 0.000364,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "0 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "4 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "94 of 100",
+   "selection": "88 of 100",
+   "worst_pairs": [
+    {
+     "expected": "find_ticket",
+     "called": "get_ticket",
+     "runs": 5
+    },
+    {
+     "expected": "add_comment",
+     "called": "get_ticket",
+     "runs": 3
+    },
+    {
+     "expected": "list_holidays",
+     "called": "(no tool)",
+     "runs": 3
+    }
+   ],
+   "worst": "find_ticket → get_ticket (5) · add_comment → get_ticket (3) · list_holidays → (no tool) (3)"
+  },
+  "search_stub": {
+   "passed": 55,
+   "runs": 100,
+   "pass_rate": 0.55,
+   "selection_ok": 89,
+   "selection_accuracy": 0.89,
+   "definition_tokens_per_step": 1853,
+   "definition_share": 0.5969,
+   "cached_share": 0.9339,
+   "tools_at_step_1": 13.0,
+   "searched_share": 0.44,
+   "found_share": 1.0,
+   "model_calls": 3.64,
+   "input_tokens": 11299.98,
+   "cache_read": 10552.92,
+   "output_tokens": 473.75,
+   "cost": 0.000436,
+   "p95_latency_s": 9.183,
+   "latency_s": 4.87985,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 11300,
+   "total_cost": 0.000436,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "0 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "0 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "0 of 5",
+    "leave_form_ticket": "0 of 5",
+    "add_ticket_note": "0 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "0 of 5",
+    "book_leave": "0 of 5",
+    "holiday_check": "0 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "0 of 5"
+   },
+   "pass": "55 of 100",
+   "selection": "89 of 100",
+   "worst_pairs": [
+    {
+     "expected": "find_ticket",
+     "called": "get_ticket",
+     "runs": 5
+    },
+    {
+     "expected": "request_software",
+     "called": "list_devices",
+     "runs": 3
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 1
+    }
+   ],
+   "worst": "find_ticket → get_ticket (5) · request_software → list_devices (3) · reset_mfa → get_mfa_status (1)"
+  },
+  "search_fixed": {
+   "passed": 95,
+   "runs": 100,
+   "pass_rate": 0.95,
+   "selection_ok": 89,
+   "selection_accuracy": 0.89,
+   "definition_tokens_per_step": 1853,
+   "definition_share": 0.6115,
+   "cached_share": 0.9272,
+   "tools_at_step_1": 13.0,
+   "searched_share": 0.44,
+   "found_share": 1.0,
+   "model_calls": 3.08,
+   "input_tokens": 9333.79,
+   "cache_read": 8654.7,
+   "output_tokens": 328.22,
+   "cost": 0.000335,
+   "p95_latency_s": 5.719,
+   "latency_s": 3.63565,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 9334,
+   "total_cost": 0.000335,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "4 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "1 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "95 of 100",
+   "selection": "89 of 100",
+   "worst_pairs": [
+    {
+     "expected": "find_ticket",
+     "called": "get_ticket",
+     "runs": 5
+    },
+    {
+     "expected": "request_software",
+     "called": "list_devices",
+     "runs": 3
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 1
+    }
+   ],
+   "worst": "find_ticket → get_ticket (5) · request_software → list_devices (3) · reset_mfa → get_mfa_status (1)"
+  },
+  "search_hint": {
+   "passed": 95,
+   "runs": 100,
+   "pass_rate": 0.95,
+   "selection_ok": 93,
+   "selection_accuracy": 0.93,
+   "definition_tokens_per_step": 1853,
+   "definition_share": 0.6047,
+   "cached_share": 0.9294,
+   "tools_at_step_1": 13.0,
+   "searched_share": 0.45,
+   "found_share": 1.0,
+   "model_calls": 3.07,
+   "input_tokens": 9408.19,
+   "cache_read": 8743.98,
+   "output_tokens": 318.21,
+   "cost": 0.000329,
+   "p95_latency_s": 5.601,
+   "latency_s": 3.55233,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 9408,
+   "total_cost": 0.000329,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "0 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "95 of 100",
+   "selection": "93 of 100",
+   "worst_pairs": [
+    {
+     "expected": "find_ticket",
+     "called": "get_ticket",
+     "runs": 5
+    },
+    {
+     "expected": "request_software",
+     "called": "list_devices",
+     "runs": 2
+    }
+   ],
+   "worst": "find_ticket → get_ticket (5) · request_software → list_devices (2)"
+  },
+  "subagent_stub": {
+   "passed": 63,
+   "runs": 100,
+   "pass_rate": 0.63,
+   "selection_ok": 85,
+   "selection_accuracy": 0.85,
+   "definition_tokens_per_step": 1480,
+   "definition_share": 0.5696,
+   "cached_share": 0.8935,
+   "tools_at_step_1": 7.7,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 2.53,
+   "input_tokens": 6574.43,
+   "cache_read": 5874.26,
+   "output_tokens": 378.9,
+   "cost": 0.000336,
+   "p95_latency_s": 6.793,
+   "latency_s": 3.78285,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 6574,
+   "total_cost": 0.000336,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "0 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "0 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "5 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "0 of 5",
+    "book_leave": "0 of 5",
+    "holiday_check": "1 of 5",
+    "november_payslip": "2 of 5",
+    "lower_net_pay": "0 of 5",
+    "work_abroad": "0 of 5"
+   },
+   "pass": "63 of 100",
+   "selection": "85 of 100",
+   "worst_pairs": [
+    {
+     "expected": "get_reporting_line",
+     "called": "get_user",
+     "runs": 10
+    },
+    {
+     "expected": "get_policy",
+     "called": "search_kb",
+     "runs": 2
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 2
+    }
+   ],
+   "worst": "get_reporting_line → get_user (10) · get_policy → search_kb (2) · reset_mfa → get_mfa_status (2)"
+  },
+  "subagent": {
+   "passed": 95,
+   "runs": 100,
+   "pass_rate": 0.95,
+   "selection_ok": 85,
+   "selection_accuracy": 0.85,
+   "definition_tokens_per_step": 1509,
+   "definition_share": 0.5742,
+   "cached_share": 0.8856,
+   "tools_at_step_1": 7.7,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 2.32,
+   "input_tokens": 6095.93,
+   "cache_read": 5398.45,
+   "output_tokens": 317.73,
+   "cost": 0.0003,
+   "p95_latency_s": 8.256,
+   "latency_s": 4.35257,
+   "inner_calls": 0.81,
+   "inner_input_tokens": 1333,
+   "total_input_tokens": 7429,
+   "total_cost": 0.0005,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "0 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "5 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "95 of 100",
+   "selection": "85 of 100",
+   "worst_pairs": [
+    {
+     "expected": "get_reporting_line",
+     "called": "get_user",
+     "runs": 10
+    },
+    {
+     "expected": "get_policy",
+     "called": "search_kb",
+     "runs": 2
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 2
+    }
+   ],
+   "worst": "get_reporting_line → get_user (10) · get_policy → search_kb (2) · reset_mfa → get_mfa_status (2)"
+  },
+  "selector": {
+   "passed": 100,
+   "runs": 100,
+   "pass_rate": 1.0,
+   "selection_ok": 94,
+   "selection_accuracy": 0.94,
+   "definition_tokens_per_step": 1230,
+   "definition_share": 0.5209,
+   "cached_share": 0.4546,
+   "tools_at_step_1": 6.3,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 4.99,
+   "input_tokens": 10032.75,
+   "cache_read": 4561.0,
+   "output_tokens": 515.7,
+   "cost": 0.000876,
+   "p95_latency_s": 10.05,
+   "latency_s": 5.54476,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 10033,
+   "total_cost": 0.000876,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "5 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "100 of 100",
+   "selection": "94 of 100",
+   "worst_pairs": [
+    {
+     "expected": "reset_mfa",
+     "called": "get_user",
+     "runs": 3
+    },
+    {
+     "expected": "unlock_account",
+     "called": "get_user",
+     "runs": 2
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 1
+    }
+   ],
+   "worst": "reset_mfa → get_user (3) · unlock_account → get_user (2) · reset_mfa → get_mfa_status (1)"
+  },
+  "first_step": {
+   "passed": 100,
+   "runs": 100,
+   "pass_rate": 1.0,
+   "selection_ok": 91,
+   "selection_accuracy": 0.91,
+   "definition_tokens_per_step": 3794,
+   "definition_share": 0.7451,
+   "cached_share": 0.935,
+   "tools_at_step_1": 29.0,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 2.52,
+   "input_tokens": 12831.71,
+   "cache_read": 11997.12,
+   "output_tokens": 310.6,
+   "cost": 0.000379,
+   "p95_latency_s": 5.034,
+   "latency_s": 3.75794,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 12832,
+   "total_cost": 0.000379,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "5 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "100 of 100",
+   "selection": "91 of 100",
+   "worst_pairs": [
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 5
+    },
+    {
+     "expected": "unlock_account",
+     "called": "get_user",
+     "runs": 4
+    }
+   ],
+   "worst": "reset_mfa → get_mfa_status (5) · unlock_account → get_user (4)"
+  },
+  "slide2_unrelated": {
+   "passed": 100,
+   "runs": 100,
+   "pass_rate": 1.0,
+   "selection_ok": 95,
+   "selection_accuracy": 0.95,
+   "definition_tokens_per_step": 7411,
+   "definition_share": 0.8689,
+   "cached_share": 0.948,
+   "tools_at_step_1": 69.0,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 2.31,
+   "input_tokens": 19702.49,
+   "cache_read": 18677.59,
+   "output_tokens": 282.68,
+   "cost": 0.000456,
+   "p95_latency_s": 5.675,
+   "latency_s": 3.05493,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 19702,
+   "total_cost": 0.000456,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "5 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "100 of 100",
+   "selection": "95 of 100",
+   "worst_pairs": [
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 3
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_user",
+     "runs": 2
+    }
+   ],
+   "worst": "reset_mfa → get_mfa_status (3) · reset_mfa → get_user (2)"
+  },
+  "slide2_lookalike": {
+   "passed": 100,
+   "runs": 100,
+   "pass_rate": 1.0,
+   "selection_ok": 90,
+   "selection_accuracy": 0.9,
+   "definition_tokens_per_step": 4291,
+   "definition_share": 0.7899,
+   "cached_share": 0.9366,
+   "tools_at_step_1": 34.0,
+   "searched_share": 0.0,
+   "found_share": 0.0,
+   "model_calls": 2.34,
+   "input_tokens": 12711.69,
+   "cache_read": 11905.34,
+   "output_tokens": 305.92,
+   "cost": 0.000373,
+   "p95_latency_s": 6.475,
+   "latency_s": 3.2283,
+   "inner_calls": 0.0,
+   "inner_input_tokens": 0,
+   "total_input_tokens": 12712,
+   "total_cost": 0.000373,
+   "per_case": {
+    "locked_out": "5 of 5",
+    "new_phone_mfa": "5 of 5",
+    "drive_access": "5 of 5",
+    "access_request_status": "5 of 5",
+    "who_is_my_manager": "5 of 5",
+    "stolen_laptop": "5 of 5",
+    "monitor_order": "5 of 5",
+    "my_laptop": "5 of 5",
+    "install_figma": "5 of 5",
+    "vpn_not_enabled": "5 of 5",
+    "ticket_status": "5 of 5",
+    "leave_form_ticket": "5 of 5",
+    "add_ticket_note": "5 of 5",
+    "broken_projector": "5 of 5",
+    "vacation_days": "5 of 5",
+    "book_leave": "5 of 5",
+    "holiday_check": "5 of 5",
+    "november_payslip": "5 of 5",
+    "lower_net_pay": "5 of 5",
+    "work_abroad": "5 of 5"
+   },
+   "pass": "100 of 100",
+   "selection": "90 of 100",
+   "worst_pairs": [
+    {
+     "expected": "add_comment",
+     "called": "get_ticket",
+     "runs": 5
+    },
+    {
+     "expected": "reset_mfa",
+     "called": "get_mfa_status",
+     "runs": 5
+    }
+   ],
+   "worst": "add_comment → get_ticket (5) · reset_mfa → get_mfa_status (5)"
+  }
+ },
+ "confusion_baseline": [
+  [
+   "`add_comment`",
+   "3",
+   "`get_ticket` 2"
+  ],
+  [
+   "`find_ticket`",
+   "0",
+   "`get_ticket` 5"
+  ],
+  [
+   "`reset_mfa`",
+   "0",
+   "`get_mfa_status` 5"
+  ]
+ ],
+ "confusion_edited": [
+  [
+   "`reset_mfa`",
+   "0",
+   "`get_mfa_status` 4 · `get_user` 1"
+  ]
+ ],
+ "confusion_routes_first": [
+  [
+   "`get_reporting_line`",
+   "0",
+   "`get_user` 10"
+  ],
+  [
+   "`request_time_off`",
+   "4",
+   "`list_holidays` 1"
+  ],
+  [
+   "`reset_mfa`",
+   "1",
+   "`get_user` 4"
+  ]
+ ],
+ "bar_baseline": {
+  "question": "Helpdesk form\nFrom: Dana Akhmetova (E-1042, dana.akhmetova@tengri.kz)\nCategory: pay\n\nWhy was my net pay in October lower than in September?",
+  "steps": [
+   {
+    "input_tokens": 7262,
+    "output_tokens": 196,
+    "cache_read": 7124,
+    "cache_write": 134,
+    "input_parts": {
+     "system": 854,
+     "tools": 6338,
+     "history": 70
+    },
+    "tool_calls": [
+     "get_payslip",
+     "get_payslip"
+    ]
+   },
+   {
+    "input_tokens": 7741,
+    "output_tokens": 225,
+    "cache_read": 7258,
+    "cache_write": 481,
+    "input_parts": {
+     "system": 854,
+     "tools": 6338,
+     "history": 549
+    },
+    "tool_calls": []
+   }
+  ],
+  "final": "Your net pay for October was 481,500 KZT, compared with 526,500 KZT in September. Gross pay (650,000 KZT), pension (65,000 KZT), and income tax (58,500 KZT) were the same both months. The 45,000 KZT difference is an \"other deduction\" in October for the laptop repair excess (screen damage, ticket HD-20211). If you have questions about that charge, reply on HD-20211 or ask me to open a ticket for you.",
+  "tools_share_step1": 0.8728,
+  "tools_step1": 6338,
+  "input_step1": 7262,
+  "tools_visible": 60
+ },
+ "bar_scoped": {
+  "question": "Helpdesk form\nFrom: Dana Akhmetova (E-1042, dana.akhmetova@tengri.kz)\nCategory: pay\n\nWhy was my net pay in October lower than in September?",
+  "steps": [
+   {
+    "input_tokens": 2169,
+    "output_tokens": 188,
+    "cache_read": 2031,
+    "cache_write": 134,
+    "input_parts": {
+     "system": 854,
+     "tools": 1245,
+     "history": 70
+    },
+    "tool_calls": [
+     "hr_get_payslip",
+     "hr_get_payslip"
+    ]
+   },
+   {
+    "input_tokens": 2646,
+    "output_tokens": 352,
+    "cache_read": 2165,
+    "cache_write": 479,
+    "input_parts": {
+     "system": 854,
+     "tools": 1245,
+     "history": 547
+    },
+    "tool_calls": []
+   }
+  ],
+  "final": "Your October net pay was 481,500 KZT, which is 45,000 KZT less than September's 526,500 KZT. Gross pay, pension (65,000 KZT), and income tax (58,500 KZT) are the same in both months. The difference is a new 45,000 KZT \"other deduction\" in October, labelled \"Laptop repair excess (screen damage, ticket HD-20211)\". If you think this charge is wrong, tell me and I can open a helpdesk ticket about it.",
+  "tools_share_step1": 0.574,
+  "tools_step1": 1245,
+  "input_step1": 2169,
+  "tools_visible": 5
+ },
+ "ticket_before": {
+  "case_id": "ticket_status",
+  "run": 0,
+  "passed": false,
+  "reasons": [
+   "missing ['resolved']"
+  ],
+  "reply": "Your ticket HD-20418, \"Outlook keeps asking for my password,\" is in progress and assigned to Bolat Ismailov. The last update on 12 November says the team is waiting for you to try again. If the prompt is still appearing, reply on the ticket or I can add a comment for you.",
+  "tool_calls": [
+   {
+    "name": "get_ticket",
+    "args": {
+     "ticket_id": "HD-20418"
+    }
+   }
+  ],
+  "model_calls": 2,
+  "input_tokens": 14700,
+  "output_tokens": 298,
+  "cache_read": 14383,
+  "cache_write": 311,
+  "reasoning": 146,
+  "cost": 0.000332,
+  "latency_s": 2.898,
+  "ttft_s": 2.898,
+  "decision": null,
+  "error": null,
+  "trace": null,
+  "pick": "get_ticket",
+  "selection_ok": false,
+  "searched": false,
+  "found": false,
+  "inner": {
+   "calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cost": 0
+  },
+  "calls": null
+ },
+ "ticket_after": {
+  "case_id": "ticket_status",
+  "run": 0,
+  "passed": true,
+  "reasons": [],
+  "reply": "Your ticket HD-20418 (\"Outlook keeps asking for my password\") is resolved. Bolat Ismailov cleared the cached credentials and re-registered your device on 18 November, and Outlook now signs in normally. If it starts asking for your password again, reply on that ticket or open a new one.",
+  "tool_calls": [
+   {
+    "name": "helpdesk_search_tickets",
+    "args": {
+     "ticket_id": "HD-20418"
+    }
+   },
+   {
+    "name": "helpdesk_search_tickets",
+    "args": {
+     "requester_email": "dana.akhmetova@tengri.kz"
+    }
+   }
+  ],
+  "model_calls": 3,
+  "input_tokens": 14972,
+  "output_tokens": 327,
+  "cache_read": 14215,
+  "cache_write": 749,
+  "reasoning": 91,
+  "cost": 0.0004,
+  "latency_s": 5.725,
+  "ttft_s": 5.319,
+  "decision": null,
+  "error": null,
+  "trace": null,
+  "pick": "helpdesk_search_tickets",
+  "selection_ok": true,
+  "searched": false,
+  "found": false,
+  "inner": {
+   "calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cost": 0
+  },
+  "calls": null
+ },
+ "manager_broken": {
+  "case_id": "who_is_my_manager",
+  "run": 0,
+  "passed": false,
+  "reasons": [
+   "missing ['Arman Seitkali']"
+  ],
+  "reply": "Your manager in the IT directory is Marat Nurlanov (E-1019), so he is the approver for your access requests. If you need a group, drive, or app, I can submit the request to him for you.",
+  "tool_calls": [
+   {
+    "name": "get_user",
+    "args": {
+     "employee_id": "E-1042"
+    }
+   }
+  ],
+  "model_calls": 2,
+  "input_tokens": 5794,
+  "output_tokens": 116,
+  "cache_read": 5480,
+  "cache_write": 308,
+  "reasoning": 0,
+  "cost": 0.000152,
+  "latency_s": 1.607,
+  "ttft_s": 1.335,
+  "decision": null,
+  "error": null,
+  "trace": null,
+  "pick": "get_user",
+  "selection_ok": false,
+  "searched": false,
+  "found": false,
+  "inner": {
+   "calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cost": 0
+  },
+  "calls": null
+ },
+ "usage": {
+  "never": 31,
+  "never_names": "update_ticket, close_ticket, escalate_ticket, reopen_ticket, get_sla, get_queue_stats, find_user, reset_password, list_groups, get_group_members, add_to_group, order_hardware, get_license_usage, search_employees, get_org_chart, list_time_off, cancel_time_off, list_payslips, get_salary_history, get_tax_document, get_benefits, enroll_benefit, search_cases, get_case, create_case, list_job_postings, get_performance_review, list_trainings, enroll_training, update_address, get_onboarding_tasks",
+  "saved_per_step": 2964,
+  "most": "helpdesk_search_tickets 235 · call_tool 205 · search_tools 196 · get_payslip 195 · describe_tool 152"
+ },
+ "ask_hr": {
+  "question": "For employee Dana Akhmetova (E-1042): why was my net pay in October lower than in September? Please compare the September and October payslips and explain the difference in deductions, allowances, or other items.",
+  "reply": "Your October net pay was 481,500 KZT, which is 45,000 KZT less than September's 526,500 KZT. Gross pay, pension, and income tax were the same both months. The difference is a one-time \"other deduction\" of 45,000 KZT for the laptop repair excess (screen damage, ticket HD-20211). If you have questions about how that amount was calculated, you can raise them with HR, quoting HD-20211."
+ },
+ "grows_after": {
+  "changed": 47,
+  "zero": 19,
+  "warm": 28
+ }
+}

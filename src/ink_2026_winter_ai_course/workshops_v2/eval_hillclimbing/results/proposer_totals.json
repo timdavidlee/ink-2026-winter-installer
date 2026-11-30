@@ -1,0 +1,68 @@
+{
+ "label": "proposer_totals",
+ "proposer": "anthropic/claude-sonnet-5.5",
+ "cases": [
+  "q3_net",
+  "year_to_date_net",
+  "october_net",
+  "aug_to_mid_nov_net",
+  "first_half_net"
+ ],
+ "levers": [
+  "prompt",
+  "tool_edit",
+  "tool_add",
+  "tool_remove",
+  "database",
+  "policy",
+  "rule",
+  "flow",
+  "fix_eval"
+ ],
+ "layers": true,
+ "roadmap": false,
+ "suggestions": [
+  {
+   "lever": "tool_edit",
+   "target": "list_payments",
+   "change": "Add optional `from_date`, `to_date` (and optionally `kind`) parameters so the tool filters by date range server-side. Also return a `net_total` for the range, computed in code with a documented convention: payments minus refunds minus chargebacks, with a reversal cancelling its failed payment. The model should be able to answer a period-net question in one call and read a figure rather than add 30+ rows by hand across 4 pages.",
+   "rationale": "All the traces call list_payments for pages 1-4 and then add dozens of rows in free text. The replies show muddled arithmetic: the 'Wait, let me sort them' loops, reversal and 'paid again' pairs counted inconsistently, chargebacks treated as neutral in one run and as money out in another, and replies that were cut off or never reached a total. The data is reachable but not in one obvious call, and the tool pushes arithmetic onto the model.",
+   "evidence": [
+    "q3_net",
+    "october_net",
+    "aug_to_mid_nov_net",
+    "first_half_net"
+   ],
+   "risk": "A wrong server-side netting convention would produce confidently wrong totals. Chargebacks the cardholder lost and the reversal/retry pairs need to be handled correctly, and the sums should be tested against hand-checked cases. Boundary timestamps (e.g. 23:50 on the last day of a month) need a clear timezone rule.",
+   "needs_human": false
+  },
+  {
+   "lever": "prompt",
+   "target": "Payments / totals section (new)",
+   "change": "Add: 'For any total or net over a period, call list_payments with the date range and use its net_total. Do not add rows yourself. State the period, the net figure, and one line on what was counted (payments, refunds, chargebacks, failed-and-retried payments). Answer in one complete reply.'",
+   "rationale": "The prompt says nothing about period totals or how to treat reversals and chargebacks. Without that, each run picked its own convention and several replies ended mid-calculation with no final number.",
+   "evidence": [
+    "q3_net",
+    "october_net",
+    "aug_to_mid_nov_net",
+    "first_half_net"
+   ],
+   "risk": "It is useless unless the tool edit ships, since the model would still have no way to get a filtered total. It may also over-constrain unusual questions such as per-invoice breakdowns.",
+   "needs_human": false
+  },
+  {
+   "lever": "policy",
+   "target": "Net-paid definition for patient statements",
+   "change": "Have the business confirm how 'net paid' is defined for patients (insurance and employer forms): whether a chargeback won by the cardholder counts as money returned, whether a reversed failed payment counts as paid, and whether the date is the transaction time or the invoice date. Record it in the policies table, which is empty.",
+   "rationale": "The policies table is empty and nobody has decided these cases. The traces show the model treating chargebacks and reversals differently from run to run, so even a correct sum has no agreed answer to match.",
+   "evidence": [
+    "q3_net",
+    "october_net",
+    "first_half_net",
+    "aug_to_mid_nov_net"
+   ],
+   "risk": "Until a person decides, any code or prompt convention is a guess and may be wrong for forms the patient submits to insurers.",
+   "needs_human": true
+  }
+ ]
+}

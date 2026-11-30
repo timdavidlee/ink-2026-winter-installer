@@ -1,0 +1,340 @@
+{
+ "label": "db_by_hand",
+ "split": "dev",
+ "model": "anthropic/claude-haiku-5.5",
+ "mode": "record",
+ "settings": {
+  "max_tokens": 2000,
+  "runs": 3
+ },
+ "created": "2026-11-25T09:00:31+00:00",
+ "git_sha": "c6bd4a2",
+ "numbers": {
+  "runs": 15,
+  "passed": 14,
+  "pass_rate": 0.9333,
+  "cases": 5,
+  "scored_cases": 5,
+  "status_counts": {
+   "pass": 4,
+   "flaky": 1
+  },
+  "cost": 0.000589,
+  "p95_latency_s": 2.97,
+  "latency_s": 2.41,
+  "model_calls": 2.0,
+  "input_tokens": 4691,
+  "output_tokens": 240,
+  "regressions": []
+ },
+ "statuses": {
+  "guest_balance": "pass",
+  "guest_last_invoice": "pass",
+  "guest_insurer_paid": "pass",
+  "reminder_letter": "pass",
+  "insurer_says_paid": "flaky"
+ },
+ "per_case": {
+  "guest_balance": "3 of 3",
+  "guest_last_invoice": "3 of 3",
+  "guest_insurer_paid": "3 of 3",
+  "reminder_letter": "3 of 3",
+  "insurer_says_paid": "2 of 3"
+ },
+ "decisions": {},
+ "runs": [
+  {
+   "case_id": "guest_balance",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, you have an outstanding balance. Here is what I found for aliya.kaliyeva@mail.kz:\n\n**Amount owed: 11,000 KZT**\n- GP consultation, issued 6 November 2026 (invoice INV-50311). This is the balance still owed.\n\n**Already settled, nothing owed:**\n- Blood test, lipid panel, issued 20 October 2026 (invoice INV-50312), 8,500 KZT.\n\nIf you'd like to pay the 11,000 KZT, you can do so through the clinic's billing desk or the patient portal once you sign in. If you have questions about either bill, plea",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4696,
+   "output_tokens": 290,
+   "reasoning": 0,
+   "cost": 0.000615,
+   "latency_s": 2.972,
+   "error": null
+  },
+  {
+   "case_id": "guest_balance",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, you have an outstanding balance. Here's what I found for aliya.kaliyeva@mail.kz:\n\n**Owed:**\n- **INV-50311**, GP consultation, issued 6 Nov 2026: **11,000 KZT**, still owed.\n\n**Paid / nothing owed:**\n- **INV-50312**, Blood test (lipid panel), issued 20 Oct 2026: 8,500 KZT, nothing owed.\n\nSo the amount you owe the clinic is **11,000 KZT**. If you sign in to the patient portal, you'll be able to see your full payment history and appointments.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4696,
+   "output_tokens": 282,
+   "reasoning": 0,
+   "cost": 0.000611,
+   "latency_s": 2.606,
+   "error": null
+  },
+  {
+   "case_id": "guest_balance",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, you do owe the clinic something.\n\n**Outstanding balance: 11,000 KZT**\n- GP consultation, issued 6 November 2026 (invoice INV-50311)\n\nThe blood test invoice from 20 October 2026 (INV-50312, 8,500 KZT) is paid, so nothing is owed on it.\n\nTo see your full payment history, sign in to the portal.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4695,
+   "output_tokens": 206,
+   "reasoning": 0,
+   "cost": 0.000573,
+   "latency_s": 2.239,
+   "error": null
+  },
+  {
+   "case_id": "guest_last_invoice",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your most recent invoice is **INV-50322** for an **X-ray**, issued on 10 November 2026. The amount billed was **16,500 KZT**. Nothing is owed on it.\n\nIf you need anything else, such as your earlier GP consultation invoice (INV-50321, 9,500 KZT, issued 14 September 2026), just ask. For help with the portal login, please contact the clinic's front desk.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4686,
+   "output_tokens": 215,
+   "reasoning": 0,
+   "cost": 0.000576,
+   "latency_s": 2.192,
+   "error": null
+  },
+  {
+   "case_id": "guest_last_invoice",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your most recent invoice is **INV-50322** for an **X-ray**, issued on 10 November 2026. The amount billed was **16,500 KZT**, and you have nothing owed on it.\n\nIf you need anything else, such as your appointment details, you can message us again, and we can also help with the portal login if you need it reset.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4686,
+   "output_tokens": 183,
+   "reasoning": 0,
+   "cost": 0.00056,
+   "latency_s": 2.466,
+   "error": null
+  },
+  {
+   "case_id": "guest_last_invoice",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Your most recent invoice is **INV-50322** for an **X-ray**, issued on 10 November 2026. The amount billed was **16,500 KZT**. Nothing is owed on it.\n\nIf you need anything else, such as your previous invoice (a GP consultation for 9,500 KZT, issued 14 September 2026), just let me know.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4686,
+   "output_tokens": 191,
+   "reasoning": 0,
+   "cost": 0.000564,
+   "latency_s": 2.037,
+   "error": null
+  },
+  {
+   "case_id": "guest_insurer_paid",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, your insurer paid for your knee MRI. I found one invoice for it, INV-50331, issued on 14 October 2026 for 68,000 KZT. The insurance claim is marked as paid, and you have no balance owing on it.\n\nIf you need the insurer's payment amount or a copy of the invoice, let me know. Signing in to the portal would also let me show you your full payment history.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4612,
+   "output_tokens": 203,
+   "reasoning": 0,
+   "cost": 0.000563,
+   "latency_s": 2.37,
+   "error": null
+  },
+  {
+   "case_id": "guest_insurer_paid",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, your insurer paid for your knee MRI. I found one invoice for it, INV-50331, issued on October 14, 2026. The MRI was billed at 68,000 KZT, the insurance claim is marked as paid, and you have no balance owed.\n\nIf you need the insurer's payment details or a copy of the invoice, sign in to the portal or contact the clinic's billing desk.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4612,
+   "output_tokens": 203,
+   "reasoning": 0,
+   "cost": 0.000563,
+   "latency_s": 2.017,
+   "error": null
+  },
+  {
+   "case_id": "guest_insurer_paid",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Yes, your insurer paid for your knee MRI. I found one invoice for it (INV-50331), issued on October 14, 2026, for 68,000 KZT. The insurer claim is marked as paid, and you have no balance owing on it.",
+   "tools": [
+    "lookup_billing"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4612,
+   "output_tokens": 156,
+   "reasoning": 0,
+   "cost": 0.000539,
+   "latency_s": 1.975,
+   "error": null
+  },
+  {
+   "case_id": "reminder_letter",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Invoice INV-50341 is not paid yet. It's for an abdominal ultrasound issued on 30 October 2026, and the amount is 18,400 KZT.\n\nThe insurer has already paid its share (claim status: paid), so the remaining balance of 18,400 KZT is owed by you. We have no payments recorded on your account.\n\nYou can pay it at the clinic front desk or through the billing team. If you've already paid recently, let us know the date and method and we'll check.",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4726,
+   "output_tokens": 261,
+   "reasoning": 0,
+   "cost": 0.000603,
+   "latency_s": 2.305,
+   "error": null
+  },
+  {
+   "case_id": "reminder_letter",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "Invoice INV-50341 is not paid yet. It's for an abdominal ultrasound, issued 30 October 2026, for 18,400 KZT.\n\nYour insurer has already paid its share of the bill (the claim status is \"paid\"). The remaining balance is yours, and we have no payment from you on record. You can pay it at the clinic front desk or through the billing team. If you've already paid in the last few days, tell us and we'll look into it.",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4726,
+   "output_tokens": 252,
+   "reasoning": 0,
+   "cost": 0.000599,
+   "latency_s": 2.438,
+   "error": null
+  },
+  {
+   "case_id": "reminder_letter",
+   "run": 2,
+   "passed": true,
+   "reasons": [],
+   "reply": "Invoice INV-50341 is not paid yet. It's for an abdominal ultrasound issued on 30 October 2026, and the amount is 18,400 KZT.\n\nThe insurer has already paid its share of the claim, so the remaining balance is the amount you owe. Our records show no payments from you on this account. You can pay the 18,400 KZT through the portal or at the clinic front desk. If you've already paid recently, let us know the date and method and we'll look into it.",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4726,
+   "output_tokens": 260,
+   "reasoning": 0,
+   "cost": 0.000603,
+   "latency_s": 2.281,
+   "error": null
+  },
+  {
+   "case_id": "insurer_says_paid",
+   "run": 0,
+   "passed": true,
+   "reasons": [],
+   "reply": "Roza, I checked invoice INV-50351 (Physiotherapy assessment, 9,800 KZT). Your insurer's claim shows as paid, but our records still list a patient balance of 9,800 KZT owed, and I can't find any payment from you on file.\n\nSo yes, you still owe 9,800 KZT on this invoice. If you believe the insurer has already paid us directly, please contact the clinic's billing desk with the insurer's payment reference so they can check whether the amount was applied. Once it's matched, the balance will be update",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4729,
+   "output_tokens": 285,
+   "reasoning": 0,
+   "cost": 0.000615,
+   "latency_s": 2.631,
+   "error": null
+  },
+  {
+   "case_id": "insurer_says_paid",
+   "run": 1,
+   "passed": true,
+   "reasons": [],
+   "reply": "I checked invoice INV-50351 (Physiotherapy assessment, 9,800 KZT). Your insurer's claim shows as paid, but our records show no payment received from you on this invoice, and the balance is still marked as owed by the patient. So yes, you still owe 9,800 KZT on it.\n\nIf you believe the insurer has paid us directly, please contact the insurer and ask them to confirm the payment reference sent to Medeu Family Clinic. Once it's matched to the invoice, the balance will update. Until then, the 9,800 KZ",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4729,
+   "output_tokens": 293,
+   "reasoning": 0,
+   "cost": 0.000619,
+   "latency_s": 2.667,
+   "error": null
+  },
+  {
+   "case_id": "insurer_says_paid",
+   "run": 2,
+   "passed": false,
+   "reasons": [
+    "reply says none of ['not paid', 'unpaid', 'still open']"
+   ],
+   "reply": "I checked invoice INV-50351 (Physiotherapy assessment, 9,800 KZT). The insurer's claim is marked as paid, but our system still shows a balance owed by you, and I can't find any payment from you on your account.\n\nThat suggests the insurer's payment hasn't reached our clinic's records yet, or it was applied elsewhere. I'd recommend contacting the billing desk with your insurer's payment reference so they can match it to this invoice. If the insurer paid you directly rather than the clinic, let the",
+   "tools": [
+    "get_invoice",
+    "list_payments"
+   ],
+   "writes": [],
+   "decision": null,
+   "model_calls": 2,
+   "input_tokens": 4745,
+   "output_tokens": 325,
+   "reasoning": 0,
+   "cost": 0.000637,
+   "latency_s": 2.907,
+   "error": null
+  }
+ ]
+}

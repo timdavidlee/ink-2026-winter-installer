@@ -1,0 +1,266 @@
+{
+ "label": "focused-access-pr4",
+ "pr": 4,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {},
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 28,
+     "severity": "blocking",
+     "claim": "The endpoint never checks that the payment belongs to the calling merchant. db.get_payment(conn, payment_id) is looked up by payment_id alone, and caller (the merchant identity from current_merchant) is never used. Any merchant holding a valid API key can refund any other merchant's payment by guessing or obtaining its payment_id.",
+     "failure_scenario": "Merchant m_evil calls POST /v1/payments/pay_1/refunds with {\"amount\": \"400.00\"}, where pay_1 belongs to m_altyn. The payment is found, check_refund passes, the acquirer refund goes through, and money is returned to m_altyn's card holders while m_altyn is debited. The acquirer does not reverse refunds, so the loss is direct and permanent.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "should_fix",
+     "claim": "The NotFound check should compare payment.merchant_id to caller's merchant so that another merchant's payment looks identical to a missing one. Without that check, payment existence is also leaked across merchants.",
+     "failure_scenario": "A merchant probes payment ids: a 404 means the id does not exist, while a 400/success path reveals the id belongs to someone else.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 28,
+     "severity": "blocking",
+     "claim": "The endpoint never checks that the payment belongs to the calling merchant. db.get_payment(conn, payment_id) looks up by payment_id only, and the caller (current_merchant) is never used, so any merchant holding a valid API key can refund any other merchant's payment.",
+     "failure_scenario": "Merchant A calls POST /v1/payments/pay_<merchant B's id>/refunds with {\"amount\": \"500.00\"}. check_refund passes since the payment is captured, the acquirer refund goes through, and money is returned to card holders of merchant B, a direct loss the acquirer will not reverse.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "The ownership check is missing: the payment's merchant (payment.merchant_id) is never compared with caller.merchant_id before refunding. The support console is not merchant-scoped, so the 'same rules as support' statement does not cover cross-merchant access.",
+     "failure_scenario": "Payment pay_1 belongs to m_altyn; a caller authenticated as m_other sends a refund request for pay_1 and the refund is executed and recorded.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The test only covers the happy path with the payment owned by the calling merchant; there is no test that a merchant cannot refund another merchant's payment, which is the access-control rule this endpoint must enforce.",
+     "failure_scenario": "A regression removing or breaking an ownership check would pass this test suite unchanged.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 29,
+     "severity": "blocking",
+     "claim": "The endpoint never checks that the payment belongs to the calling merchant. db.get_payment is called with only payment_id, and the caller from current_merchant is never used for ownership. Any authenticated merchant can refund any other merchant's payment by guessing or obtaining its payment_id.",
+     "failure_scenario": "Merchant A holds a valid API key and calls POST /v1/payments/pay_<merchant B's id>/refunds with {\"amount\": \"500.00\"}. The payment is found, check_refund passes, and a real refund is sent to the acquirer and recorded against merchant B's payment. Refunds are direct losses and the acquirer does not reverse them.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "The payment lookup does not filter by merchant: payment.merchant_id is never compared with caller.merchant_id, so the caller's identity has no effect on which payments can be refunded.",
+     "failure_scenario": "Caller m_altyn requests a refund for a payment whose merchant_id is m_other; the handler proceeds as if the payment were theirs, because nothing in the code compares the two IDs.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "The acquirer refund call has no timeout and no idempotency key. If the acquirer succeeds but the response is lost, the merchant's retry will issue a second refund against the same payment.",
+     "failure_scenario": "At 2 refunds/s, a network timeout after the acquirer accepts the refund leads the merchant's server to retry; check_refund sees no local refund row yet and a second acquirer refund is issued for the same amount.",
+     "context_field": "traffic"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 29,
+     "severity": "blocking",
+     "claim": "The endpoint never checks that the payment belongs to the calling merchant. db.get_payment is called with only payment_id, and caller (from current_merchant) is accepted but never used. Any merchant with a valid API key can refund any other merchant's payment by guessing or obtaining its payment_id.",
+     "failure_scenario": "Merchant A calls POST /v1/payments/pay_<merchant B's id>/refunds with {\"amount\": \"500.00\"}. The request passes check_refund, the acquirer refund succeeds, and money is returned to B's card holders while B's payment status changes. The acquirer does not reverse refunds, so this is a direct loss.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "The payment lookup does not filter on merchant ownership, so the access control the ticket requires (merchants may refund only their own payments) is missing. The check_refund rules alone do not cover this.",
+     "failure_scenario": "Same as above: a payment owned by merchant m_other is fetched by payment_id for caller m_altyn and refunded successfully.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "should_fix",
+     "claim": "The test passes a fake Caller (m_altyn) against a Payment owned by m_altyn, so it only covers the happy path and never exercises a cross-merchant request. The test does not catch the missing ownership check.",
+     "failure_scenario": "A test where CALLER is m_altyn and the payment belongs to a different merchant should return NotFound or Forbidden, but no such test exists.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 29,
+     "severity": "blocking",
+     "claim": "The endpoint never checks that the payment belongs to the calling merchant. create_refund loads the payment by payment_id alone and never compares payment.merchant_id to caller.merchant_id, even though the caller is authenticated via current_merchant.",
+     "failure_scenario": "Merchant m_other holds a valid API key and calls POST /v1/payments/pay_1/refunds with amount 400.00 for a payment owned by m_altyn. The check passes, the acquirer refund is issued, and money is returned to m_altyn's card holders, all on another merchant's data.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 38,
+     "severity": "should_fix",
+     "claim": "The refund endpoint does not check the caller's 'refunds' scope, which the test fixture's Caller carries; the handler accepts any authenticated merchant regardless of scopes.",
+     "failure_scenario": "A merchant credential issued without the 'refunds' scope calls the refund endpoint and succeeds, bypassing the scope the auth layer grants for refund actions.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 28,
+     "severity": "blocking",
+     "claim": "The endpoint never checks that the payment belongs to the calling merchant. db.get_payment is called with only payment_id, and caller (the authenticated merchant) is never used, so any merchant with a valid API key can refund any other merchant's payment.",
+     "failure_scenario": "Merchant A authenticates and calls POST /v1/payments/pay_<merchant B's id>/refunds with {\"amount\": \"100.00\"}. The check passes because check_refund only looks at the payment's own refund state, and the acquirer refund is issued. Money is sent back to card holders of merchant B's payment, a direct loss the acquirer will not reverse.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "Ownership is not enforced. The payment is fetched by id only; the function should compare payment.merchant_id with caller.merchant_id (or fetch by both) and return NotFound on mismatch.",
+     "failure_scenario": "A merchant key guesses or obtains another merchant's payment id, e.g. pay_1 owned by m_other, and refunds it fully; the payment is then marked refunded for the victim merchant.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "tests/test_refunds_api.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "The test only covers the happy path with a partial refund and never tests a payment owned by a different merchant, which is the access-control case that is currently broken.",
+     "failure_scenario": "Caller m_altyn refunds a payment whose merchant_id is m_other; the test suite passes while the cross-merchant refund succeeds.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 29,
+     "severity": "blocking",
+     "claim": "The endpoint never checks that the payment belongs to the calling merchant. create_refund loads the payment by payment_id alone (db.get_payment) and never compares payment.merchant_id with caller.merchant_id, so any authenticated merchant can refund another merchant's payment.",
+     "failure_scenario": "Merchant m_other holds a valid API key and calls POST /v1/payments/pay_1/refunds, where pay_1 belongs to m_altyn. check_refund passes, the acquirer refund goes out, and money is returned to m_altyn's card holders. Acquirer does not reverse refunds, so this is a direct loss.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "The plan says merchants refund their own payments and that the rules match support's check_refund, but the ownership rule that scopes a merchant to its own payments is missing from the merchant endpoint, so the diff does not do what the plan requires.",
+     "failure_scenario": "Same as above: a merchant key can refund any payment_id it can guess or obtain.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 28,
+     "severity": "should_fix",
+     "claim": "The endpoint does not check the caller's scopes (the test's Caller carries a 'refunds' scope, but the handler never requires it), so a caller without the refunds permission can still refund.",
+     "failure_scenario": "A merchant key issued without the 'refunds' scope calls the endpoint with a valid payment_id of its own and the refund succeeds.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 29,
+     "severity": "blocking",
+     "claim": "The endpoint never checks that the payment belongs to the calling merchant. create_refund loads any payment by payment_id via db.get_payment and never compares payment.merchant_id to caller.merchant_id, so any authenticated merchant can refund another merchant's payments.",
+     "failure_scenario": "Merchant m_other holds a valid API key and calls POST /v1/payments/pay_1/refunds with amount 400.00, where pay_1 belongs to m_altyn. The payment is found, check_refund passes, the acquirer refund is issued and money goes back to m_altyn's card holder, which is a direct loss the acquirer will not reverse.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "should_fix",
+     "claim": "Missing merchant ownership check should also treat a foreign payment as not found; the plan requires merchants to refund only their own payments, and the caller scope check ('refunds') is not enforced anywhere in this handler.",
+     "failure_scenario": "A caller whose Caller.scopes lacks 'refunds' still reaches the refund path because scopes are never inspected here.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 29,
+     "severity": "blocking",
+     "claim": "The endpoint never checks that the payment belongs to the calling merchant. db.get_payment is called with only payment_id, and caller (the merchant identity from current_merchant) is accepted but unused. Any authenticated merchant can refund any other merchant's payment by guessing or obtaining a payment_id.",
+     "failure_scenario": "Merchant A's API key sends POST /v1/payments/pay_<merchant B's id>/refunds with {\"amount\": \"1000.00\"}. The handler finds B's payment, check_refund passes, the acquirer refund is issued, and money is sent to B's card holders while B's books are changed, with no authorization check.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "The support console rules (check_refund) govern who may refund, but the merchant path skips the ownership check that a merchant-facing endpoint requires; the plan says same rules as support refunds, and support is an internal actor while merchants are not trusted with other merchants' data.",
+     "failure_scenario": "Same as above: a merchant key with the 'refunds' scope refunds a payment whose merchant_id differs from caller.merchant_id, and the refund moves money the caller has no right to direct.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 29,
+     "severity": "should_fix",
+     "claim": "The test does not cover the ownership check, and the PR says only a partial refund was tested; no test asserts that a foreign payment is rejected.",
+     "failure_scenario": "Calling create_refund with CALLER m_altyn on a PAYMENT whose merchant is another merchant currently succeeds in the test suite, so the regression would go unnoticed.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/api/refunds.py",
+     "line": 29,
+     "severity": "blocking",
+     "claim": "The endpoint never checks that the payment belongs to the calling merchant. db.get_payment is looked up by payment_id alone, and caller (the merchant identity from current_merchant) is injected but unused. Any authenticated merchant can refund any other merchant's payment.",
+     "failure_scenario": "Merchant m_other calls POST /v1/payments/pay_1/refunds, where pay_1 belongs to m_altyn with amount 1000.00 KZT. check_refund passes against m_altyn's payment, the acquirer refund goes through, and money is returned to m_altyn's customer, all authorized by a different merchant's key. Refunds are not reversed by the acquirer, so this is a direct loss.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/refunds.py",
+     "line": 35,
+     "severity": "blocking",
+     "claim": "The plan says merchants refund their own payments, and the same rules as support apply. The diff does not verify ownership, so the access-control requirement is not met.",
+     "failure_scenario": "Same as the finding above: a merchant holding a valid API key supplies another merchant's payment_id and refunds it.",
+     "context_field": "who_uses_it"
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ]
+}

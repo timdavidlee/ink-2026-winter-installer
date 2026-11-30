@@ -1,0 +1,245 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "replies": {
+  "1a70ff0f5f0ff3a2/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"real\": false, \"reason\": \"Both payments.clock.now() and the stored captured_at are documented as naive datetimes (now() strips tzinfo, and models/clock say all timestamps are naive UTC), so subtraction does not raise TypeError. The claim's premise that captured_at may be timezone-aware contradicts the documented schema. Separately, now() returns Almaty local time while captured_at is UTC, a possible ~5-hour skew, but that does not crash and is not what the finding claims.\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597309-RXVMaELYiTQAB7WJJaJu",
+     "created": 1795597309,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0002929,
+     "cost_details": {
+      "upstream_inference_completions_cost": 8.25e-05,
+      "upstream_inference_prompt_cost": 0.0002104,
+      "upstream_inference_cost": 0.0002929
+     },
+     "recorded_latency_s": 1.57
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211f0-9436-77e0-b31c-08e639c21c5c-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2104,
+     "output_tokens": 165,
+     "total_tokens": 2269,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "34bf2c04516fcd9e/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"real\": true, \"reason\": \"The code at line 27 does refuse any captured payment with captured_at None using the message 'the 30-day refund window has closed', and that check runs before the amount validation. The models declare captured_at as optional (datetime | None), so legacy or missing-timestamp rows can reach this branch. The misleading reason is a real defect in diagnostics, and the failure scenario is plausible: a payment with missing data is reported as an expired window. Nothing elsewhere in the provided files handles the None case first.\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597312-92Dz1kM1iUv6tZujVMLJ",
+     "created": 1795597312,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0002891,
+     "cost_details": {
+      "upstream_inference_completions_cost": 8.5e-05,
+      "upstream_inference_prompt_cost": 0.0002041,
+      "upstream_inference_cost": 0.0002891
+     },
+     "recorded_latency_s": 1.534
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211f0-a00b-726b-a5ce-664872c36758-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2041,
+     "output_tokens": 170,
+     "total_tokens": 2211,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "60f42382a6155609/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"real\": false, \"reason\": \"The finding is a nit with no concrete defect: the code compares now() (naive Almaty time) against captured_at, which per models.py is naive UTC. That is a real mismatch of a 5-hour offset (Almaty is UTC+5 year-round since 2024, so the error is a fixed shift of hours, not a DST-related day error), which could make the window close early or late by hours, but the finding frames it as DST/day-boundary ambiguity rather than identifying this timezone bug. The claim that the scheme window is undocumented is a style concern, not a verified failure. Sub-day boundary behaviour at exactly 30 days is inherent to any timedelta comparison and the scheme's exact cut-off is not specified in the code to confirm a mismatch. As stated, the finding does not hold up; the timezone mismatch it misses is the more substantive issue.\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597313-sARRfwll0wrjeT1WwXsp",
+     "created": 1795597313,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0003466,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.000145,
+      "upstream_inference_prompt_cost": 0.0002016,
+      "upstream_inference_cost": 0.0003466
+     },
+     "recorded_latency_s": 2.865
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211f0-a60b-75dc-a60a-9a8f6b548127-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2016,
+     "output_tokens": 290,
+     "total_tokens": 2306,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "6a370ff790946978/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"real\": false, \"reason\": \"The window check in check_refund is applied uniformly to all refund requests, but the claimed failure scenario is not what the code does: a payment captured 31 days ago is refused entirely by the window check regardless of prior partial refunds, which is the intended scheme rule and is clearly reported as the window closing. The 'no indication of which refunds were processed' complaint is a UX/API-design preference rather than a correctness defect, and the code's behavior matches the stated 30-day rule. The finding does not identify a real bug in the logic.\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597310-0US6pHVgxDmatNuh9YHs",
+     "created": 1795597310,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0002938,
+     "cost_details": {
+      "upstream_inference_completions_cost": 9.05e-05,
+      "upstream_inference_prompt_cost": 0.0002033,
+      "upstream_inference_cost": 0.0002938
+     },
+     "recorded_latency_s": 1.455
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211f0-9a59-73e1-843d-cb1999bac766-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2033,
+     "output_tokens": 181,
+     "total_tokens": 2214,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "b7331f967fef1e8a/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"real\": true, \"reason\": \"check_refund combines `payment.captured_at is None` with the window-expired check and returns the same 'the 30-day refund window has closed' reason for both. A captured payment with a missing capture timestamp is a data problem, not an expired window, so operators would be misled about why the refund was refused. The finding's scenario is reachable since captured_at is typed as Optional and the code explicitly handles None in that branch.\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597319-Vp7A90uCeF8JSONkSdMB",
+     "created": 1795597319,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0002669,
+     "cost_details": {
+      "upstream_inference_completions_cost": 7.1e-05,
+      "upstream_inference_prompt_cost": 0.0001959,
+      "upstream_inference_cost": 0.0002669
+     },
+     "recorded_latency_s": 1.538
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211f0-bb7c-733a-81e1-8208d97e51d9-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 1959,
+     "output_tokens": 142,
+     "total_tokens": 2101,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  "e1e855c165eef3f7/0": {
+   "type": "ai",
+   "data": {
+    "content": "{\"real\": false, \"reason\": \"The finding's claim is only partly accurate and its failure scenario does not hold. The fixture and test bodies both call now() but the window and captured_at offsets are days wide, so a microsecond-level drift or a day boundary cannot change any assertion's outcome: captured 3 days ago stays inside the 30-day window and 29/31-day cases are far from the boundary. The tests are therefore not flaky in practice. The 'removes determinism' concern is a style point rather than a real failure, and the fixed datetime(2026, 11, 2, 9) fixture was never used by the window tests anyway. The claim that monkeypatching is required but not pinned is a valid maintainability note but does not produce wrong results.\"}",
+    "additional_kwargs": {},
+    "response_metadata": {
+     "model_name": "anthropic/claude-haiku-5.5",
+     "id": "gen-1795597316-r0uuBMHQ6iWVqF2zsWwe",
+     "created": 1795597316,
+     "object": "chat.completion",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "model_provider": "openrouter",
+     "cost": 0.0003228,
+     "cost_details": {
+      "upstream_inference_completions_cost": 0.0001205,
+      "upstream_inference_prompt_cost": 0.0002023,
+      "upstream_inference_cost": 0.0003228
+     },
+     "recorded_latency_s": 2.621
+    },
+    "type": "ai",
+    "name": null,
+    "id": "lc_run--01a211f0-b13e-7310-aeec-5b0df2a2f1be-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 2023,
+     "output_tokens": 241,
+     "total_tokens": 2264,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ }
+}

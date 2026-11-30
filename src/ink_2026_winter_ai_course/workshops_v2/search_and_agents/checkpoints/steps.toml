@@ -1,0 +1,54 @@
+# Hands-on steps from LAB.md. `start` is the checkpoint each step starts from.
+# Steps 1 to 6 are the core (Part 1, then Part 4); step 7 starts the stretch parts in stretch.py
+# (one step here; LAB.md and the lesson page name each stretch part by its Part, with no step
+# number, then the open challenge).
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Part 1: predict, then measure recall"
+start = "start.py"
+run = "uv run lab search_and_agents starter.py recall --offline"
+expect = "the 30 questions with a rank per matcher, and recall at 5: 16 of 30 for keyword, 24 of 30 for semantic"
+
+[[step]]
+n = 2
+title = "Part 1: one keyword score, word by word"
+start = "step_2.py"
+run = "uv run lab search_and_agents starter.py explain \"What does error E-4417 mean?\" \"HC-101#1\" --offline"
+expect = "'Not written yet' now; one line per word and total 17.14, with e-4417 giving 11.17, once explain_keyword works"
+
+[[step]]
+n = 3
+title = "Part 1: a question with no answer"
+start = "step_3.py"
+run = "uv run lab search_and_agents starter.py search \"Can I rent a safe deposit box at a branch?\" --offline"
+expect = "keyword results that share only common words, and 5 semantic results anyway"
+
+[[step]]
+n = 4
+title = "Part 4: predict, then build the agent"
+start = "step_4.py"
+run = "uv run lab search_and_agents starter.py agent --offline"
+expect = "'Not written yet' now; each question under the fixed pipeline and your agent, then the bill for each, once the tools and build_agent are written"
+
+[[step]]
+n = 5
+title = "Part 4: two questions, two bills"
+start = "step_5.py"
+run = "uv run lab search_and_agents starter.py agent --offline --case q24 --case q25"
+expect = "q24 and q25 under both drivers, then each agent run's searches and reply"
+
+[[step]]
+n = 6
+title = "Part 4: cap the searches, and say when a search is required"
+start = "step_6.py"
+run = "uv run lab search_and_agents starter.py agent --offline"
+expect = "the step 4 table now; the same table with the cap and the rule once they are in"
+
+[[step]]
+n = 7
+title = "Stretch: Parts 2, 3, 5 to 9 (in stretch.py), then the open challenge"
+start = "step_7.py"
+run = "uv run lab search_and_agents stretch.py fuse --offline"
+expect = "'Not written yet' now; recall at 5 and at 50 with your fused column once fuse and fused_search work"

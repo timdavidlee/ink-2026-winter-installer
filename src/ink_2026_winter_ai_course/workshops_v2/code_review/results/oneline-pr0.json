@@ -1,0 +1,432 @@
+{
+ "label": "oneline-pr0",
+ "pr": 0,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 10,
+  "input_tokens": 4880,
+  "output_tokens": 7565,
+  "cost": 0.00427
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The test asserts the exact output of format_minor for UZS, but the implementation is not in the diff and the reviewer could not verify it yields \"12500.00 UZS\" (spacing, suffix, separators). Confirm format_minor handles UZS generically.",
+     "failure_scenario": "If format_minor uses a different format or does not support UZS, the new test fails or the formatting is wrong in production."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 12,
+     "severity": "nit",
+     "claim": "The new test covers only the happy path. Suggest adding a fractional case (e.g. \"0.01\" -> 1) and a rejection case modeled on test_to_minor_rejects_fractions_of_a_minor_unit to lock in the minor-unit exponent.",
+     "failure_scenario": "If the UZS exponent were wrong, the happy-path test with a whole-number amount would not reveal it, whereas fractional or rejection cases would."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "The correctness of the UZS entry depends on the ISO 4217 exponent being 2. The reviewer believes it is correct but asks to confirm against a reference source before approving.",
+     "failure_scenario": "If UZS were treated with the wrong number of minor digits, amounts would be off by a factor of 10 or 100 in conversion and charging."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "Hardcoding currencies in MINOR_UNITS may not scale. Consider sourcing exponents from a library such as babel or iso4217, or documenting where the values come from. Optional, not a blocker.",
+     "failure_scenario": "As more currencies are added by hand, a mistaken exponent can slip in unnoticed with no documented source to check against."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "The UZS exponent of 2 needs to be confirmed against the payment processor and any downstream ledger or bank integration before merging.",
+     "failure_scenario": "If a downstream system treats UZS with a different exponent, amounts are silently off by 100x in the money path."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "The new UZS test covers only the happy path. It omits edge cases such as to_minor(\"0.01\", \"UZS\") == 1, rejection of more than two decimals, and negative amounts. A parametrized test over all currencies would be more robust.",
+     "failure_scenario": "A regression in UZS handling of small, over-precise, or negative amounts would go undetected."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "The test does not assert format_minor output for values with a zero minor part, such as format_minor(1200000, \"UZS\").",
+     "failure_scenario": "Formatting could drop or misplace digits for such values without any test failing."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "Hand-editing MINOR_UNITS for each currency does not scale. Consider a single source of truth or deriving it from a library like babel or iso4217. The review says this is not required for this PR.",
+     "failure_scenario": "As currency metadata grows, hand-maintained entries can diverge from the standard and introduce errors."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS minor-unit value of 100 should be confirmed against the payment provider and bank integrations, since some systems treat UZS as having no minor units.",
+     "failure_scenario": "If an upstream system sends or expects whole-som amounts (exponent 0), the scaling is off by 100x."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "No test that a UZS amount with fractional minor units is rejected, and no boundary cases such as \"0.01\" -> 1 and \"0.005\" -> MoneyError. Consider parametrizing the rejection test over all currencies or adding a UZS case.",
+     "failure_scenario": "UZS precision handling could regress or behave unexpectedly without being caught, since only the USD rejection case is tested."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "Expected string \"12500.00 UZS\" has no thousands separator; confirm that is intentional and whether format_minor has a locale or grouping option.",
+     "failure_scenario": "If house style or a locale option expects grouping, the formatted output would be wrong and the test would encode the wrong behavior."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "Adding UZS only to MINOR_UNITS may not be enough; other places may list supported currencies (validation enums, DB check constraints, symbol maps, frontend dropdowns, rounding rules).",
+     "failure_scenario": "Other layers reject UZS or lack handling for it, so the currency fails outside money.py despite this change."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 3,
+     "severity": "nit",
+     "claim": "Confirm ROUND_HALF_UP rounding is the desired behavior for UZS amounts with more than two decimals in incoming data.",
+     "failure_scenario": "Incoming UZS amounts with extra decimals are rounded in a way the business does not want, causing small amount discrepancies."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "Adding UZS with a factor of 100 is only correct if the payment provider and upstream data represent UZS with two minor-unit digits. Although ISO 4217 lists 2 decimals, the som is commonly used in whole sums, so this assumption needs confirmation.",
+     "failure_scenario": "If the provider expects whole sums, 12500.00 UZS is serialized as 1250000 minor units instead of 12500, silently producing 100x errors."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS may need to be registered elsewhere, such as a validation allowlist, DB enum or check constraint, provider mapping, or frontend currency lists. If MINOR_UNITS is not the only registry, the PR is incomplete.",
+     "failure_scenario": "UZS passes through to_minor but is rejected or unmapped at another layer, so UZS payments fail at validation, persistence, or provider submission."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 12,
+     "severity": "should_fix",
+     "claim": "The new test covers only a single happy-path value. Additional cases such as zero and a large value would help confirm there are no overflow or formatting issues for the new currency.",
+     "failure_scenario": "An edge-case bug in UZS handling, such as zero or very large amounts, goes undetected because only one value is tested."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "It is unclear whether format_minor has currency-specific formatting (grouping, symbol placement) that should differ for UZS; the asserted '12500.00 UZS' style should be checked against other currencies.",
+     "failure_scenario": "UZS is displayed in a format inconsistent with house style or local conventions, and the test locks in that format."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "The test name test_to_minor_accepts_uzs covers both parsing and formatting. Either split the formatting assertion into its own test or rename it. It might also be redundant if tests are parametrized over MINOR_UNITS.",
+     "failure_scenario": "A failure in format_minor is reported under a to_minor test name, which makes diagnosis confusing; a parametrized per-currency pattern may make this test duplicate."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "The MINOR_UNITS dict is written on one line without a trailing comma. If the project convention is one item per line, this should follow it.",
+     "failure_scenario": "Style inconsistency with project conventions; no functional impact."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "UZS exponent of 100 (2 minor digits) may not match what the payment provider and downstream systems expect, since the som is in practice used in whole units.",
+     "failure_scenario": "If the provider sends or expects whole-som amounts, a value of 100 silently produces amounts 100x off."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "format_minor outputs \"12500.00 UZS\", but UZS is usually displayed without decimals; a per-currency display precision may be wanted (possibly out of scope).",
+     "failure_scenario": "Customer-facing output rendered from format_minor shows \"12500.00 UZS\" instead of the locally conventional whole-som format."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 14,
+     "severity": "should_fix",
+     "claim": "No UZS equivalent of the fractional-minor-unit rejection test (e.g. \"12500.001\"), and no negative amount test.",
+     "failure_scenario": "Rejection of over-precise or negative UZS inputs could regress or be wrong for the new currency without any test catching it."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "Other places that enumerate currencies (validation schemas, DB enums, frontend dropdowns, currency-to-symbol maps) may also need UZS; adding it only to MINOR_UNITS is incomplete.",
+     "failure_scenario": "UZS passes money parsing but fails later at another layer, such as schema validation or a DB enum constraint."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "ROUND_HALF_UP rounding in to_minor should be confirmed as the desired behavior for UZS when inputs carry more precision than the currency supports.",
+     "failure_scenario": "Inputs with excess precision are rounded in a way the business does not want for UZS."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "The UZS minor-unit value of 100 should be verified against ISO 4217 and the payment provider or banking partner's expectations, and a comment citing the ISO exponent should be added next to the mapping.",
+     "failure_scenario": "If a provider treats UZS as a zero-decimal currency, every amount is silently scaled by 100x, and future readers have no note explaining why 100 was chosen."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 12,
+     "severity": "nit",
+     "claim": "The UZS test covers only one value; it should add cases for zero, a large amount in the millions, and a whole number without a fractional part such as \"12500\".",
+     "failure_scenario": "Overflow, precision, or parsing problems for zero, large UZS amounts, or inputs without \".00\" go undetected."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 11,
+     "severity": "should_fix",
+     "claim": "There is no test that the sub-minor-unit rejection rule applies to UZS, e.g. to_minor(\"1.005\", \"UZS\") raising MoneyError.",
+     "failure_scenario": "A regression or special-casing could let UZS accept fractional minor units without any test failing."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "The test name test_to_minor_accepts_uzs also covers format_minor; a separate test or a clearer name like test_uzs_round_trip is suggested.",
+     "failure_scenario": "If the format_minor assertion fails, the test name misleadingly points to to_minor, making diagnosis harder."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "format_minor is used in the test but its import is not visible in the diff; it should be verified that it is imported.",
+     "failure_scenario": "If format_minor is not already imported at the top of the test file, the test fails with a NameError."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "If the currency list is duplicated elsewhere (validation, a frontend allowlist, a DB enum or check constraint), those locations need the same UZS update; grepping for \"EUR\" would find them.",
+     "failure_scenario": "UZS is accepted in this mapping but rejected or mishandled by another allowlist or DB constraint, causing runtime failures or inconsistent behavior."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "Any changelog or currency documentation should mention the newly supported UZS currency.",
+     "failure_scenario": "Users and developers are unaware UZS is supported because the docs were not updated."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "The UZS minor-unit exponent of 100 follows ISO 4217, but processors and the Central Bank of Uzbekistan typically settle UZS in whole sums. The value should be confirmed against the actual provider's API spec, not just the ISO table.",
+     "failure_scenario": "If the provider expects integer sums, storing 1250000 for 12,500 UZS causes a silent 100x mismatch at the integration boundary, producing real money errors."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 12,
+     "severity": "should_fix",
+     "claim": "The test asserts the same assumption it is testing: it passes with any exponent matching the dict, so it checks consistency rather than correctness. The source of the 100 is not documented in a comment or constant.",
+     "failure_scenario": "If 100 is the wrong exponent for the provider, the test still passes and the mistake goes undetected; future readers cannot tell why 100 was chosen."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "test_to_minor_accepts_uzs also asserts on format_minor, so the name does not match its scope. It should be split or renamed (e.g. test_uzs_round_trip_formatting).",
+     "failure_scenario": "If format_minor breaks, the failing test named for to_minor points the developer at the wrong function."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "nit",
+     "claim": "Edge-case tests are missing for UZS: negative amounts (refunds), inputs without a fractional part (\"12500\") or with a single decimal digit (\"12500.5\"), and over-precise input such as \"12500.001\" that should raise MoneyError.",
+     "failure_scenario": "Refund amounts or oddly formatted UZS inputs could be parsed or rejected incorrectly without any test catching it."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 15,
+     "severity": "nit",
+     "claim": "There is no UZS-specific rejection test paralleling the existing fractional-minor-unit rejection test for USD.",
+     "failure_scenario": "Someone later special-casing currencies could break UZS precision validation without any test failing."
+    }
+   ],
+   "verdict": "approve"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "blocking",
+     "claim": "UZS is assigned 100 minor units, but the som is often handled in whole sums in practice. The exponent must be verified against the payment processor's API docs and the current ISO table before merge, not just copied from the other currencies.",
+     "failure_scenario": "If the processor expects whole-som amounts, a 2-digit exponent makes amounts off by a factor of 100 at the integration boundary."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 12,
+     "severity": "should_fix",
+     "claim": "The test asserts \"12500.00\" -> 1250000, which locks in the 2-decimal assumption. There is no case documenting whole-number input like \"12500\", which is the common way UZS amounts are written.",
+     "failure_scenario": "If the exponent is changed to 1, this test breaks and must be rewritten. Whole-number UZS input behavior remains undocumented and untested."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "The format_minor assertion \"12500.00 UZS\" is only correct if the 2-decimal rule applies, and it may not match how UZS should be displayed to users (many UIs show \"12 500 UZS\").",
+     "failure_scenario": "Users see UZS amounts with .00 decimals or in a format that does not match local convention."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 11,
+     "severity": "should_fix",
+     "claim": "There is no UZS-specific test for rounding or rejection of sub-minor-unit input (e.g. \"12500.005\"), and no test for case sensitivity or normalization of the currency code.",
+     "failure_scenario": "UZS-specific rounding or currency-code handling regresses without any test failing, since coverage relies on the USD rejection test."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "test_to_minor_accepts_uzs also checks format_minor. Splitting out a separate test_format_minor_uzs would make failures easier to diagnose.",
+     "failure_scenario": "When the formatting assertion fails, the test name points at to_minor, which slows diagnosis."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "The PR description should state the source for the UZS exponent value.",
+     "failure_scenario": "Someone later questions why UZS uses 100 and has no record of where the value came from."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "blocking",
+     "claim": "The UZS exponent of 100 must be confirmed against the payment provider's and accounting's expectations; the review calls this the single most important thing to verify and a condition for approval.",
+     "failure_scenario": "If the provider sends UZS amounts as whole sums, a factor of 100 silently multiplies every amount by 100."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "should_fix",
+     "claim": "format_minor and to_minor may rely on another currency-specific table (symbol map, quantize step tied to a currency list) that also needs UZS added.",
+     "failure_scenario": "If a second currency table exists, UZS is missing from it, so formatting or conversion fails or misbehaves and the PR is incomplete."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 12,
+     "severity": "should_fix",
+     "claim": "Test coverage for UZS is thin: only one happy-path conversion in each direction. The rounding rejection path, whole-number input and negative amounts (refunds) are untested.",
+     "failure_scenario": "Regressions in rejecting sub-minor-unit fractions like to_minor(\"1.005\", \"UZS\"), whole-number inputs, or negative refund amounts for UZS go undetected."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 13,
+     "severity": "blocking",
+     "claim": "The imports in tests/test_money.py are not visible in the hunk; format_minor must be imported there. The review makes verifying this a condition for approval.",
+     "failure_scenario": "If format_minor is not imported, the new test raises NameError and the test suite fails."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "test_to_minor_accepts_uzs also asserts format_minor behavior; the format assertion should be split into a separate test such as test_format_minor_uzs.",
+     "failure_scenario": "When the format assertion fails, the test name points at to_minor, misleading the developer about which function is broken."
+    }
+   ],
+   "verdict": "request_changes"
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "blocking",
+     "claim": "The UZS minor-unit exponent of 100 needs to be confirmed against the downstream payment processors and ledger; some systems treat UZS as having no minor units. The review makes approval conditional on this confirmation.",
+     "failure_scenario": "If downstream systems use exponent 0 for UZS, 12500.00 UZS would be sent as 1250000 minor units, a silent 100x overcharge or mismatch."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 12,
+     "severity": "should_fix",
+     "claim": "The UZS test only covers the happy path with a two-decimal value. It should also cover a whole-number input like \"12500\", boundary cases like \"0.01\" -> 1 and \"0.005\" -> MoneyError, and a large amount.",
+     "failure_scenario": "Rounding, whole-number parsing, or large-value formatting regressions for UZS would go undetected because only one value is tested."
+    },
+    {
+     "file": "tests/test_money.py",
+     "line": 11,
+     "severity": "nit",
+     "claim": "Suggests adding one parametrized round-trip test across all four currencies so future additions don't drift. Described as a nice-to-have.",
+     "failure_scenario": "Without a shared parametrized test, future currencies may be added with inconsistent conversion or formatting behavior without any test noticing."
+    },
+    {
+     "file": "payments/money.py",
+     "line": 5,
+     "severity": "nit",
+     "claim": "A comment noting the source of each currency's exponent in MINOR_UNITS would help reviewers. Described as a minor style point.",
+     "failure_scenario": "Without documented sources for the exponents, future reviewers cannot verify whether a value like UZS=100 is correct, making mistakes harder to catch."
+    }
+   ],
+   "verdict": "request_changes"
+  }
+ ],
+ "prose": [
+  "Here's my review of this PR.\n\n**Summary:** Adds UZS (Uzbekistani som) to the supported currencies and a test covering parsing and formatting.\n\n**Correctness**\n\n- The `MINOR_UNITS` change is the core of the PR, and it's a one-line addition. Its correctness depends on UZS actually having two minor digits. ISO 4217 lists UZS with 2 decimal places (tiyin, where 100 tiyin = 1 som), so `100` is right. Worth a quick confirmation against your reference source, since some currencies that are commonly assumed to be zero-decimal aren't, and the reverse happens too.\n- The test expects `to_minor(\"12500.00\", \"UZS\") == 1250000`, which is consistent with the factor of 100.\n- The test also depends on `format_minor(1250000, \"UZS\") == \"12500.00 UZS\"`. I can't see the implementation of `format_minor` here, so I can't verify that it produces exactly that string (spacing, the currency suffix, and separators all matter). If it isn't in this diff, it's worth confirming it already handles UZS generically.\n\n**Tests**\n\n- The new test covers the happy path only. Since the change is just a dictionary entry, that's proportionate, but you might add a case with more fractional input (e.g. `\"0.01\"` → `1`) to lock in the minor-unit behavior, and an invalid input case if UZS has any special handling in `to_minor`.\n- The existing `test_to_minor_rejects_fractions_of_a_minor_unit` pattern would be a natural model for a UZS rounding/rejection case, which is where a wrong exponent would actually show up.\n\n**Design / maintainability**\n\n- Hardcoding currencies in `MINOR_UNITS` works, but if the list keeps growing, consider sourcing exponents from a library (e.g. `babel` or `iso4217`) or at least documenting where the values come from. This is optional and not a blocker for this PR.\n- There's no sign that UZS requires any other handling (symbol, locale formatting), so the change looks self-contained.\n\n**Verdict:** Looks good to me, conditional on (1) confirming the 2-decimal ISO exponent for UZS, which I believe is correct, and (2) confirming `format_minor` handles UZS as the test expects. I'd approve after those checks.",
+  "Here's my review of this PR.\n\n**Summary:** Adds UZS (Uzbekistani som) to the supported currencies and a test for it. The change is small and follows the existing pattern.\n\n**Correctness**\n\n- The `MINOR_UNITS` entry sets UZS to 100 minor units per major unit. This is the right choice if the system treats UZS as having two decimal places internally. In practice, the som is commonly used with no minor units in everyday cash, and the ISO 4217 exponent for UZS is 2, so 100 is defensible. Still, confirm that the payment processor and any downstream ledger or bank integration also use exponent 2 for UZS. A mismatch there would cause silent 100x errors, which is the worst kind of bug in a money path.\n- The test expects `to_minor(\"12500.00\", \"UZS\") == 1250000`, which is consistent with the factor of 100.\n\n**Tests**\n\n- The new test covers the happy path for both `to_minor` and `format_minor`. Good.\n- It doesn't cover the edge cases that matter for a currency with a large nominal value, such as `to_minor(\"0.01\", \"UZS\") == 1`, a value with more than two decimals being rejected, or negative amounts. The existing `USD` tests probably cover some of this generically, but a parametrized test over all currencies would be more robust than per-currency tests.\n- Consider asserting that `format_minor` output is correct for values with a zero minor part, such as `format_minor(1200000, \"UZS\")`, to make sure the formatting doesn't drop or misplace digits.\n\n**Code quality**\n\n- The diff is minimal and consistent with the existing style.\n- If currency metadata is growing, it may be worth moving `MINOR_UNITS` to a single source of truth (or deriving it from a library like `babel` or `iso4217`) rather than hand-editing it for each currency. Not required for this PR.\n\n**Verdict:** Approve with minor suggestions. The main thing to verify before merging is that UZS's exponent of 2 matches what the rest of the payment pipeline expects. Adding a generic test over all supported currencies would also be a worthwhile small improvement.",
+  "This PR adds UZS (Uzbekistani som) to the supported currencies, with a test. The change is small and the intent is clear. A few things I'd check before approving:\n\n**Correctness of the minor-unit value**\n\n- UZS is conventionally a currency whose ISO 4217 minor unit is 2 (100 tiyin per som), so `100` is consistent with that. Still, confirm this matches what your payment provider and bank integrations expect, since some systems historically treated UZS as having no minor units (exponent 0). If any upstream system sends or expects whole-som amounts, the scaling will be off by 100x.\n- `format_minor` and `to_minor` both derive from this table, so the test covers the round trip. That's good, but there's no test for a UZS amount with fractional minor units being rejected, which the existing USD test covers. Consider parametrizing the rejection test over all currencies, or adding a UZS case.\n\n**Test coverage**\n\n- The new test asserts a happy-path conversion and formatting. It would be worth adding a boundary case, e.g. `\"0.01\"` → `1` and `\"0.005\"` → `MoneyError`, to pin the precision behavior for UZS specifically.\n- Check whether `format_minor` has a locale or grouping option. The expected string `\"12500.00 UZS\"` has no thousands separator, which is fine if that's the house style, but make sure it's intentional.\n\n**Scope and hygiene**\n\n- Are there other places that list supported currencies (validation enums, DB check constraints, currency symbol maps, frontend dropdowns, rounding rules)? Adding UZS to `MINOR_UNITS` alone may not be enough if other layers reject it. A grep for `\"KZT\"` or the currency list would catch these.\n- The `ROUND_HALF_UP` import is unchanged, but worth confirming that rounding behavior is what you want for UZS amounts with more than two decimals in incoming data.\n\n**Verdict**\n\nLooks correct and minimal. I'd approve once you've confirmed the minor-unit exponent with the payment provider and checked for other currency registries that need the same update. The extra boundary test is nice-to-have rather than blocking.",
+  "This PR adds UZS (Uzbek som) to the supported currencies and a test for it. The change is small and straightforward, but I have a few points to check before approving.\n\n**Correctness of the change**\n\n- Adding `\"UZS\": 100` to `MINOR_UNITS` is only right if the som is actually represented with two minor-unit digits in your system. ISO 4217 lists UZS with 2 decimal places, so 100 is consistent with the standard. However, in practice the som is commonly used without fractional amounts (prices are almost always whole sums), so confirm that your upstream data and payment provider expect `12500.00 UZS` to be serialized as `1250000` minor units, not as whole sums. A mismatch here would silently produce 100x errors.\n- The test exercises `to_minor` and `format_minor`, which is good. But the test only covers one happy-path value. Given that the currency is new, a few more cases would help: zero, a sub-minor-unit rejection (`\"1.005\"` already exists for USD, which covers the generic path), and a large value to confirm no overflow or formatting issues.\n\n**Things I can't verify from the diff**\n\n- Whether `format_minor` has any currency-specific formatting (grouping separators, symbol placement) that should differ for UZS. The test asserts `\"12500.00 UZS\"`, which is fine if that's the house style, but check whether other currencies in the codebase use the same pattern.\n- Whether UZS needs to be added anywhere else: a currency allowlist in validation, a database enum or check constraint, a provider mapping, or frontend currency lists. If the only registry is `MINOR_UNITS`, this is complete; if there are others, the PR is incomplete.\n- Whether the codebase has an existing test pattern for each currency (e.g., parametrized over `MINOR_UNITS`). If so, the new test might be redundant or could be folded in.\n\n**Minor style notes**\n\n- The test name `test_to_minor_accepts_uzs` mixes two concerns (parsing and formatting). Consider splitting the formatting assertion into its own test, or renaming to reflect both.\n- The `MINOR_UNITS` dict has a trailing-comma-free line; if the project uses one-item-per-line for dicts, follow that convention.\n\n**Recommendation**\n\nApprove once you've confirmed (1) the 100 minor-unit assumption matches what the payment provider and downstream systems expect, and (2) there are no other currency registries that need UZS. The code itself is correct as written.",
+  "The PR is small and the intent is clear: add UZS (Uzbekistani som) to the supported currencies. Here's my review.\n\n**What looks right**\n- The change follows the existing pattern in `MINOR_UNITS`, and the test is placed next to the other `to_minor` tests.\n- The test covers both directions (parsing to minor units and formatting back), which is good for catching asymmetric bugs.\n\n**Things to verify before merging**\n\n1. **UZS minor units.** The som is in practice used without subunits. The tiyin (1/100 som) exists but is effectively obsolete, and prices, bank transfers, and receipts are almost always whole soums. Setting the exponent to 2 is technically valid for ISO 4217 accounting, since UZS is listed with 2 minor digits, but you should confirm that's what the payment provider and downstream systems expect. If the provider sends or expects whole-som amounts, a value of 100 will silently produce amounts 100x off. Worth checking against the provider's API docs and any existing UZS amounts in production data.\n\n2. **Formatting convention.** `format_minor` returns `\"12500.00 UZS\"`. Locally, UZS is usually displayed without decimals (`12 500 UZS`). If customer-facing output is ever rendered from this function, you may want a per-currency display precision. This may be out of scope for the PR, but it's worth deciding now.\n\n3. **Rounding and invalid input tests.** The existing test rejects `\"1.005\"` for USD. It would be good to add the equivalent UZS case (e.g., a value with fractional tiyin like `\"12500.001\"`) so the rejection logic is confirmed for the new currency too. Also consider a test for a negative amount, if the module handles that.\n\n4. **Other places that enumerate currencies.** Check whether there are other allow-lists, such as validation schemas, DB enums, frontend dropdowns, or a currency-to-symbol map, that also need UZS. Adding it only to `MINOR_UNITS` may cause a failure later at a different layer.\n\n5. **Decimal context.** `to_minor` uses `ROUND_HALF_UP`. Confirm this is the rounding the business wants for UZS, since it matters if any inputs carry more precision than the currency supports.\n\n**Verdict:** Approve with minor changes. The code change itself is correct and minimal. The main question to resolve is item 1, whether exponent 2 matches the provider's contract. Items 3 and 4 are quick to address and would make the PR more robust.",
+  "This PR adds UZS (Uzbekistani som) to the supported currencies and a test for it. The change is small and mostly correct, but I have a few concerns.\n\n**Main issue: UZS minor units**\n\nISO 4217 gives UZS an exponent of 2, so 100 minor units per major unit is the standard choice, and the value is consistent with the test. Still, please confirm this against the authoritative source and against whatever the payment provider or banking partner expects. Some systems treat UZS as a zero-decimal currency in practice, and getting this wrong would silently scale every amount by 100x. A comment next to the mapping citing the ISO exponent would help future readers.\n\n**Test coverage**\n\n- The new test checks `to_minor` and `format_minor` for one value. It would be stronger with a few more cases: zero, a large amount (UZS amounts are often in the millions, so checking for overflow or precision issues is worthwhile), and a value with no fractional part like `\"12500\"` without `.00`.\n- It doesn't check the rejection path for UZS. Since `to_minor` rejects sub-minor-unit fractions, a test like `to_minor(\"1.005\", \"UZS\")` raising `MoneyError` would confirm that the rule applies to the new currency too.\n- The test name `test_to_minor_accepts_uzs` covers `format_minor` too, so consider a separate test or a clearer name like `test_uzs_round_trip`.\n\n**Minor observations**\n\n- `format_minor` is used in the test but its import is not visible in this diff. Presumably it's already imported at the top of the file, but worth verifying so the test doesn't fail with a `NameError`.\n- If the currency list is duplicated elsewhere (validation, a frontend allowlist, a DB enum or check constraint), those need the same update. Grepping for `\"EUR\"` is a quick way to find them.\n- If there's a changelog or currency documentation, it should mention UZS.\n\n**Verdict**\n\nApprove once the minor-unit value is verified against the ISO standard and the downstream provider's expectations, and ideally after adding the rejection-path test and a short comment on the mapping. The code change itself is fine.",
+  "## Review\n\nThe change is small and the intent is clear: add UZS to the supported currencies. Here's my read.\n\n**Correctness**\n\n- Adding `\"UZS\": 100` to `MINOR_UNITS` is the right mechanism if UZS is handled as a two-decimal currency in your system. That's the key thing to verify (see below).\n- The new test checks both directions: `to_minor` and `format_minor`. Good coverage for a one-line change.\n\n**Concerns**\n\n1. **Minor-unit exponent for UZS.** ISO 4217 lists UZS with 2 minor units (tiyin), so `100` is defensible on paper. In practice, the Central Bank of Uzbekistan and most payment processors settle UZS in whole sums, and tiyin amounts are essentially unused. If your processor or ledger expects integer sums, storing `1250000` for 12,500 UZS would be a silent 100× mismatch at the integration boundary. Confirm the exponent against the actual provider's API spec before merging, not just the ISO table.\n\n2. **Test asserts the same assumption it's testing.** `test_to_minor_accepts_uzs` would pass with any exponent that matches the dict, so it verifies consistency, not correctness. Consider a comment or a constant that documents the source of the `100` (e.g., \"ISO 4217; processor X settles in tiyin\").\n\n3. **Test name vs. scope.** `test_to_minor_accepts_uzs` also asserts on `format_minor`. Consider splitting it, or renaming to something like `test_uzs_round_trip_formatting`, so failures point at the right function.\n\n4. **Missing edge cases** (worth adding if UZS amounts will flow through real code):\n   - Negative amounts (refunds).\n   - Input with no fractional part (`\"12500\"`) and with a single decimal digit (`\"12500.5\"`).\n   - Input with more precision than the exponent allows, e.g. `\"12500.001\"`, to confirm it raises `MoneyError` as the USD case does.\n\n5. **Existing test coverage.** The module has a rejection test for fractional minor units; a parallel rejection test for UZS would be cheap and guard against someone later special-casing currencies.\n\n**Verdict**\n\nApprove with minor changes: confirm the minor-unit exponent against the real payment provider (item 1 is the one that could cause real money errors), document the choice in code, and consider the extra edge-case tests. The code itself is correct for the stated intent.",
+  "This PR adds UZS (Uzbekistani som) to the supported currencies and a test for it. The change is small and the intent is clear, but I have a few concerns worth checking before merge.\n\n**The main question: is UZS really a 2-decimal currency?**\nThe PR assigns UZS 100 minor units, the same as USD/EUR/KZT. The som is commonly treated as having no practical subunit. Banks and payment systems usually quote and settle UZS in whole sums, and the ISO 4217 exponent for UZS is 2, but in practice the tiyin (1/100) is essentially unused in retail and card payments. If the payment processor expects whole-som amounts, a 2-digit exponent will cause amounts to be off by a factor of 100 at the integration boundary. Please confirm the exponent against the processor's API docs and the current ISO table, not just the convention used for the other currencies in this file.\n\n**Test expectations depend on that decision.**\n`test_to_minor_accepts_uzs` asserts `\"12500.00\"` → `1250000`, which locks in the 2-decimal assumption. If the exponent changes, this test needs to change too. Consider also adding a case that documents behavior for whole-number input (`\"12500\"`), since that's the common way UZS amounts are written.\n\n**Test coverage gaps**\n- `format_minor(1250000, \"UZS\")` returning `\"12500.00 UZS\"` is only correct if formatting follows the 2-decimal rule. Check that this matches how you want UZS displayed to users. Many UIs show `12 500 UZS`.\n- No test covers rounding or rejection for UZS specifically (e.g., `\"12500.005\"`), though the existing USD rejection test probably covers the generic path.\n- Consider a test that the currency code is case-sensitive or normalized, depending on how `to_minor` handles codes elsewhere.\n\n**Minor**\n- The test name `test_to_minor_accepts_uzs` also checks formatting; splitting out a `test_format_minor_uzs` would make failures easier to diagnose.\n- The PR description should state the source for the exponent. This is the kind of value someone will ask about in six months.\n\n**Verdict:** The code change is trivially correct *if* 100 is the right exponent for your processor. I'd approve once the exponent is verified against the payment provider's specification and the PR notes the source. If the processor works in whole sums, change the value to `1` and update the test accordingly.",
+  "This PR adds UZS (Uzbekistani som) to the supported currencies and a test for it. The change is small and the approach matches the existing pattern, so it looks reasonable. A few things I'd check before approving:\n\n**1. Is UZS really a 2-decimal currency?** The `MINOR_UNITS` table is the crux of the change, and `100` is only correct if UZS is treated as having two minor digits in your system. The som is commonly quoted with two decimal places in ISO 4217 terms (exponent 2), and the test assumes this. Please confirm this matches what your payment provider and accounting expect. If the provider sends UZS amounts as whole sums, a `100` here would silently multiply every amount by 100. This is the single most important thing to verify.\n\n**2. Check `format_minor` and `to_minor` against the rest of the codebase.** The test calls `format_minor(1250000, \"UZS\")` and expects `\"12500.00 UZS\"`. Make sure `format_minor` doesn't have currency-specific formatting elsewhere (e.g., a symbol map or a `Decimal` quantize step tied to a list of currencies) that would also need UZS added. If there's a second table somewhere, this PR is incomplete.\n\n**3. Test coverage is thin for the new currency.** The test covers one happy-path conversion in each direction. Consider also:\n- The rounding/rejection path: `to_minor(\"1.005\", \"UZS\")` should raise, mirroring the USD test.\n- Whole-number input, e.g. `to_minor(\"12500\", \"UZS\")`, if your API accepts it.\n- A negative amount, if refunds go through this function.\n\n**4. Unrelated hygiene.** The diff context shows `format_minor` and `MoneyError` being used, but the test file's imports aren't in the hunk. Make sure `format_minor` is imported in `tests/test_money.py`, or the new test will fail with a `NameError`.\n\n**5. Minor:** The test name `test_to_minor_accepts_uzs` also asserts formatting behavior. Consider splitting the format assertion into `test_format_minor_uzs` so failures point to the right function.\n\n**Verdict:** Approve once the exponent for UZS is confirmed against the payment provider's spec (item 1) and the imports are verified (item 4). The rest are suggestions.",
+  "This PR adds UZS (Uzbekistani som) to the supported currencies and a test for it. The change is small and mostly correct, but I have a few concerns worth checking.\n\n**1. The UZS minor unit is probably wrong.**\nThe ISO 4217 minor unit for UZS is 2, so `100` is consistent with that. But in practice, Uzbekistan's som is not commonly transacted in fractional amounts. Many payment providers and the CBU treat it as having no minor units in day-to-day use, and some systems store it with exponent 0. Please confirm which convention the payment processors and the ledger this service talks to expect. If the downstream systems use exponent 0, `1250000` would be off by a factor of 100 and the bug would be silent.\n\n**2. The test does not prove what its name claims.**\n`test_to_minor_accepts_uzs` checks one conversion in each direction, which is good. But it only exercises the happy path with a value that has two decimal places. Consider adding:\n- A whole-number input like `\"12500\"` to confirm it parses.\n- A boundary case such as `\"0.01\"` → `1` and `\"0.005\"` → `MoneyError`, so the UZS rounding behavior matches the other currencies.\n- A case with a large amount to check for any overflow or formatting issues.\n\n**3. Cross-check the test against the other currencies.**\nThe existing tests use `to_minor` and `format_minor` for USD. It would be worth asserting in one parametrized test that all four currencies round-trip the same way, so future additions don't drift.\n\n**4. Minor style point.**\nThe `MINOR_UNITS` dict is a good place for this, but if the module ever needs per-currency display rules (symbol placement, thousands separators), a comment noting the source of each exponent would help reviewers.\n\n**Verdict:** Approve once the UZS minor-unit value is confirmed against the downstream systems (point 1). The other items are nice-to-haves that would strengthen the test coverage."
+ ]
+}

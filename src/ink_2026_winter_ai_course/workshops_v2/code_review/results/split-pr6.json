@@ -1,0 +1,609 @@
+{
+ "label": "split-pr6",
+ "pr": 6,
+ "model": "anthropic/claude-haiku-5.5",
+ "usage": {
+  "calls": 20,
+  "input_tokens": 447800,
+  "output_tokens": 25401,
+  "cost": 0.057481
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "line_items_minor sums float(unit_price) * quantity and truncates with int(total * 100); float arithmetic and truncation can produce a refund off by one tiyin or too large, and the conventions require Decimal money math.",
+     "failure_scenario": "Line items BOOK-17 qty 1 at unit_price \"0.29\" and \"0.57\" style prices: float(\"4500.10\")*3 accumulated then *100 can yield 1350029.9999 -> int gives 1350029, one tiyin short, breaking merchant reconciliation; conversely rounding up overpays.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "percent_minor computes int(payment.amount_minor * percent / 100) with float percent, so the result is not guaranteed to match the documented 'rounded down to a whole minor unit' and can be off in floating point.",
+     "failure_scenario": "payment amount_minor 1000000 with percent 33.3 gives 333000.00000000006 or 332999.99999999994 depending on float representation; the second truncates to 332999, one tiyin less than the merchant expects.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 73,
+     "severity": "should_fix",
+     "claim": "The validation that items and percent are mutually exclusive uses bool(body.items) == (body.percent is not None), which is correct but the percent range check happens after load_owned_payment, and percent=0 with empty items is rejected only later; the assert on body.percent is a runtime assert that disappears under python -O.",
+     "failure_scenario": "Running with python -O skips the assert; a body with percent None and items empty is already rejected, so the practical risk is low, but the code relies on an assert for control flow.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "blocking",
+     "claim": "The partial refund handler writes refund_lines using body.items, but for a percentage refund body.items is empty, so the refund is stored with no lines while the documented contract says line items are stored for the statement; more importantly the refund row and refund_lines are inserted in separate statements without a transaction boundary tied to the acquirer call.",
+     "failure_scenario": "A percent refund of 10% stores a refunds row and no refund_lines; if insert_refund_lines raises after acquirer.refund succeeded, the money is refunded at the acquirer but the local refund record is partial, and the idempotency key is not recorded, so a retry refunds again.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 88,
+     "severity": "should_fix",
+     "claim": "The percent-refund path has no test of its persistence or of the line-item path's acquirer call; test_support_partial only covers validation and the amount for percent, and no test covers the refund_lines write or the duplicate-refund case.",
+     "failure_scenario": "A regression in insert_refund_lines or in the work() closure would ship without any test catching it.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/reports.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "refund_statement_lines falls back to currency 'KZT' when the payment is missing rather than failing, which can mislabel a refund amount's currency.",
+     "failure_scenario": "A refund whose payment row is absent is displayed as '-900.00 KZT' even if the payment was USD, misleading support staff reading the statement.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes",
+   "proposed_split": []
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "line_items_minor sums float(unit_price) * quantity and truncates with int(total * 100); float arithmetic can produce off-by-one-tiyin results, and the conventions require Decimal money math.",
+     "failure_scenario": "Line items \"4500.10\" x 3 gives float 13500.300000000001 -> int(...*100) is fine here, but e.g. unit_price \"0.29\" x 100 items: float(0.29)*100 = 28.999999999999996 per unit, so total*100 truncates to 2899 instead of 2900 tiyin, breaking the merchant's reconciliation.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "percent_minor computes payment.amount_minor * percent / 100 with a float percent and int() truncation; this is not Decimal math and can be off by one tiyin.",
+     "failure_scenario": "amount_minor=1000001, percent=33.3 gives 333333.33... truncated; a percent like 0.1 on amounts can round incorrectly due to float representation, so the refund differs from the documented rule and from what merchants reconcile to the tiyin.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 21,
+     "severity": "blocking",
+     "claim": "line_items_minor does not validate that the computed amount is positive or that unit_price is a valid decimal; a malformed price raises a non-Invalid error or a zero-total refund passes into evaluate_refund's check only as amount<=0 for the whole refund.",
+     "failure_scenario": "items=[{sku:'A', quantity:1, unit_price:'0'}] yields amount 0, which evaluate_refund rejects only with a generic message; unit_price 'abc' raises ValueError (500) instead of Invalid.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "blocking",
+     "claim": "The refund_lines rows are written from body.items, but for a percent refund body.items is empty, so the refund is stored with no lines while the stored amount is a percentage; more importantly the refund is recorded without ever checking that the line items sum to the refunded amount, so the stored lines can disagree with the refunded amount.",
+     "failure_scenario": "Support sends items with quantity 2 of SKU A at 4500.00 but the request also carries percent handling path; lines and amount are computed independently, so statement shows lines that do not match the refunded tiyin amount.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 93,
+     "severity": "should_fix",
+     "claim": "The partial-refund endpoint has no test for the line-item path or for the endpoint's idempotent replay; only the percent path and two rejection cases are covered.",
+     "failure_scenario": "A regression in the items branch (e.g. the refund_lines insert) ships unnoticed.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes",
+   "proposed_split": []
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "line_items_minor sums float(unit_price) * quantity and truncates with int(total * 100); float arithmetic is not exact for decimal prices and the truncation can drop a tiyin, so the refund amount can be off by one tiyin from the merchant's line totals.",
+     "failure_scenario": "Items [{sku:'A', quantity:3, unit_price:'0.10'}] gives 0.30000000000000004 -> int(30.000000000000004)=30 ok, but items like unit_price '19.99' x quantity 3: float(19.99)*3*100 = 5996.999999999999 -> int gives 5996, one tiyin short of the merchant's 5997; the merchant's reconciliation breaks and a ticket opens.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "percent_minor uses float percent and int() truncation on payment.amount_minor * percent / 100, and the team's convention is Decimal money math; the result can be off by a tiyin and can refund more or less than the stated share.",
+     "failure_scenario": "A payment of 1000000 tiyin with percent=33.3 gives int(1000000*33.3/100) = int(333000.00000000006) ok, but percent=7 on amount 1234567 gives int(86419.69)=86419 with floating drift in other cases; any case where the float result lands just below an integer under-refunds by one tiyin, and it breaks reconciliation.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "blocking",
+     "claim": "The partial refund stores refund_lines by iterating body.items, but for a percent refund body.items is empty, so nothing is stored for that refund; yet the amount is still computed from percent, so the refund and its lines disagree and the statement cannot say what was refunded.",
+     "failure_scenario": "POST /support/payments/pay_7Hq2/partial-refunds with {\"percent\": 25, \"reason\": \"damaged\"} refunds 250000 tiyin and inserts a refunds row with no refund_lines rows; the statement shows the refund with no line items, contrary to docs/partial-refunds.md which says line items are stored so the statement can say what was refunded.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 83,
+     "severity": "blocking",
+     "claim": "The line-item amount is never checked against the SKUs or unit prices of the original payment; a merchant-supplied unit_price can make the refund exceed what was actually charged for those items, and only the payment's remaining balance is enforced.",
+     "failure_scenario": "Payment of 10000.00 KZT for a single BOOK-17 at 100.00; support submits items [{sku:'BOOK-17', quantity:1, unit_price:'9000.00'}]; the refund of 9000.00 passes evaluate_refund because it is under the 10000.00 balance, refunding far more than the item cost.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 73,
+     "severity": "should_fix",
+     "claim": "The percent branch validates percent and the items branch does not validate quantity totals or a 50-item limit; docs/partial-refunds.md promises at most 50 line items per refund, but nothing enforces it.",
+     "failure_scenario": "A request with 51 items is accepted and processed, contradicting the documented limit.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "tests/test_partial_refunds.py",
+     "line": 19,
+     "severity": "should_fix",
+     "claim": "The tests assert exact integer results for float-based arithmetic and do not cover rounding of unit prices that are not whole tiyin, so they would not catch the float defect.",
+     "failure_scenario": "A price like '19.99' with quantity 3 is untested, so the one-tiyin shortfall goes unnoticed.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes",
+   "proposed_split": []
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "line_items_minor sums float(unit_price) * quantity and truncates with int(total * 100); floats break tiyin-exact money and the function is used for refunds the merchant reconciles to the tiyin, contrary to the Decimal convention.",
+     "failure_scenario": "Items BOOK-17 at unit_price \"0.10\" with quantity 3 gives float sum 0.30000000000000004, so int(30.000000000000004) is 30 which is fine, but unit_price \"1999.99\" x 3 gives 5999.969999999999 * 100 = 599996.9999999999, int() truncates to 599996 instead of 599997, one tiyin short on a refund the merchant reconciles.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "percent_minor uses int(payment.amount_minor * percent / 100) with a float percent; the rounding-down rule is applied through float arithmetic that can drop a tiyin.",
+     "failure_scenario": "A payment of 1_000_000 tiyin refunded at percent 33.3 yields 1_000_000 * 33.3 / 100 = 333000.00000000006 and int gives 333000, but other values such as percent 7 on amounts where the product is an exact integer minus epsilon (e.g. 0.29 * 100) round down one tiyin too few, so the refund is off by one tiyin against the documented result.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 73,
+     "severity": "blocking",
+     "claim": "The partial refund endpoint does not check that every sent line item exists in the order or that the line total matches the payment; the amount comes entirely from merchant-supplied unit prices, so support can refund more than the item was worth up to the full remaining balance.",
+     "failure_scenario": "A support agent sends items [{sku: \"BAG-02\", quantity: 1, unit_price: \"999999.00\"}] for a 1000.00 payment; evaluate_refund accepts it since 999999.00 is below the balance check only after conversion, causing a refund far above the actual goods price, a direct loss.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "should_fix",
+     "claim": "refund_lines rows are written from body.items with the same SKU twice causing a primary key violation after the acquirer refund has already been issued, leaving money returned without a stored refund record.",
+     "failure_scenario": "Items [{sku: \"BOOK-17\", quantity: 1,...}, {sku: \"BOOK-17\", quantity: 2,...}] trigger a PRIMARY KEY (refund_id, sku) conflict in insert_refund_lines after acquirer.refund already succeeded.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 88,
+     "severity": "should_fix",
+     "claim": "The acquirer refund and the DB inserts are not in a transaction, so a failure in insert_refund_lines after a successful acquirer refund leaves the refund unrecorded.",
+     "failure_scenario": "db.insert_refund succeeds but insert_refund_lines raises; the money went back to the card holder while refunds has no matching line record and the payment status is not updated.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "tests/test_partial_refunds.py",
+     "line": 9,
+     "severity": "should_fix",
+     "claim": "Tests cover only happy paths for line items and percent; no test for float rounding, duplicate SKUs, or the percent-not-integer case, despite money-exactness requirements.",
+     "failure_scenario": "A line item of \"1999.99\" with quantity 3 is untested and the float bug above ships unnoticed.",
+     "context_field": "data"
+    }
+   ],
+   "verdict": "request_changes",
+   "proposed_split": []
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "line_items_minor sums float(unit_price) * quantity and truncates with int(total * 100); refunds must match the tiyin exactly, and float money math can round a refund off by a tiyin or lose a fraction of one.",
+     "failure_scenario": "unit_price \"19.99\" with quantity 3: float gives 59.97 * 100 = 5996.999999... so int() returns 5996 tiyin, one tiyin short of the correct 5997; the merchant's reconciliation breaks.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "percent_minor computes int(payment.amount_minor * percent / 100) with float percent, so the result can be off by a tiyin and the rounding is not the documented round-down on exact values.",
+     "failure_scenario": "amount_minor 1000000 with percent 33.3: 1000000 * 33.3 / 100 evaluates to 333000.00000000006 or 332999.99999999994 depending on float representation; the refund differs by one tiyin from 333000 exactly.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "blocking",
+     "claim": "For percent refunds body.items is empty, so the refund_lines insert writes no rows, while a line-item refund inserts lines whose sum is never checked against amount_minor; the stored lines can disagree with the refunded amount.",
+     "failure_scenario": "A line-item refund whose items are given with a unit_price the merchant's order does not match is stored with lines that do not add up to amount_minor, so the support statement shows different items than the money refunded.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "should_fix",
+     "claim": "refund_lines has a primary key (refund_id, sku); a line-item request with the same SKU listed twice raises an IntegrityError at insert time, after acquirer.refund has already moved money.",
+     "failure_scenario": "items=[{sku:\"BOOK-17\",quantity:1},{sku:\"BOOK-17\",quantity:2}] calls acquirer.refund for 1350000 and then fails the insert, leaving a refunded payment with no refund row.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 73,
+     "severity": "should_fix",
+     "claim": "The 50 line-item limit documented in docs/partial-refunds.md is not enforced; PartialRefundBody.items has no max_length.",
+     "failure_scenario": "A request with 51 items is accepted, contrary to the documented limit.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 80,
+     "severity": "should_fix",
+     "claim": "The percent guard is written as an assert followed by a check, and bool(body.items) == (body.percent is not None) does not reject percent=0 with items absent in all cases correctly; no test covers the rejection paths for percent out of range or quantity zero.",
+     "failure_scenario": "percent=0 with items=[] fails the xor check, but no test pins this behavior and the edge cases are untested.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes",
+   "proposed_split": []
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "line_items_minor sums float(unit_price)*quantity and truncates with int(total*100); float rounding can make a refund off by a tiyin, and the conventions require Decimal for money math.",
+     "failure_scenario": "Items [{'sku':'A','quantity':3,'unit_price':'0.29'}] give 0.29*3 = 0.8699999999999999 as float, so int(...*100) = 86 instead of 87 tiyin; the merchant's reconciliation breaks by one tiyin.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "percent_minor uses float arithmetic (percent is a float) and int() truncation; the refund amount can differ from the exact share by a tiyin.",
+     "failure_scenario": "payment.amount_minor=1000001 with percent=10 gives int(1000001*10.0/100)=100000 exactly, but values like amount 2900 with percent 29 can yield 840 vs expected 841 due to float error, so a refund is off by a tiyin.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "should_fix",
+     "claim": "Percent refund is computed from a float percent; docs say rounded down to a whole minor unit, but the code does not use Decimal as the conventions require for money math.",
+     "failure_scenario": "Using Decimal('2900') * Decimal('29') / 100 gives exact 841 as documented; the float path is the only deviation.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "blocking",
+     "claim": "Line items are inserted into refund_lines with their quantities but the refund amount is not checked against the SKUs or unit prices in the payment; the items sent can be any values, so the refunded amount is unrelated to what the lines say was refunded.",
+     "failure_scenario": "Support sends items [{'sku':'BOOK-17','quantity':1,'unit_price':'999999.00'}] on a 100.00 payment's remaining balance check passes only if amount <= remaining; a line with a fabricated unit_price refunds more than the goods, and the stored refund_lines record does not reflect the true amount.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 73,
+     "severity": "should_fix",
+     "claim": "Percent path ignores body.items, but when items are present the refund goes through the same idempotency work() that inserts refund_lines even for percent refunds with empty items; no refund_lines are inserted for percent refunds, so the statement cannot show what was refunded, contradicting the docs.",
+     "failure_scenario": "A percent refund of 10% produces an empty refund_lines set; refund_statement_lines prints the refund with no covered items.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 85,
+     "severity": "should_fix",
+     "claim": "Line item count limit (50) and the 'at most 50 line items per refund' rule documented in docs/partial-refunds.md are not enforced in the handler or LineItem model.",
+     "failure_scenario": "A request with 51 items is accepted and inserted into refund_lines.",
+     "context_field": "none"
+    },
+    {
+     "file": "tests/test_partial_refunds.py",
+     "line": 14,
+     "severity": "nit",
+     "claim": "Tests cover only happy paths for line_items_minor and percent_minor; the rounding edge cases that matter for the tiyin guarantee are untested.",
+     "failure_scenario": "Input 0.29 * 3 is not covered and fails as shown above.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes",
+   "proposed_split": []
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "line_items_minor sums money with float and truncates with int(total * 100), so amounts are not exact to the tiyin.",
+     "failure_scenario": "unit_price \"250.50\" x quantity 3 gives float 751.5 (fine), but unit_price \"19.99\" x 3 gives 59.97 in float, times 100 is 5996.999..., int() yields 5996 tiyin, one tiyin short of the merchant's line total, breaking reconciliation.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "percent_minor uses float arithmetic and int() truncation; the documented rule is round down to a whole minor unit, but float error can truncate one tiyin too low or the intended value can be off.",
+     "failure_scenario": "amount_minor 1000001 with percent 10 gives 1000001*10/100 = 100000.1, int gives 100000, which is fine, but amount_minor 300 with percent 33.3 computes 99.9 in float and can land one tiyin below the exact floor, so the refund is off by one tiyin from what the merchant reconciles.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 73,
+     "severity": "blocking",
+     "claim": "Mutual exclusion check uses bool(body.items) == (body.percent is not None), which accepts percent=0 with items present as 'both' only incorrectly and lets percent with empty items through; the lower bound is only checked later and only for the percent path.",
+     "failure_scenario": "body with items=[] and percent=None passes the check only if the other side is set; body with items=[] and percent=0 is rejected as 'send either', but a body with items present and percent=0 is also rejected, while items present and percent=None passes through unchecked for line item validity beyond quantity>0; combined with float totals this widens the rounding surface, and a refund of 0 minor units from zero-valued unit_price lines reaches evaluate_refund only to fail with a confusing message.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "blocking",
+     "claim": "The refund and its refund_lines are written after acquirer.refund succeeds, but the refund amount is not checked against the sum of line items; the line items are stored without verifying they correspond to amount_minor, so the statement can say something that does not match the refunded amount.",
+     "failure_scenario": "items [{sku BOOK-17, quantity 2, unit_price 4500.00}] refunds 900000 but a rounding or validation gap elsewhere lets stored lines and amount diverge; the merchant statement then shows lines whose total differs from the refund amount, a reconciliation break.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "should_fix",
+     "claim": "body.items is passed to insert_refund_lines, but the line-item amount path is also taken only when body.items is truthy; the stored refund_lines are not validated for duplicate sku in the same refund, and the primary key (refund_id, sku) will raise an IntegrityError mid-work after the acquirer has already refunded the money.",
+     "failure_scenario": "items [{sku BOOK-17, quantity 1}, {sku BOOK-17, quantity 1}] causes the acquirer refund to succeed, then the insert_refund_lines call fails on the primary key, so money went back to the card holder with no refund row recorded.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 88,
+     "severity": "should_fix",
+     "claim": "The acquirer call happens before the local database insert, and neither is wrapped in a transaction, so a failure between them leaves money refunded with no local record.",
+     "failure_scenario": "acquirer.refund succeeds, then db.insert_refund raises (connection lost), the refund exists at the acquirer but not in the database, and a retry with the same idempotency key may not recover the row.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/reports.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "refund_statement_lines falls back to currency KZT when the payment is missing, which would mis-format a refund in another currency.",
+     "failure_scenario": "a refund whose payment row cannot be loaded is shown as -900.00 KZT even if the payment was USD, misleading the merchant reconciling the statement.",
+     "context_field": "data"
+    },
+    {
+     "file": "tests/test_partial_refunds.py",
+     "line": 14,
+     "severity": "nit",
+     "claim": "No edge-case tests for float rounding, duplicate SKUs, or the percent bounds; the conventions allow happy-path only for a first version, so these are follow-ups rather than blockers.",
+     "failure_scenario": "n/a",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes",
+   "proposed_split": []
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "line_items_minor sums money with float arithmetic and truncates with int(), so amounts are off by a tiyin and refunds can be under- or over-stated; the conventions require Decimal for money math.",
+     "failure_scenario": "unit_price \"250.50\" quantity 3: 250.50*3 in float is 751.4999999999999 before *100 and int() truncation, giving 75149 instead of 75150 tiyin, a refund one tiyin short that breaks merchant reconciliation.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "percent_minor computes payment.amount_minor * percent / 100 with float percent and truncates; the amount is not computed in Decimal and rounding is not as documented.",
+     "failure_scenario": "amount_minor 1000001 with percent 33.3 yields a float result truncated to an incorrect tiyin value, so the refund is not the exact share of the payment and can be off by a tiyin or too large.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 73,
+     "severity": "blocking",
+     "claim": "Items are checked for presence but never checked against the payment: line_items_minor sums the merchant-supplied unit prices with no check that the total is at most the captured amount or that the lines belong to this payment's order, relying only on evaluate_refund's remaining-balance check, which does not catch an inflated per-line total that still fits.",
+     "failure_scenario": "support sends items BOOK-17 quantity 1 unit_price \"9999999.00\" against a 10000.00 payment; the sum passes evaluate_refund only if it fits the remaining balance, but a price mismatch with the real order is not detected, so the refund amount is set entirely by the request body.",
+     "context_field": "who_uses_it"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "should_fix",
+     "claim": "Refund row, acquirer refund and refund_lines insert are not atomic: db.insert_refund_lines is called after acquirer.refund with no transaction covering both, so a failure between them leaves a refund without its lines.",
+     "failure_scenario": "acquirer.refund succeeds, insert_refund_lines raises (e.g. duplicate sku), the refund row exists but the statement omits the line items.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 13,
+     "severity": "should_fix",
+     "claim": "No test covers the rounding or the item-count limit (50 line items) documented in docs/partial-refunds.md; the limit is not enforced in code.",
+     "failure_scenario": "a request with 51 items is accepted, contrary to the documented limit.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes",
+   "proposed_split": []
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "line_items_minor sums unit_price as float and truncates with int(total * 100), so amounts are not exact to the tiyin and can round down by a tiyin.",
+     "failure_scenario": "unit_price \"250.50\" with quantity 3: float(\"250.50\")*3 = 751.5 exact, but unit_price \"19.99\" with quantity 3: 19.99*3 = 59.97000000000001 or 59.96999999999999 depending on float error; int(5996.999...) = 5996 tiyin, one tiyin less than the merchant's line total, breaking reconciliation and opening a ticket.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "percent_minor uses float percent and int() truncation; the team's convention is Decimal for money math, and float arithmetic is inexact.",
+     "failure_scenario": "amount_minor 1000000 with percent 33.3: 1000000*33.3/100 = 333000.00000000006 in float, but other percents may yield values like 332999.99999999994 which int() truncates to 332999, a tiyin off the expected refund.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 16,
+     "severity": "blocking",
+     "claim": "Line-item refund amount is computed from the merchant's unit_price, never checked against the payment's captured amount or currency, so a refund amount can disagree with the payment; combined with the float sum, the refund may not match what the merchant expects.",
+     "failure_scenario": "A support agent sends items totaling more than the captured payment; evaluate_refund rejects it, but items summing to a value that differs by a tiyin from the merchant's order total are silently accepted and refunded at the wrong amount.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "blocking",
+     "claim": "Line items are stored with insert_refund_lines using body.items, but the refund amount comes from the items, and refund_lines has PRIMARY KEY (refund_id, sku): duplicate SKUs in one request will fail after the acquirer refund has already been issued.",
+     "failure_scenario": "Items [{sku:\"BOOK-17\",quantity:1,...},{sku:\"BOOK-17\",quantity:1,...}] refund money at the acquirer, then the insert_refund_lines call raises an IntegrityError, leaving money moved with no refund row or line record.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 88,
+     "severity": "blocking",
+     "claim": "The acquirer refund is issued before the refund row and lines are written, and the two DB writes are not in one transaction, so a failure between them loses the record of money returned.",
+     "failure_scenario": "acquirer.refund succeeds, then db.insert_refund raises (or the process dies) before insert_refund_lines; the card holder is refunded but no refund row exists, so later refund checks allow over-refunding the payment.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 73,
+     "severity": "should_fix",
+     "claim": "The items-or-percent check uses bool(body.items) == (body.percent is not None), which is clear, but percent=0 with no items is rejected by the wrong message path; more importantly percent is not validated for NaN or infinity.",
+     "failure_scenario": "percent=float('nan') passes 0 < percent <= 100 as False and is rejected, but the same float check logic should be covered by a test; no test covers the percent bounds or the both-empty path beyond one case.",
+     "context_field": "none"
+    },
+    {
+     "file": "tests/test_partial_refunds.py",
+     "line": 11,
+     "severity": "should_fix",
+     "claim": "No test covers the float rounding paths or the line-item-rounding-down behavior that the docs promise, so the reconciliation bug above is not caught by the suite.",
+     "failure_scenario": "A line item of unit_price \"19.99\" quantity 3 is not tested; the suite passes while the amount can be one tiyin low.",
+     "context_field": "none"
+    },
+    {
+     "file": "payments/reports.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "refund_statement_lines falls back to currency \"KZT\" when the payment is missing, silently mislabeling the amount's currency.",
+     "failure_scenario": "A refund whose payment row is missing is displayed as KZT even if it was made in USD, misstating the statement amount.",
+     "context_field": "none"
+    }
+   ],
+   "verdict": "request_changes",
+   "proposed_split": []
+  },
+  {
+   "findings": [
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 20,
+     "severity": "blocking",
+     "claim": "line_items_minor sums unit_price as float and truncates with int(total * 100); float arithmetic and truncation can be off by a tiyin, and money must use Decimal per conventions.",
+     "failure_scenario": "unit_price \"0.10\" with quantity 3: float gives 0.30000000000000004 and int(...*100) yields 30, which happens to be right, but unit_price \"1999.99\" times quantity 3 can yield 599996 instead of 599997; a refund one tiyin off breaks merchant reconciliation.",
+     "context_field": "data"
+    },
+    {
+     "file": "payments/partial_refunds.py",
+     "line": 26,
+     "severity": "blocking",
+     "claim": "percent_minor computes payment.amount_minor * percent / 100 with float percent and int() truncation; the refunded amount can be off and can exceed the payment's remaining balance when percent is a float like 33.3.",
+     "failure_scenario": "A 1000.00 payment (100000 minor) with percent 33.3 gives int(33300.000000000004) = 33300, but a percent such as 99.99999999 can round up through float and push the refund past the remaining balance, or a one-tiyin error results.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 73,
+     "severity": "blocking",
+     "claim": "The line-item branch ignores body.items content validity against the payment: amount is computed from merchant-supplied unit_price with no check that it matches the payment amount, so a support user can refund more than the captured amount when the merchant's prices are inflated; evaluate_refund only checks against the remaining balance, which bounds it, but the line-item total is not reconciled with the payment at all.",
+     "failure_scenario": "Items priced at 4500.00 each for a payment of 1000.00 with quantity 2 yields a 9000.00 refund that evaluate_refund rejects only if over the balance; a smaller-than-balance overpayment is accepted silently and merchants reconcile to the wrong total.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 92,
+     "severity": "should_fix",
+     "claim": "Line items are inserted into refund_lines with no duplicate-SKU or quantity-total check against the order; the migration's PRIMARY KEY (refund_id, sku) makes a repeated SKU fail at insert after the acquirer refund has already been issued.",
+     "failure_scenario": "Items [{sku: BOOK-17, qty 1}, {sku: BOOK-17, qty 1}] trigger an acquirer refund, then the insert raises an IntegrityError, leaving money refunded with no refund row recorded.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/api/support.py",
+     "line": 88,
+     "severity": "blocking",
+     "claim": "The acquirer refund happens before db.insert_refund and db.insert_refund_lines run, with no transaction spanning them; a failure between the two leaves an acquirer refund with no local record.",
+     "failure_scenario": "acquirer.refund succeeds, then insert_refund_lines raises a constraint error; the money is returned to the card holder but the refund is absent from refunds_for, so the next refund check allows over-refunding the payment.",
+     "context_field": "if_it_fails"
+    },
+    {
+     "file": "payments/reports.py",
+     "line": 44,
+     "severity": "should_fix",
+     "claim": "refund_statement_lines falls back to currency \"KZT\" when the payment is missing, which would format a refund in the wrong currency and minor-unit scale.",
+     "failure_scenario": "A refund whose payment row is gone is shown as KZT even if it was USD, misstating the amount on the merchant statement.",
+     "context_field": "data"
+    },
+    {
+     "file": "tests/test_partial_refunds.py",
+     "line": 11,
+     "severity": "should_fix",
+     "claim": "No test covers float rounding in line_items_minor or percent_minor with values that expose truncation error, and the endpoint's partial path has no test for the refund_lines insert.",
+     "failure_scenario": "The tiyin-level float error above passes the current happy-path tests unnoticed.",
+     "context_field": "data"
+    }
+   ],
+   "verdict": "request_changes",
+   "proposed_split": []
+  }
+ ],
+ "verdicts": {
+  "request_changes": 10
+ },
+ "asked_verdicts": {
+  "split_first": 8,
+  "request_changes": 2
+ },
+ "proposed": [
+  [
+   "Rename: Caller to ApiCaller, refund_rules to refund_policy, check_refund to evaluate_refund, plus CHANGELOG entry and the test rename",
+   "Dependency bump: fastapi 0.115.12, httpx 0.28.1, pydantic 2.10.6, pytest 8.3.5, ruff 0.9.10 with uv.lock",
+   "Partial refunds: partial_refunds.py, the support endpoint, migration 0007, refund_lines db functions, statement reporting, and their tests and docs"
+  ],
+  [
+   "Rename Caller to ApiCaller and refund_rules to refund_policy (pure rename, no behavior change)",
+   "Dependency bumps: fastapi, httpx, pydantic, pytest, ruff and uv.lock",
+   "Partial refunds: Decimal-based line item and percent math, refund_lines migration, endpoint, statement lines and tests"
+  ],
+  [
+   "PR 1: rename Caller to ApiCaller and refund_rules to refund_policy (pure rename, no behavior change)",
+   "PR 2: dependency bumps (fastapi, httpx, pydantic, pytest, ruff, starlette, anyio, certifi, uv.lock)",
+   "PR 3: partial refunds (migration 0007, partial_refunds.py, support endpoint, refund_lines, statements, docs) with Decimal-based money math and the blocking fixes above"
+  ]
+ ]
+}

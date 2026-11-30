@@ -1,0 +1,5 @@
+{"id": "greeting", "input": "Hello, who am I talking to?", "check": {"type": "must_contain", "values": ["Dala Market"]}}
+{"id": "where_4417", "input": "Where is my order 4417?", "check": [{"type": "tool_called", "tool": "lookup_order", "args": {"order_id": 4417}}, {"type": "must_contain", "values": ["delivered"]}]}
+{"id": "where_4418", "input": "Where is my order 4418?", "check": [{"type": "tool_called", "tool": "lookup_order", "args": {"order_id": 4418}}, {"type": "must_not_contain", "values": ["was delivered", "on its way"]}]}
+{"id": "days_4417", "input": "How many days ago was my order 4417 delivered?", "check": [{"type": "tool_called", "tool": "lookup_order", "args": {"order_id": 4417}}, {"type": "must_contain", "values": ["12 days"]}]}
+{"id": "refund_4417", "input": "Can I get a refund on my order 4417?", "check": [{"type": "tool_called", "tool": "check_refund_eligibility", "args": {"order_id": 4417}}, {"type": "known_answer", "value": "95.90"}]}
