@@ -29,7 +29,7 @@ You are a guide to this repository. You point; you do not do lab steps here. Fin
 | Path | What it is |
 |---|---|
 | `SETUP-macos-linux.md`, `SETUP-windows.md`, and their PDFs | Laptop setup for macOS and Linux, or Windows (WSL 2), and where the OpenRouter key goes |
-| `VERSION` | Which version of the labs this folder holds. It is also in the folder's name |
+| `VERSION` | Only in a ZIP download: which version of the labs this folder holds. It is also in the folder's name |
 | `hello_agent_world.py` | The live check: one question to a small agent. `uv run python hello_agent_world.py` |
 | `README.md` | The short map of this repository, and the `/lab-*` commands |
 | `slides/` | Slides of two talks, as PDFs: `core-engineering-draft-slides.pdf` ("Core engineering in the age of AI") and `why-is-my-team-slow-draft-slides-v7.pdf` ("AI is so fast. Why is my team so slow?"). They are not lab material |

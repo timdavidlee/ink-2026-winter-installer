@@ -121,7 +121,7 @@ A lab that runs servers (`mcp`, `tool_management`, `product_specs`) works as its
 
 ## After the workshop
 
-- **Your codespace is not kept forever.** GitHub deletes a stopped codespace after about 30 days with no use. Keep the ZIP from the instructor as your own copy (the setup pages, part 2)
+- **Your codespace is not kept forever.** GitHub deletes a stopped codespace after about 30 days with no use. Keep your own copy on your laptop: `git clone` it (the setup pages, part 2)
 - **Save your work** before it is deleted. In the codespace, right-click a file or folder in the file list, then **Download…**
 - Every lab still runs with `--offline` and no key, in the codespace or on your laptop
 

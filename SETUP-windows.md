@@ -82,34 +82,28 @@ You can use Claude Code in two places, and the labs work in both: the panel, or 
 
 ## 2. The repository
 
-The instructor sends you the labs as one ZIP file, named like `ink-2026-winter-ai-course-v130.zip`. The number is the version.
+The labs are in a public GitHub repository: https://github.com/timdavidlee/ink-2026-winter-installer. You need no GitHub account to download it.
 
-### 2.1 Unzip the ZIP
+### 2.1 Download the labs with git
 
-1. The browser saves the file on the Windows side, and the labs must be on the Linux side. In the Ubuntu terminal, copy it across. Put your Windows user name in place of `<you>`:
+1. Clone it in your Linux home folder (`~`), not under `/mnt/c/`: the labs must be on the Linux side. In the Ubuntu terminal:
 
    ```bash
    cd ~
-   cp /mnt/c/Users/<you>/Downloads/ink-2026-winter-ai-course-*.zip .
+   git clone https://github.com/timdavidlee/ink-2026-winter-installer.git ink-2026-winter-ai-course
    ```
 
-2. Unzip it:
+You now have one folder: `ink-2026-winter-ai-course`. This folder is "the repository" in every step below.
 
-   ```bash
-   unzip ink-2026-winter-ai-course-*.zip
-   ```
-
-You now have one folder, with the version in its name: `ink-2026-winter-ai-course-v130`. This folder is "the repository" in every step below.
+**If `git clone` fails** (GitHub is blocked on your network), ask the instructor for the ZIP file, named like `ink-2026-winter-ai-course-v251.zip`. Then copy the ZIP from Windows into `~` (`cp /mnt/c/Users/<you>/Downloads/ink-2026-winter-ai-course-*.zip ~`, with your Windows user name in place of `<you>`), and run `cd ~ && unzip ink-2026-winter-ai-course-*.zip`. Its folder has the version in its name, `ink-2026-winter-ai-course-v251`: use that name in place of `ink-2026-winter-ai-course` below.
 
 ### 2.2 Install the lab's packages
 
-1. Go into the folder. Put your ZIP's version in place of `v130`:
+1. Go into the folder:
 
    ```bash
-   cd ink-2026-winter-ai-course-v130
+   cd ink-2026-winter-ai-course
    ```
-
-   Type the full folder name. `cd ink-2026-winter-ai-course-v*` fails with `cd: too many arguments`, because the ZIP's name matches too.
 
 2. Install the packages:
 
@@ -122,7 +116,14 @@ You now have one folder, with the version in its name: `ink-2026-winter-ai-cours
 1. In the same terminal, run `code .`
 2. The bottom-left corner of VS Code must say **WSL: Ubuntu**.
 
-**If the instructor sends a newer ZIP later,** unzip it the same way. It makes a new folder beside the old one, so nothing you wrote is replaced. Copy your `.env` file into the new folder, and any `starter.py` you want to keep. The file `VERSION` in a folder says which version it is.
+**If the instructor says a newer version is out,** download it into a new folder beside the old one, so nothing you wrote is replaced:
+
+```bash
+cd ~
+git clone https://github.com/timdavidlee/ink-2026-winter-installer.git ink-2026-winter-ai-course-2
+```
+
+Then copy your `.env` file into the new folder, and any `starter.py` you want to keep. In the new folder, run `uv sync`, then `code .` to open it. For the next version, use `-3`, and so on. Don't use `git pull` in the old folder: your own edits would clash with the new version.
 
 ## 3. Check it
 
@@ -265,7 +266,7 @@ Claude Code in VS Code's terminal (`claude`) works the same as the panel for eve
 |---|---|---|---|
 | `uv: command not found` in VS Code, but `uv` works in a terminal | 1.4 | VS Code was open before you installed uv | Quit VS Code fully, then run `code .` again from the Ubuntu terminal |
 | `claude: command not found` | 1.5 | The terminal was open before you installed Claude Code | Open a new terminal, and check that it is the Ubuntu terminal |
-| Everything is slow; `uv sync` takes minutes | 2.2 | The repository is under `/mnt/c/` | Unzip the ZIP again in `~/` (part 2.1) |
+| Everything is slow; `uv sync` takes minutes | 2.2 | The repository is under `/mnt/c/` | Download it again in `~/` (part 2.1) |
 | Files in `.venv` are locked, at random | 2.2 | The repository is in a OneDrive folder | Move it out of the synced folder, into `~/` |
 | `uv sync` or a live run times out on a work laptop | 2.2, 4.4 | A company proxy | Set the proxy up before the day. It cannot be fixed in the room |
 | The VS Code corner does not say **WSL: Ubuntu** | 2.3 | The folder was opened from Windows Explorer | Close it, and open it with `code .` from the Ubuntu terminal |
