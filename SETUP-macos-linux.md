@@ -163,12 +163,15 @@ The key is yours alone. Never commit it, never paste it into a chat or a screens
    export ANTHROPIC_DEFAULT_SONNET_MODEL="anthropic/claude-sonnet-5.5"
    export ANTHROPIC_DEFAULT_OPUS_MODEL="anthropic/claude-sonnet-5.5"
    export ANTHROPIC_DEFAULT_HAIKU_MODEL="anthropic/claude-haiku-5.5"
+   export CLAUDE_CODE_MAX_OUTPUT_TOKENS=16000
    ```
 
    - The key line must come first: the third line copies the key from it
    - The base URL is `https://openrouter.ai/api`, with no `/v1` at the end
    - `ANTHROPIC_API_KEY` must be an empty string. If the line is missing, Claude Code may ask you to log in to Anthropic
-   - The last three lines set the model: Claude Code runs on Sonnet 5.5. The cost that each `LAB.md` gives for Claude Code was measured with these settings
+   - The three model lines set the model: Claude Code runs on Sonnet 5.5. The cost that each `LAB.md` gives for Claude Code was measured with these settings
+   - The last line limits one Claude Code reply to 16,000 tokens. Without it, Claude Code asks for up to 128,000, and OpenRouter checks that your key could pay for that much (about $1.28) before every reply. With a daily limit on your key, Claude Code would stop with error 402 long before the money is spent. Lab replies are much shorter, so the limit changes nothing else
+   - After any change to these lines, later too: quit VS Code fully, open a new terminal, and start Claude Code again. Claude Code reads them only when it starts. You don't need to restart the computer
 
 3. Quit VS Code fully, open a new terminal, go to the repository, and open it again with `code .`, so that VS Code reads the new profile.
 4. Check it: run `claude` in VS Code's terminal, then type `/status`. You should see these two lines:
@@ -193,7 +196,8 @@ The key is yours alone. Never commit it, never paste it into a chat or a screens
        "ANTHROPIC_API_KEY": "",
        "ANTHROPIC_DEFAULT_SONNET_MODEL": "anthropic/claude-sonnet-5.5",
        "ANTHROPIC_DEFAULT_OPUS_MODEL": "anthropic/claude-sonnet-5.5",
-       "ANTHROPIC_DEFAULT_HAIKU_MODEL": "anthropic/claude-haiku-5.5"
+       "ANTHROPIC_DEFAULT_HAIKU_MODEL": "anthropic/claude-haiku-5.5",
+       "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000"
      }
    }
    ```
@@ -241,6 +245,7 @@ Claude Code in VS Code's terminal (`claude`) works the same as the panel for eve
 
 | What you see | Part | Cause | Fix |
 |---|---|---|---|
+| Claude Code stops with error 402: "You requested up to 128000 tokens, but can only afford ..." | 4.2 | The `CLAUDE_CODE_MAX_OUTPUT_TOKENS=16000` line is missing, so Claude Code asks your key to cover a very long reply | Add the line to `~/.bashrc` (part 4.2), quit VS Code fully, and open it again from a new terminal. If it still says "can only afford" a small number, your key's limit for today is spent: it starts again at midnight UTC |
 | `uv: command not found` in VS Code, but `uv` works in a terminal | 1.2 | VS Code was open before you installed uv | Quit VS Code fully and open it again |
 | `claude: command not found` | 1.4 | The terminal was open before you installed Claude Code | Open a new terminal |
 | Files in `.venv` are locked, at random | 2.2 | The repository is in a OneDrive, iCloud, or Dropbox folder | Move it out of the synced folder |

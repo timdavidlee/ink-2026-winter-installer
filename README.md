@@ -1,6 +1,6 @@
 # ink-2026-winter-ai-course: workshop labs
 
-**Version v256**, released 2026-11-30.
+**Version v258**, released 2026-11-30.
 
 The lab code, lesson pages, and recorded runs for the workshop. Every lab runs offline from its recorded runs, so you can redo a lab at home with no API key.
 
