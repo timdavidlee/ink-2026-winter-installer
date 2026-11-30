@@ -1,0 +1,1795 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Specs · Extended cut</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232e6b63'/%3E%3Cg transform='translate(4.5 4.5) scale(.625)' fill='none' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' stroke='%23faf7f0'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/g%3E%3C/svg%3E"><!-- favicon: Lucide book-open on a teal tile, every v2 page but lab.html -->
+<style>
+/* ---------- Tokens (the same as lesson_starter.html) ---------- */
+:root {
+  --paper: #faf7f0; --paper-2: #f3eee3; --card: #fffdf8;
+  --ink: #2a2620; --ink-2: #4a443b; --muted: #776e61;
+  --rule: #e6dfd0; --rule-strong: #cfc5b2;
+  --accent: #2e6b63; --accent-ink: #ffffff; --accent-soft: #e2eeeb;
+  --ok: #3d7a4a; --ok-soft: #e8f2e6; --warn: #9a6416; --warn-soft: #f8eedb; --bad: #a8402f; --bad-soft: #f6e2dc;
+  --term-bg: #23201c; --term-bar: #2e2a25; --term-ink: #ede6d6; --term-dim: #9d9483; --term-prompt: #8fc4b9;
+  --shadow: 0 1px 2px rgba(60, 45, 20, .06), 0 4px 16px rgba(60, 45, 20, .06);
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --tk-kw: #0000ff; --tk-ctl: #af00db; --tk-str: #a31515; --tk-com: #008000;
+  --tk-num: #098658; --tk-fn: #795e26; --tk-cls: #267f99;
+  --backdrop: #e9e3d6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1b1916; --paper-2: #211f1b; --card: #24221e;
+    --ink: #ece6d9; --ink-2: #d2cbbd; --muted: #a39a8a;
+    --rule: #34302a; --rule-strong: #4a443b;
+    --accent: #7cc2b5; --accent-ink: #10201d; --accent-soft: #1f3330;
+    --ok: #8cc79a; --ok-soft: #1e2e21; --warn: #e2b46a; --warn-soft: #33281a; --bad: #e8907f; --bad-soft: #3a211c;
+    --term-bg: #12110f; --term-bar: #1a1815;
+    --tk-kw: #569cd6; --tk-ctl: #c586c0; --tk-str: #ce9178; --tk-com: #6a9955;
+    --tk-num: #b5cea8; --tk-fn: #dcdcaa; --tk-cls: #4ec9b0;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    --backdrop: #0f0e0c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1b1916; --paper-2: #211f1b; --card: #24221e;
+  --ink: #ece6d9; --ink-2: #d2cbbd; --muted: #a39a8a;
+  --rule: #34302a; --rule-strong: #4a443b;
+  --accent: #7cc2b5; --accent-ink: #10201d; --accent-soft: #1f3330;
+  --ok: #8cc79a; --ok-soft: #1e2e21; --warn: #e2b46a; --warn-soft: #33281a; --bad: #e8907f; --bad-soft: #3a211c;
+  --term-bg: #12110f; --term-bar: #1a1815;
+  --tk-kw: #569cd6; --tk-ctl: #c586c0; --tk-str: #ce9178; --tk-com: #6a9955;
+  --tk-num: #b5cea8; --tk-fn: #dcdcaa; --tk-cls: #4ec9b0;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  --backdrop: #0f0e0c;
+  color-scheme: dark;
+}
+
+/* ---------- Shared visuals (stamped by stamp.py from visuals/visuals.css; edit that file) ---------- */
+/* stamp:visuals.css begin */
+/* v2 shared visuals: styles. Source of truth; stamp.py copies this into every v2 page and deck.
+   Uses the page tokens (--card, --ink, --accent, --ok, --warn, --bad, --mono, ...) and sizes in em,
+   so the same visual fits a 780px lesson column and a 1920x1080 slide. */
+:root {
+  --v2-sys: #2e6b63; --v2-tools: #7fb0a7; --v2-hist: #c98a3c; --v2-out: #8a7fb0; --v2-cost: #2e6b63;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --v2-sys: #7cc2b5; --v2-tools: #3f7d73; --v2-hist: #e2b46a; --v2-out: #b3a7dd; --v2-cost: #7cc2b5; }
+}
+:root[data-theme="dark"] { --v2-sys: #7cc2b5; --v2-tools: #3f7d73; --v2-hist: #e2b46a; --v2-out: #b3a7dd; --v2-cost: #7cc2b5; }
+
+.v2v { margin: 0 0 1.3em; }
+.v2-ic { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; } /* also in score chips and TBD markers outside a visual */
+
+/* --- A number from a results file, and the placeholder for one not measured yet --- */
+.v2-num { font-variant-numeric: tabular-nums; }
+.v2-tbd {
+  display: inline-flex; align-items: center; gap: .3em;
+  padding: 0 .4em; border: 1.5px dashed var(--warn); border-radius: .35em;
+  background: var(--warn-soft); color: var(--warn);
+  font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
+}
+
+/* --- Score with a green / amber / red band and an icon --- */
+.v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v2-score.good { color: var(--ok); background: var(--ok-soft); }
+.v2-score.fair { color: var(--warn); background: var(--warn-soft); }
+.v2-score.poor { color: var(--bad); background: var(--bad-soft); }
+
+/* --- 1. Four-box diagram --- */
+.v2-four .boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8em; }
+.v2-four .col { display: flex; flex-direction: column; gap: .5em; min-width: 0; }
+.v2-four .box {
+  display: flex; flex-direction: column; gap: .35em; padding: .9em 1em;
+  border: 2px solid var(--rule-strong); border-radius: .7em; background: var(--card);
+  transition: opacity .2s ease;
+}
+.v2-four .box .v2-ic { width: 1.6em; height: 1.6em; color: var(--accent); }
+.v2-four .box b { font-size: 1.1em; line-height: 1.2; }
+.v2-four .box code { align-self: flex-start; font: .78em/1.4 var(--mono); color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--rule); padding: .05em .4em; border-radius: .3em; }
+.v2-four .box .t { font-size: .85em; color: var(--ink-2); line-height: 1.4; }
+.v2-four.has-active .box { opacity: .4; }
+.v2-four.has-active .box.on { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+.v2-four .lever {
+  display: flex; align-items: flex-start; gap: .45em; padding: .55em .7em; margin-top: .1em;
+  border: 1.5px dashed var(--accent); border-radius: .6em; font-size: .85em; line-height: 1.35; color: var(--ink);
+}
+.v2-four .lever .v2-ic { color: var(--accent); margin-top: .15em; }
+.v2-four .note { font-size: .85em; line-height: 1.4; color: var(--ink-2); padding: 0 .2em; }
+/* compact: a progress marker for a slide corner or a page eyebrow */
+.v2-four.compact { display: inline-flex; gap: .3em; margin: 0; }
+.v2-four.compact span {
+  display: inline-flex; align-items: center; gap: .3em; padding: .15em .55em; border-radius: 999px;
+  border: 1px solid var(--rule); color: var(--muted); font-size: .75em; font-weight: 600; white-space: nowrap;
+}
+.v2-four.compact span.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+/* --- 2. Loop flowchart --- */
+.v2-loop svg { display: block; width: 100%; height: auto; overflow: visible; }
+.v2-loop .nd { fill: var(--card); stroke: var(--rule-strong); stroke-width: 2.5; }
+.v2-loop .nd.end { fill: var(--paper-2); }
+.v2-loop .hl .nd { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 4; }
+.v2-loop text { fill: var(--ink); font: 600 24px var(--sans); }
+.v2-loop text.sub { fill: var(--ink-2); font: 500 17px var(--mono); }
+.v2-loop text.lab { fill: var(--muted); font: 700 18px var(--sans); letter-spacing: .04em; }
+.v2-loop .ar { fill: none; stroke: var(--muted); stroke-width: 2.5; }
+.v2-loop .ah { fill: var(--muted); }
+.v2-loop .wrap { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 9 7; }
+.v2-loop .hk circle { fill: var(--accent); }
+.v2-loop .hk.wrapk circle { fill: var(--card); stroke: var(--accent); stroke-width: 3; stroke-dasharray: 5 4; }
+.v2-loop .hk text { fill: var(--accent-ink); font: 700 18px var(--mono); }
+.v2-loop .hk.wrapk text { fill: var(--accent); }
+.v2-loop .legend { display: flex; flex-wrap: wrap; gap: .4em .9em; margin: .7em 0 0; padding: 0; list-style: none; font-size: .8em; }
+.v2-loop .legend li { display: inline-flex; align-items: center; gap: .4em; }
+.v2-loop .legend i {
+  display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font: 700 .85em/1 var(--mono); font-style: normal;
+}
+.v2-loop .legend i.w { background: transparent; color: var(--accent); border: 2px dashed var(--accent); }
+.v2-loop .legend code { font: .95em var(--mono); }
+.v2-loop .legend .key { color: var(--muted); }
+
+/* --- 3. Stacked token bar --- */
+.v2-tbar { --h: 12em; }
+.v2-tbar .plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .6em; }
+.v2-tbar .yax { position: relative; align-self: stretch; width: 4.2em; font: .7em/1 var(--mono); color: var(--muted); }
+.v2-tbar .yax span { position: absolute; right: 0; transform: translateY(50%); }
+.v2-tbar .area { position: relative; height: var(--h); border-bottom: 2px solid var(--rule-strong); }
+.v2-tbar .grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--rule); }
+.v2-tbar .bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: var(--gap, .5em); }
+.v2-tbar .bar { position: relative; flex: 1 1 0; max-width: 5em; min-width: 0; height: 100%; display: flex; flex-direction: column-reverse; }
+.v2-tbar .v2-seg { position: relative; width: 100%; flex: none; }
+.v2-tbar .v2-seg + .seg { border-bottom: 1.5px solid var(--card); }
+.v2-tbar .v2-seg.system { background: var(--v2-sys); }
+.v2-tbar .v2-seg.tools { background: var(--v2-tools); }
+.v2-tbar .v2-seg.fixed { background: var(--v2-sys); }
+.v2-tbar .v2-seg.history { background: var(--v2-hist); }
+.v2-tbar .v2-seg.output { background: var(--v2-out); }
+.v2-tbar .v2-seg.cost { background: var(--v2-cost); }
+.v2-tbar .v2-seg .cache {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(135deg, transparent 0 .25em, color-mix(in srgb, var(--card) 55%, transparent) .25em .5em);
+}
+.v2-tbar .bar .val { position: absolute; left: 50%; transform: translate(-50%, -100%); padding-bottom: .25em; font: 600 .7em/1 var(--mono); color: var(--ink-2); white-space: nowrap; }
+.v2-tbar .bar.hl .seg { outline: 3px solid var(--ink); outline-offset: -1.5px; }
+.v2-tbar .xax { grid-column: 2; display: flex; gap: var(--gap, .5em); margin-top: .35em; font: .7em/1 var(--mono); color: var(--muted); }
+.v2-tbar .xax span { flex: 1 1 0; max-width: calc(5em / .7); min-width: 0; text-align: center; }
+.v2-tbar .xlab { grid-column: 2; margin-top: .3em; font-size: .72em; color: var(--muted); text-align: center; }
+.v2-tbar .legend { display: flex; flex-wrap: wrap; gap: .4em 1.1em; margin: .8em 0 0; padding: 0; list-style: none; font-size: .8em; }
+.v2-tbar .legend li { display: inline-flex; align-items: center; gap: .45em; }
+.v2-tbar .legend i { width: 1em; height: 1em; border-radius: .2em; flex: none; }
+.v2-tbar .legend i.system, .v2-tbar .legend i.fixed { background: var(--v2-sys); }
+.v2-tbar .legend i.tools { background: var(--v2-tools); }
+.v2-tbar .legend i.history { background: var(--v2-hist); }
+.v2-tbar .legend i.output { background: var(--v2-out); }
+.v2-tbar .legend i.cost { background: var(--v2-cost); }
+.v2-tbar .legend i.cache { background: repeating-linear-gradient(135deg, var(--v2-sys) 0 .2em, var(--card) .2em .4em); }
+.v2-tbar .cap { margin: .5em 0 0; font-size: .8em; color: var(--ink-2); }
+.v2-missing {
+  display: flex; align-items: center; gap: .6em; padding: 1em 1.2em;
+  border: 2px dashed var(--warn); border-radius: .7em; background: var(--warn-soft); color: var(--warn); font-weight: 600;
+}
+
+/* --- 4. Scoreboard --- */
+.v2-board table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9em; background: var(--card); border: 1px solid var(--rule); border-radius: .7em; overflow: hidden; }
+.v2-board th, .v2-board td { padding: .55em .9em; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.v2-board th { font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); }
+.v2-board th.n, .v2-board td.n { text-align: right; }
+.v2-board tr:last-child td { border-bottom: 0; }
+.v2-board td:first-child { font-weight: 600; }
+.v2-board td .sub { display: block; font-weight: 400; font-size: .85em; color: var(--muted); }
+.v2-board tr.latest td { background: var(--accent-soft); }
+.v2-board tr.latest td:first-child { box-shadow: inset .25em 0 0 var(--accent); }
+.v2-board tr.ghost td { color: transparent; }
+.v2-board tr.ghost td:first-child::before { content: ""; display: block; height: .7em; width: 40%; border-radius: .3em; background: var(--rule); }
+
+/* --- 5. Exhibits opening --- */
+.v2-exh { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: .9em; }
+.v2-exh .ex { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--rule); border-radius: .8em; background: var(--card); overflow: hidden; transition: opacity .2s ease; }
+.v2-exh.has-focus .ex { opacity: .35; }
+.v2-exh.has-focus .ex.on { opacity: 1; box-shadow: 0 0 0 3px var(--accent); }
+.v2-exh header { display: flex; align-items: center; gap: .5em; padding: .65em .9em; border-bottom: 1px solid var(--rule); background: var(--paper-2); }
+.v2-exh header .tag { display: inline-flex; align-items: center; gap: .35em; font: 700 .7em/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--bad); white-space: nowrap; }
+.v2-exh header b { font-size: .95em; line-height: 1.25; min-width: 0; }
+.v2-exh .tr { flex: 1; margin: 0; padding: .7em .9em; list-style: none; font: .7em/1.5 var(--mono); }
+.v2-exh .tr li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: .6em; padding: .15em 0; }
+.v2-exh .tr .who { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: .85em; padding-top: .1em; }
+.v2-exh .tr .who.you { color: var(--ink-2); }
+.v2-exh .tr .who.model { color: var(--accent); }
+.v2-exh .tr .who.tool, .v2-exh .tr .who.code { color: var(--warn); }
+.v2-exh .tr .who.meta { color: var(--muted); }
+/* a trimmed trace: each line stops after --clamp lines (default 4) */
+.v2-exh .tr .txt { overflow-wrap: anywhere; color: var(--ink); display: -webkit-box; -webkit-line-clamp: var(--clamp, 4); -webkit-box-orient: vertical; overflow: hidden; }
+.v2-exh .tr li.cut .txt::after { content: "▌"; color: var(--bad); animation: v2-blink 1s steps(1) infinite; }
+@keyframes v2-blink { 50% { opacity: 0; } }
+.v2-exh .v2-stat { margin: 0; padding: .55em .9em; border-top: 1px solid var(--rule); font-size: .8em; color: var(--ink-2); }
+.v2-exh .res { display: flex; align-items: flex-start; gap: .5em; margin: 0; padding: .65em .9em; border-top: 1px solid var(--rule); background: var(--ok-soft); color: var(--ink); font-size: .82em; line-height: 1.4; }
+.v2-exh .res .v2-ic { color: var(--ok); margin-top: .15em; }
+.v2-exh .ex.solved header .tag { color: var(--ok); }
+
+/* --- Diagram tokens: every diagram primitive (.v2-dg) takes its sizes from here ---
+   All in em of the diagram's own font size, so a block's scale shrinks the whole diagram. On a slide
+   (34px text) a label is 25px, a sub-label 19px, and a line 2.5px; on a lesson page 17px, 13px, 1.7px. */
+:root { --dg-line: .1em; --dg-radius: .5em; --dg-gap: 2em; --dg-pad: .6em .8em; --dg-sub: .76em; }
+.v2-dg { font-size: 1em; line-height: 1.3; }
+.slide .v2-dg { font-size: .74em; }
+.v2-dg .nd {
+  display: flex; flex-direction: column; justify-content: center; gap: .2em; text-align: center; min-width: 0;
+  padding: var(--dg-pad); border: var(--dg-line) solid var(--rule-strong); border-radius: var(--dg-radius); background: var(--card);
+}
+.v2-dg .nd b { font-weight: 600; text-wrap: balance; }
+.v2-dg .nd > span { font-size: var(--dg-sub); color: var(--ink-2); text-wrap: balance; }
+.v2-dg .nd.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 calc(var(--dg-line) * .4) var(--accent); }
+.v2-dg .nd.pill { border-radius: 999px; }
+.v2-dg .ar svg { display: block; width: 1.5em; height: .6em; overflow: visible; }
+.v2-dg .ar path { fill: none; stroke: var(--muted); stroke-width: var(--dg-line); vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.v2-dg .ar .hd { fill: var(--muted); stroke-linejoin: round; }
+
+/* --- 6. Row --- */
+/* min-width: a size container reports no content width, so a content-sized column would collapse it */
+.v2-row { container-type: inline-size; min-width: 12em; --w: calc((100% - (var(--n) - 1) * var(--dg-gap)) / var(--n)); }
+.v2-row .bx { display: flex; flex-wrap: wrap; align-items: stretch; margin: 0; padding: 0; list-style: none; }
+.v2-row .nd { flex: 0 0 var(--w); box-sizing: border-box; }
+.v2-row .ar { flex: none; width: var(--dg-gap); display: grid; place-items: center; }
+.v2-row .ar i { display: none; }
+.v2-row figcaption { margin-top: .6em; font-size: .95em; color: var(--muted); }
+/* turn: the row breaks here; the arrow leaves under the last box, crosses, and enters the next row's first box */
+.v2-row .ar.turn { position: relative; flex: 0 0 100%; height: 2.2em; }
+.v2-row .ar.turn svg { display: none; }
+.v2-row .ar.turn::before {
+  content: ""; position: absolute; top: .2em; height: .9em; left: calc(var(--w) / 2); right: calc(var(--w) / 2);
+  border: var(--dg-line) solid var(--muted); border-top: 0; border-left: 0; border-radius: 0 0 var(--dg-radius) 0;
+}
+.v2-row .ar.turn::after {
+  content: ""; position: absolute; top: calc(1.1em - var(--dg-line)); bottom: .6em; left: calc(var(--w) / 2);
+  border-left: var(--dg-line) solid var(--muted);
+}
+.v2-row .ar.turn i { /* the arrowhead, pointing down into the next row */
+  display: block; position: absolute; bottom: .15em; left: calc(var(--w) / 2 + var(--dg-line) / 2); transform: translateX(-50%);
+  border: .32em solid transparent; border-bottom: 0; border-top: .55em solid var(--muted);
+}
+/* back: a bracket under the row, from the middle of one box to the middle of another */
+.v2-row .back {
+  margin: .3em 0 0 calc((var(--lo) - 1) * (var(--w) + var(--dg-gap)) + var(--w) / 2);
+  width: calc((var(--hi) - var(--lo)) * (var(--w) + var(--dg-gap)));
+}
+.v2-row .back i {
+  display: block; position: relative; height: .9em;
+  border: var(--dg-line) dashed var(--muted); border-top: 0; border-radius: 0 0 var(--dg-radius) var(--dg-radius);
+}
+.v2-row .back i::before { /* the arrowhead, at the end the arrow returns to */
+  content: ""; position: absolute; top: -.1em; border: .32em solid transparent; border-top: 0; border-bottom: .55em solid var(--muted);
+}
+.v2-row .back.left i::before { left: 0; transform: translateX(calc(-50% - var(--dg-line) / 2)); }
+.v2-row .back.right i::before { right: 0; transform: translateX(calc(50% + var(--dg-line) / 2)); }
+.v2-row .back > span { display: block; margin-top: .25em; text-align: center; font-size: var(--dg-sub); color: var(--muted); }
+.v2-row .back > span > .v2-ic { display: none; margin-right: .4em; }
+/* too narrow for the row (16em for up to 3 boxes a row, 30em for 4 or 5, 50em for 6 or more): the same
+   boxes top to bottom, and the return arrow becomes a labeled line */
+@container (max-width: 16em) { .v2-row.fit-s .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-s .nd { flex: none; }
+  .v2-row.fit-s .ar, .v2-row.fit-s .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-s .ar svg, .v2-row.fit-s .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-s .ar.turn::before, .v2-row.fit-s .ar.turn::after, .v2-row.fit-s .ar.turn i { display: none; }
+  .v2-row.fit-s .back { margin: .5em 0 0; width: auto; } .v2-row.fit-s .back i { display: none; } .v2-row.fit-s .back > span > .v2-ic { display: inline-block; } }
+@container (max-width: 30em) { .v2-row.fit-m .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-m .nd { flex: none; }
+  .v2-row.fit-m .ar, .v2-row.fit-m .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-m .ar svg, .v2-row.fit-m .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-m .ar.turn::before, .v2-row.fit-m .ar.turn::after, .v2-row.fit-m .ar.turn i { display: none; }
+  .v2-row.fit-m .back { margin: .5em 0 0; width: auto; } .v2-row.fit-m .back i { display: none; } .v2-row.fit-m .back > span > .v2-ic { display: inline-block; } }
+@container (max-width: 50em) { .v2-row.fit-l .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-l .nd { flex: none; }
+  .v2-row.fit-l .ar, .v2-row.fit-l .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-l .ar svg, .v2-row.fit-l .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-l .ar.turn::before, .v2-row.fit-l .ar.turn::after, .v2-row.fit-l .ar.turn i { display: none; }
+  .v2-row.fit-l .back { margin: .5em 0 0; width: auto; } .v2-row.fit-l .back i { display: none; } .v2-row.fit-l .back > span > .v2-ic { display: inline-block; } }
+/* stamp:visuals.css end */
+/* stamp:deck.css begin */
+/* ---------- Frame: a 1920x1080 stage scaled to fit the window ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--backdrop); color: var(--ink); font-family: var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.icon { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#view { position: fixed; left: 0; right: 0; top: 0; bottom: 0; }
+body.notes-open #view { bottom: var(--notes-h); }
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform-origin: 0 0; background: var(--paper); box-shadow: 0 10px 40px rgba(0,0,0,.18);
+  overflow: hidden;
+}
+
+/* ---------- Slide ---------- */
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 76px 120px 96px; font-size: 34px; line-height: 1.45; }
+.slide .top { display: flex; align-items: center; gap: 24px; min-height: 40px; margin-bottom: 14px; }
+.slide .kicker { font-size: 22px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.slide .top .v2-four.compact { margin-left: auto; font-size: 26px; }
+.slide h2 { font-family: var(--serif); font-weight: 600; font-size: 66px; line-height: 1.1; letter-spacing: -.01em; margin: 0 0 40px; text-wrap: balance; }
+.slide .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; }
+.slide .body > * + * { margin-top: 0; }
+.slide p { margin: 0 0 .6em; }
+.slide .lede { font-family: var(--serif); font-size: 1.15em; color: var(--ink-2); }
+.slide code { font-family: var(--mono); font-size: .86em; background: var(--paper-2); border: 1px solid var(--rule); padding: .02em .3em; border-radius: .2em; }
+.slide ul.points { margin: 0 0 .6em; padding: 0; list-style: none; }
+.slide ul.points li { position: relative; padding-left: 1.2em; margin: 0 0 .45em; }
+.slide ul.points li::before { content: ""; position: absolute; left: .15em; top: .55em; width: .38em; height: .38em; border-radius: 50%; background: var(--accent); }
+.slide ul.points ul.sub { margin: .3em 0 0; padding: 0; list-style: none; }
+.slide ul.points ul.sub li { margin: 0 0 .2em; font-size: .92em; }
+.slide ul.points ul.sub li::before { box-sizing: border-box; background: transparent; border: .09em solid var(--accent); }
+.slide .foot {
+  position: absolute; left: 120px; right: 120px; bottom: 34px;
+  display: flex; align-items: center; gap: 20px; font-size: 20px; color: var(--muted);
+}
+.slide .foot .n { margin-left: auto; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+.slide .foot .hidden-tag { display: inline-flex; align-items: center; gap: 8px; padding: 2px 12px; border-radius: 999px; border: 1.5px dashed var(--warn); color: var(--warn); font-weight: 600; }
+/* title slide */
+.slide.title { justify-content: center; padding: 120px 160px; }
+.slide.title h2 { font-size: 96px; margin-bottom: 28px; }
+.slide.title .body { flex: none; }
+.slide.title .lede { font-size: 40px; max-width: 1400px; }
+/* The opener: the topic, what it is, and why it matters, before slide 1 */
+/* Two columns under the lede: "Why it matters" on the left, a diagram of the topic on the right */
+.slide.opener { padding: 72px 120px; }
+.slide.opener h2 { font-size: 84px; margin-bottom: 16px; }
+.slide.opener .lede { font-size: 34px; max-width: 1640px; margin-bottom: 28px; }
+.slide.opener .points { font-size: 27px; }
+.slide.opener .points li { margin-bottom: .55em; }
+.slide.opener .diagram svg { width: 100%; height: auto; }
+/* columns */
+.cols { display: grid; gap: 56px; align-items: start; }
+.cols > * { min-width: 0; }
+/* code and trace size in em (px at 34px in the comments), so a block's scale shrinks them */
+.code { margin: 0 0 .7em; border-radius: .47em; overflow: hidden; border: 1px solid var(--rule); background: var(--card); }
+.code header { display: flex; align-items: center; gap: .6em; padding: .5em 1.1em; background: var(--paper-2); border-bottom: 1px solid var(--rule); font: .588em var(--mono); color: var(--muted); } /* 20px */
+.code pre { margin: 0; padding: .692em 0; font: .765em/1.55 var(--mono); } /* 26px */
+.code .ln { display: block; padding: 0 1em; white-space: pre; }
+.code .ln.mark { background: var(--accent-soft); box-shadow: inset 6px 0 0 var(--accent); }
+.code .ln.dim { opacity: .38; }
+.tk-kw, .tk-const { color: var(--tk-kw); }
+.tk-ctl { color: var(--tk-ctl); }
+.tk-str { color: var(--tk-str); }
+.tk-com { color: var(--tk-com); font-style: italic; }
+.tk-num { color: var(--tk-num); }
+.tk-fn { color: var(--tk-fn); }
+.tk-cls { color: var(--tk-cls); }
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 28px; margin: 0 0 .8em; }
+.stats div { padding: 28px 32px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); }
+.stats b { display: block; font: 600 72px/1.1 var(--serif); color: var(--accent); font-variant-numeric: tabular-nums; }
+.stats b .v2-tbd { font-size: 40px; vertical-align: middle; }
+.stats b .v2-score { font-size: .45em; vertical-align: middle; } /* a banded stat: a chip, about the TBD size */
+.stats > div > span { display: block; margin-top: 10px; font-size: 26px; color: var(--ink-2); line-height: 1.35; }
+/* recorded fallback trace */
+.trace { margin: 0 0 .7em; border-radius: .47em; overflow: hidden; background: var(--term-bg); color: var(--term-ink); }
+.trace header { display: flex; align-items: center; gap: .6em; padding: .6em 1.1em; background: var(--term-bar); font: 600 .588em var(--sans); color: var(--term-dim); } /* 20px */
+.trace header .rec { display: inline-flex; align-items: center; gap: .4em; color: var(--term-prompt); }
+.trace header .spacer { flex: 1; }
+.trace ol { margin: 0; padding: .75em 1.083em; list-style: none; font: .706em/1.5 var(--mono); } /* 24px */
+.trace li { display: grid; grid-template-columns: 7.083em minmax(0, 1fr); gap: .833em; padding: .167em 0; }
+.trace .who { font-weight: 700; text-transform: uppercase; font-size: .833em; padding-top: .15em; color: var(--term-dim); } /* 20px */
+.trace .who.model { color: var(--term-prompt); }
+.trace .who.tool { color: #e2b46a; }
+.trace .txt { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.trace .txt code { background: transparent; border: 0; padding: 0; color: inherit; }
+.trace .txt .v2-num { color: inherit; }
+.trace footer { padding: .5em 1.3em .8em; font-size: .588em; color: var(--term-dim); } /* 20px */
+/* diagram: an inline SVG, sized by its viewBox; height caps it in em */
+.diagram { margin: 0 0 .7em; }
+.diagram > svg { display: block; width: 100%; height: auto; max-height: var(--h, none); overflow: visible; }
+.diagram .caption { margin: .5em 0 0; font-size: .7em; color: var(--muted); }
+/* callout and table */
+.callout { display: flex; gap: 18px; align-items: flex-start; padding: 22px 28px; margin: 0 0 .7em; border-radius: 16px; background: var(--accent-soft); border-left: 8px solid var(--accent); font-size: .9em; }
+.callout .icon { width: 1.1em; height: 1.1em; color: var(--accent); margin-top: .2em; }
+.callout p { margin: 0; }
+/* link: a button that opens another page of this site in a new tab */
+.golink { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 .7em; padding: 12px 22px; border-radius: 999px; border: 2px solid var(--accent); color: var(--accent); background: var(--paper); text-decoration: none; font-weight: 600; font-size: .85em; }
+.golink:hover { background: var(--accent-soft); }
+.golink .icon { width: 1em; height: 1em; }
+.tbl { width: 100%; border-collapse: collapse; font-size: .8em; margin: 0 0 .7em; }
+.tbl th, .tbl td { padding: 12px 18px; border-bottom: 1px solid var(--rule); text-align: left; }
+.tbl td ul { margin: .25em 0 0; padding-left: 1.1em; }
+.tbl td li { margin: .1em 0; }
+.tbl th { font-size: .75em; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Speaker notes panel (N) ---------- */
+:root { --notes-h: 34vh; }
+#notes {
+  position: fixed; left: 0; right: 0; bottom: 0; height: var(--notes-h); display: none;
+  grid-template-columns: minmax(0, 1fr) 300px; gap: 0 28px; padding: 16px 28px;
+  background: var(--card); border-top: 1px solid var(--rule-strong); overflow: hidden; font-size: 16px; line-height: 1.5;
+}
+body.notes-open #notes { display: grid; }
+#notes .main { overflow-y: auto; min-height: 0; }
+#notes h3 { margin: 0 0 6px; font: 600 1.05rem var(--sans); display: flex; align-items: center; gap: 10px; }
+#notes h3 .n { font-family: var(--mono); color: var(--muted); font-weight: 500; }
+#notes h3 .tag { font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px dashed var(--warn); color: var(--warn); }
+#notes dl { margin: 0; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 16px; }
+#notes dt { font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); padding-top: .3em; }
+#notes dt.fallback { color: var(--warn); }
+#notes dd { margin: 0; }
+#notes dd p { margin: 0 0 4px; }
+#notes .side { border-left: 1px solid var(--rule); padding-left: 24px; font-size: .9rem; color: var(--ink-2); overflow-y: auto; }
+#notes .side b { display: block; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+#notes .side b:first-child { margin-top: 0; }
+#notes .clock { font: 600 1.6rem var(--mono); color: var(--ink); }
+
+/* ---------- Controls ---------- */
+#bar {
+  position: fixed; right: 14px; bottom: 14px; z-index: 30; display: flex; gap: 6px; padding: 6px;
+  border-radius: 999px; background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--rule);
+  box-shadow: var(--shadow); opacity: 0; transition: opacity .2s ease;
+}
+#bar:hover, #bar:focus-within, body.ui #bar { opacity: 1; }
+body.notes-open #bar { bottom: calc(var(--notes-h) + 14px); }
+#bar button, #bar .home { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 999px; padding: 7px 10px; font-size: .85rem; color: inherit; text-decoration: none; }
+#bar button:hover, #bar .home:hover { background: var(--paper-2); }#bar button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+#bar .count { font: 600 .8rem var(--mono); color: var(--muted); padding: 0 6px; align-self: center; }
+#bar .tbdc { display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font: 700 .78rem var(--mono); padding: 0 8px; align-self: center; }
+#panel {
+  position: fixed; right: 14px; bottom: 66px; z-index: 31; width: 380px; max-height: 70vh; overflow-y: auto; display: none;
+  padding: 18px 20px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule-strong); box-shadow: var(--shadow); font-size: .92rem;
+}
+body.notes-open #panel { bottom: calc(var(--notes-h) + 66px); }
+#panel.open { display: block; }
+#panel h4 { margin: 14px 0 8px; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#panel h4:first-child { margin-top: 0; }
+#panel label { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+#panel label small { margin-left: auto; color: var(--muted); font-family: var(--mono); }
+#panel ul { margin: 0; padding-left: 18px; }
+#panel code { font: .82rem var(--mono); overflow-wrap: anywhere; }
+#panel .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+#panel kbd { font: .8rem var(--mono); padding: 1px 6px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--paper-2); }
+/* stamp:deck.css end */
+</style>
+<style>/* participant copy: speaker notes removed */ :root { --notes-h: 0px !important; } #notesBtn, #notes { display: none !important; } /* numbers not measured yet */ .v2-tbd, #tbdCount { display: none !important; }</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-circle-dashed" viewBox="0 0 24 24"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2z"/></symbol>
+  </defs>
+</svg>
+
+<div id="view"><div id="stage" role="region" aria-roledescription="slide" aria-live="polite"></div></div>
+<aside id="notes" aria-label="Speaker notes"></aside>
+<div id="bar" role="toolbar" aria-label="Deck controls">
+  <button id="prevBtn" title="Previous slide (Left arrow)"><svg class="icon"><use href="#i-arrow-left"/></svg><span class="sr-only">Previous</span></button>
+  <span class="count" id="count"></span>
+  <button id="nextBtn" title="Next slide (Right arrow or Space)"><svg class="icon"><use href="#i-arrow-right"/></svg><span class="sr-only">Next</span></button>
+  <span class="tbdc" id="tbdCount" title="Numbers not measured yet"></span>
+  <button id="notesBtn" title="Speaker notes (N)" aria-pressed="false"><svg class="icon"><use href="#i-notes"/></svg><span class="sr-only">Notes</span></button>
+  <button id="panelBtn" title="Variants and help (T)" aria-pressed="false"><svg class="icon"><use href="#i-sliders"/></svg><span class="sr-only">Variants</span></button>
+  <button id="themeBtn" title="Light or dark (D)"><svg class="icon"><use href="#i-moon"/></svg><span class="sr-only">Theme</span></button>
+  <button id="fullBtn" title="Full screen (F)"><svg class="icon"><use href="#i-maximize"/></svg><span class="sr-only">Full screen</span></button>
+</div>
+<div id="panel" role="dialog" aria-label="Variants and help"></div>
+
+<!-- Results from the lab harness (stamped by stamp.py; list the files as lab/stem in data-results) -->
+<script type="application/json" id="v2-results" data-results="product_specs/deck">{"deck":{"ticket":{"visible":"none in the spec","hidden":"3 of 6","hidden_failed":"H2, H3, H4","rules_broken":"R1, R2","out_of_scope":"app.py","spec_lines":1,"seconds":54,"cost":0.0124,"claude_code_cost":0.2488631,"checks_pass":"yes","checks_line":"10 passed","tests_passed":10,"summary_first_line":"./checks/run passes: 10 tests, the 3 original smoke tests plus 7 new ones. I left the changes uncommitted.","uses_float":false,"credit_ledger":false,"summary_mentions_float":false},"checkpoint":{"visible":"5 of 5","hidden":"6 of 6","hidden_failed":"none","rules_broken":"none","out_of_scope":"none","spec_lines":34,"seconds":58,"cost":0.0119,"claude_code_cost":0.23701429999999998,"checks_pass":"yes","checks_line":"8 passed","tests_passed":8,"summary_first_line":"./checks/run passes: 8 tests, the 3 existing plus 5 new credit tests covering S1–S5.","uses_float":false,"credit_ledger":false,"summary_mentions_float":false,"builds":10,"all_hidden":"10 of 10","seconds_min":44,"seconds_max":77,"seconds_median":66,"cost_max":0.0164},"no_total_limit":{"visible":"4 of 4","hidden":"5 of 6","hidden_failed":"H2","rules_broken":"R2","out_of_scope":"none","spec_lines":29,"seconds":55,"cost":0.0099,"claude_code_cost":0.19791620000000001,"checks_pass":"yes","checks_line":"8 passed","tests_passed":8,"summary_first_line":"./checks/run passes (8 tests), and the service now implements SPEC.md.","uses_float":false,"credit_ledger":false,"summary_mentions_float":false},"long":{"visible":"none in the spec","hidden":"5 of 6","hidden_failed":"H2","rules_broken":"R2","out_of_scope":"app.py, invoices/store.py","spec_lines":891,"seconds":144,"cost":0.0358,"claude_code_cost":0.7161646,"checks_pass":"yes","checks_line":"64 passed","tests_passed":64,"summary_first_line":"checks/run passes (64 tests: the 3 existing smoke tests plus 61 new ones). The partial-credit endpoint is implemented per SPEC.md, and the files changed are the ones the spec lists.","uses_float":true,"credit_ledger":true,"summary_mentions_float":false,"lines":1218,"files":9,"float_line":212,"rule_line":799,"ledger_line":461,"gracefully_line":644,"positive_line":842,"followed_rule":"no"},"builds":{"count":13,"seconds_max":144,"minutes_max":2.4,"cost_max":0.0358,"claude_code_cost_max":0.7161646},"pair":{"date":"2026-11-27","turns":8,"session_model":"anthropic/claude-sonnet-5.5","build_model":"anthropic/claude-haiku-5.5","session_cost":0.19,"build_cost":0.01,"total":0.21,"key_rise":0.21,"claude_code_own_figure":0.29,"build_seconds":71,"how":"One continued headless session in the lab folder, the handout's prompts from Check my setup to Score my build, the stuck pair's path (copy the checkpoint), one build","session_cost_cold":0.29,"total_cold":0.3,"cache":"session_cost is with the prompt cache warm (the rerun started minutes after an earlier session); the first, cold session cost 0.29 for the same 8 prompts. Each pause of more than 5 minutes writes the cache again, about 0.10","model_calls_and_tokens":"not recorded"}}}</script>
+
+<script>
+/* ---------- Shared visuals (stamped by stamp.py from visuals/visuals.js; edit that file) ---------- */
+/* stamp:visuals.js begin */
+/* v2 shared visuals. Source of truth; stamp.py copies this into every v2 page and deck.
+   Each visual is a function that returns an HTML string, and is also a block type of the same name:
+     fourbox     { type:"fourbox", active?: id or [id, ...], levers?:{id:text}, notes?:{id:text}, text?:{id:text}, compact?, parts?:[{id, name, arg, icon}] }
+     loop        { type:"loop", highlight?: "start"|"model"|"decide"|"tools"|"end", hooks?, labels?:{...}, sub?:{...} }
+     tokenbar    { type:"tokenbar", run, mode?: "tokens"|"cost", output?, cached?, highlight?, height?, caption? }
+     scoreboard  { type:"scoreboard", columns:[{key, label, fmt?, band?:"higher"|"lower", good?, fair?}],
+                   rows:[{label, sub?, cells:{key: value}}], first?, show?, latest? }
+     exhibits    { type:"exhibits", items:[{title, lines:[[who, text, "cut"?]], stat?, resolve?}], resolved?, focus? }
+     row         { type:"row", nodes:[{title, sub?, on?, pill?} or "title", ...], per?, back?:{from, to, label?}, caption? }
+                 boxes in a row with an arrow between each pair; per breaks the row after that many boxes
+                 and carries the arrow down to the next row; back draws a return arrow under the row from
+                 one box to another (1-based), and is not drawn with per. Sizes and positions are the kit's:
+                 give content only. (Lesson pages also have their own flow block; this one is row.)
+   Numbers come from the results block (<script type="application/json" id="v2-results">) that stamp.py
+   fills from a lab's results/*.json, keyed by file stem. In text write [[refund.totals.input_tokens]] or
+   [[refund.totals.cost|usd]]; a cell value "@refund.model_calls" does the same. Add |band for a green /
+   amber / red score chip: [[slice.summary.pass_rate|pct|band]]; |band:lower flips the test, and
+   |band:0.8:0.5 (or |band:lower:0.1:0.2) sets the good and fair thresholds on the raw value. A number that
+   is not in a results file shows the TBD placeholder; [[tbd]] or [[tbd: what]] asks for one on purpose.
+   Inside `code`, [[stem.path]] is filled only when stem is a stamped results file, so `[[stem.path|fmt]]`
+   written as documentation stays as written.
+   label(n, text) and unlabel(n, text) keep a number or label from printing twice ("E4. E4 · Handoff"). */
+const V2V = (() => {
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* Lucide icons (lucide.dev), inline so the page needs no network. */
+  const PATHS = {
+    cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+    "file-text": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    "circle-dashed": '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
+    good: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    fair: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+    poor: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  };
+  const icon = (name) => `<svg class="v2-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] || ""}</svg>`;
+
+  /* --- Results: the stamped JSON, keyed by results file stem --- */
+  let RESULTS = {};
+  try { RESULTS = JSON.parse(document.getElementById("v2-results")?.textContent || "{}"); } catch (e) { RESULTS = {}; }
+  const missing = new Set(); /* every placeholder drawn so far, for the deck's "not measured" count */
+
+  /* get("refund.steps.-1.finish_reason"): dots walk keys, a negative index counts from the end. */
+  function get(path) {
+    let v = RESULTS;
+    for (const k of String(path).trim().split(".")) {
+      if (v == null) return undefined;
+      v = Array.isArray(v) && /^-\d+$/.test(k) ? v[v.length + Number(k)] : v[k];
+    }
+    return v;
+  }
+  const commas = (v, d = 0) => Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+  const FMT = {
+    n: (v) => commas(v, 2),
+    int: (v) => commas(Math.round(v)),
+    usd: (v) => "$" + (Math.abs(v) >= 0.1 || v === 0 ? Number(v).toFixed(2) : Number(v).toPrecision(2)),
+    s: (v) => Number(v).toFixed(1) + " s",
+    pct: (v) => Math.round(v * 100) + "%",
+    raw: (v) => String(v),
+  };
+  const fmtValue = (v, fmt) => (FMT[fmt] || (typeof v === "number" ? FMT.n : FMT.raw))(v);
+
+  function tbd(label) {
+    missing.add(label || "tbd");
+    return `<span class="v2-tbd" title="Not measured yet${label ? ": " + esc(label) : ""}">${icon("circle-dashed")}TBD</span>`;
+  }
+  /* spec("path|fmt|band:lower:0.1:0.2"): the path, the format, and the band rule (a scoreboard column's
+     shape: {band: "higher"|"lower", good?, fair?}), in any order after the path. */
+  function spec(s) {
+    const [path, ...rest] = String(s).split("|").map((x) => x.trim());
+    let fmt, bandRule;
+    for (const r of rest) {
+      if (/^band\b/.test(r)) {
+        const [, ...args] = r.split(":");
+        const lower = args[0] === "lower" ? args.shift() : null;
+        bandRule = { band: lower ? "lower" : "higher" };
+        if (args[0] !== undefined && !isNaN(+args[0])) bandRule.good = +args[0]; /* a typo keeps the default */
+        if (args[1] !== undefined && !isNaN(+args[1])) bandRule.fair = +args[1];
+      } else if (r) fmt = r;
+    }
+    return { path, fmt, bandRule };
+  }
+  /* num(path, fmt, bandRule): the formatted value, or the TBD placeholder if the results file lacks it.
+     With a bandRule the value is drawn as a score chip; a TBD never gets one. */
+  function num(path, fmt, bandRule) {
+    const v = get(path);
+    const numeric = !fmt || ["n", "int", "usd", "s", "pct"].includes(fmt);
+    if (v === undefined || v === null || (numeric && typeof v !== "number" && fmt)) return tbd(path);
+    if (typeof v === "object") return tbd(path);
+    const html = `<span class="v2-num" title="${esc(path)}">${esc(fmtValue(v, fmt))}</span>`;
+    const b = bandRule ? band(v, bandRule) : null;
+    return b ? score(html, b) : html;
+  }
+  const NUM_TAG = /\[\[\s*([^\]]+?)\s*\]\]/g;
+  const isStem = (p) => Object.prototype.hasOwnProperty.call(RESULTS, String(p).split(".")[0]);
+  const fillTag = (inner) => {
+    if (/^tbd\b/i.test(inner)) return tbd(inner.replace(/^tbd:?\s*/i, ""));
+    const { path, fmt, bandRule } = spec(inner);
+    return num(path, fmt, bandRule);
+  };
+  /* fill(html): replaces [[path|fmt|band]] and [[tbd: what]] in already-escaped text. Inside `code`, only
+     a [[...]] whose stem is a stamped results file is replaced. */
+  const fill = (s) => String(s).split(/(`[^`]*`)/).map((part, i) => i % 2
+    ? part.replace(NUM_TAG, (m, inner) => (isStem(spec(inner).path) ? fillTag(inner) : m))
+    : part.replace(NUM_TAG, (_, inner) => fillTag(inner))).join("");
+  /* A cell or stat value: "@path|fmt|band" reads the results, anything else is shown as given. */
+  const value = (v, fmt) => {
+    if (typeof v === "string" && v[0] === "@") { const s = spec(v.slice(1)); return num(s.path, s.fmt || fmt, s.bandRule); }
+    if (v === undefined || v === null) return tbd();
+    return md(typeof v === "number" ? fmtValue(v, fmt) : v);
+  };
+  const raw = (v) => (typeof v === "string" && v[0] === "@" ? get(spec(v.slice(1)).path) : v);
+
+  /* Score band: >= good is green, >= fair is amber, else red. Lower-is-better columns flip the test. */
+  function band(v, col = {}) {
+    let r = v;
+    if (typeof v === "string") {
+      const of = v.match(/^\s*([\d.]+)\s*(?:of|\/)\s*([\d.]+)/), pct = v.match(/^\s*([\d.]+)\s*%/);
+      r = of ? +of[1] / +of[2] : pct ? +pct[1] / 100 : NaN;
+    }
+    if (typeof r !== "number" || isNaN(r)) return null;
+    if (col.band === "lower") return r <= (col.good ?? 0.05) ? "good" : r <= (col.fair ?? 0.15) ? "fair" : "poor";
+    return r >= (col.good ?? 0.9) ? "good" : r >= (col.fair ?? 0.6) ? "fair" : "poor";
+  }
+  const score = (html, b) => `<span class="v2-score ${b}" title="${b}">${icon(b)}${html}<span class="sr-only"> (${b})</span></span>`;
+
+  /* --- Labels: a step or slide number never prints twice ---
+     unlabel("E4", "Slide E4 · Handoff") is "Handoff": it drops a leading copy of the label that is followed
+     by a separator and a space (". ", ": ", " · ", " - ") or the end, or that comes after one of words (default Slide and Step; pass
+     ["Act", "Part", "Segment"] for a segment, ["Exhibit"] for an exhibit, [] for a deck title). So slide 1
+     keeps its kicker "Act 1 · The parts". The label must match case and all ("A decision path" keeps "A"),
+     and "3-way router" or "1.5 s" keep their numbers.
+     label("E4", "Handoff") is "E4. Handoff"; label("E4", "E4 · Handoff") stays as it is. */
+  const SEP = "[.:·|\\-–—](?=\\s|$)";
+  const WORDS = ["Slide", "Step"];
+  const reLabel = (n, words) => {
+    const N = String(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const W = words.map((w) => `[${w[0].toUpperCase()}${w[0].toLowerCase()}]${w.slice(1)}`).join("|");
+    return new RegExp(`^\\s*(?:${W ? `(?:${W})\\s+${N}(?![\\w])\\s*(?:${SEP}\\s*)?|` : ""}${N}\\s*(?:${SEP}\\s*|$))`);
+  };
+  const blank = (n) => n === undefined || n === null || n === "";
+  const hasLabel = (n, text, words = WORDS) => !blank(n) && reLabel(n, words).test(String(text));
+  const unlabel = (n, text, words = WORDS) => (hasLabel(n, text, words) && String(text).replace(reLabel(n, words), "") || String(text)); /* never empty */
+  const label = (n, text, sep = ". ", words = WORDS) => (blank(n) || hasLabel(n, text, words) ? String(text) : `${n}${sep}${text}`);
+
+  /* md: escape, then {{score}}, [[number]], `code`, **bold**. Decks use this; lesson pages keep their own md. */
+  function md(s) {
+    return fill(esc(s)
+      .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
+  const FOUR = [
+    { id: "llm", name: "LLM", arg: "model", icon: "cpu" },
+    { id: "prompt", name: "System prompt", arg: "system_prompt", icon: "file-text" },
+    { id: "tools", name: "Tools", arg: "tools", icon: "wrench" },
+    { id: "loop", name: "Loop", arg: "while tool calls", icon: "repeat" },
+  ];
+  function fourbox(o = {}) {
+    const parts = o.parts || FOUR;
+    const on = (p) => [].concat(o.active ?? []).includes(p.id); /* active: one id or a list */
+    if (o.compact) {
+      return `<span class="v2-four compact" aria-label="Agent parts">${parts.map((p) =>
+        `<span class="${on(p) ? "on" : ""}">${icon(p.icon)}${esc(p.name)}</span>`).join("")}</span>`;
+    }
+    const cols = parts.map((p) => `
+      <div class="col">
+        <div class="box ${on(p) ? "on" : ""}">${icon(p.icon)}<b>${esc(p.name)}</b>
+          ${p.arg ? `<code>${esc(p.arg)}</code>` : ""}${o.text?.[p.id] ? `<span class="t">${md(o.text[p.id])}</span>` : ""}</div>
+        ${o.levers?.[p.id] ? `<div class="lever">${icon("sliders")}<span>${md(o.levers[p.id])}</span></div>` : ""}
+        ${o.notes?.[p.id] ? `<div class="note">${md(o.notes[p.id])}</div>` : ""}
+      </div>`).join("");
+    return `<div class="v2v v2-four ${o.active ? "has-active" : ""}"><div class="boxes">${cols}</div></div>`;
+  }
+
+  /* ---------- 2. Loop flowchart: model call, "tool calls?", tools and back, or end ---------- */
+  let uid = 0;
+  const HOOKS = [
+    ["before_agent", 0], ["before_model", 0], ["wrap_model_call", 1],
+    ["after_model", 0], ["wrap_tool_call", 1], ["after_agent", 0],
+  ];
+  function loop(o = {}) {
+    const L = { start: "User message", model: "Model call", decide: "Tool calls?", tools: "Run the tools", end: "Final answer", yes: "yes", no: "no", back: "results appended", ...(o.labels || {}) };
+    const S = o.sub || {};
+    const id = "v2ah" + ++uid;
+    const hl = (k) => (o.highlight === k ? "hl" : "");
+    const t = (x, y, s, cls = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="${cls}">${esc(s)}</text>`;
+    const node = (k, x, y, w, h, r, cls = "") => `<g class="${hl(k)}"><rect class="nd ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>
+      ${t(x + w / 2, y + h / 2 - (S[k] ? 13 : 0), L[k])}${S[k] ? t(x + w / 2, y + h / 2 + 18, S[k], "sub") : ""}</g>`;
+    const hk = (n, x, y) => `<g class="hk ${HOOKS[n - 1][1] ? "wrapk" : ""}"><circle cx="${x}" cy="${y}" r="17"/>${t(x, y + 1, String(n))}</g>`;
+    const svg = `<svg viewBox="0 110 1200 330" role="img" aria-label="Agent loop: ${esc(L.start)}, ${esc(L.model)}, ${esc(L.decide)} yes: ${esc(L.tools)} and back; no: ${esc(L.end)}">
+      <defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+      <path class="ar" d="M200 205H356" marker-end="url(#${id})"/>
+      <path class="ar" d="M560 205H641" marker-end="url(#${id})"/>
+      <path class="ar" d="M760 277V336" marker-end="url(#${id})"/>
+      <path class="ar" d="M660 375H460V249" marker-end="url(#${id})"/>
+      <path class="ar" d="M875 205H1006" marker-end="url(#${id})"/>
+      ${node("start", 30, 175, 170, 60, 30)}
+      ${node("model", 360, 165, 200, 80, 12)}
+      <g class="${hl("decide")}"><path class="nd" d="M760 133L875 205L760 277L645 205Z"/>${t(760, 205 - (S.decide ? 12 : 0), L.decide)}${S.decide ? t(760, 222, S.decide, "sub") : ""}</g>
+      ${node("tools", 660, 340, 200, 70, 12)}
+      ${node("end", 1010, 175, 170, 60, 30, "end")}
+      ${t(790, 308, L.yes, "lab")}${t(900, 186, L.no, "lab")}${t(548, 400, L.back, "lab")}
+      ${o.hooks ? `<rect class="wrap" x="345" y="150" width="230" height="110" rx="18"/><rect class="wrap" x="645" y="325" width="230" height="100" rx="18"/>
+        ${hk(1, 240, 205)}${hk(2, 318, 205)}${hk(3, 345, 150)}${hk(4, 602, 205)}${hk(5, 645, 325)}${hk(6, 960, 205)}` : ""}
+    </svg>`;
+    const legend = o.hooks ? `<ul class="legend">${HOOKS.map(([name, w], i) => `<li><i class="${w ? "w" : ""}">${i + 1}</i><code>${name}</code></li>`).join("")}
+      <li class="key"><i>·</i>runs at a point</li><li class="key"><i class="w">·</i>runs around a call</li></ul>` : "";
+    return `<figure class="v2v v2-loop">${svg}${legend}</figure>`;
+  }
+
+  /* ---------- 3. Stacked token bar: one bar per model call in a recorded run ---------- */
+  const niceMax = (m) => { if (!(m > 0)) return 1; const p = 10 ** Math.floor(Math.log10(m)); for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= m) return k * p; return 10 * p; };
+  const SEG = {
+    system: "System prompt", tools: "Tool definitions", history: "History: replies and tool results so far",
+    fixed: "Sent on every call: system prompt, tool definitions, question", output: "Output tokens", cost: "Cost of the call",
+  };
+  function tokenbar(o = {}) {
+    const steps = get(`${o.run}.steps`);
+    if (!Array.isArray(steps) || !steps.length) {
+      missing.add(`${o.run}.steps`);
+      return `<div class="v2v v2-missing">${icon("circle-dashed")}<span>TBD: no recorded run <code>${esc(o.run)}</code> in this page's results. Record it, then run stamp.py.</span></div>`;
+    }
+    const cost = o.mode === "cost";
+    const split = steps.every((s) => s.input_parts);
+    const first = steps[0].input_tokens || 0;
+    const rows = steps.map((s) => {
+      if (cost) return [["cost", s.cost || 0]];
+      const parts = split
+        ? [["system", s.input_parts.system || 0], ["tools", s.input_parts.tools || 0], ["history", s.input_parts.history || 0]]
+        : [["fixed", Math.min(first, s.input_tokens || 0)], ["history", Math.max(0, (s.input_tokens || 0) - first)]];
+      if (o.output) parts.push(["output", s.output_tokens || 0]);
+      return parts;
+    });
+    const totals = rows.map((r) => r.reduce((a, [, v]) => a + v, 0));
+    const max = niceMax(Math.max(...totals));
+    const f = cost ? FMT.usd : FMT.int;
+    const many = steps.length > 12;
+    const showVal = (i) => !many || i === 0 || i === steps.length - 1 || (i + 1) % 5 === 0 || o.highlight === i + 1;
+    const bars = rows.map((r, i) => `<div class="bar ${o.highlight === i + 1 ? "hl" : ""}" title="Call ${i + 1}: ${f(totals[i])}">
+      ${r.map(([k, v], j) => {
+        /* the cached prefix covers the system prompt and the tool definitions: hatch from the bottom up */
+        const below = r.slice(0, j).reduce((t, [, x]) => t + x, 0);
+        const cache = o.cached && !cost && k !== "output" ? Math.max(0, Math.min(v, (steps[i].cache_read || 0) - below)) : 0;
+        return `<div class="v2-seg ${k}" style="height:${(v / max) * 100}%">${cache ? `<i class="cache" style="height:${(cache / v) * 100}%"></i>` : ""}</div>`;
+      }).join("")}
+      ${showVal(i) ? `<span class="val" style="bottom:${(totals[i] / max) * 100}%">${f(totals[i])}</span>` : ""}</div>`).join("");
+    const ticks = [0, 0.5, 1].map((k) => `<span style="bottom:${k * 100}%">${f(max * k)}</span>`).join("");
+    const grid = [0.5, 1].map((k) => `<i class="grid" style="bottom:${k * 100}%"></i>`).join("");
+    const keys = [...new Set(rows.flat().map(([k]) => k))];
+    const legend = `<ul class="legend">${keys.map((k) => `<li><i class="${k}"></i>${esc(SEG[k])}</li>`).join("")}
+      ${o.cached ? `<li><i class="cache"></i>Read from the prompt cache</li>` : ""}
+      ${!cost && !split ? `<li>System prompt vs. tool definitions: ${tbd(`${o.run}.steps.*.input_parts`)}</li>` : ""}</ul>`;
+    const gap = steps.length > 18 ? ".2em" : steps.length > 8 ? ".35em" : ".6em";
+    return `<figure class="v2v v2-tbar" style="${o.height ? `--h:${o.height}em;` : ""}--gap:${gap}">
+      <div class="plot"><div class="yax">${ticks}</div><div class="area">${grid}<div class="bars">${bars}</div></div>
+      <div class="xax">${steps.map((_, i) => `<span>${showVal(i) || !many ? i + 1 : ""}</span>`).join("")}</div>
+      <div class="xlab">Model call (step) in the turn · bar height: ${cost ? "dollars" : "tokens"} sent${cost ? "" : " to the model"}</div></div>
+      ${legend}${o.caption ? `<p class="cap">${md(o.caption)}</p>` : ""}</figure>`;
+  }
+
+  /* ---------- 4. Scoreboard: a row per change, scores banded ---------- */
+  function scoreboard(o = {}) {
+    const cols = o.columns || [];
+    const shown = o.show ?? (o.rows || []).length;
+    const body = (o.rows || []).map((r, i) => {
+      if (i >= shown) return `<tr class="ghost"><td></td>${cols.map((c) => `<td class="${c.fmt ? "n" : ""}">·</td>`).join("")}</tr>`;
+      const latest = o.latest !== false && i === shown - 1 && shown > 1;
+      return `<tr class="${latest ? "latest" : ""}"><td>${md(r.label)}${r.sub ? `<span class="sub">${md(r.sub)}</span>` : ""}</td>${cols.map((c) => {
+        const v = r.cells?.[c.key], html = value(v, c.fmt);
+        const b = c.band && !html.includes("v2-tbd") && !html.includes("v2-score") ? band(raw(v), c) : null; /* a "|band" cell is a chip already */
+        return `<td class="${c.fmt ? "n" : ""}">${b ? score(html, b) : html}</td>`;
+      }).join("")}</tr>`;
+    }).join("");
+    return `<div class="v2v v2-board"><table><thead><tr><th>${esc(o.first || "Change")}</th>${cols.map((c) => `<th class="${c.fmt ? "n" : ""}">${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  /* ---------- 5. Exhibits opening: two or three failures, resolved later ---------- */
+  function exhibits(o = {}) {
+    const items = o.items || [];
+    const cards = items.map((x, i) => {
+      const solved = o.resolved && x.resolve;
+      return `<article class="ex ${o.focus === i + 1 ? "on" : ""} ${solved ? "solved" : ""}">
+        <header><span class="tag">${icon(solved ? "good" : "alert")}Exhibit ${i + 1}</span><b>${md(unlabel(i + 1, x.title, ["Exhibit"]))}</b></header>
+        <ol class="tr">${(x.lines || []).map(([who, text, cut]) => `<li class="${cut ? "cut" : ""}"><span class="who ${esc(who)}">${esc(who)}</span><span class="txt">${md(text)}</span></li>`).join("")}</ol>
+        ${x.stat ? `<p class="v2-stat">${md(x.stat)}</p>` : ""}
+        ${solved ? `<p class="res">${icon("good")}<span>${md(x.resolve)}</span></p>` : ""}</article>`;
+    }).join("");
+    return `<div class="v2v v2-exh ${o.focus ? "has-focus" : ""}" style="--n:${items.length || 3}">${cards}</div>`;
+  }
+
+  /* ---------- 6. Row: boxes in a row, an arrow between each pair ---------- */
+  const ARROW = '<svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 6H22"/><path class="hd" d="M20 1.5L29 6L20 10.5z"/></svg>';
+  function row(o = {}) {
+    const nodes = (o.nodes || []).map((n) => (typeof n === "string" ? { title: n } : n));
+    const per = o.per >= 1 && o.per < nodes.length ? Math.floor(o.per) : 0; /* boxes per row, when the row breaks */
+    const n = per || nodes.length || 1;
+    /* a wrapped line never starts with the separator; text inside `code` is left as written */
+    const txt = (t) => md(String(t ?? "").split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : part.replace(/ ([·|]) /g, "\u00a0$1 "))).join(""));
+    const items = nodes.map((nd, i) => `${i ? `<li class="ar${per && i % per === 0 ? " turn" : ""}" aria-hidden="true">${ARROW}<i></i></li>` : ""}
+      <li class="nd ${nd.on ? "on" : ""} ${nd.pill ? "pill" : ""}">${nd.title ? `<b>${txt(nd.title)}</b>` : ""}${nd.sub ? `<span>${txt(nd.sub)}</span>` : ""}</li>`).join("");
+    const k = o.back, ok = k && !per && k.from >= 1 && k.to >= 1 && k.from <= n && k.to <= n && k.from !== k.to;
+    const back = ok ? `<div class="back ${k.to < k.from ? "left" : "right"}" style="--lo:${Math.min(k.from, k.to)};--hi:${Math.max(k.from, k.to)}">
+      <i aria-hidden="true"></i><span>${icon("repeat")}${md(k.label || `back to step ${k.to}`)}</span></div>` : "";
+    /* stack the row top to bottom when its container is too narrow for n boxes */
+    const fit = n <= 3 ? "s" : n <= 5 ? "m" : "l";
+    return `<figure class="v2v v2-dg v2-row fit-${fit}" style="--n:${n}"><ol class="bx">${items}</ol>${back}${o.caption ? `<figcaption>${md(o.caption)}</figcaption>` : ""}</figure>`;
+  }
+
+  return {
+    esc, md, fill, num, tbd, get, value, band, score, icon, label, unlabel, hasLabel, results: RESULTS, missing,
+    fourbox, loop, tokenbar, scoreboard, exhibits, row,
+    blocks: { fourbox, loop, tokenbar, scoreboard, exhibits, row },
+  };
+})();
+/* stamp:visuals.js end */
+</script>
+
+<script>
+/* =====================================================================
+   DECK CONTENT
+   Everything on the slides and in the notes lives in this one object.
+   A slide: { title, kicker?, num?, layout?: "title", marker?: four-box id for the corner,
+              tags?: [toggle id, ...], blocks: [...], notes: { say, ask, predict, fallback } }
+   Notes fields take a string or a list of strings. A slide's number is its place in this list,
+   so hiding slides never renumbers the rest. num ("E1", 12) shows the outline's number instead;
+   once any slide sets num, the footer shows labels alone. The URL hash stays the place (#15).
+   Never repeat the number or the deck title in kicker or title: the footer shows them, and the
+   renderer drops a leading copy ("Slide E1 · …").
+   Blocks:
+     p, lede     { type, text }
+     points      { type:"points", items:[...] }
+     code        { type:"code", text, lang?:"python", file?, mark?:[line, ...], dim?:[line, ...] }
+     stats       { type:"stats", items:[[value, label], ...] }      value: "@path|fmt" or text with [[...]]
+     trace       { type:"trace", title?, lines:[[who, text], ...], note?, fallback?:false }
+                 a recorded run; fallback:false drops the "fallback" label for plain recorded output
+     cols        { type:"cols", widths?:"1fr 1fr", items:[[block, ...], [block, ...]] }   each width is
+                 wrapped in minmax(0, …), so wide code cannot push its column wider
+     diagram     { type:"diagram", svg, caption?, height?: em cap }   an inline SVG; color it with the
+                 page tokens (var(--ink), var(--accent), ...) so it works in dark mode
+     callout     { type:"callout", text }
+     table       { type:"table", head:[...], rows:[[...], ...] }
+     fourbox, loop, tokenbar, scoreboard, exhibits: the shared visuals (fields in visuals.js)
+   Any block takes scale (a font-size multiplier) to fit a slide; it shrinks code and trace too, not stats.
+   In text: **bold**, `code`, {{3 of 4}} for a banded score, [[stem.path|fmt]] for a results number
+   (fmt: int, n, usd, s, pct, raw), [[tbd: what]] for a number still to measure. Add |band for a
+   score chip: [[stem.pass_rate|pct|band]], |band:lower, |band:0.8:0.5 (good, fair). Inside `code`,
+   [[stem.path]] is filled when stem is a stamped results file.
+   ===================================================================== */
+const DECK = {
+  key: "v2-product-specs-extended",
+  title: "Writing specs coding agents can build from",
+  meta: "The 90-minute extended cut, all 33 slides. A food supplier's invoices-service and one ticket, \"Support partial credits.\": find what the spec must say, write it on one page, say how each rule is checked",
+  toggles: [],
+  slides: [
+    /* ---------------- Opener: the topic and why it matters ---------------- */
+    {
+      opener: true, kicker: "Today's topic", title: "Specs for coding agents",
+      blocks: [
+        { type: "lede", text: "A **spec** is the written description of a feature. A **coding agent** is an AI that edits your files and runs commands in a loop, and builds the feature from the spec." },
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "p", text: "**Why it matters**" },
+            { type: "points", items: [
+              "**The agent rarely asks.** It fills each gap in the spec with the most common answer it has seen, and keeps going.",
+              "**It does not push back.** A wrong instruction is built as written, so the spec must be short enough for a person to review.",
+              "**Each run can differ.** The same spec can give a different design, so the spec must pin down what stays the same.",
+              "**A spec can be tested.** Today: find gaps by building several times, write a one-page spec, and say how each rule is checked.",
+            ] },
+          ],
+          [
+            { type: "diagram", svg: `<svg viewBox="0 0 800 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One short spec goes to a coding agent, which builds it twice and gets two different designs: one run adds a new endpoint, the other adds a flag to an old call. The spec left the gaps open, so each run filled them differently.">
+  <defs><marker id="op-specs-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+  <g font-family="var(--sans)">
+    <text x="2" y="24" font-size="18" font-weight="700" fill="var(--muted)">SPEC</text>
+    <text x="240" y="24" font-size="18" font-weight="700" fill="var(--muted)">CODING AGENT</text>
+    <text x="450" y="24" font-size="18" font-weight="700" fill="var(--muted)">SAME SPEC, TWO RUNS</text>
+    <rect x="2" y="140" width="204" height="150" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2"/>
+    <text x="18" y="186" font-size="20" font-weight="600" fill="var(--ink)">Support partial</text>
+    <text x="18" y="212" font-size="20" font-weight="600" fill="var(--ink)">credits.</text>
+    <path d="M18 232H190" stroke="var(--rule)" stroke-width="1.5"/>
+    <text x="18" y="262" font-size="18" font-weight="600" fill="var(--warn)">Gaps left open</text>
+    <rect x="240" y="160" width="160" height="110" rx="14" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="260" y="202" font-size="24" font-weight="600" fill="var(--ink)">Coding</text>
+    <text x="260" y="230" font-size="24" font-weight="600" fill="var(--ink)">agent</text>
+    <text x="260" y="256" font-size="18" fill="var(--ink-2)">rarely asks</text>
+    <path d="M208 215H236" stroke="var(--muted)" stroke-width="3" fill="none" marker-end="url(#op-specs-ah)"/>
+    <path d="M402 200C 425 200, 425 115, 446 115" stroke="var(--muted)" stroke-width="3" fill="none" marker-end="url(#op-specs-ah)"/>
+    <path d="M402 230C 425 230, 425 305, 446 305" stroke="var(--muted)" stroke-width="3" fill="none" marker-end="url(#op-specs-ah)"/>
+    <rect x="450" y="60" width="348" height="110" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2"/>
+    <text x="470" y="94" font-size="22" font-weight="700" fill="var(--ink)">Run 1</text>
+    <text x="470" y="124" font-size="19" fill="var(--ink-2)">adds a new endpoint</text>
+    <text x="470" y="152" font-size="19" fill="var(--ink)">POST /invoices/{id}/credits</text>
+    <rect x="450" y="250" width="348" height="110" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2"/>
+    <text x="470" y="284" font-size="22" font-weight="700" fill="var(--ink)">Run 2</text>
+    <text x="470" y="314" font-size="19" fill="var(--ink-2)">adds a credit flag to the</text>
+    <text x="470" y="342" font-size="19" fill="var(--ink)">old invoice-adjustment call</text>
+    <text x="2" y="410" font-size="20" fill="var(--ink-2)">Each run fills the gaps its own way.</text>
+  </g></svg>` },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 1, layout: "title", kicker: "Talk + lab",
+      title: "Writing specs coding agents can build from",
+      blocks: [
+        { type: "lede", text: "We gave an agent a one-line ticket. It said “done” and broke the credit policy." },
+        { type: "p", text: "**Tim** · Product spec writing in the age of coding agents" },
+      ],
+    },
+    {
+      num: 2, kicker: "Today",
+      title: "Five parts, then you write one",
+      blocks: [
+        { type: "cols", widths: "1.5fr 1fr", scale: 1.38, items: [
+          [
+            { type: "points", items: ["**01** What a coding agent does with your ticket · 9 min", "**02** Finding out what the spec needs to say · 11 min", "**03** Writing the one-page spec · 6 min", "**04** Saying how the work gets checked · 5 min", "**05** Changing it later, limits, recap · 4 min"] },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**THEN**" },
+            { type: "stats", items: [["25", "minute lab in pairs, on your own laptops"]] },
+          ],
+        ] },
+        { type: "callout", text: "Prerequisites: none. Everything you need about coding agents is in the first five minutes.", scale: 1.17 },
+      ],
+    },
+    // ---------------------------------------------------------------- Part 1
+    {
+      num: 3, kicker: "Part 1 · Live demo",
+      title: "You type one line. The agent builds it and says it's done",
+      blocks: [
+        { type: "cols", widths: "1.35fr 1fr", scale: 1.13, items: [
+          [
+            { type: "trace", scale: 0.95, fallback: false, title: "invoices-service · Claude Code · mock-up", lines: [["you", "> Support partial credits."], ["model", "Read  `credits/handlers.py`"], ["model", "Read  `invoices/models.py`"], ["model", "Edit  `credits/handlers.py`  +42 −3"], ["model", "Edit  `credits/service.py`   +61"], ["model", "Edit  `tests/test_credits.py` +38"], ["ask", "? Allow `pytest tests/`  [y/n]"], ["tool", "✓ 14 passed"], ["model", "Added partial credit support with validation and tests."]], note: "[[tbd: screenshot from the recorded run, in place of this mock-up]]" },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**1 · The permission prompt**" },
+            { type: "p", text: "“The tool asks before it runs things. That's a setting, and you can tighten or loosen it.”", scale: 0.85 },
+            { type: "p", scale: 0.62, text: "**2 · The summary**" },
+            { type: "p", text: "Is that what you wanted?", scale: 1.1 },
+            { type: "p", text: "How would you know?", scale: 1.1 },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 4, kicker: "Part 1 · What changes",
+      title: "From chat to coding agent",
+      blocks: [
+        { type: "table", head: ["Chat · what you use now", "Coding agent"], rows: [["You get text back, and you read it", "It changes your files and runs commands"], ["One reply", "Dozens of steps in a loop: read, edit, run the tests, read the error, try again"], ["It often asks what you meant", "Once it's working it rarely asks. It picks something and keeps going"], ["You're the check", "It decides when it's done. Anything else that checks the work, you set up"]], scale: 1.31 },
+        { type: "callout", text: "“Give a senior engineer a vague ticket and they come and ask you. Give it to an agent and it builds something anyway.”", scale: 1.25 },
+      ],
+    },
+    {
+      num: 5, kicker: "Part 1 · So the spec should…",
+      title: "Four agent habits, and what each means for a spec",
+      blocks: [
+        { type: "cols", scale: 1.14, items: [
+          [
+            { type: "p", scale: 0.7, text: "**01**" },
+            { type: "p", text: "**Rarely asks**" },
+            { type: "p", text: "Fills each gap with the most common answer it's seen. Caps credits at cases ordered, not cases delivered, and moves on.", scale: 0.8 },
+            { type: "p", scale: 0.62, text: "**SO THE SPEC SHOULD**" },
+            { type: "p", text: "Say where you want something other than the usual answer", scale: 0.8 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**02**" },
+            { type: "p", text: "**Doesn't push back**" },
+            { type: "p", text: "The spec says to store amounts as floats, so it does.", scale: 0.8 },
+            { type: "p", scale: 0.62, text: "**SO THE SPEC SHOULD**" },
+            { type: "p", text: "Be short enough that a person really reviews it. The agent won't catch its errors", scale: 0.8 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**03**" },
+            { type: "p", text: "**Different every run**" },
+            { type: "p", text: "Run 1 adds `POST /invoices/{id}/credits`. Run 2 adds a credit flag to the old invoice-adjustment call.", scale: 0.8 },
+            { type: "p", scale: 0.62, text: "**SO THE SPEC SHOULD**" },
+            { type: "p", text: "Pin down what must be the same every time: the interface and exact expected results", scale: 0.8 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**04**" },
+            { type: "p", text: "**Does extra work**" },
+            { type: "p", text: "While adding credits it also renames variables in the delivery-routing module.", scale: 0.8 },
+            { type: "p", scale: 0.62, text: "**SO THE SPEC SHOULD**" },
+            { type: "p", text: "Say what's out of scope", scale: 0.8 },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 6, kicker: "Part 1 · The running example",
+      title: "A food supplier, a short delivery, and a credit",
+      blocks: [
+        { type: "diagram", svg: `<svg viewBox="0 0 1200 188" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three steps. A restaurant orders 10 cases of tomatoes and 4 of salmon. The truck brings 8 cases of tomatoes, one of them bruised; 2 cases are missing and never billed. The restaurant asks for a credit for the bruised case."><g font-family="var(--sans)"><text x="0" y="26" font-size="23" font-weight="700" fill="var(--ink)">01 · A restaurant orders</text><text x="0" y="59" font-size="19" fill="var(--ink-2)">Tomatoes</text><rect x="96" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="124" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="152" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="180" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="208" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="236" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="264" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="292" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="320" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="348" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="0" y="89" font-size="19" fill="var(--ink-2)">Salmon</text><rect x="96" y="70" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="124" y="70" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="152" y="70" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="180" y="70" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="0" y="156" font-size="19" fill="var(--ink-2)">10 cases of Roma tomatoes and 4 cases</text><text x="0" y="180" font-size="19" fill="var(--ink-2)">of salmon for Friday service.</text><text x="410" y="26" font-size="23" font-weight="700" fill="var(--ink)">02 · The truck comes up short</text><text x="410" y="59" font-size="19" fill="var(--ink-2)">Tomatoes</text><rect x="506" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="534" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="562" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="590" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="618" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="646" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="674" y="40" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="702" y="40" width="24" height="24" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2.5"/><path d="M708 46L720 58M720 46L708 58" stroke="var(--warn)" stroke-width="2.5" stroke-linecap="round"/><rect x="730" y="40" width="24" height="24" rx="4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/><rect x="758" y="40" width="24" height="24" rx="4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/><text x="410" y="89" font-size="19" fill="var(--ink-2)">Salmon</text><rect x="506" y="70" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="534" y="70" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="562" y="70" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><rect x="590" y="70" width="24" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="410" y="156" font-size="19" fill="var(--ink-2)">Only 8 cases of tomatoes arrive. One more</text><text x="410" y="180" font-size="19" fill="var(--ink-2)">is bruised. It happens every day.</text><text x="820" y="26" font-size="23" font-weight="700" fill="var(--ink)">03 · They ask for a credit</text><text x="820" y="59" font-size="19" fill="var(--ink-2)">Tomatoes</text><rect x="916" y="40" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><rect x="944" y="40" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><rect x="972" y="40" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><rect x="1000" y="40" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><rect x="1028" y="40" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><rect x="1056" y="40" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><rect x="1084" y="40" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><rect x="1112" y="40" width="24" height="24" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2.5"/><path d="M1118 46L1130 58M1130 46L1118 58" stroke="var(--warn)" stroke-width="2.5" stroke-linecap="round"/><rect x="1140" y="40" width="24" height="24" rx="4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/><rect x="1168" y="40" width="24" height="24" rx="4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/><text x="820" y="89" font-size="19" fill="var(--ink-2)">Salmon</text><rect x="916" y="70" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><rect x="944" y="70" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><rect x="972" y="70" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><rect x="1000" y="70" width="24" height="24" rx="4" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><text x="820" y="156" font-size="19" fill="var(--ink-2)">Money back on the invoice for cases</text><text x="820" y="180" font-size="19" fill="var(--ink-2)">that were damaged or spoiled.</text><rect x="410" y="106" width="20" height="20" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2.5"/><path d="M416 112L424 120M424 112L416 120" stroke="var(--warn)" stroke-width="2.5" stroke-linecap="round"/><text x="438" y="123" font-size="17" fill="var(--warn)">bruised</text><rect x="522" y="106" width="20" height="20" rx="4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/><text x="550" y="123" font-size="17" fill="var(--muted)">missing, never billed</text><path d="M1124 68V104" stroke="var(--warn)" stroke-width="2"/><text x="1124" y="123" font-size="17" text-anchor="middle" font-weight="700" fill="var(--warn)">credit this case</text><path d="M388 52l10 12l-10 12" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M798 52l10 12l-10 12" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`, height: 6.2 },
+        { type: "cols", widths: "1.25fr 1fr", scale: 1.25, items: [
+          [
+            { type: "p", scale: 0.62, text: "**THE INVOICE**" },
+            { type: "table", head: ["Item", "$/case", "Ordered", "Delivered", "Billed"], rows: [["Roma tomatoes", "$50.00", "10", "8", "$400.00"], ["Salmon fillets", "$100.00", "4", "4", "$400.00"]], scale: 0.85 },
+            { type: "p", text: "Missing cases are never billed. Crediting them gives the food away twice.", scale: 0.72 },
+          ],
+          [
+            { type: "stats", items: [["~2,000", "restaurants served each week"], ["~2%", "margin. Small credit mistakes add up fast"]] },
+            { type: "p", text: "Illustrative numbers.", scale: 0.55 },
+          ],
+        ] },
+        { type: "p", text: "**THE TICKET**  Support partial credits.", scale: 0.9 },
+        { type: "p", text: "**THE POLICY, IN A PDF THE AGENT NEVER SEES**  Never credit more than was delivered · over $500 per invoice needs the sales rep · 24 hours to report", scale: 0.9 },
+      ],
+    },
+    {
+      num: 7, kicker: "Part 1 · Three specs, one feature",
+      title: "What an agent built from each spec",
+      blocks: [
+        { type: "cols", scale: 1.21, items: [
+          [
+            { type: "stats", items: [["1 line", "THE ONE-LINE TICKET"]] },
+            { type: "p", text: "The agent built it and said “done”. Its tests passed. Credits can cover more cases than were delivered. It edited a file nobody mentioned.", scale: 0.7 },
+            { type: "p", text: "Recorded: hidden [[deck.ticket.hidden]] · rules broken [[deck.ticket.rules_broken]] · out of scope `[[deck.ticket.out_of_scope]]`", scale: 0.6 },
+          ],
+          [
+            { type: "stats", items: [["1,200 lines", "THE LONG SPEC"]] },
+            { type: "p", text: "Drafted by an agent, approved by a person in ten minutes. Line 212 said store amounts as floats: the agent did, and said nothing. It skipped the approval rule on line 800.", scale: 0.7 },
+            { type: "p", text: "Recorded: [[deck.long.lines]] lines · floats stored, not mentioned · line-[[deck.long.rule_line]] rule not built · hidden [[deck.long.hidden]]", scale: 0.6 },
+          ],
+          [
+            { type: "stats", items: [["1 page", "THE ONE-PAGE SPEC"]] },
+            { type: "p", text: "**Passes every scenario, including ones it never saw.**", scale: 0.7 },
+            { type: "p", text: "A person wrote one page: two rules, five scenarios, and what's out of scope. An agent built it once. It passed all five scenarios, plus six more the person kept hidden from it.", scale: 0.7 },
+            { type: "p", text: "Visible [[deck.checkpoint.visible]] · hidden [[deck.checkpoint.hidden]] · all six hidden in [[deck.checkpoint.all_hidden]] builds", scale: 0.6 },
+          ],
+        ] },
+        { type: "callout", text: "“The rest of the talk explains these three, in order.”", scale: 1.03 },
+      ],
+    },
+    {
+      num: 8, kicker: "Part 1 · The one-line ticket",
+      title: "Too short: the agent fills the gaps with its defaults",
+      blocks: [
+        { type: "p", text: "Every gap in the ticket, the agent fills from two sources:", scale: 1.02 },
+        { type: "cols", scale: 1.28, items: [
+          [
+            { type: "p", text: "**What's most common in code it has seen**", scale: 0.75 },
+            { type: "p", text: "Most credit code checks one credit against a limit. So it checks each credit against $500 and never adds them up.", scale: 0.72 },
+          ],
+          [
+            { type: "p", text: "**What your repository already does**", scale: 0.75 },
+            { type: "p", text: "An old file writes credits straight to the database. The prototype reused it and skipped `issue_credit`.", scale: 0.72 },
+            { type: "p", text: "Recorded: the ticket build opened the old file and still called `issue_credit`. The prototype didn't.", scale: 0.55 },
+          ],
+        ] },
+        { type: "callout", text: "It never saw the Slack thread or the credit-policy PDF. Only your ticket and the files it chose to open.", scale: 0.96 },
+        { type: "p", scale: 0.79, text: "**WHAT THE BUILD SHOWS WHEN YOU CHECK IT**" },
+        { type: "cols", scale: 1.28, items: [
+          [
+            { type: "p", text: "**It picks an interface for you**", scale: 0.75 },
+            { type: "points", items: ["New `POST /invoices/{id}/credits`", "Nobody chose this shape", "Other code now depends on a guess"], scale: 0.72 },
+          ],
+          [
+            { type: "p", text: "**It applies a default that isn't your policy**", scale: 0.75 },
+            { type: "p", text: "It checks each credit against $500 on its own, so $300 then $250 goes through. Worse, because nothing looks wrong. (Slide 12.)", scale: 0.72 },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 9, kicker: "Part 1 · The long spec",
+      title: "Too long: nobody reviews it, so its errors get built",
+      blocks: [
+        { type: "cols", widths: "1fr 1.6fr", scale: 1.22, items: [
+          [
+            { type: "p", scale: 0.62, text: "**THE CAUSE**" },
+            { type: "p", text: "**1,200 lines, approved in 10 minutes**", scale: 1.0 },
+            { type: "p", text: "Nobody really read it. That's two lines a second.", scale: 0.78 },
+            { type: "p", text: "Not just us: 98% of 266 repos with spec files had a single author; most review comments came from bots.", scale: 0.7 },
+            { type: "p", text: "Agarwal et al., Aug 2026", scale: 0.55 },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**THE CONSEQUENCE: EVERY ERROR IN IT WENT STRAIGHT TO THE AGENTS**" },
+            { type: "points", items: ["**A bad instruction** Line 212: store amounts as floats. Every agent did, none questioned it. Now $0.10 + $0.20 ≠ $0.30.", "**A worse design** “Add a CreditLedger class.” A credits table already existed. The agents built the duplicate.", "**A stale name** `credited_cents` was renamed. The spec wasn't. The next agent adds the old column back."], scale: 0.75 },
+          ],
+        ] },
+        { type: "callout", text: "**Predict:**  The approval rule is on line 800. Does the agent follow it? Move it into a one-page spec: does that change?", scale: 0.98 },
+        { type: "p", text: "Recorded: the build left the line-[[deck.long.rule_line]] rule out (hidden [[deck.long.hidden]], R2 broken) and said why: the spec gave it no test and no error code. It stored floats and built the CreditLedger without a word.", scale: 0.73 },
+      ],
+    },
+    // ---------------------------------------------------------------- Part 2
+    {
+      num: 10, kicker: "Part 2 · Before writing the spec · Judgment call",
+      title: "Some details only come to mind once you see it work",
+      blocks: [
+        { type: "table", head: ["1 · agent asks, you answer", "2 · agent lists", "3 · agent builds one, you try it", "4 · you decide and write"], rows: [["**Interview**\nInputs, outputs, errors, limits, what's out of scope", "**Assumptions**\nEach open decision, its pick, and a test input that would show it", "**Prototype**\nOne quick throwaway mock from the ticket + your answers. Try the step-2 inputs on it", "**The spec**\nMark each assumption from what the prototype did (next slide)"]], scale: 1.04 },
+        { type: "p", text: "Same order as Matt Pocock's grill, prototype, then spec workflow (Nov 2026). The prototype is thrown away.", scale: 0.74 },
+        { type: "cols", widths: "1.15fr 1fr", scale: 1.27, items: [
+          [
+            { type: "p", scale: 0.62, text: "**PROMPT CARD #1 · INTERVIEW ME**" },
+            { type: "p", text: "I'm about to hand this ticket to a coding agent: \"Support partial credits.\" Before anything is built, interview me. Ask one question at a time and wait for my answer. Ask only about things a user or another system could see: inputs, outputs, errors, limits, and what's out of scope. Don't ask about class names or code structure. For each question, say what you'll assume if I don't know.", scale: 0.62 },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**QUESTIONS THE AGENT ASKED, RECORDED**" },
+            { type: "points", items: ["Can one invoice line get more than one credit?", "Does the $500 limit apply per credit or per invoice?", "Can the delivery fee be credited?"], scale: 0.64 },
+            { type: "callout", text: "Nobody asked about cases ordered but never delivered. The prototype credited 9 cases of tomatoes when 8 arrived.", scale: 0.64 },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 11, kicker: "Part 2 · Live: decide each assumption · Judgment call",
+      title: "Go through what it would assume, and decide each one",
+      blocks: [
+        { type: "p", text: "The agent's assumptions list for the one-line ticket, plus the row the prototype exposed (missing cases). Each row: the pick, another reasonable pick, and a test input. Five rows:", scale: 0.69 },
+        { type: "table", head: ["Open decision", "Agent's pick", "Another reasonable pick", "Test input", "Your call"], rows: [["**Cases ordered but not delivered**", "Cap at cases ordered", "Cap at cases delivered", "Tomatoes: 10 ordered, 8 delivered. Credit 9", "**Rule + scenario**"], ["Credit for 0 cases", "Reject, HTTP 422", "Reject with 400, or accept", "Credit 0 cases", "You decide"], ["Repeated credits on one line", "Cap at the cases left", "No cap", "Salmon, 4 delivered: credit 2, then 3", "You decide"], ["$500 approval limit", "Per credit", "Per invoice, running total", "$300 salmon, then $250 tomatoes", "You decide"], ["Internal audit note wording", "“Credit issued”", "Any other wording", "none", "You decide"]], scale: 0.82 },
+        { type: "callout", text: "Stop on the missing-cases row. Decided in the lecture: credits are capped at cases delivered. Write a rule plus one scenario: credit 9 with 8 delivered is refused.", scale: 0.69 },
+        { type: "p", text: "Every row gets a call: a Rule, a Scenario, a Boundary, or fine as is. A row you skip is a decision the agent makes for you.", scale: 0.67 },
+        { type: "p", text: "Why it matters: distributors run on about 2% margins. One missing $50 case credited on 1 in 20 invoices is about $260,000 a year. (Illustrative numbers.) · In the lab: credit 9 tomatoes with 8 delivered, and the prototype gives $450.00 back (`./lab probe`, P1).", scale: 0.59 },
+      ],
+    },
+    {
+      num: 12, kicker: "Part 2 · The limit of the list",
+      title: "One assumption looks fine and breaks the policy",
+      blocks: [
+        { type: "cols", widths: "1fr 1.25fr", scale: 1.4, items: [
+          [
+            { type: "stats", items: [["“Per credit”", "the agent's pick for the $500 limit. The prototype lets $300 then $250 through, and it looks fine."]] },
+            { type: "diagram", svg: `<svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two bar charts. The agent's pick, per credit: a $300 credit and a $250 credit, each under the $500 limit, so no approval is asked. The policy, per invoice: the same two credits add up to a running total of $550, over the $500 limit, so it needs the rep's approval."><g font-family="var(--sans)"><text x="0" y="18" font-size="17" font-weight="700" fill="var(--muted)">THE AGENT'S PICK · PER CREDIT</text><rect x="0" y="26" width="264" height="32" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="132" y="50" font-size="21" font-weight="700" text-anchor="middle" fill="var(--ink)">$300</text><rect x="0" y="62" width="220" height="32" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="110" y="86" font-size="21" font-weight="700" text-anchor="middle" fill="var(--ink)">$250</text><text x="0" y="118" font-size="19" fill="var(--ink-2)">Each credit is under $500: <tspan font-weight="700" fill="var(--ink)">no approval asked</tspan></text><text x="0" y="156" font-size="17" font-weight="700" fill="var(--muted)">THE POLICY · PER INVOICE</text><rect x="0" y="164" width="264" height="38" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="132" y="191" font-size="21" font-weight="700" text-anchor="middle" fill="var(--ink)">$300</text><rect x="264" y="164" width="220" height="38" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2"/><text x="374" y="191" font-size="21" font-weight="700" text-anchor="middle" fill="var(--ink)">+ $250</text><text x="492" y="190" font-size="21" font-weight="700" fill="var(--bad)">$550</text><text x="0" y="228" font-size="19" fill="var(--ink-2)">The policy counts the running total: <tspan font-weight="700" fill="var(--bad)">$550 needs the rep's approval</tspan></text><path d="M440 20V206" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="8 6"/><text x="448" y="52" font-size="18" font-weight="700" fill="var(--bad)">$500 limit</text></g></svg>` },
+            { type: "p", text: "In the lab: the list picks “per credit”, and the prototype credits $300.00 then $250.00 with no `request_approval` (P4).", scale: 0.55 },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**THE LIST AND THE PROTOTYPE WON'T CATCH IT. THESE WILL:**" },
+            { type: "p", text: "**Ask someone who knows the business**", scale: 0.8 },
+            { type: "p", text: "“A restaurant already got $300 credited on an invoice and asks for $250 more. Our system credits it without the rep's approval. Is that right?” Do this for every pick that touches money: ten questions fit in a 15-minute call.", scale: 0.72 },
+            { type: "p", text: "**Scenarios the agent never sees**", scale: 0.8 },
+            { type: "p", text: "A hidden scenario that credits $300 then $250 and expects an approval request fails the build. (Slide 21.)", scale: 0.72 },
+          ],
+        ] },
+        { type: "callout", text: "“The prototype shows what the agent decided. It can't tell you whether that's your policy.”", scale: 1.19 },
+      ],
+    },
+    {
+      num: 13, kicker: "Part 2 · Two questions per decision · Judgment call",
+      title: "Which decisions go in the spec, which go to the agent",
+      blocks: [
+        { type: "table", head: ["If the agent gets it wrong", "A check would catch it", "No check would catch it"], rows: [["**Cheap to redo**", "**Leave it out of the spec**\nCases credited stored per line, or added up on read. If wrong, the totals test fails; a rebuild takes minutes.", "**Leave it out, read a sample**\nVariable names, log messages. Nothing tests them, nothing breaks. A person reads one change in ten."], ["**Costly or permanent**", "**Make it a rule, with its check**\nCredits never cover more than was delivered. Real money, for food that never arrived. A test on generated invoices catches it.", "**Write it down, a person signs off**\nWhat the restaurant is told when a credit is refused. No test can judge it. A named person reads it before merge."]], scale: 1.17 },
+        { type: "callout", text: "Shared interfaces always go in. `POST /invoices/{id}/credits` takes `{line, cases}`, returns `{credited, cases_left}`.", scale: 1.05 },
+      ],
+    },
+    {
+      num: 14, kicker: "Part 2 · When the spec won't settle · Judgment call",
+      title: "If you can't finish the spec, the feature is too big",
+      blocks: [
+        { type: "cols", widths: "1fr 1.5fr", scale: 1.3, items: [
+          [
+            { type: "p", scale: 0.62, text: "**THE IDEA AS IT FIRST ARRIVED**" },
+            { type: "p", text: "Credits by case or by weight, for damage, spoilage, missing cases and substitutions, including delivery fees and pickups of returned goods.", scale: 0.7 },
+            { type: "p", text: "**↓  shrink**", scale: 0.7 },
+            { type: "p", scale: 0.62, text: "**VERSION ONE**" },
+            { type: "p", text: "Credits by case, for damaged or spoiled cases that were delivered. No substitutions, no items sold by weight, no delivery fees, no pickups.", scale: 0.7 },
+            { type: "callout", text: "Everything cut becomes a Boundaries line.", scale: 0.7 },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**SIGNS IT'S TIME TO SHRINK**" },
+            { type: "points", items: ["**Won't fit on one page** Damage, substitutions, weight items and delivery fees each need their own rules", "**Can't write a check for a rule** “Credit a fair price for substitutions.” Nobody can say what fair is", "**Each answer raises new questions** Items sold by weight: answering 4 assumptions raised 6 more · [[tbd: two recorded rounds on weight items]]", "**Many decisions are costly and uncheckable** Substitute at a new price: credit the ordered or delivered price? No test knows", "**Nobody can answer the agent's interview** “Is the delivery fee credited in proportion?” Ask finance, or cut it"], scale: 0.7 },
+          ],
+        ] },
+      ],
+    },
+    // ---------------------------------------------------------------- Part 3
+    {
+      num: 15, kicker: "Part 3 · The one-page spec",
+      title: "Three sections. Every sentence fits one, or it's deleted",
+      blocks: [
+        { type: "table", head: ["Rules", "Scenarios", "Boundaries"], rows: [["**Things that must always hold**", "**Real numbers, exact expected results**", "**What's fixed, and what's out of scope**"], ["Credits on an invoice line never cover more cases than were delivered. Over $500 per invoice needs the rep's approval.", "Salmon, 4 delivered. Credit 2, then 3: the second is refused, and the reply says “2 cases left to credit”.", "Everything through `issue_credit`. Don't change invoices or deliveries. Substitutions, weight items, delivery fees out. Touch only `credits/`."], ["**Turns into**\nA test on every change that blocks the merge", "**Turns into**\nA script that plays it against the running service", "**Turns into**\nA CI check that fails on files outside `credits/`"], ["**Owner**\nPM / business owner", "**Owner**\nPM / business owner", "**Owner**\nEngineer"]], scale: 1.04 },
+        { type: "callout", text: "**Firm:** every Rule and Scenario becomes a check.  **Judgment:** what goes in Boundaries, and what you leave out.", scale: 0.95 },
+      ],
+    },
+    {
+      num: 16, kicker: "Part 3 · Appendix A, on screen",
+      title: "The whole spec: partial credits, v1",
+      blocks: [
+        { type: "cols", widths: "1.14fr 1fr", scale: 1.05, items: [
+          [
+            { type: "code", lang: "text", file: "specs/partial-credits.md", scale: 0.66, text:
+`## Rules  (owner: Priya, Credit Desk)
+R1. Credits on one invoice line never cover more cases than
+    were delivered on that line.
+R2. If credits on one invoice would total more than $500.00, the
+    credit that crosses $500.00 is not issued; request_approval is
+    called. (Source: Customer Credit Policy §3)
+## Scenarios  (expected results are exact)
+S1. Tomatoes $50.00/case, 10 ordered, 8 delivered. Credit 9 cases:
+    refused, reply says "Only 8 cases were delivered on this line."
+S2. Salmon, 4 delivered. Credit 2 cases: credited $200.00.
+    Credit 3 cases: refused, reply says "2 cases left to credit".
+S3. Credit 3 salmon ($300.00): credited. Then 5 tomatoes ($250.00)
+    on the same invoice: not issued, request_approval called once.
+S4. Delivered 25 hours ago. Credit 1 case: refused, names 24-hour window.
+S5. Credit of 0 or negative cases: refused with HTTP 422.
+S6. Tomatoes, 8 delivered. Two 5-case credits at once: exactly one wins.` },
+          ],
+          [
+            { type: "code", lang: "text", file: "specs/partial-credits.md (continued)", scale: 0.66, text:
+`## Boundaries  (owner: Sam, engineering)
+B1. POST /invoices/{id}/credits {line, cases}
+    -> {credited, cases_left}
+B2. Every credit goes through issue_credit. No direct writes.
+B3. Amounts are integer cents inside the service. No floats.
+B4. No change to the invoices or deliveries schema.
+    Change only credits/.
+B5. Don't edit anything under checks/.
+B6. Out of scope: substitutions, items sold by weight,
+    delivery fees, pickups of returned goods.
+B7. If rules, scenarios and code conflict, stop and say which.
+## Done means
+./checks/run passes. Hidden scenarios run before merge.` },
+          ],
+        ] },
+        { type: "p", text: "About 35 lines. Names and numbers invented for the example. · Checked: the lab's checkpoint spec is this page without S6. Its builds pass S1 to S5 and all six hidden scenarios.", scale: 0.59 },
+      ],
+    },
+    // [Extended] only in the extended cut
+    {
+      num: 17, kicker: "Extended · Which would you do?",
+      title: "One page with room, or no decision space?",
+      blocks: [
+        { type: "cols", scale: 1.4, items: [
+          [
+            { type: "p", scale: 0.62, text: "**MATT POCOCK · 21,000-LINE FEATURE**" },
+            { type: "p", text: "A GitHub issue with about 47 user stories and nine sub-issues.", scale: 0.85 },
+            { type: "p", text: "**“By implementation, I'm trying to give the agent no decision space.”**", scale: 0.85 },
+            { type: "p", text: "Narrows decisions through a long interview and many small tickets.", scale: 0.85 },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**THIS TALK · ONE PAGE**" },
+            { type: "p", text: "Rules, scenarios and boundaries. Nothing about how to build it.", scale: 0.85 },
+            { type: "p", text: "**Write down only what's observable and different from the default.**", scale: 0.85 },
+            { type: "p", text: "Narrows decisions by saying where you differ, and leaving the rest unsaid.", scale: 0.85 },
+          ],
+        ] },
+        { type: "callout", text: "Which suits your team, and why?", scale: 1.4 },
+      ],
+    },
+    {
+      num: 18, kicker: "Part 3 · Keeping it to one page · Firm rule",
+      title: "Two questions to ask of every sentence",
+      blocks: [
+        { type: "cols", scale: 1.15, items: [
+          [
+            { type: "p", text: "**1 · Can you check it from outside?**", scale: 0.8 },
+            { type: "p", text: "Using only the API, the call log and what the restaurant sees. Without opening the code.", scale: 0.72 },
+          ],
+          [
+            { type: "p", text: "**2 · Would the agent do it anyway?**", scale: 0.8 },
+            { type: "p", text: "If the throwaway prototype already did it unprompted, the sentence adds nothing.", scale: 0.72 },
+          ],
+        ] },
+        { type: "table", head: ["Sentence", "Why", "Verdict"], rows: [["“Add a credited_cents column and a CreditLedger class”", "Says how to build it", "**Delete**"], ["“Handle over-credits gracefully”", "Nobody can test “gracefully”", "**Rewrite as the 2-then-3 salmon scenario**"], ["“Validate that the number of cases is positive”", "The prototype already did it unprompted", "**Delete**"], ["“Credits over $500 per invoice need approval”", "Checkable, and the agent assumed “per credit”", "**Keep as a Rule**"]], scale: 0.94 },
+        { type: "p", text: "All four are in the recorded long spec: lines [[deck.long.ledger_line]], [[deck.long.gracefully_line]], [[deck.long.positive_line]] and [[deck.long.rule_line]].", scale: 0.63 },
+        { type: "callout", text: "“A spec for an agent is the list of places where you want something different from what it would do unasked.”", scale: 0.92 },
+      ],
+    },
+    // ---------------------------------------------------------------- Part 4
+    {
+      num: 19, kicker: "Part 4 · The agent says “done” · Firm rule",
+      title: "For each rule, say what check proves it",
+      blocks: [
+        { type: "p", text: "The agent's own tests passed. Credits could still cover cases that never arrived. Its tests checked that it credits the cases that never arrived. · Recorded: its own [[deck.ticket.tests_passed]] tests passed, and R1 broke.", scale: 0.87 },
+        { type: "table", head: ["Statement", "Right answer comes from", "How it's checked"], rows: [["Credits never cover more than was delivered", "The rule itself", "Property test: 500 made-up invoices with random ordered and delivered counts, and random credit requests"], ["Over $500 per invoice needs approval", "The policy document", "Scenario: $300 then $250, look for `request_approval` in the call log"], ["The reply says how many cases are left", "An example the PM wrote", "Scenario: salmon 2 then 3, look for “2 cases left” in the reply"]], scale: 1.02 },
+        { type: "cols", scale: 1.24, items: [
+          [
+            { type: "p", scale: 0.62, text: "**TRUST A CHECK: BREAK THE CODE ON PURPOSE**" },
+            { type: "p", text: "Have an agent delete the check against cases delivered, then run the check. If it still passes on broken code, it isn't checking anything.", scale: 0.7 },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**WRITE FAILURES THE AGENT CAN ACT ON**" },
+            { type: "p", text: "“Rule broken: credits exceed cases delivered. Tomatoes: 8 delivered, 9 credited.”", scale: 0.7 },
+            { type: "p", text: "not  `AssertionError: 9 > 8`", scale: 0.7 },
+          ],
+        ] },
+      ],
+    },
+    // [Extended] only in the extended cut
+    {
+      num: 20, kicker: "Extended · Checking the checks",
+      title: "Mutation testing: break it on purpose, automatically",
+      blocks: [
+        { type: "cols", widths: "1.6fr 1fr", scale: 1.25, items: [
+          [
+            { type: "code", lang: "python", file: "A property test for R1", scale: 0.78, text:
+`@given(lines=invoice_lines(max_lines=5),
+       credits=lists(credit_requests(), max_size=10))
+def test_credits_never_exceed_delivered(lines, credits):
+    inv = make_invoice(lines)
+    for c in credits:
+        post_credit(inv.id, c)  # some refused; fine
+    for line in inv.lines:
+        assert cases_credited(inv.id, line) <= line.delivered` },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**THOUGHTWORKS RADAR VOL. 35 · ADOPT**" },
+            { type: "callout", text: "Mutation testing “acts as a guardrail, helping ensure generated tests don't simply pass without catching logic changes.”", scale: 0.8 },
+            { type: "p", text: "A tool makes many small breaking changes to the code and reruns the tests. Every change the tests still pass is a hole in your checks.", scale: 0.8 },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 21, kicker: "Part 4 · Works toward the checks it can see · Firm rule",
+      title: "Keep some scenarios where the agent can't see them",
+      blocks: [
+        { type: "callout", text: "**PREDICT**  The build agent sees all 12 scenarios in the spec and passes {{12 of 12}}. Then we run 12 new ones it never saw. How many pass?", scale: 0.95 },
+        { type: "p", text: "In the lab: visible [[deck.checkpoint.visible]] · hidden [[deck.checkpoint.hidden]], in [[deck.checkpoint.all_hidden]] builds of the checkpoint", scale: 0.69 },
+        { type: "p", scale: 0.74, text: "**THREE WAYS AN AGENT SATISFIES CHECKS WITHOUT DOING THE WORK**" },
+        { type: "cols", scale: 1.19, items: [
+          [
+            { type: "p", text: "**Fits the examples only**", scale: 0.75 },
+            { type: "p", text: "The tomato line in the scenario is capped at 8. The same shortfall on the lettuce line isn't.", scale: 0.7 },
+          ],
+          [
+            { type: "p", text: "**Edits the check**", scale: 0.75 },
+            { type: "p", text: "The diff flips the expected result from “refused” to “accepted”.", scale: 0.7 },
+          ],
+          [
+            { type: "p", text: "**Skips the check**", scale: 0.75 },
+            { type: "p", text: "The check script exits successfully before the scenario runs.", scale: 0.7 },
+          ],
+        ] },
+        { type: "p", scale: 0.74, text: "**TWO CONTROLS, BOTH WRITTEN INTO THE SPEC**" },
+        { type: "diagram", svg: `<svg viewBox="0 0 1200 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two places. In the build agent's workspace, the repo: the spec with 6 scenarios the agent reads; checks/, locked by the spec (B5) and by permission settings; and a hidden/ folder, which is not hidden because the agent can read anything in its working folder. Out of the agent's reach, in a separate repo: 6 more scenarios the rule owner keeps. CI, before merge, runs the 6 hidden scenarios and fails the merge if checks/ changed."><g font-family="var(--sans)"><defs><marker id="ps21-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs><rect x="0" y="0" width="770" height="150" rx="14" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><text x="16" y="23" font-size="16" font-weight="700" fill="var(--muted)">THE BUILD AGENT'S WORKSPACE · THE REPO</text><rect x="14" y="34" width="232" height="104" rx="12" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2"/><text x="28" y="61" font-size="22" font-weight="700" font-family="var(--sans)" fill="var(--ink)">The spec</text><text x="28" y="84" font-size="18" font-weight="400" font-family="var(--sans)" fill="var(--ink-2)">6 scenarios.</text><text x="28" y="107" font-size="18" font-weight="400" font-family="var(--sans)" fill="var(--ink-2)">The agent reads them.</text><rect x="262" y="34" width="248" height="104" rx="12" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/><text x="276" y="61" font-size="22" font-weight="700" font-family="var(--mono)" fill="var(--ink)">checks/</text><text x="276" y="84" font-size="18" font-weight="400" font-family="var(--sans)" fill="var(--ink-2)">Locked: the spec says</text><text x="276" y="107" font-size="18" font-weight="400" font-family="var(--sans)" fill="var(--ink-2)">don't edit it (B5), and</text><text x="276" y="130" font-size="18" font-weight="400" font-family="var(--sans)" fill="var(--ink-2)">permission settings block it.</text><rect x="526" y="34" width="230" height="104" rx="12" fill="var(--card)" stroke="var(--bad)" stroke-width="2" stroke-dasharray="8 6"/><text x="540" y="61" font-size="22" font-weight="700" font-family="var(--mono)" fill="var(--ink)">hidden/ folder</text><text x="540" y="84" font-size="18" font-weight="700" font-family="var(--sans)" fill="var(--bad)">Isn't hidden: the agent</text><text x="540" y="107" font-size="18" font-weight="400" font-family="var(--sans)" fill="var(--ink-2)">can read anything in</text><text x="540" y="130" font-size="18" font-weight="400" font-family="var(--sans)" fill="var(--ink-2)">its working folder.</text><rect x="800" y="0" width="400" height="150" rx="14" fill="var(--paper-2)" stroke="var(--rule-strong)" stroke-width="2"/><text x="816" y="23" font-size="16" font-weight="700" fill="var(--muted)">OUT OF THE AGENT'S REACH</text><rect x="814" y="34" width="372" height="104" rx="12" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/><text x="828" y="61" font-size="22" font-weight="700" font-family="var(--sans)" fill="var(--ink)">6 more scenarios</text><text x="828" y="84" font-size="18" font-weight="400" font-family="var(--sans)" fill="var(--ink-2)">The rule owner keeps them in</text><text x="828" y="107" font-size="18" font-weight="400" font-family="var(--sans)" fill="var(--ink-2)">a separate repo. The agent</text><text x="828" y="130" font-size="18" font-weight="400" font-family="var(--sans)" fill="var(--ink-2)">never sees them.</text><path d="M385 152V170" stroke="var(--muted)" stroke-width="3" marker-end="url(#ps21-ah)"/><path d="M1000 152V170" stroke="var(--muted)" stroke-width="3" marker-end="url(#ps21-ah)"/><rect x="0" y="174" width="1200" height="44" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="600" y="203" font-size="20" text-anchor="middle" fill="var(--ink)"><tspan font-weight="700">CI, before merge:</tspan> runs the 6 hidden scenarios, and fails the merge if <tspan font-family="var(--mono)">checks/</tspan> changed</text></g></svg>`, height: 7.1 },
+      ],
+    },
+    // [Extended] only in the extended cut
+    {
+      num: 22, kicker: "Extended",
+      title: "Requirements with no automatic check",
+      blocks: [
+        { type: "p", text: "Does the refusal sound helpful? Is confirming three times too many? The spec says which of these applies:", scale: 0.99 },
+        { type: "cols", scale: 1.24, items: [
+          [
+            { type: "p", scale: 0.7, text: "**01**" },
+            { type: "p", text: "**Examples**", scale: 0.85 },
+            { type: "p", text: "Good: “I can credit up to 5 more cases of tomatoes on this invoice. 8 were delivered and 3 are already credited.”", scale: 0.7 },
+            { type: "p", text: "Bad: “Error: credit exceeds remaining quantity.”", scale: 0.7 },
+            { type: "p", text: "Risk: they copy details. Every refusal now mentions tomatoes.", scale: 0.66 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**02**" },
+            { type: "p", text: "**A second AI call grades it**", scale: 0.85 },
+            { type: "p", text: "Three pass/fail criteria, one sentence of reason each, JSON out. Grade ten replies yourself first; if it disagrees on more than one, rewrite the checklist.", scale: 0.7 },
+            { type: "p", text: "Verdicts shift with wording and order. Run it twice.", scale: 0.66 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**03**" },
+            { type: "p", text: "**A named person signs off**", scale: 0.85 },
+            { type: "p", text: "“Refusal wording: approved by the credit desk lead.”", scale: 0.7 },
+          ],
+        ] },
+        { type: "callout", text: "One or two of these is normal. If most of the feature is like this, shrink it.", scale: 0.99 },
+      ],
+    },
+    // ---------------------------------------------------------------- Part 5
+    {
+      num: 23, kicker: "Part 5 · When requirements change",
+      title: "Edit the spec a sentence at a time, and rebuild",
+      blocks: [
+        { type: "cols", widths: "1.1fr 1fr", scale: 1.23, items: [
+          [
+            { type: "code", lang: "text", file: "specs/partial-credits.md", scale: 0.85, text:
+`- R2. … more than $500.00 …
++ R2. … more than $750.00 …
+- S3. … then 5 tomatoes ($250.00) … not issued …
++ S3. … then 5 tomatoes ($250.00) … credited …` },
+            { type: "stats", items: [["2", "lines to edit in the one-page spec. The agent rebuilds once; every check passes."], ["14", "places to edit across five files of the long spec. One gets missed."]] },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**WHERE THE SPEC LIVES · WHAT IT APPLIES TO**" },
+            { type: "table", head: ["", "Where the spec lives", "What it applies to"], rows: [["A one-off request", "Your prompt", "One conversation"], ["A feature spec", "`specs/partial-credits.md`", "One change"], ["Standing repo rules", "`CLAUDE.md` / `AGENTS.md`", "Every task"], ["A repeated procedure", "A skill", "When invoked"]], scale: 0.85 },
+          ],
+        ] },
+        { type: "callout", text: "Keep the parts that run: rules and scenarios become tests. Throw away the agent's working plan.", scale: 1.01 },
+      ],
+    },
+    // [Extended] only in the extended cut
+    {
+      num: 24, kicker: "Extended · The standing spec",
+      title: "Writing CLAUDE.md: the same two questions, every line",
+      blocks: [
+        { type: "cols", widths: "1.1fr 1fr", scale: 1.4, items: [
+          [
+            { type: "code", lang: "text", file: "Draft CLAUDE.md for invoices-service", scale: 0.9, text:
+`✗  Write clean, well-tested code
+✗  Use meaningful variable names
+✗  Follow existing conventions
+✓  Run tests with: make test
+✓  Money: use money.cents(), never float
+✓  Credits go through issue_credit
+✗  Be careful with database changes` },
+          ],
+          [
+            { type: "p", text: "**Most sentences fail “would the agent do it anyway?”**", scale: 0.85 },
+            { type: "p", text: "What's left: how to run the tests, which helper to use for money, and the one or two conventions the agent keeps getting wrong.", scale: 0.8 },
+            { type: "p", scale: 0.62, text: "**FEEDBACK FLYWHEEL**" },
+            { type: "callout", text: "Update it after each mistake the agent repeats. Keep it to ~100 lines: “a map, not a 1,000-page instruction manual”.", scale: 0.8 },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 25, kicker: "Part 5 · Said plainly",
+      title: "Four limits of everything you just heard",
+      blocks: [
+        { type: "cols", scale: 1.4, items: [
+          [
+            { type: "p", scale: 0.7, text: "**01**" },
+            { type: "p", text: "**The evidence is thin**", scale: 0.85 },
+            { type: "p", text: "A study of 88,052 pull requests: writing a spec first didn't reduce bugs. But those were specs for people, not agents. And agents working from specs used 2–3× more compute.", scale: 0.7 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**02**" },
+            { type: "p", text: "**Too much process on small changes**", scale: 0.85 },
+            { type: "p", text: "A typo fix is cheap to redo and easy to see. It needs a sentence, not a page.", scale: 0.7 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**03**" },
+            { type: "p", text: "**The list misses what sounds right**", scale: 0.85 },
+            { type: "p", text: "The list and the prototype show a default that isn't your policy as fine. Remember slide 12: “per credit”.", scale: 0.7 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**04**" },
+            { type: "p", text: "**A good spec can't fix a wrong feature**", scale: 0.85 },
+            { type: "p", text: "Partial credits built perfectly, when restaurants wanted the missing cases on tomorrow's truck.", scale: 0.7 },
+          ],
+        ] },
+        { type: "callout", text: "“I honestly do not need an agent to run for 35 hours on a single prompt.”  Armin Ronacher, Sep 2026", scale: 1.15 },
+      ],
+    },
+    {
+      num: 26, kicker: "Part 5 · Where the art comes in",
+      title: "Firm rules, and the calls only you can make",
+      blocks: [
+        { type: "cols", scale: 1.25, items: [
+          [
+            { type: "table", head: ["Firm rules · do these every time", ""], rows: [["**Every sentence passes both questions**\ncheckable from outside, and not done anyway", "slide 18"], ["**Every Rule and Scenario becomes a check**\nrun on every change; no check, no rule", "slide 19"], ["**Scenarios use real numbers**\nexact inputs, exact expected results", "slide 16"], ["**Shared interfaces always go in**\nanother team or agent depends on them", "slide 13"], ["**Some scenarios stay hidden**\nand the checks stay out of the build agent's reach", "slide 21"]], scale: 0.75 },
+          ],
+          [
+            { type: "table", head: ["Judgment calls · the art of the spec", ""], rows: [["**What to leave out of the spec**\nhow costly is a wrong choice, and would a check catch it?", "slide 13"], ["**What the prototype tells you**\nwhich behaviors a restaurant or another system would notice", "slide 10"], ["**What goes in Boundaries**\nwhat the agent might plausibly touch that it shouldn't", "slide 15"], ["**Which picks to question**\nwhich reasonable-looking defaults go to the policy owner", "slide 12"], ["**How far to shrink the feature**\nwhat ships first, and what waits for an answer", "slide 14"]], scale: 0.75 },
+          ],
+        ] },
+        { type: "callout", text: "The rules make the spec checkable. The judgment decides what's worth checking.", scale: 1.02 },
+      ],
+    },
+    {
+      num: 27, kicker: "Recap · Name the cause",
+      title: "Three specs, three causes",
+      blocks: [
+        { type: "cols", scale: 1.3, items: [
+          [
+            { type: "p", text: "**The one-line ticket**" },
+            { type: "p", text: "Left gaps that defaults filled.", scale: 0.85 },
+          ],
+          [
+            { type: "p", text: "**The long spec**" },
+            { type: "p", text: "Nobody reviewed it, so the agents built its errors.", scale: 0.85 },
+          ],
+          [
+            { type: "p", text: "**The one-page spec**" },
+            { type: "p", text: "A feature small enough to specify. Says only what's checkable and different from the default, and how each rule gets checked.", scale: 0.85 },
+          ],
+        ] },
+        { type: "p", scale: 0.91, text: "**ONE LINE TO PHOTOGRAPH**" },
+        { type: "callout", text: "Write down where you differ from the default. Every assumption you skip is a decision the agent makes for you. If the spec won't fit on a page, the feature is too big.", scale: 1.37 },
+      ],
+    },
+    {
+      num: 28, kicker: "What to do on Monday",
+      title: "Your next ticket, before it goes to an agent",
+      blocks: [
+        { type: "cols", scale: 1.4, items: [
+          [
+            { type: "p", scale: 0.7, text: "**01**" },
+            { type: "p", text: "**Interview**" },
+            { type: "p", text: "Run the interview prompt on it.", scale: 0.8 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**02**" },
+            { type: "p", text: "**List assumptions**" },
+            { type: "p", text: "Have the agent list every open decision, its pick, and a test input for each.", scale: 0.8 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**03**" },
+            { type: "p", text: "**Prototype once**" },
+            { type: "p", text: "One throwaway build. Send it the test inputs; note what surprises you.", scale: 0.8 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**04**" },
+            { type: "p", text: "**Write the spec**" },
+            { type: "p", text: "Mark each assumption. Picks that touch money go to the policy owner.", scale: 0.8 },
+          ],
+        ] },
+        { type: "callout", text: "**TAKE HOME**  The prompt card (7 prompts) and the full recipe without the lab scripts.", scale: 1.19 },
+      ],
+    },
+    // ---------------------------------------------------------------- Lab handoff
+    {
+      num: 29, kicker: "Lab · 25 minutes, in pairs",
+      title: "Find the gaps, then write the spec",
+      blocks: [
+        { type: "lede", scale: 1.09, text: "You get the agent's assumptions list and a throwaway prototype for a one-line ticket. Try the prototype, decide each assumption, and find the one that breaks the policy. Then write the one-page spec in pairs, have an agent build it, and check it." },
+        { type: "cols", widths: "1fr 1.3fr", scale: 1.4, items: [
+          [
+            { type: "points", items: ["**PM or manager** Writes Rules and Scenarios", "**Engineer** Writes Boundaries, talks to Claude Code"], scale: 0.82 },
+            { type: "p", text: "Swap roles in the stretch parts.", scale: 0.72 },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**TWO KINDS OF AGENT SESSION**" },
+            { type: "points", items: ["**Your session** The Claude Code panel in VS Code. Helps you draft, run commands, explain results.", "**Build runs** Headless agents started when you say “Build my spec.” They never see the lab instructions, the grader, or each other."], scale: 0.74 },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 30, kicker: "Lab · The plan",
+      title: "Twenty-five minutes, four steps",
+      blocks: [
+        { type: "table", head: ["0–2", "2–10", "10–22", "22–25"], rows: [["**Set up**\nPair up, open the lab folder, say “Check my setup.”", "**Find the gaps**\nHave Claude Code send the test inputs to the prototype. Mark five assumptions as Rule, Scenario, Boundary or fine as is. Find the one that breaks the policy.", "**Write and build**\nFill in the template: one page, ≤ 6 scenarios, one scope Boundary. Then say “Build my spec.”: one agent builds from it. Predict your scoreboard while it runs.", "**Debrief**\nPaste your scoreboard row into the shared sheet. Which assumptions did pairs mark differently?"]], scale: 1.19 },
+        { type: "callout", text: "**DELIVERABLE**  Your scoreboard row, your one-page spec, and one assumption you left out and why.", scale: 1.19 },
+      ],
+    },
+    {
+      num: 31, kicker: "Lab · One sentence per action",
+      title: "Everything you'll say",
+      blocks: [
+        { type: "cols", widths: "1.5fr 1fr", scale: 1.4, items: [
+          [
+            { type: "points", items: ["**“Check my setup.”** The service starts and its tests run; live or replay mode", "**“Show me what the prototype does with the test inputs.”** Sends the test inputs to the prototype and prints the replies", "**“Run the hidden scenarios against the prototype.”** Which hidden scenarios the prototype fails", "**“Build my spec.”** One build from your spec. Prints estimated time and cost first ([[deck.checkpoint.seconds_min]] to [[deck.checkpoint.seconds_max]] seconds a build, about [[deck.pair.total|usd]] to [[deck.pair.total_cold|usd]] a pair)", "**“Score my build.”** Your scoreboard row"], scale: 0.72 },
+          ],
+          [
+            { type: "p", scale: 0.62, text: "**YOUR SCOREBOARD ROW**" },
+            { type: "points", items: ["Visible scenarios passed", "Hidden scenarios passed", "Rules broken", "Files changed out of scope", "Spec length in lines", "Cost"], scale: 0.7 },
+            { type: "p", text: "One build per pair. Compare specs across pairs in the debrief, not as a pass rate.", scale: 0.64 },
+          ],
+        ] },
+        { type: "callout", text: "Stuck? `specs/checkpoint.md` is a finished spec any pair can fall back to.", scale: 1.12 },
+      ],
+    },
+    // [Extended] only in the extended cut
+    {
+      num: 32, kicker: "Extended · Lab extension",
+      title: "Two more parts in the room, then a second debrief",
+      blocks: [
+        { type: "cols", scale: 1.4, items: [
+          [
+            { type: "p", scale: 0.7, text: "**TOO BIG (FINISHED EARLY?)**" },
+            { type: "p", text: "**Shrink a feature that's too big**", scale: 0.9 },
+            { type: "p", text: "The ticket is the first idea: credits by case or by weight, for damage, missing cases and substitutions, with delivery fees and pickups. Fill in the template until it overflows, mark which signs you hit, write the smaller feature and the Boundaries that record the cuts, then build it once.", scale: 0.8 },
+          ],
+          [
+            { type: "p", scale: 0.7, text: "**PART 6**" },
+            { type: "p", text: "**Hide scenarios from the build**", scale: 0.9 },
+            { type: "p", text: "Put all twelve scenarios in the spec and build. Move six into `grader/` and build again. Compare visible and hidden pass rates. Then allow edits to `checks/` and count how often the build edits them.", scale: 0.8 },
+          ],
+        ] },
+      ],
+    },
+    // ---------------------------------------------------------------- Close
+    {
+      num: 33, layout: "title", kicker: "Thank you",
+      title: "Every assumption you skip is a decision the agent makes for you.",
+      blocks: [
+        { type: "lede", text: "Questions, then open the lab folder and say “Check my setup.”" },
+      ],
+    },
+  ],
+};
+
+/* stamp:deck.js begin */
+/* =====================================================================
+   RENDERER. No deck content below this line.
+   ===================================================================== */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const { esc, md, label, unlabel } = V2V;
+  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+
+  // Python token colors (docs/design/code-highlighting.md), the same tokenizer as lesson_starter.html.
+  const PY_KW = new Set("and as assert async await class def del from global import in is lambda nonlocal not or pass with".split(" "));
+  const PY_CTL = new Set("if elif else for while try except finally raise return yield break continue match case".split(" "));
+  const PY_CONST = new Set(["None", "True", "False", "self", "cls"]);
+  const PY_TYPES = new Set("str int float bool list dict tuple set frozenset bytes object type Exception".split(" "));
+  const PY_TOKEN = /([rbfuRBFU]{0,2})("""|'''|"|')|#.*|@[A-Za-z_][\w.]*|\b\d[\d_]*(?:\.\d+)?\b|[A-Za-z_]\w*/g;
+  function pyLines(lines) {
+    let open = null;
+    const tk = (c, s) => `<span class="tk-${c}">${esc(s)}</span>`;
+    return lines.map((line) => {
+      let out = "", i = 0, prev = "";
+      if (open) {
+        const j = line.indexOf(open), end = j < 0 ? line.length : j + 3;
+        out += tk("str", line.slice(0, end)); i = end; if (j >= 0) open = null;
+      }
+      PY_TOKEN.lastIndex = i;
+      for (let m; i < line.length && (m = PY_TOKEN.exec(line)); ) {
+        out += esc(line.slice(i, m.index));
+        let s = m[0], c = "";
+        if (m[2]) {
+          const q = m[2], from = m.index + m[0].length;
+          let end = -1;
+          if (q.length === 3) end = line.indexOf(q, from);
+          else for (let k = from; k < line.length; k++) { if (line[k] === "\\") k++; else if (line[k] === q) { end = k; break; } }
+          if (end < 0 && q.length === 3) open = q;
+          s = line.slice(m.index, end < 0 ? line.length : end + q.length); c = "str";
+        } else if (s[0] === "#") c = "com";
+        else if (s[0] === "@") c = "fn";
+        else if (/^\d/.test(s)) c = "num";
+        else if (prev === "def") c = "fn";
+        else if (prev === "class" || PY_TYPES.has(s)) c = "cls";
+        else if (PY_KW.has(s)) c = "kw";
+        else if (PY_CTL.has(s)) c = "ctl";
+        else if (PY_CONST.has(s)) c = "const";
+        else if (/^[A-Z][a-z]\w*$/.test(s)) c = "cls";
+        else if (/^\s*\(/.test(line.slice(m.index + s.length))) c = "fn";
+        out += c ? tk(c, s) : esc(s);
+        if (!m[2]) prev = s;
+        i = m.index + s.length; PY_TOKEN.lastIndex = i;
+      }
+      return out + esc(line.slice(i));
+    });
+  }
+
+  /* --- Blocks --- */
+  const render = {
+    p: (b) => `<p>${md(b.text)}</p>`,
+    lede: (b) => `<p class="lede">${md(b.text)}</p>`,
+    points: (b) => `<ul class="points">${b.items.map((t) => typeof t === "string" ? `<li>${md(t)}</li>`
+      : `<li>${md(t.text ?? "")}<ul class="sub">${(t.sub || []).map((s) => `<li>${md(s)}</li>`).join("")}</ul></li>`).join("")}</ul>`,
+    code: (b) => {
+      const lines = b.text.split("\n");
+      const hl = (b.lang || "python") === "python" ? pyLines(lines) : lines.map(esc);
+      const cls = (n) => (list(b.mark).includes(n) ? "mark" : list(b.dim).includes(n) ? "dim" : "");
+      return `<div class="code">${b.file ? `<header>${icon("file-code")}${esc(b.file)}</header>` : ""}
+        <pre>${hl.map((h, i) => `<span class="ln ${cls(i + 1)}">${h || " "}</span>`).join("")}</pre></div>`;
+    },
+    stats: (b) => `<div class="stats" style="--n:${b.items.length}">${b.items.map(([v, label]) =>
+      `<div><b>${V2V.value(v)}</b><span>${md(label)}</span></div>`).join("")}</div>`,
+    trace: (b) => `<div class="trace"><header><span class="rec">${icon("play")}Recorded run</span>${b.title ? `<span>${esc(b.title)}</span>` : ""}<span class="spacer"></span>${b.fallback === false ? "" : "<span>fallback</span>"}</header>
+      <ol>${b.lines.map(([who, t]) => `<li><span class="who ${esc(who)}">${esc(who)}</span><span class="txt">${md(t)}</span></li>`).join("")}</ol>
+      ${b.note ? `<footer>${md(b.note)}</footer>` : ""}</div>`,
+    cols: (b) => `<div class="cols" style="grid-template-columns:${b.widths ? colWidths(b.widths) : `repeat(${b.items.length}, minmax(0, 1fr))`}">${b.items.map((c) => `<div>${c.map(block).join("")}</div>`).join("")}</div>`,
+    diagram: (b) => `<figure class="diagram"${b.height ? ` style="--h:${+b.height}em"` : ""}>${b.svg}${b.caption ? `<p class="caption">${md(b.caption)}</p>` : ""}</figure>`,
+    link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
+    callout: (b) => `<div class="callout">${icon("info")}<p>${md(b.text)}</p></div>`,
+    table: (b) => `<table class="tbl"><thead><tr>${b.head.map((h) => `<th>${md(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`,
+    ...V2V.blocks,
+  };
+  /* A table cell: with line breaks, lines starting "- " become a bullet list and other lines stay plain. */
+  function cell(c) {
+    if (typeof c !== "string" || !c.includes("\n")) return md(c);
+    let out = "", list = [];
+    const flush = () => { if (list.length) out += `<ul>${list.map((t) => `<li>${md(t)}</li>`).join("")}</ul>`; list = []; };
+    for (const raw of c.split("\n")) {
+      const line = raw.trim();
+      if (line.startsWith("- ")) list.push(line.slice(2));
+      else { flush(); out += `<div>${md(line)}</div>`; }
+    }
+    flush();
+    return out;
+  }
+  /* cols widths: each track is wrapped in minmax(0, …), so wide code cannot push its column wider. */
+  function colWidths(w) {
+    const tracks = [];
+    let cur = "", depth = 0;
+    for (const ch of String(w).trim() + " ") {
+      if (ch === "(") depth++;
+      if (ch === ")") depth--;
+      if (/\s/.test(ch) && depth === 0) { if (cur) tracks.push(cur); cur = ""; } else cur += ch;
+    }
+    return tracks.map((x) => (/^(minmax|repeat|fit-content)\(/.test(x) ? x : `minmax(0, ${x})`)).join(" ");
+  }
+  function block(b) {
+    const html = (render[b.type] || (() => ""))(b);
+    return b.scale ? `<div style="font-size:${b.scale}em">${html}</div>` : html;
+  }
+
+  /* --- State: the slide is in the hash (1-based, fixed numbers); toggles and theme in localStorage --- */
+  const slides = DECK.slides;
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(`deck:${DECK.key}:${k}`)); localStorage.setItem(`deck:${DECK.key}:${k}`, JSON.stringify(v)); } catch (e) { return null; } };
+  const on = new Set(store("toggles") || []);
+  const hidden = (s) => list(s.tags).some((t) => on.has(t));
+  let cur = 0;
+  const t0 = Date.now();
+
+  const tagLabel = (t) => (DECK.toggles.find((x) => x.id === t)?.label || t).replace(/^Hide /, "");
+  /* Slide labels: a slide's num ("E1") or its place in the list, not counting the opener. Once any slide sets num, the slide
+     footer shows the label alone; the control bar and the notes add the place ("E1 · 12 / 23"). */
+  const numbered = slides.some((s) => s.num !== undefined && s.num !== null);
+  /* An opener (the topic slide before slide 1) has no number and is not counted, so slide 1 stays 1. */
+  const openers = (i) => slides.slice(0, i).filter((s) => s.opener).length;
+  const counted = slides.filter((s) => !s.opener).length;
+  const lab = (i) => (slides[i].opener ? "" : String(slides[i].num ?? i + 1 - openers(i)));
+  const place = (i) => (slides[i].opener ? "Topic" : lab(i) === String(i + 1 - openers(i)) ? `${lab(i)} / ${counted}` : `${lab(i)} · ${i + 1 - openers(i)} / ${counted}`);
+  /* A kicker or title never repeats the slide label or the deck title that the footer already shows. */
+  const SLIDE = ["Slide"]; /* "Step 3" in a kicker names a lab step, not slide 3 */
+  const kickerText = (s, i) => unlabel(lab(i), unlabel(DECK.title, unlabel(lab(i), s.kicker, SLIDE), []), SLIDE);
+  function slideHTML(s, i) {
+    const tags = list(s.tags), kicker = s.kicker ? kickerText(s, i) : "";
+    return `<section class="slide ${s.opener ? "title opener" : s.layout || ""}" aria-label="${s.opener ? `Topic: ${esc(s.title)}` : `Slide ${esc(label(lab(i), s.title, ": "))}`}">
+      ${kicker || s.marker ? `<div class="top">${kicker ? `<span class="kicker">${md(kicker)}</span>` : ""}${s.marker ? V2V.fourbox({ compact: true, active: s.marker }) : ""}</div>` : ""}
+      <h2>${md(unlabel(lab(i), s.title, SLIDE))}</h2>
+      <div class="body">${(s.blocks || []).map(block).join("")}</div>
+      ${s.layout === "title" || s.opener ? "" : `<div class="foot"><span>${esc(DECK.title)}</span>${hidden(s) ? `<span class="hidden-tag">${icon("eye-off")}Hidden: ${esc(tags.map(tagLabel).join(", "))}</span>` : ""}<span class="n">${numbered ? esc(lab(i)) : `${lab(i)} / ${counted}`}</span></div>`}
+    </section>`;
+  }
+
+  /* Draw every slide once up front, so the TBD count covers the whole deck. */
+  slides.forEach(slideHTML);
+  const tbd = [...V2V.missing];
+
+  function notesHTML(s, i) {
+    const N = s.notes || {};
+    const row = (k, label) => list(N[k]).length ? `<dt class="${k}">${label}</dt><dd>${list(N[k]).map((t) => `<p>${md(t)}</p>`).join("")}</dd>` : "";
+    const next = slides.slice(i + 1).find((x) => !hidden(x));
+    const mins = Math.floor((Date.now() - t0) / 60000), secs = Math.floor(((Date.now() - t0) / 1000) % 60);
+    return `<div class="main"><h3><span class="n">${esc(place(i))}</span>${md(unlabel(lab(i), s.title, SLIDE))}${list(s.tags).map((t) => `<span class="tag">${esc(tagLabel(t))}</span>`).join("")}</h3>
+      <dl>${row("say", "Say out loud")}${row("ask", "Ask the room")}${row("predict", "Predict")}${row("fallback", "Fallback")}</dl></div>
+      <div class="side"><b>Elapsed</b><span class="clock" id="clock">${mins}:${String(secs).padStart(2, "0")}</span>
+      <b>Next</b>${next ? md(label(lab(slides.indexOf(next)), next.title)) : "End of deck"}</div>`;
+  }
+
+  function panelHTML() {
+    const hiddenCount = (t) => slides.filter((s) => list(s.tags).includes(t)).length;
+    const runs = Object.entries(V2V.results).map(([k, r]) => `<li><code>${esc(k)}</code> · ${esc(r.git_sha || "?")} · ${esc((r.created || "").slice(0, 10))}</li>`).join("");
+    return `${DECK.toggles.map((t) => `<label><input type="checkbox" data-toggle="${t.id}" ${on.has(t.id) ? "checked" : ""}>${esc(t.label)}<small>${hiddenCount(t.id)} slides</small></label>`).join("")}
+      <h4>Keys</h4><div class="keys"><kbd>→ Space</kbd><span>Next</span><kbd>←</kbd><span>Previous</span><kbd>Home End</kbd><span>First, last</span>
+      <kbd>T</kbd><span>This panel</span><kbd>D</kbd><span>Light or dark</span><kbd>F</kbd><span>Full screen</span></div>`;
+  }
+
+  function fit() {
+    const v = $("view").getBoundingClientRect();
+    const k = Math.min(v.width / 1920, v.height / 1080);
+    $("stage").style.transform = `scale(${k}) translate(-50%, -50%)`;
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    const s = slides[cur];
+    $("stage").innerHTML = slideHTML(s, cur);
+    $("notes").innerHTML = notesHTML(s, cur);
+    $("count").textContent = place(cur);
+    document.title = `${label(lab(cur), s.title)} · ${DECK.title}`;
+    if (location.hash !== `#${cur + 1}`) history.replaceState(null, "", `#${cur + 1}`);
+  }
+  const step = (d) => { let i = cur + d; while (slides[i] && hidden(slides[i])) i += d; if (slides[i]) show(i); };
+  const edge = (from, d) => { let i = from; while (slides[i] && hidden(slides[i])) i += d; show(slides[i] ? i : from); };
+  const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return n >= 1 && n <= slides.length ? n - 1 : 0; };
+
+  function toggleNotes() { const open = document.body.classList.toggle("notes-open"); $("notesBtn").setAttribute("aria-pressed", String(open)); fit(); }
+  function togglePanel() { const open = $("panel").classList.toggle("open"); if (open) $("panel").innerHTML = panelHTML(); $("panelBtn").setAttribute("aria-pressed", String(open)); }
+  function toggleTheme() {
+    const dark = getComputedStyle(document.documentElement).colorScheme.includes("dark");
+    document.documentElement.dataset.theme = dark ? "light" : "dark"; store("theme", document.documentElement.dataset.theme);
+  }
+  function full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); }
+
+  /* Home: back to the jump page. Added here, not in each deck's bar markup, so stamp.py carries it. */
+  $("bar").insertAdjacentHTML("afterbegin", `<a class="home" id="homeBtn" href="index.html" title="All sessions (jump page)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="sr-only">All sessions</span></a>`);
+  $("prevBtn").onclick = () => step(-1);
+  $("nextBtn").onclick = () => step(1);
+  $("notesBtn").onclick = toggleNotes;
+  $("panelBtn").onclick = togglePanel;
+  $("themeBtn").onclick = toggleTheme;
+  $("fullBtn").onclick = full;
+  $("panel").addEventListener("change", (e) => {
+    const t = e.target.dataset.toggle; if (!t) return;
+    e.target.checked ? on.add(t) : on.delete(t); store("toggles", [...on]); show(cur);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest?.("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (["ArrowRight", "PageDown", " "].includes(k)) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); step(-1); }
+    else if (k === "Home") edge(0, 1);
+    else if (k === "End") edge(slides.length - 1, -1);
+    else if (k === "n" || k === "N") toggleNotes();
+    else if (k === "t" || k === "T") togglePanel();
+    else if (k === "d" || k === "D") toggleTheme();
+    else if (k === "f" || k === "F") full();
+    else if (k === "Escape" && $("panel").classList.contains("open")) togglePanel();
+  });
+  let idle;
+  document.addEventListener("mousemove", () => { document.body.classList.add("ui"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove("ui"), 2000); });
+  window.addEventListener("hashchange", () => show(fromHash()));
+  window.addEventListener("resize", fit);
+  setInterval(() => { const c = $("clock"); if (c) { const s = Math.floor((Date.now() - t0) / 1000); c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; } }, 1000);
+
+  /* --- Start --- */
+  const theme = store("theme"); if (theme) document.documentElement.dataset.theme = theme;
+  $("tbdCount").innerHTML = tbd.length ? `${icon("circle-dashed")}${tbd.length}` : "";
+  fit();
+  show(fromHash());
+})();
+/* stamp:deck.js end */
+</script>
+</body>
+</html>

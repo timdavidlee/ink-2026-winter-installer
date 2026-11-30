@@ -188,7 +188,7 @@ a.lesson:hover { border-color: var(--accent); box-shadow: var(--shadow); transfo
   <div class="page">
     <div class="eyebrow">
       <span>Jump page</span>
-      <span class="chip" id="countChip"><svg class="icon"><use href="#i-calendar"/></svg></span>
+      <span class="chip" id="countChip" data-version="v262"><svg class="icon"><use href="#i-calendar"/></svg></span>
     </div>
     <h1>Which lesson is next?</h1>
     <p class="lede">Pick your day, then your slot.</p>
@@ -227,14 +227,14 @@ const DAYS = [
           "What agents can do in the second half of 2026",
           "The sessions, the three tools, and how a lab is set up",
         ],
-        href: null, lectureOnly: true },
+        href: null, lectureOnly: true, deck: "course_intro-slides.html" },
       { slot: 1, id: "v2-agent-frameworks", minutes: 35, title: "Why Choose Flexible Agent Frameworks",
         points: [
           "One team's hand-built agent, through four model changes",
           "The seams worth making swappable, and a one-line model switch",
           "Five questions to ask of any framework",
         ],
-        href: null, lectureOnly: true },
+        href: null, lectureOnly: true, deck: "agent_frameworks-slides.html" },
     ],
   },
   {
@@ -247,7 +247,7 @@ const DAYS = [
           "Trace one turn end to end, then build the loop by hand",
           "Break it two ways: a cut-off reply and a runaway loop",
         ],
-        href: "agent_anatomy_101.html",
+        href: "agent_anatomy_101.html", deck: "agent_anatomy_101-slides.html",
         tracker: "lab.html?lab=agent_anatomy_101" },
       { slot: 2, id: "v2-code-review", title: "Using AI for Code Reviews",
         points: [
@@ -255,7 +255,7 @@ const DAYS = [
           "Score it on PRs with known problems",
           "Improve it, cheapest change first",
         ],
-        href: "code_review.html",
+        href: "code_review.html", deck: "code_review-slides.html",
         tracker: "lab.html?lab=code_review" },
       { slot: 3, id: "v2-agent-optimization", title: "Agent Optimization",
         points: [
@@ -263,7 +263,7 @@ const DAYS = [
           "Measure cost, latency, and pass rate over repeated runs",
           "Cut the bill under budget: smaller tool output, prompt caching, and procedures",
         ],
-        href: "agent_optimization.html",
+        href: "agent_optimization.html", deck: "agent_optimization-slides.html",
         tracker: "lab.html?lab=agent_optimization" },
       { slot: 4, id: "v2-hallucination", title: "Hallucination",
         points: [
@@ -272,7 +272,7 @@ const DAYS = [
           "Fix it cheapest first, watching fabrication and wrong handoffs together",
         ],
         extended: "conflicting sources and production monitoring",
-        href: "hallucination.html",
+        href: "hallucination.html", deck: "hallucination-slides.html", extendedDeck: "hallucination-extended-slides.html",
         tracker: "lab.html?lab=hallucination" },
     ],
   },
@@ -286,7 +286,7 @@ const DAYS = [
           "Read another sales rep's deal through it, then fix that in the server",
           "Connect a vendor's server you should not trust",
         ],
-        href: "mcp.html",
+        href: "mcp.html", deck: "mcp-slides.html",
         tracker: "lab.html?lab=mcp" },
       { slot: 2, id: "v2-eval-hillclimbing", title: "Eval Hillclimbing",
         lead: "Hillclimbing: raise an agent's score with small changes, one at a time, each one measured.",
@@ -296,7 +296,7 @@ const DAYS = [
           "Draft suggestions with a model; see what the loop can't suggest",
         ],
         extended: "the acceptance rule, tool edits, and other primitives",
-        href: "eval_hillclimbing.html",
+        href: "eval_hillclimbing.html", deck: "eval_hillclimbing-slides.html", extendedDeck: "eval_hillclimbing-extended-slides.html",
         tracker: "lab.html?lab=eval_hillclimbing" },
       { slot: 3, id: "v2-decision-extract", title: "Decision, Extract, and Other LLMs",
         lead: "Not every step needs a chat model: models that read once and answer from a menu or a form.",
@@ -306,7 +306,7 @@ const DAYS = [
           "Find the company rules no model knows, and write them into the option text",
         ],
         extended: "where a general model is confidently wrong: company codes, currency units, and day counts",
-        href: "decision_extract.html" },
+        href: "decision_extract.html", deck: "decision_extract-slides.html", extendedDeck: "decision_extract-extended-slides.html" },
     ],
   },
   {
@@ -321,7 +321,7 @@ const DAYS = [
           "Choose the shape of the system by measuring each one",
         ],
         extended: "plan-then-execute, nested loops, handoff, and a chain of loops",
-        href: "agent_flows.html",
+        href: "agent_flows.html", deck: "agent_flows-slides.html", extendedDeck: "agent_flows-extended-slides.html",
         tracker: "lab.html?lab=agent_flows_v2" },
       { slot: 2, id: "v2-search-and-agents", title: "Search and Agents",
         points: [
@@ -329,7 +329,7 @@ const DAYS = [
           "Keyword, semantic, fixed RAG, and an agent that searches",
           "What each one misses, and what each one costs",
         ],
-        href: "search_and_agents.html",
+        href: "search_and_agents.html", deck: "search_and_agents-slides.html",
         tracker: "lab.html?lab=search_and_agents" },
       { slot: 3, id: "v2-tool-management", title: "Tool Management",
         points: [
@@ -337,7 +337,7 @@ const DAYS = [
           "Measure what the pile costs in tokens and wrong picks",
           "Edit the catalog, scope it in code, and load tools on demand without losing the prompt cache",
         ],
-        href: "tool_management.html",
+        href: "tool_management.html", deck: "tool_management-slides.html", extendedDeck: "tool_management-extended-slides.html",
         tracker: "lab.html?lab=tool_management" },
       { slot: 4, id: "v2-product-specs", title: "Product Specs",
         lead: "Writing specs coding agents can build from, with a throwaway prototype to find the gaps first.",
@@ -347,14 +347,14 @@ const DAYS = [
           "Write a one-page spec, build it once with Claude Code, and score it on scenarios the build never saw",
         ],
         extended: "the one-page-or-no-decision-space debate, mutation testing, requirements with no automatic check, and the standing spec",
-        href: "product_specs.html" },
+        href: "product_specs.html", deck: "product_specs-slides.html", extendedDeck: "product_specs-extended-slides.html" },
       { slot: 5, id: "v2-eval-driven-ai-design", minutes: 70, title: "Eval-Driven AI Design",
         points: [
           "Keruen Customs: draft a customs pre-declaration card",
           "Write the graders first, then score a one-prompt baseline",
           "Read its failures; add only the parts they ask for",
         ],
-        href: "eval_driven_ai_design.html",
+        href: "eval_driven_ai_design.html", deck: "eval_driven_ai_design-slides.html",
         tracker: "lab.html?lab=eval_driven_ai_design" },
     ],
   },
@@ -408,8 +408,11 @@ const sessionCount = days => days.reduce((n, d) => n + d.lessons.filter(counted)
 const teachingDays = DAYS.filter(d => !d.selfStudy);
 const nSessions = sessionCount(teachingDays);
 const nSelfStudy = sessionCount(DAYS.filter(d => d.selfStudy));
-document.getElementById("countChip").insertAdjacentHTML("beforeend",
-  `${teachingDays.length} day${teachingDays.length === 1 ? "" : "s"} · ${nSessions} session${nSessions === 1 ? "" : "s"}${nSelfStudy ? ` · ${nSelfStudy} self-study` : ""}`);
+// data-version: empty here; a release fills it in (installer.publish.stamp_jump_page), as "v259".
+const countChip = document.getElementById("countChip");
+const version = countChip.dataset.version;
+countChip.insertAdjacentHTML("beforeend",
+  `${version ? `${version} · ` : ""}${teachingDays.length} day${teachingDays.length === 1 ? "" : "s"} · ${nSessions} session${nSessions === 1 ? "" : "s"}${nSelfStudy ? ` · ${nSelfStudy} self-study` : ""}`);
 </script>
 </body>
 </html>

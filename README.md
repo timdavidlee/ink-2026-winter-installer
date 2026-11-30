@@ -1,6 +1,6 @@
 # ink-2026-winter-ai-course: workshop labs
 
-**Version v259**, released 2026-11-30.
+**Version v262**, released 2026-11-30.
 
 The lab code, lesson pages, and recorded runs for the workshop. Every lab runs offline from its recorded runs, so you can redo a lab at home with no API key.
 
@@ -30,6 +30,7 @@ A lab's own runs need no key with `--offline`. To call a real model, copy `.env.
 | What | Where |
 |---|---|
 | Lesson pages | Run `uv run lab-site`, then open http://127.0.0.1:8602/ (or open `apps/lessons_v2/index.html` in a browser). In Claude Code, `/start-lesson-site` starts it and gives you the links |
+| Lecture slides | Each session's lecture, as slides: the "Lecture deck" link on its card on the jump page, or `apps/lessons_v2/<lab>-slides.html`. Arrow keys move between slides, F is full screen. Sessions with an extended cut have a second deck, `<lab>-extended-slides.html` |
 | Lab tracker | A live view of which lab parts you have written. Each lab's card, except Decision Extract and Product Specs, shows a "Lab tracker" link. The lesson pages of labs with a tracker also have a Lab tracker button in the top bar. It needs `uv run lab-site` |
 | Try the application | Talk to a lab's application before you change it. Six labs' cards show a "Try the application" link. It needs `uv run lab-site`. The lab's own requests replay with no key; a message you type runs live on your key |
 | The latest lessons | `git pull`, then `uv sync`, in the repository's folder. Part 2.4 of the setup page says what to do if git refuses. The top of this README, under the title, says which version you have |

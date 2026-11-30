@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using AI for Code Reviews</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232e6b63'/%3E%3Cg transform='translate(4.5 4.5) scale(.625)' fill='none' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' stroke='%23faf7f0'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/g%3E%3C/svg%3E"><!-- favicon: Lucide book-open on a teal tile, every v2 page but lab.html -->
+<style>
+/* ---------- Tokens (the same as lesson_starter.html) ---------- */
+:root {
+  --paper: #faf7f0; --paper-2: #f3eee3; --card: #fffdf8;
+  --ink: #2a2620; --ink-2: #4a443b; --muted: #776e61;
+  --rule: #e6dfd0; --rule-strong: #cfc5b2;
+  --accent: #2e6b63; --accent-ink: #ffffff; --accent-soft: #e2eeeb;
+  --ok: #3d7a4a; --ok-soft: #e8f2e6; --warn: #9a6416; --warn-soft: #f8eedb; --bad: #a8402f; --bad-soft: #f6e2dc;
+  --term-bg: #23201c; --term-bar: #2e2a25; --term-ink: #ede6d6; --term-dim: #9d9483; --term-prompt: #8fc4b9;
+  --shadow: 0 1px 2px rgba(60, 45, 20, .06), 0 4px 16px rgba(60, 45, 20, .06);
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --tk-kw: #0000ff; --tk-ctl: #af00db; --tk-str: #a31515; --tk-com: #008000;
+  --tk-num: #098658; --tk-fn: #795e26; --tk-cls: #267f99;
+  --backdrop: #e9e3d6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1b1916; --paper-2: #211f1b; --card: #24221e;
+    --ink: #ece6d9; --ink-2: #d2cbbd; --muted: #a39a8a;
+    --rule: #34302a; --rule-strong: #4a443b;
+    --accent: #7cc2b5; --accent-ink: #10201d; --accent-soft: #1f3330;
+    --ok: #8cc79a; --ok-soft: #1e2e21; --warn: #e2b46a; --warn-soft: #33281a; --bad: #e8907f; --bad-soft: #3a211c;
+    --term-bg: #12110f; --term-bar: #1a1815;
+    --tk-kw: #569cd6; --tk-ctl: #c586c0; --tk-str: #ce9178; --tk-com: #6a9955;
+    --tk-num: #b5cea8; --tk-fn: #dcdcaa; --tk-cls: #4ec9b0;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    --backdrop: #0f0e0c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1b1916; --paper-2: #211f1b; --card: #24221e;
+  --ink: #ece6d9; --ink-2: #d2cbbd; --muted: #a39a8a;
+  --rule: #34302a; --rule-strong: #4a443b;
+  --accent: #7cc2b5; --accent-ink: #10201d; --accent-soft: #1f3330;
+  --ok: #8cc79a; --ok-soft: #1e2e21; --warn: #e2b46a; --warn-soft: #33281a; --bad: #e8907f; --bad-soft: #3a211c;
+  --term-bg: #12110f; --term-bar: #1a1815;
+  --tk-kw: #569cd6; --tk-ctl: #c586c0; --tk-str: #ce9178; --tk-com: #6a9955;
+  --tk-num: #b5cea8; --tk-fn: #dcdcaa; --tk-cls: #4ec9b0;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  --backdrop: #0f0e0c;
+  color-scheme: dark;
+}
+
+/* ---------- Shared visuals (stamped by stamp.py from visuals/visuals.css; edit that file) ---------- */
+/* stamp:visuals.css begin */
+/* v2 shared visuals: styles. Source of truth; stamp.py copies this into every v2 page and deck.
+   Uses the page tokens (--card, --ink, --accent, --ok, --warn, --bad, --mono, ...) and sizes in em,
+   so the same visual fits a 780px lesson column and a 1920x1080 slide. */
+:root {
+  --v2-sys: #2e6b63; --v2-tools: #7fb0a7; --v2-hist: #c98a3c; --v2-out: #8a7fb0; --v2-cost: #2e6b63;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --v2-sys: #7cc2b5; --v2-tools: #3f7d73; --v2-hist: #e2b46a; --v2-out: #b3a7dd; --v2-cost: #7cc2b5; }
+}
+:root[data-theme="dark"] { --v2-sys: #7cc2b5; --v2-tools: #3f7d73; --v2-hist: #e2b46a; --v2-out: #b3a7dd; --v2-cost: #7cc2b5; }
+
+.v2v { margin: 0 0 1.3em; }
+.v2-ic { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; } /* also in score chips and TBD markers outside a visual */
+
+/* --- A number from a results file, and the placeholder for one not measured yet --- */
+.v2-num { font-variant-numeric: tabular-nums; }
+.v2-tbd {
+  display: inline-flex; align-items: center; gap: .3em;
+  padding: 0 .4em; border: 1.5px dashed var(--warn); border-radius: .35em;
+  background: var(--warn-soft); color: var(--warn);
+  font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
+}
+
+/* --- Score with a green / amber / red band and an icon --- */
+.v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v2-score.good { color: var(--ok); background: var(--ok-soft); }
+.v2-score.fair { color: var(--warn); background: var(--warn-soft); }
+.v2-score.poor { color: var(--bad); background: var(--bad-soft); }
+
+/* --- 1. Four-box diagram --- */
+.v2-four .boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8em; }
+.v2-four .col { display: flex; flex-direction: column; gap: .5em; min-width: 0; }
+.v2-four .box {
+  display: flex; flex-direction: column; gap: .35em; padding: .9em 1em;
+  border: 2px solid var(--rule-strong); border-radius: .7em; background: var(--card);
+  transition: opacity .2s ease;
+}
+.v2-four .box .v2-ic { width: 1.6em; height: 1.6em; color: var(--accent); }
+.v2-four .box b { font-size: 1.1em; line-height: 1.2; }
+.v2-four .box code { align-self: flex-start; font: .78em/1.4 var(--mono); color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--rule); padding: .05em .4em; border-radius: .3em; }
+.v2-four .box .t { font-size: .85em; color: var(--ink-2); line-height: 1.4; }
+.v2-four.has-active .box { opacity: .4; }
+.v2-four.has-active .box.on { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+.v2-four .lever {
+  display: flex; align-items: flex-start; gap: .45em; padding: .55em .7em; margin-top: .1em;
+  border: 1.5px dashed var(--accent); border-radius: .6em; font-size: .85em; line-height: 1.35; color: var(--ink);
+}
+.v2-four .lever .v2-ic { color: var(--accent); margin-top: .15em; }
+.v2-four .note { font-size: .85em; line-height: 1.4; color: var(--ink-2); padding: 0 .2em; }
+/* compact: a progress marker for a slide corner or a page eyebrow */
+.v2-four.compact { display: inline-flex; gap: .3em; margin: 0; }
+.v2-four.compact span {
+  display: inline-flex; align-items: center; gap: .3em; padding: .15em .55em; border-radius: 999px;
+  border: 1px solid var(--rule); color: var(--muted); font-size: .75em; font-weight: 600; white-space: nowrap;
+}
+.v2-four.compact span.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+/* --- 2. Loop flowchart --- */
+.v2-loop svg { display: block; width: 100%; height: auto; overflow: visible; }
+.v2-loop .nd { fill: var(--card); stroke: var(--rule-strong); stroke-width: 2.5; }
+.v2-loop .nd.end { fill: var(--paper-2); }
+.v2-loop .hl .nd { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 4; }
+.v2-loop text { fill: var(--ink); font: 600 24px var(--sans); }
+.v2-loop text.sub { fill: var(--ink-2); font: 500 17px var(--mono); }
+.v2-loop text.lab { fill: var(--muted); font: 700 18px var(--sans); letter-spacing: .04em; }
+.v2-loop .ar { fill: none; stroke: var(--muted); stroke-width: 2.5; }
+.v2-loop .ah { fill: var(--muted); }
+.v2-loop .wrap { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 9 7; }
+.v2-loop .hk circle { fill: var(--accent); }
+.v2-loop .hk.wrapk circle { fill: var(--card); stroke: var(--accent); stroke-width: 3; stroke-dasharray: 5 4; }
+.v2-loop .hk text { fill: var(--accent-ink); font: 700 18px var(--mono); }
+.v2-loop .hk.wrapk text { fill: var(--accent); }
+.v2-loop .legend { display: flex; flex-wrap: wrap; gap: .4em .9em; margin: .7em 0 0; padding: 0; list-style: none; font-size: .8em; }
+.v2-loop .legend li { display: inline-flex; align-items: center; gap: .4em; }
+.v2-loop .legend i {
+  display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font: 700 .85em/1 var(--mono); font-style: normal;
+}
+.v2-loop .legend i.w { background: transparent; color: var(--accent); border: 2px dashed var(--accent); }
+.v2-loop .legend code { font: .95em var(--mono); }
+.v2-loop .legend .key { color: var(--muted); }
+
+/* --- 3. Stacked token bar --- */
+.v2-tbar { --h: 12em; }
+.v2-tbar .plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .6em; }
+.v2-tbar .yax { position: relative; align-self: stretch; width: 4.2em; font: .7em/1 var(--mono); color: var(--muted); }
+.v2-tbar .yax span { position: absolute; right: 0; transform: translateY(50%); }
+.v2-tbar .area { position: relative; height: var(--h); border-bottom: 2px solid var(--rule-strong); }
+.v2-tbar .grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--rule); }
+.v2-tbar .bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: var(--gap, .5em); }
+.v2-tbar .bar { position: relative; flex: 1 1 0; max-width: 5em; min-width: 0; height: 100%; display: flex; flex-direction: column-reverse; }
+.v2-tbar .v2-seg { position: relative; width: 100%; flex: none; }
+.v2-tbar .v2-seg + .seg { border-bottom: 1.5px solid var(--card); }
+.v2-tbar .v2-seg.system { background: var(--v2-sys); }
+.v2-tbar .v2-seg.tools { background: var(--v2-tools); }
+.v2-tbar .v2-seg.fixed { background: var(--v2-sys); }
+.v2-tbar .v2-seg.history { background: var(--v2-hist); }
+.v2-tbar .v2-seg.output { background: var(--v2-out); }
+.v2-tbar .v2-seg.cost { background: var(--v2-cost); }
+.v2-tbar .v2-seg .cache {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(135deg, transparent 0 .25em, color-mix(in srgb, var(--card) 55%, transparent) .25em .5em);
+}
+.v2-tbar .bar .val { position: absolute; left: 50%; transform: translate(-50%, -100%); padding-bottom: .25em; font: 600 .7em/1 var(--mono); color: var(--ink-2); white-space: nowrap; }
+.v2-tbar .bar.hl .seg { outline: 3px solid var(--ink); outline-offset: -1.5px; }
+.v2-tbar .xax { grid-column: 2; display: flex; gap: var(--gap, .5em); margin-top: .35em; font: .7em/1 var(--mono); color: var(--muted); }
+.v2-tbar .xax span { flex: 1 1 0; max-width: calc(5em / .7); min-width: 0; text-align: center; }
+.v2-tbar .xlab { grid-column: 2; margin-top: .3em; font-size: .72em; color: var(--muted); text-align: center; }
+.v2-tbar .legend { display: flex; flex-wrap: wrap; gap: .4em 1.1em; margin: .8em 0 0; padding: 0; list-style: none; font-size: .8em; }
+.v2-tbar .legend li { display: inline-flex; align-items: center; gap: .45em; }
+.v2-tbar .legend i { width: 1em; height: 1em; border-radius: .2em; flex: none; }
+.v2-tbar .legend i.system, .v2-tbar .legend i.fixed { background: var(--v2-sys); }
+.v2-tbar .legend i.tools { background: var(--v2-tools); }
+.v2-tbar .legend i.history { background: var(--v2-hist); }
+.v2-tbar .legend i.output { background: var(--v2-out); }
+.v2-tbar .legend i.cost { background: var(--v2-cost); }
+.v2-tbar .legend i.cache { background: repeating-linear-gradient(135deg, var(--v2-sys) 0 .2em, var(--card) .2em .4em); }
+.v2-tbar .cap { margin: .5em 0 0; font-size: .8em; color: var(--ink-2); }
+.v2-missing {
+  display: flex; align-items: center; gap: .6em; padding: 1em 1.2em;
+  border: 2px dashed var(--warn); border-radius: .7em; background: var(--warn-soft); color: var(--warn); font-weight: 600;
+}
+
+/* --- 4. Scoreboard --- */
+.v2-board table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9em; background: var(--card); border: 1px solid var(--rule); border-radius: .7em; overflow: hidden; }
+.v2-board th, .v2-board td { padding: .55em .9em; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.v2-board th { font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); }
+.v2-board th.n, .v2-board td.n { text-align: right; }
+.v2-board tr:last-child td { border-bottom: 0; }
+.v2-board td:first-child { font-weight: 600; }
+.v2-board td .sub { display: block; font-weight: 400; font-size: .85em; color: var(--muted); }
+.v2-board tr.latest td { background: var(--accent-soft); }
+.v2-board tr.latest td:first-child { box-shadow: inset .25em 0 0 var(--accent); }
+.v2-board tr.ghost td { color: transparent; }
+.v2-board tr.ghost td:first-child::before { content: ""; display: block; height: .7em; width: 40%; border-radius: .3em; background: var(--rule); }
+
+/* --- 5. Exhibits opening --- */
+.v2-exh { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: .9em; }
+.v2-exh .ex { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--rule); border-radius: .8em; background: var(--card); overflow: hidden; transition: opacity .2s ease; }
+.v2-exh.has-focus .ex { opacity: .35; }
+.v2-exh.has-focus .ex.on { opacity: 1; box-shadow: 0 0 0 3px var(--accent); }
+.v2-exh header { display: flex; align-items: center; gap: .5em; padding: .65em .9em; border-bottom: 1px solid var(--rule); background: var(--paper-2); }
+.v2-exh header .tag { display: inline-flex; align-items: center; gap: .35em; font: 700 .7em/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--bad); white-space: nowrap; }
+.v2-exh header b { font-size: .95em; line-height: 1.25; min-width: 0; }
+.v2-exh .tr { flex: 1; margin: 0; padding: .7em .9em; list-style: none; font: .7em/1.5 var(--mono); }
+.v2-exh .tr li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: .6em; padding: .15em 0; }
+.v2-exh .tr .who { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: .85em; padding-top: .1em; }
+.v2-exh .tr .who.you { color: var(--ink-2); }
+.v2-exh .tr .who.model { color: var(--accent); }
+.v2-exh .tr .who.tool, .v2-exh .tr .who.code { color: var(--warn); }
+.v2-exh .tr .who.meta { color: var(--muted); }
+/* a trimmed trace: each line stops after --clamp lines (default 4) */
+.v2-exh .tr .txt { overflow-wrap: anywhere; color: var(--ink); display: -webkit-box; -webkit-line-clamp: var(--clamp, 4); -webkit-box-orient: vertical; overflow: hidden; }
+.v2-exh .tr li.cut .txt::after { content: "▌"; color: var(--bad); animation: v2-blink 1s steps(1) infinite; }
+@keyframes v2-blink { 50% { opacity: 0; } }
+.v2-exh .v2-stat { margin: 0; padding: .55em .9em; border-top: 1px solid var(--rule); font-size: .8em; color: var(--ink-2); }
+.v2-exh .res { display: flex; align-items: flex-start; gap: .5em; margin: 0; padding: .65em .9em; border-top: 1px solid var(--rule); background: var(--ok-soft); color: var(--ink); font-size: .82em; line-height: 1.4; }
+.v2-exh .res .v2-ic { color: var(--ok); margin-top: .15em; }
+.v2-exh .ex.solved header .tag { color: var(--ok); }
+
+/* --- Diagram tokens: every diagram primitive (.v2-dg) takes its sizes from here ---
+   All in em of the diagram's own font size, so a block's scale shrinks the whole diagram. On a slide
+   (34px text) a label is 25px, a sub-label 19px, and a line 2.5px; on a lesson page 17px, 13px, 1.7px. */
+:root { --dg-line: .1em; --dg-radius: .5em; --dg-gap: 2em; --dg-pad: .6em .8em; --dg-sub: .76em; }
+.v2-dg { font-size: 1em; line-height: 1.3; }
+.slide .v2-dg { font-size: .74em; }
+.v2-dg .nd {
+  display: flex; flex-direction: column; justify-content: center; gap: .2em; text-align: center; min-width: 0;
+  padding: var(--dg-pad); border: var(--dg-line) solid var(--rule-strong); border-radius: var(--dg-radius); background: var(--card);
+}
+.v2-dg .nd b { font-weight: 600; text-wrap: balance; }
+.v2-dg .nd > span { font-size: var(--dg-sub); color: var(--ink-2); text-wrap: balance; }
+.v2-dg .nd.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 calc(var(--dg-line) * .4) var(--accent); }
+.v2-dg .nd.pill { border-radius: 999px; }
+.v2-dg .ar svg { display: block; width: 1.5em; height: .6em; overflow: visible; }
+.v2-dg .ar path { fill: none; stroke: var(--muted); stroke-width: var(--dg-line); vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.v2-dg .ar .hd { fill: var(--muted); stroke-linejoin: round; }
+
+/* --- 6. Row --- */
+/* min-width: a size container reports no content width, so a content-sized column would collapse it */
+.v2-row { container-type: inline-size; min-width: 12em; --w: calc((100% - (var(--n) - 1) * var(--dg-gap)) / var(--n)); }
+.v2-row .bx { display: flex; flex-wrap: wrap; align-items: stretch; margin: 0; padding: 0; list-style: none; }
+.v2-row .nd { flex: 0 0 var(--w); box-sizing: border-box; }
+.v2-row .ar { flex: none; width: var(--dg-gap); display: grid; place-items: center; }
+.v2-row .ar i { display: none; }
+.v2-row figcaption { margin-top: .6em; font-size: .95em; color: var(--muted); }
+/* turn: the row breaks here; the arrow leaves under the last box, crosses, and enters the next row's first box */
+.v2-row .ar.turn { position: relative; flex: 0 0 100%; height: 2.2em; }
+.v2-row .ar.turn svg { display: none; }
+.v2-row .ar.turn::before {
+  content: ""; position: absolute; top: .2em; height: .9em; left: calc(var(--w) / 2); right: calc(var(--w) / 2);
+  border: var(--dg-line) solid var(--muted); border-top: 0; border-left: 0; border-radius: 0 0 var(--dg-radius) 0;
+}
+.v2-row .ar.turn::after {
+  content: ""; position: absolute; top: calc(1.1em - var(--dg-line)); bottom: .6em; left: calc(var(--w) / 2);
+  border-left: var(--dg-line) solid var(--muted);
+}
+.v2-row .ar.turn i { /* the arrowhead, pointing down into the next row */
+  display: block; position: absolute; bottom: .15em; left: calc(var(--w) / 2 + var(--dg-line) / 2); transform: translateX(-50%);
+  border: .32em solid transparent; border-bottom: 0; border-top: .55em solid var(--muted);
+}
+/* back: a bracket under the row, from the middle of one box to the middle of another */
+.v2-row .back {
+  margin: .3em 0 0 calc((var(--lo) - 1) * (var(--w) + var(--dg-gap)) + var(--w) / 2);
+  width: calc((var(--hi) - var(--lo)) * (var(--w) + var(--dg-gap)));
+}
+.v2-row .back i {
+  display: block; position: relative; height: .9em;
+  border: var(--dg-line) dashed var(--muted); border-top: 0; border-radius: 0 0 var(--dg-radius) var(--dg-radius);
+}
+.v2-row .back i::before { /* the arrowhead, at the end the arrow returns to */
+  content: ""; position: absolute; top: -.1em; border: .32em solid transparent; border-top: 0; border-bottom: .55em solid var(--muted);
+}
+.v2-row .back.left i::before { left: 0; transform: translateX(calc(-50% - var(--dg-line) / 2)); }
+.v2-row .back.right i::before { right: 0; transform: translateX(calc(50% + var(--dg-line) / 2)); }
+.v2-row .back > span { display: block; margin-top: .25em; text-align: center; font-size: var(--dg-sub); color: var(--muted); }
+.v2-row .back > span > .v2-ic { display: none; margin-right: .4em; }
+/* too narrow for the row (16em for up to 3 boxes a row, 30em for 4 or 5, 50em for 6 or more): the same
+   boxes top to bottom, and the return arrow becomes a labeled line */
+@container (max-width: 16em) { .v2-row.fit-s .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-s .nd { flex: none; }
+  .v2-row.fit-s .ar, .v2-row.fit-s .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-s .ar svg, .v2-row.fit-s .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-s .ar.turn::before, .v2-row.fit-s .ar.turn::after, .v2-row.fit-s .ar.turn i { display: none; }
+  .v2-row.fit-s .back { margin: .5em 0 0; width: auto; } .v2-row.fit-s .back i { display: none; } .v2-row.fit-s .back > span > .v2-ic { display: inline-block; } }
+@container (max-width: 30em) { .v2-row.fit-m .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-m .nd { flex: none; }
+  .v2-row.fit-m .ar, .v2-row.fit-m .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-m .ar svg, .v2-row.fit-m .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-m .ar.turn::before, .v2-row.fit-m .ar.turn::after, .v2-row.fit-m .ar.turn i { display: none; }
+  .v2-row.fit-m .back { margin: .5em 0 0; width: auto; } .v2-row.fit-m .back i { display: none; } .v2-row.fit-m .back > span > .v2-ic { display: inline-block; } }
+@container (max-width: 50em) { .v2-row.fit-l .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-l .nd { flex: none; }
+  .v2-row.fit-l .ar, .v2-row.fit-l .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-l .ar svg, .v2-row.fit-l .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-l .ar.turn::before, .v2-row.fit-l .ar.turn::after, .v2-row.fit-l .ar.turn i { display: none; }
+  .v2-row.fit-l .back { margin: .5em 0 0; width: auto; } .v2-row.fit-l .back i { display: none; } .v2-row.fit-l .back > span > .v2-ic { display: inline-block; } }
+/* stamp:visuals.css end */
+/* stamp:deck.css begin */
+/* ---------- Frame: a 1920x1080 stage scaled to fit the window ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--backdrop); color: var(--ink); font-family: var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.icon { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#view { position: fixed; left: 0; right: 0; top: 0; bottom: 0; }
+body.notes-open #view { bottom: var(--notes-h); }
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform-origin: 0 0; background: var(--paper); box-shadow: 0 10px 40px rgba(0,0,0,.18);
+  overflow: hidden;
+}
+
+/* ---------- Slide ---------- */
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 76px 120px 96px; font-size: 34px; line-height: 1.45; }
+.slide .top { display: flex; align-items: center; gap: 24px; min-height: 40px; margin-bottom: 14px; }
+.slide .kicker { font-size: 22px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.slide .top .v2-four.compact { margin-left: auto; font-size: 26px; }
+.slide h2 { font-family: var(--serif); font-weight: 600; font-size: 66px; line-height: 1.1; letter-spacing: -.01em; margin: 0 0 40px; text-wrap: balance; }
+.slide .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; }
+.slide .body > * + * { margin-top: 0; }
+.slide p { margin: 0 0 .6em; }
+.slide .lede { font-family: var(--serif); font-size: 1.15em; color: var(--ink-2); }
+.slide code { font-family: var(--mono); font-size: .86em; background: var(--paper-2); border: 1px solid var(--rule); padding: .02em .3em; border-radius: .2em; }
+.slide ul.points { margin: 0 0 .6em; padding: 0; list-style: none; }
+.slide ul.points li { position: relative; padding-left: 1.2em; margin: 0 0 .45em; }
+.slide ul.points li::before { content: ""; position: absolute; left: .15em; top: .55em; width: .38em; height: .38em; border-radius: 50%; background: var(--accent); }
+.slide ul.points ul.sub { margin: .3em 0 0; padding: 0; list-style: none; }
+.slide ul.points ul.sub li { margin: 0 0 .2em; font-size: .92em; }
+.slide ul.points ul.sub li::before { box-sizing: border-box; background: transparent; border: .09em solid var(--accent); }
+.slide .foot {
+  position: absolute; left: 120px; right: 120px; bottom: 34px;
+  display: flex; align-items: center; gap: 20px; font-size: 20px; color: var(--muted);
+}
+.slide .foot .n { margin-left: auto; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+.slide .foot .hidden-tag { display: inline-flex; align-items: center; gap: 8px; padding: 2px 12px; border-radius: 999px; border: 1.5px dashed var(--warn); color: var(--warn); font-weight: 600; }
+/* title slide */
+.slide.title { justify-content: center; padding: 120px 160px; }
+.slide.title h2 { font-size: 96px; margin-bottom: 28px; }
+.slide.title .body { flex: none; }
+.slide.title .lede { font-size: 40px; max-width: 1400px; }
+/* The opener: the topic, what it is, and why it matters, before slide 1 */
+/* Two columns under the lede: "Why it matters" on the left, a diagram of the topic on the right */
+.slide.opener { padding: 72px 120px; }
+.slide.opener h2 { font-size: 84px; margin-bottom: 16px; }
+.slide.opener .lede { font-size: 34px; max-width: 1640px; margin-bottom: 28px; }
+.slide.opener .points { font-size: 27px; }
+.slide.opener .points li { margin-bottom: .55em; }
+.slide.opener .diagram svg { width: 100%; height: auto; }
+/* columns */
+.cols { display: grid; gap: 56px; align-items: start; }
+.cols > * { min-width: 0; }
+/* code and trace size in em (px at 34px in the comments), so a block's scale shrinks them */
+.code { margin: 0 0 .7em; border-radius: .47em; overflow: hidden; border: 1px solid var(--rule); background: var(--card); }
+.code header { display: flex; align-items: center; gap: .6em; padding: .5em 1.1em; background: var(--paper-2); border-bottom: 1px solid var(--rule); font: .588em var(--mono); color: var(--muted); } /* 20px */
+.code pre { margin: 0; padding: .692em 0; font: .765em/1.55 var(--mono); } /* 26px */
+.code .ln { display: block; padding: 0 1em; white-space: pre; }
+.code .ln.mark { background: var(--accent-soft); box-shadow: inset 6px 0 0 var(--accent); }
+.code .ln.dim { opacity: .38; }
+.tk-kw, .tk-const { color: var(--tk-kw); }
+.tk-ctl { color: var(--tk-ctl); }
+.tk-str { color: var(--tk-str); }
+.tk-com { color: var(--tk-com); font-style: italic; }
+.tk-num { color: var(--tk-num); }
+.tk-fn { color: var(--tk-fn); }
+.tk-cls { color: var(--tk-cls); }
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 28px; margin: 0 0 .8em; }
+.stats div { padding: 28px 32px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); }
+.stats b { display: block; font: 600 72px/1.1 var(--serif); color: var(--accent); font-variant-numeric: tabular-nums; }
+.stats b .v2-tbd { font-size: 40px; vertical-align: middle; }
+.stats b .v2-score { font-size: .45em; vertical-align: middle; } /* a banded stat: a chip, about the TBD size */
+.stats > div > span { display: block; margin-top: 10px; font-size: 26px; color: var(--ink-2); line-height: 1.35; }
+/* recorded fallback trace */
+.trace { margin: 0 0 .7em; border-radius: .47em; overflow: hidden; background: var(--term-bg); color: var(--term-ink); }
+.trace header { display: flex; align-items: center; gap: .6em; padding: .6em 1.1em; background: var(--term-bar); font: 600 .588em var(--sans); color: var(--term-dim); } /* 20px */
+.trace header .rec { display: inline-flex; align-items: center; gap: .4em; color: var(--term-prompt); }
+.trace header .spacer { flex: 1; }
+.trace ol { margin: 0; padding: .75em 1.083em; list-style: none; font: .706em/1.5 var(--mono); } /* 24px */
+.trace li { display: grid; grid-template-columns: 7.083em minmax(0, 1fr); gap: .833em; padding: .167em 0; }
+.trace .who { font-weight: 700; text-transform: uppercase; font-size: .833em; padding-top: .15em; color: var(--term-dim); } /* 20px */
+.trace .who.model { color: var(--term-prompt); }
+.trace .who.tool { color: #e2b46a; }
+.trace .txt { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.trace .txt code { background: transparent; border: 0; padding: 0; color: inherit; }
+.trace .txt .v2-num { color: inherit; }
+.trace footer { padding: .5em 1.3em .8em; font-size: .588em; color: var(--term-dim); } /* 20px */
+/* diagram: an inline SVG, sized by its viewBox; height caps it in em */
+.diagram { margin: 0 0 .7em; }
+.diagram > svg { display: block; width: 100%; height: auto; max-height: var(--h, none); overflow: visible; }
+.diagram .caption { margin: .5em 0 0; font-size: .7em; color: var(--muted); }
+/* callout and table */
+.callout { display: flex; gap: 18px; align-items: flex-start; padding: 22px 28px; margin: 0 0 .7em; border-radius: 16px; background: var(--accent-soft); border-left: 8px solid var(--accent); font-size: .9em; }
+.callout .icon { width: 1.1em; height: 1.1em; color: var(--accent); margin-top: .2em; }
+.callout p { margin: 0; }
+/* link: a button that opens another page of this site in a new tab */
+.golink { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 .7em; padding: 12px 22px; border-radius: 999px; border: 2px solid var(--accent); color: var(--accent); background: var(--paper); text-decoration: none; font-weight: 600; font-size: .85em; }
+.golink:hover { background: var(--accent-soft); }
+.golink .icon { width: 1em; height: 1em; }
+.tbl { width: 100%; border-collapse: collapse; font-size: .8em; margin: 0 0 .7em; }
+.tbl th, .tbl td { padding: 12px 18px; border-bottom: 1px solid var(--rule); text-align: left; }
+.tbl td ul { margin: .25em 0 0; padding-left: 1.1em; }
+.tbl td li { margin: .1em 0; }
+.tbl th { font-size: .75em; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Speaker notes panel (N) ---------- */
+:root { --notes-h: 34vh; }
+#notes {
+  position: fixed; left: 0; right: 0; bottom: 0; height: var(--notes-h); display: none;
+  grid-template-columns: minmax(0, 1fr) 300px; gap: 0 28px; padding: 16px 28px;
+  background: var(--card); border-top: 1px solid var(--rule-strong); overflow: hidden; font-size: 16px; line-height: 1.5;
+}
+body.notes-open #notes { display: grid; }
+#notes .main { overflow-y: auto; min-height: 0; }
+#notes h3 { margin: 0 0 6px; font: 600 1.05rem var(--sans); display: flex; align-items: center; gap: 10px; }
+#notes h3 .n { font-family: var(--mono); color: var(--muted); font-weight: 500; }
+#notes h3 .tag { font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px dashed var(--warn); color: var(--warn); }
+#notes dl { margin: 0; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 16px; }
+#notes dt { font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); padding-top: .3em; }
+#notes dt.fallback { color: var(--warn); }
+#notes dd { margin: 0; }
+#notes dd p { margin: 0 0 4px; }
+#notes .side { border-left: 1px solid var(--rule); padding-left: 24px; font-size: .9rem; color: var(--ink-2); overflow-y: auto; }
+#notes .side b { display: block; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+#notes .side b:first-child { margin-top: 0; }
+#notes .clock { font: 600 1.6rem var(--mono); color: var(--ink); }
+
+/* ---------- Controls ---------- */
+#bar {
+  position: fixed; right: 14px; bottom: 14px; z-index: 30; display: flex; gap: 6px; padding: 6px;
+  border-radius: 999px; background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--rule);
+  box-shadow: var(--shadow); opacity: 0; transition: opacity .2s ease;
+}
+#bar:hover, #bar:focus-within, body.ui #bar { opacity: 1; }
+body.notes-open #bar { bottom: calc(var(--notes-h) + 14px); }
+#bar button, #bar .home { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 999px; padding: 7px 10px; font-size: .85rem; color: inherit; text-decoration: none; }
+#bar button:hover, #bar .home:hover { background: var(--paper-2); }#bar button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+#bar .count { font: 600 .8rem var(--mono); color: var(--muted); padding: 0 6px; align-self: center; }
+#bar .tbdc { display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font: 700 .78rem var(--mono); padding: 0 8px; align-self: center; }
+#panel {
+  position: fixed; right: 14px; bottom: 66px; z-index: 31; width: 380px; max-height: 70vh; overflow-y: auto; display: none;
+  padding: 18px 20px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule-strong); box-shadow: var(--shadow); font-size: .92rem;
+}
+body.notes-open #panel { bottom: calc(var(--notes-h) + 66px); }
+#panel.open { display: block; }
+#panel h4 { margin: 14px 0 8px; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#panel h4:first-child { margin-top: 0; }
+#panel label { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+#panel label small { margin-left: auto; color: var(--muted); font-family: var(--mono); }
+#panel ul { margin: 0; padding-left: 18px; }
+#panel code { font: .82rem var(--mono); overflow-wrap: anywhere; }
+#panel .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+#panel kbd { font: .8rem var(--mono); padding: 1px 6px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--paper-2); }
+/* stamp:deck.css end */
+</style>
+<style>/* participant copy: speaker notes removed */ :root { --notes-h: 0px !important; } #notesBtn, #notes { display: none !important; } /* numbers not measured yet */ .v2-tbd, #tbdCount { display: none !important; }</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-circle-dashed" viewBox="0 0 24 24"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2z"/></symbol>
+  </defs>
+</svg>
+
+<div id="view"><div id="stage" role="region" aria-roledescription="slide" aria-live="polite"></div></div>
+<aside id="notes" aria-label="Speaker notes"></aside>
+<div id="bar" role="toolbar" aria-label="Deck controls">
+  <button id="prevBtn" title="Previous slide (Left arrow)"><svg class="icon"><use href="#i-arrow-left"/></svg><span class="sr-only">Previous</span></button>
+  <span class="count" id="count"></span>
+  <button id="nextBtn" title="Next slide (Right arrow or Space)"><svg class="icon"><use href="#i-arrow-right"/></svg><span class="sr-only">Next</span></button>
+  <span class="tbdc" id="tbdCount" title="Numbers not measured yet"></span>
+  <button id="notesBtn" title="Speaker notes (N)" aria-pressed="false"><svg class="icon"><use href="#i-notes"/></svg><span class="sr-only">Notes</span></button>
+  <button id="panelBtn" title="Variants and help (T)" aria-pressed="false"><svg class="icon"><use href="#i-sliders"/></svg><span class="sr-only">Variants</span></button>
+  <button id="themeBtn" title="Light or dark (D)"><svg class="icon"><use href="#i-moon"/></svg><span class="sr-only">Theme</span></button>
+  <button id="fullBtn" title="Full screen (F)"><svg class="icon"><use href="#i-maximize"/></svg><span class="sr-only">Full screen</span></button>
+</div>
+<div id="panel" role="dialog" aria-label="Variants and help"></div>
+
+<!-- Results from the lab harness (stamped by stamp.py; list the files as lab/stem in data-results) -->
+<script type="application/json" id="v2-results" data-results="code_review/deck">{"deck":{"model":"anthropic/claude-haiku-5.5","runs":10,"pool_runs":30,"baseline":{"0":{"pr":0,"runs":30,"failed":0,"caught":{},"caught_text":{},"severity":{},"findings_per_run":0.6,"others_per_run":0.6,"valid_per_run":0.0,"noise_per_run":0.6,"unlabeled_per_run":0.0,"runs_with_comments":15,"verdicts":{"approve":26,"request_changes":4},"calls_per_review":1.0,"input_tokens_per_review":1094,"output_tokens_per_review":149,"cost_per_review":0.000184},"1":{"pr":1,"runs":30,"failed":0,"caught":{"scale":30},"caught_text":{"scale":"30 of 30"},"severity":{"scale":{"should_fix":29,"nit":1}},"findings_per_run":3.1,"others_per_run":1.9,"valid_per_run":0.0,"noise_per_run":1.9,"unlabeled_per_run":0.0,"runs_with_comments":30,"verdicts":{"request_changes":21,"approve":9},"calls_per_review":1.0,"input_tokens_per_review":2564,"output_tokens_per_review":625,"cost_per_review":0.000569},"2":{"pr":2,"runs":30,"failed":0,"caught":{"none_rate":30},"caught_text":{"none_rate":"30 of 30"},"severity":{"none_rate":{"blocking":30}},"findings_per_run":4.1,"others_per_run":3.1,"valid_per_run":0.5,"noise_per_run":2.5,"unlabeled_per_run":0.0,"runs_with_comments":30,"verdicts":{"request_changes":30},"calls_per_review":1.0,"input_tokens_per_review":1955,"output_tokens_per_review":713,"cost_per_review":0.000552},"3":{"pr":3,"runs":30,"failed":0,"caught":{"cache_plan":28,"retry_change":30},"caught_text":{"cache_plan":"28 of 30","retry_change":"30 of 30"},"severity":{"cache_plan":{"should_fix":18,"blocking":10},"retry_change":{"blocking":30}},"findings_per_run":3.4,"others_per_run":1.3,"valid_per_run":0.7,"noise_per_run":0.7,"unlabeled_per_run":0.0,"runs_with_comments":30,"verdicts":{"request_changes":30},"calls_per_review":1.0,"input_tokens_per_review":3280,"output_tokens_per_review":670,"cost_per_review":0.000663},"4":{"pr":4,"runs":30,"failed":0,"caught":{"ownership":2,"timeout":30,"idempotency":14},"caught_text":{"ownership":"2 of 30","timeout":"30 of 30","idempotency":"14 of 30"},"severity":{"ownership":{"should_fix":2},"timeout":{"blocking":26,"should_fix":4},"idempotency":{"should_fix":6,"blocking":8}},"findings_per_run":3.9,"others_per_run":1.8,"valid_per_run":0.8,"noise_per_run":1.0,"unlabeled_per_run":0.0,"runs_with_comments":30,"verdicts":{"request_changes":30},"calls_per_review":1.0,"input_tokens_per_review":2380,"output_tokens_per_review":731,"cost_per_review":0.000604},"5":{"pr":5,"runs":30,"failed":0,"caught":{"utc":9},"caught_text":{"utc":"9 of 30"},"severity":{"utc":{"should_fix":8,"nit":1}},"findings_per_run":1.8,"others_per_run":1.5,"valid_per_run":0.6,"noise_per_run":1.0,"unlabeled_per_run":0.0,"runs_with_comments":30,"verdicts":{"approve":29,"request_changes":1},"calls_per_review":1.0,"input_tokens_per_review":1784,"output_tokens_per_review":378,"cost_per_review":0.000367},"6":{"pr":6,"runs":30,"failed":0,"caught":{"float_money":30},"caught_text":{"float_money":"30 of 30"},"severity":{"float_money":{"blocking":30}},"findings_per_run":7.0,"others_per_run":5.2,"valid_per_run":2.2,"noise_per_run":3.0,"unlabeled_per_run":0.0,"runs_with_comments":30,"verdicts":{"request_changes":30},"calls_per_review":1.0,"input_tokens_per_review":21457,"output_tokens_per_review":1255,"cost_per_review":0.002773},"7":{"pr":7,"runs":30,"failed":0,"caught":{"settlement_caller":0,"reports_caller":0},"caught_text":{"settlement_caller":"0 of 30","reports_caller":"0 of 30"},"severity":{"settlement_caller":{},"reports_caller":{}},"findings_per_run":3.1,"others_per_run":3.1,"valid_per_run":1.2,"noise_per_run":2.0,"unlabeled_per_run":0.0,"runs_with_comments":30,"verdicts":{"request_changes":30},"calls_per_review":1.0,"input_tokens_per_review":2296,"output_tokens_per_review":674,"cost_per_review":0.000567}},"oneline":{"pr4":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":10,"timeout":10,"idempotency":7},"caught_text":{"ownership":"10 of 10","timeout":"10 of 10","idempotency":"7 of 10"},"severity":{"ownership":{"blocking":8,"should_fix":2},"timeout":{"should_fix":7,"blocking":3},"idempotency":{"blocking":6,"should_fix":1}},"findings_per_run":12.0,"others_per_run":8.4,"valid_per_run":2.5,"noise_per_run":5.9,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":1774,"output_tokens_per_review":1644,"cost_per_review":0.001,"noise_and_valid":"2.5 valid, 5.9 noise"},"pr0":{"pr":0,"runs":10,"failed":0,"caught":{},"caught_text":{},"severity":{},"findings_per_run":5.1,"others_per_run":5.1,"valid_per_run":0.0,"noise_per_run":5.1,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"approve":7,"request_changes":3},"calls_per_review":1.0,"input_tokens_per_review":488,"output_tokens_per_review":756,"cost_per_review":0.000427,"noise_and_valid":"0.0 valid, 5.1 noise"}},"oneline_trace":"## Review: `payments/api/refunds.py` and `tests/test_refunds_api.py`\n\nOverall the structure is clear and the happy path reads correctly. I found one serious correctness issue, a few real concerns, and some smaller points.\n\n### Blocking\n\n**1. The refund is sent to the acquirer before it is persisted, and nothing guards against double refunds.**\n\nLine 44 calls the acquirer, and line 53 writes the local record afterward. Two problems follow:\n\n- **Acquirer succeeds, DB write fails.** If `insert_refund` or `set_payment_status` raises (lock timeout, disk error, constraint violation), the money has already moved but the system has no record of it. The merchant can retry, the local `refunds_for` check won't see the refund, and the customer gets refunded twice. Note that `sqlite3.Connection` is in use, so it's worth confirming whether these writes share a transaction with anything upstream.\n- **C","context":{"1a":{"pr":1,"runs":10,"failed":0,"caught":{"scale":9},"caught_text":{"scale":"9 of 10"},"severity":{"scale":{"nit":8,"should_fix":1}},"findings_per_run":2.4,"others_per_run":1.4,"valid_per_run":0.0,"noise_per_run":1.4,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"approve":10},"calls_per_review":1.0,"input_tokens_per_review":2867,"output_tokens_per_review":413,"cost_per_review":0.000493,"noise_and_valid":"0.0 valid, 1.4 noise","severity_text":"scale: 8 nit, 1 should_fix"},"1b":{"pr":1,"runs":10,"failed":0,"caught":{"scale":10},"caught_text":{"scale":"10 of 10"},"severity":{"scale":{"blocking":10}},"findings_per_run":3.5,"others_per_run":1.2,"valid_per_run":0.1,"noise_per_run":1.1,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":2875,"output_tokens_per_review":618,"cost_per_review":0.000597,"noise_and_valid":"0.1 valid, 1.1 noise","severity_text":"scale: 10 blocking"},"0":{"pr":0,"runs":10,"failed":0,"caught":{},"caught_text":{},"severity":{},"findings_per_run":0.6,"others_per_run":0.6,"valid_per_run":0.0,"noise_per_run":0.6,"unlabeled_per_run":0.0,"runs_with_comments":6,"verdicts":{"approve":10},"calls_per_review":1.0,"input_tokens_per_review":1347,"output_tokens_per_review":146,"cost_per_review":0.000208,"noise_and_valid":"0.0 valid, 0.6 noise","severity_text":""},"2":{"pr":2,"runs":10,"failed":0,"caught":{"none_rate":10},"caught_text":{"none_rate":"10 of 10"},"severity":{"none_rate":{"should_fix":5,"blocking":5}},"findings_per_run":2.8,"others_per_run":1.8,"valid_per_run":0.1,"noise_per_run":1.7,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"approve":5,"request_changes":5},"calls_per_review":1.0,"input_tokens_per_review":2214,"output_tokens_per_review":508,"cost_per_review":0.000475,"noise_and_valid":"0.1 valid, 1.7 noise","severity_text":"none_rate: 5 should_fix, 5 blocking"},"3":{"pr":3,"runs":10,"failed":0,"caught":{"cache_plan":10,"retry_change":10},"caught_text":{"cache_plan":"10 of 10","retry_change":"10 of 10"},"severity":{"cache_plan":{"blocking":10},"retry_change":{"should_fix":9,"blocking":1}},"findings_per_run":3.5,"others_per_run":1.0,"valid_per_run":0.7,"noise_per_run":0.3,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":3622,"output_tokens_per_review":696,"cost_per_review":0.00071,"noise_and_valid":"0.7 valid, 0.3 noise","severity_text":"cache_plan: 10 blocking, retry_change: 9 should_fix, 1 blocking"},"4":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":0,"timeout":10,"idempotency":7},"caught_text":{"ownership":"0 of 10","timeout":"10 of 10","idempotency":"7 of 10"},"severity":{"ownership":{},"timeout":{"blocking":10},"idempotency":{"should_fix":5,"blocking":2}},"findings_per_run":4.1,"others_per_run":1.8,"valid_per_run":0.8,"noise_per_run":1.0,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":2634,"output_tokens_per_review":870,"cost_per_review":0.000698,"noise_and_valid":"0.8 valid, 1.0 noise","severity_text":"timeout: 10 blocking, idempotency: 5 should_fix, 2 blocking"},"5":{"pr":5,"runs":10,"failed":0,"caught":{"utc":3},"caught_text":{"utc":"3 of 10"},"severity":{"utc":{"should_fix":3}},"findings_per_run":2.0,"others_per_run":1.7,"valid_per_run":0.4,"noise_per_run":1.3,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":2053,"output_tokens_per_review":439,"cost_per_review":0.000425,"noise_and_valid":"0.4 valid, 1.3 noise","severity_text":"utc: 3 should_fix"}},"conventions":{"2":{"pr":2,"runs":10,"failed":0,"caught":{"none_rate":10},"caught_text":{"none_rate":"10 of 10"},"severity":{"none_rate":{"blocking":10}},"findings_per_run":3.3,"others_per_run":2.1,"valid_per_run":0.4,"noise_per_run":1.7,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":2815,"output_tokens_per_review":632,"cost_per_review":0.000598,"noise_and_valid":"0.4 valid, 1.7 noise","severity_text":"none_rate: 10 blocking"},"0":{"pr":0,"runs":10,"failed":0,"caught":{},"caught_text":{},"severity":{},"findings_per_run":0.0,"others_per_run":0.0,"valid_per_run":0.0,"noise_per_run":0.0,"unlabeled_per_run":0.0,"runs_with_comments":0,"verdicts":{"approve":10},"calls_per_review":1.0,"input_tokens_per_review":1771,"output_tokens_per_review":18,"cost_per_review":0.000186,"noise_and_valid":"0.0 valid, 0.0 noise","severity_text":""},"3":{"pr":3,"runs":10,"failed":0,"caught":{"cache_plan":10,"retry_change":10},"caught_text":{"cache_plan":"10 of 10","retry_change":"10 of 10"},"severity":{"cache_plan":{"blocking":10},"retry_change":{"should_fix":9,"blocking":1}},"findings_per_run":3.7,"others_per_run":1.2,"valid_per_run":0.5,"noise_per_run":0.7,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":4046,"output_tokens_per_review":734,"cost_per_review":0.000772,"noise_and_valid":"0.5 valid, 0.7 noise","severity_text":"cache_plan: 10 blocking, retry_change: 9 should_fix, 1 blocking"},"4":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":0,"timeout":10,"idempotency":4},"caught_text":{"ownership":"0 of 10","timeout":"10 of 10","idempotency":"4 of 10"},"severity":{"ownership":{},"timeout":{"blocking":10},"idempotency":{"should_fix":3,"blocking":1}},"findings_per_run":4.1,"others_per_run":2.2,"valid_per_run":0.9,"noise_per_run":1.3,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":3058,"output_tokens_per_review":864,"cost_per_review":0.000738,"noise_and_valid":"0.9 valid, 1.3 noise","severity_text":"timeout: 10 blocking, idempotency: 3 should_fix, 1 blocking"}},"conventions_first":"10 of 10","context2_first":"10 of 10","pr2_rank":{"baseline":1,"context":1},"pr2_runs":{"a":["KEY: fx.get_rate is typed to return Decimal | None, but the result is used directly i","nit: Decimal arithmetic relies on the default context precision; rate and markup are ","(no more comments)","(no more comments)"],"b":["KEY: fx.get_rate is annotated to return Decimal | None, but the code uses rate direct","should_fix: The conversion divides by MINOR_UNITS[base] using the raw base code after upper(","nit: The function name getQuote does not follow the snake_case convention used elsewh","(no more comments)"]},"lint_pr2":3,"lint_pr2_naming":2,"plan":{"pr3":{"pr":3,"runs":10,"failed":0,"caught":{"cache_plan":10,"retry_change":0},"caught_text":{"cache_plan":"10 of 10","retry_change":"0 of 10"},"severity":{"cache_plan":{"blocking":10},"retry_change":{}},"findings_per_run":6.6,"others_per_run":3.8,"valid_per_run":0.4,"noise_per_run":3.4,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":1263,"output_tokens_per_review":1088,"cost_per_review":0.00067,"noise_and_valid":"0.4 valid, 3.4 noise"},"pr4":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":0,"timeout":0,"idempotency":0},"caught_text":{"ownership":"0 of 10","timeout":"0 of 10","idempotency":"0 of 10"},"severity":{"ownership":{},"timeout":{},"idempotency":{}},"findings_per_run":6.0,"others_per_run":6.0,"valid_per_run":0.9,"noise_per_run":5.1,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":1089,"output_tokens_per_review":1094,"cost_per_review":0.000656,"noise_and_valid":"0.9 valid, 5.1 noise"}},"impl":{"pr3":{"pr":3,"runs":10,"failed":0,"caught":{"cache_plan":10,"retry_change":10},"caught_text":{"cache_plan":"10 of 10","retry_change":"10 of 10"},"severity":{"cache_plan":{"blocking":10},"retry_change":{"blocking":1,"should_fix":9}},"findings_per_run":3.9,"others_per_run":1.5,"valid_per_run":0.6,"noise_per_run":0.9,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":4351,"output_tokens_per_review":770,"cost_per_review":0.00082,"noise_and_valid":"0.6 valid, 0.9 noise"},"pr4":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":8,"timeout":9,"idempotency":5},"caught_text":{"ownership":"8 of 10","timeout":"9 of 10","idempotency":"5 of 10"},"severity":{"ownership":{"blocking":7,"should_fix":1},"timeout":{"blocking":8,"should_fix":1},"idempotency":{"blocking":4,"should_fix":1}},"findings_per_run":4.9,"others_per_run":2.1,"valid_per_run":0.8,"noise_per_run":1.3,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":1.0,"input_tokens_per_review":3303,"output_tokens_per_review":1021,"cost_per_review":0.000841,"noise_and_valid":"0.8 valid, 1.3 noise"}},"focused":{"pr4":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":10,"timeout":10,"idempotency":6},"caught_text":{"ownership":"10 of 10","timeout":"10 of 10","idempotency":"6 of 10"},"severity":{"ownership":{"blocking":10},"timeout":{"blocking":9,"should_fix":1},"idempotency":{"should_fix":3,"blocking":3}},"findings_per_run":8.7,"others_per_run":4.1,"valid_per_run":2.0,"noise_per_run":2.1,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":3.0,"input_tokens_per_review":10007,"output_tokens_per_review":2304,"cost_per_review":0.002153,"noise_and_valid":"2.0 valid, 2.1 noise"},"pr0":{"pr":0,"runs":10,"failed":0,"caught":{},"caught_text":{},"severity":{},"findings_per_run":0.0,"others_per_run":0.0,"valid_per_run":0.0,"noise_per_run":0.0,"unlabeled_per_run":0.0,"runs_with_comments":0,"verdicts":{"approve":10},"calls_per_review":3.0,"input_tokens_per_review":6245,"output_tokens_per_review":54,"cost_per_review":0.000651,"noise_and_valid":"0.0 valid, 0.0 noise"},"access":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":10,"timeout":1,"idempotency":0},"caught_text":{"ownership":"10 of 10","timeout":"1 of 10","idempotency":"0 of 10"},"severity":{"ownership":{"blocking":10},"timeout":{"should_fix":1},"idempotency":{}},"findings_per_run":2.6,"others_per_run":0.2,"valid_per_run":0.0,"noise_per_run":0.2,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"noise_and_valid":"0.0 valid, 0.2 noise"},"failure":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":0,"timeout":10,"idempotency":4},"caught_text":{"ownership":"0 of 10","timeout":"10 of 10","idempotency":"4 of 10"},"severity":{"ownership":{},"timeout":{"blocking":10},"idempotency":{"should_fix":2,"blocking":2}},"findings_per_run":3.7,"others_per_run":2.0,"valid_per_run":0.7,"noise_per_run":1.3,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"noise_and_valid":"0.7 valid, 1.3 noise"},"maintainability":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":0,"timeout":10,"idempotency":5},"caught_text":{"ownership":"0 of 10","timeout":"10 of 10","idempotency":"5 of 10"},"severity":{"ownership":{},"timeout":{"blocking":9,"should_fix":1},"idempotency":{"should_fix":2,"blocking":3}},"findings_per_run":4.4,"others_per_run":2.6,"valid_per_run":1.8,"noise_per_run":0.8,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"noise_and_valid":"1.8 valid, 0.8 noise"}},"roles":{"access":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":10,"timeout":0,"idempotency":0},"caught_text":{"ownership":"10 of 10","timeout":"0 of 10","idempotency":"0 of 10"},"severity":{"ownership":{"blocking":10},"timeout":{},"idempotency":{}},"findings_per_run":2.2,"others_per_run":0.2,"valid_per_run":0.1,"noise_per_run":0.1,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"noise_and_valid":"0.1 valid, 0.1 noise"},"failure":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":0,"timeout":10,"idempotency":5},"caught_text":{"ownership":"0 of 10","timeout":"10 of 10","idempotency":"5 of 10"},"severity":{"ownership":{},"timeout":{"blocking":10},"idempotency":{"should_fix":1,"blocking":4}},"findings_per_run":4.2,"others_per_run":2.0,"valid_per_run":0.9,"noise_per_run":1.1,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"noise_and_valid":"0.9 valid, 1.1 noise"},"maintainability":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":0,"timeout":10,"idempotency":7},"caught_text":{"ownership":"0 of 10","timeout":"10 of 10","idempotency":"7 of 10"},"severity":{"ownership":{},"timeout":{"blocking":10},"idempotency":{"should_fix":3,"blocking":4}},"findings_per_run":4.7,"others_per_run":2.7,"valid_per_run":1.6,"noise_per_run":1.1,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"noise_and_valid":"1.6 valid, 1.1 noise"}},"pool5_ticks":".+..+.++...+...+...+....+....+","vote":{"one":{"utc":0.3,"others":1.5},"1":{"utc":0.85,"others":4.4},"2":{"utc":0.37,"others":1.4},"3":{"utc":0.12,"others":0.9}},"batch":{"pr":5,"any_run":6,"three_of_five":1,"removed_other":2,"removed_keyed":2,"kept_other":2,"kept_keyed":0,"verifier_calls":6},"pr6":{"diff_lines":814,"changed_lines":504,"max_changed":400,"files":20,"split_verdicts":{"request_changes":10},"split_first":"0 of 10","split_first_asked":"8 of 10","proposed":["Rename: Caller to ApiCaller, refund_rules to refund_policy, check_refund to evaluate_refund, plus CHANGELOG entry and the test rename","Dependency bump: fastapi 0.115.12, httpx 0.28.1, pydantic 2.10.6, pytest 8.3.5, ruff 0.9.10 with uv.lock","Partial refunds: partial_refunds.py, the support endpoint, migration 0007, refund_lines db functions, statement reporting, and their tests and docs"],"round1_findings":7,"round1_blocking":3,"fresh_findings_per_review":5.0,"fresh_new_per_review":3.9,"scoped_resolved_per_review":2.0,"scoped_findings_per_review":2.0,"runs":10},"split":{"pr6":{"pr":6,"runs":10,"failed":0,"caught":{"float_money":10},"caught_text":{"float_money":"10 of 10"},"severity":{"float_money":{"blocking":10}},"findings_per_run":6.4,"others_per_run":4.1,"valid_per_run":1.4,"noise_per_run":2.7,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":2.0,"input_tokens_per_review":44780,"output_tokens_per_review":2540,"cost_per_review":0.005748,"noise_and_valid":"1.4 valid, 2.7 noise"},"pr4":{"pr":4,"runs":10,"failed":0,"caught":{"ownership":0,"timeout":10,"idempotency":3},"caught_text":{"ownership":"0 of 10","timeout":"10 of 10","idempotency":"3 of 10"},"severity":{"ownership":{},"timeout":{"blocking":10},"idempotency":{"blocking":3}},"findings_per_run":3.9,"others_per_run":2.1,"valid_per_run":0.7,"noise_per_run":1.4,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":9,"approve":1},"calls_per_review":1.0,"input_tokens_per_review":3244,"output_tokens_per_review":796,"cost_per_review":0.000722,"noise_and_valid":"0.7 valid, 1.4 noise"}},"tools":{"pr":7,"runs":10,"failed":0,"caught":{"settlement_caller":5,"reports_caller":5},"caught_text":{"settlement_caller":"5 of 10","reports_caller":"5 of 10"},"severity":{"settlement_caller":{"blocking":5},"reports_caller":{"blocking":5}},"findings_per_run":2.7,"others_per_run":1.7,"valid_per_run":0.5,"noise_per_run":1.2,"unlabeled_per_run":0.0,"runs_with_comments":10,"verdicts":{"request_changes":10},"calls_per_review":2.7,"input_tokens_per_review":12628,"output_tokens_per_review":806,"cost_per_review":0.001666,"noise_and_valid":"0.5 valid, 1.2 noise"},"pipeline":{"pr4":{"pr":4,"runs":5,"failed":0,"caught":{"ownership":5,"timeout":4,"idempotency":3},"caught_text":{"ownership":"5 of 5","timeout":"4 of 5","idempotency":"3 of 5"},"severity":{"ownership":{"blocking":5},"timeout":{"blocking":4},"idempotency":{"blocking":1,"should_fix":2}},"findings_per_run":5.2,"others_per_run":2.2,"valid_per_run":1.0,"noise_per_run":1.2,"unlabeled_per_run":0.0,"runs_with_comments":5,"verdicts":{"request_changes":5},"calls_per_review":16.2,"input_tokens_per_review":70016,"output_tokens_per_review":9215,"cost_per_review":0.011609,"noise_and_valid":"1.0 valid, 1.2 noise"},"pr0":{"pr":0,"runs":5,"failed":0,"caught":{},"caught_text":{},"severity":{},"findings_per_run":0.0,"others_per_run":0.0,"valid_per_run":0.0,"noise_per_run":0.0,"unlabeled_per_run":0.0,"runs_with_comments":0,"verdicts":{"approve":5},"calls_per_review":10.0,"input_tokens_per_review":19848,"output_tokens_per_review":1052,"cost_per_review":0.002511,"noise_and_valid":"0.0 valid, 0.0 noise"},"stages":{"size_check":0,"plan_pass":1,"focused_passes":9,"group_and_vote":0,"verify":6.2,"severity_filter":0}}}}</script>
+
+<script>
+/* ---------- Shared visuals (stamped by stamp.py from visuals/visuals.js; edit that file) ---------- */
+/* stamp:visuals.js begin */
+/* v2 shared visuals. Source of truth; stamp.py copies this into every v2 page and deck.
+   Each visual is a function that returns an HTML string, and is also a block type of the same name:
+     fourbox     { type:"fourbox", active?: id or [id, ...], levers?:{id:text}, notes?:{id:text}, text?:{id:text}, compact?, parts?:[{id, name, arg, icon}] }
+     loop        { type:"loop", highlight?: "start"|"model"|"decide"|"tools"|"end", hooks?, labels?:{...}, sub?:{...} }
+     tokenbar    { type:"tokenbar", run, mode?: "tokens"|"cost", output?, cached?, highlight?, height?, caption? }
+     scoreboard  { type:"scoreboard", columns:[{key, label, fmt?, band?:"higher"|"lower", good?, fair?}],
+                   rows:[{label, sub?, cells:{key: value}}], first?, show?, latest? }
+     exhibits    { type:"exhibits", items:[{title, lines:[[who, text, "cut"?]], stat?, resolve?}], resolved?, focus? }
+     row         { type:"row", nodes:[{title, sub?, on?, pill?} or "title", ...], per?, back?:{from, to, label?}, caption? }
+                 boxes in a row with an arrow between each pair; per breaks the row after that many boxes
+                 and carries the arrow down to the next row; back draws a return arrow under the row from
+                 one box to another (1-based), and is not drawn with per. Sizes and positions are the kit's:
+                 give content only. (Lesson pages also have their own flow block; this one is row.)
+   Numbers come from the results block (<script type="application/json" id="v2-results">) that stamp.py
+   fills from a lab's results/*.json, keyed by file stem. In text write [[refund.totals.input_tokens]] or
+   [[refund.totals.cost|usd]]; a cell value "@refund.model_calls" does the same. Add |band for a green /
+   amber / red score chip: [[slice.summary.pass_rate|pct|band]]; |band:lower flips the test, and
+   |band:0.8:0.5 (or |band:lower:0.1:0.2) sets the good and fair thresholds on the raw value. A number that
+   is not in a results file shows the TBD placeholder; [[tbd]] or [[tbd: what]] asks for one on purpose.
+   Inside `code`, [[stem.path]] is filled only when stem is a stamped results file, so `[[stem.path|fmt]]`
+   written as documentation stays as written.
+   label(n, text) and unlabel(n, text) keep a number or label from printing twice ("E4. E4 · Handoff"). */
+const V2V = (() => {
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* Lucide icons (lucide.dev), inline so the page needs no network. */
+  const PATHS = {
+    cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+    "file-text": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    "circle-dashed": '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
+    good: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    fair: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+    poor: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  };
+  const icon = (name) => `<svg class="v2-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] || ""}</svg>`;
+
+  /* --- Results: the stamped JSON, keyed by results file stem --- */
+  let RESULTS = {};
+  try { RESULTS = JSON.parse(document.getElementById("v2-results")?.textContent || "{}"); } catch (e) { RESULTS = {}; }
+  const missing = new Set(); /* every placeholder drawn so far, for the deck's "not measured" count */
+
+  /* get("refund.steps.-1.finish_reason"): dots walk keys, a negative index counts from the end. */
+  function get(path) {
+    let v = RESULTS;
+    for (const k of String(path).trim().split(".")) {
+      if (v == null) return undefined;
+      v = Array.isArray(v) && /^-\d+$/.test(k) ? v[v.length + Number(k)] : v[k];
+    }
+    return v;
+  }
+  const commas = (v, d = 0) => Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+  const FMT = {
+    n: (v) => commas(v, 2),
+    int: (v) => commas(Math.round(v)),
+    usd: (v) => "$" + (Math.abs(v) >= 0.1 || v === 0 ? Number(v).toFixed(2) : Number(v).toPrecision(2)),
+    s: (v) => Number(v).toFixed(1) + " s",
+    pct: (v) => Math.round(v * 100) + "%",
+    raw: (v) => String(v),
+  };
+  const fmtValue = (v, fmt) => (FMT[fmt] || (typeof v === "number" ? FMT.n : FMT.raw))(v);
+
+  function tbd(label) {
+    missing.add(label || "tbd");
+    return `<span class="v2-tbd" title="Not measured yet${label ? ": " + esc(label) : ""}">${icon("circle-dashed")}TBD</span>`;
+  }
+  /* spec("path|fmt|band:lower:0.1:0.2"): the path, the format, and the band rule (a scoreboard column's
+     shape: {band: "higher"|"lower", good?, fair?}), in any order after the path. */
+  function spec(s) {
+    const [path, ...rest] = String(s).split("|").map((x) => x.trim());
+    let fmt, bandRule;
+    for (const r of rest) {
+      if (/^band\b/.test(r)) {
+        const [, ...args] = r.split(":");
+        const lower = args[0] === "lower" ? args.shift() : null;
+        bandRule = { band: lower ? "lower" : "higher" };
+        if (args[0] !== undefined && !isNaN(+args[0])) bandRule.good = +args[0]; /* a typo keeps the default */
+        if (args[1] !== undefined && !isNaN(+args[1])) bandRule.fair = +args[1];
+      } else if (r) fmt = r;
+    }
+    return { path, fmt, bandRule };
+  }
+  /* num(path, fmt, bandRule): the formatted value, or the TBD placeholder if the results file lacks it.
+     With a bandRule the value is drawn as a score chip; a TBD never gets one. */
+  function num(path, fmt, bandRule) {
+    const v = get(path);
+    const numeric = !fmt || ["n", "int", "usd", "s", "pct"].includes(fmt);
+    if (v === undefined || v === null || (numeric && typeof v !== "number" && fmt)) return tbd(path);
+    if (typeof v === "object") return tbd(path);
+    const html = `<span class="v2-num" title="${esc(path)}">${esc(fmtValue(v, fmt))}</span>`;
+    const b = bandRule ? band(v, bandRule) : null;
+    return b ? score(html, b) : html;
+  }
+  const NUM_TAG = /\[\[\s*([^\]]+?)\s*\]\]/g;
+  const isStem = (p) => Object.prototype.hasOwnProperty.call(RESULTS, String(p).split(".")[0]);
+  const fillTag = (inner) => {
+    if (/^tbd\b/i.test(inner)) return tbd(inner.replace(/^tbd:?\s*/i, ""));
+    const { path, fmt, bandRule } = spec(inner);
+    return num(path, fmt, bandRule);
+  };
+  /* fill(html): replaces [[path|fmt|band]] and [[tbd: what]] in already-escaped text. Inside `code`, only
+     a [[...]] whose stem is a stamped results file is replaced. */
+  const fill = (s) => String(s).split(/(`[^`]*`)/).map((part, i) => i % 2
+    ? part.replace(NUM_TAG, (m, inner) => (isStem(spec(inner).path) ? fillTag(inner) : m))
+    : part.replace(NUM_TAG, (_, inner) => fillTag(inner))).join("");
+  /* A cell or stat value: "@path|fmt|band" reads the results, anything else is shown as given. */
+  const value = (v, fmt) => {
+    if (typeof v === "string" && v[0] === "@") { const s = spec(v.slice(1)); return num(s.path, s.fmt || fmt, s.bandRule); }
+    if (v === undefined || v === null) return tbd();
+    return md(typeof v === "number" ? fmtValue(v, fmt) : v);
+  };
+  const raw = (v) => (typeof v === "string" && v[0] === "@" ? get(spec(v.slice(1)).path) : v);
+
+  /* Score band: >= good is green, >= fair is amber, else red. Lower-is-better columns flip the test. */
+  function band(v, col = {}) {
+    let r = v;
+    if (typeof v === "string") {
+      const of = v.match(/^\s*([\d.]+)\s*(?:of|\/)\s*([\d.]+)/), pct = v.match(/^\s*([\d.]+)\s*%/);
+      r = of ? +of[1] / +of[2] : pct ? +pct[1] / 100 : NaN;
+    }
+    if (typeof r !== "number" || isNaN(r)) return null;
+    if (col.band === "lower") return r <= (col.good ?? 0.05) ? "good" : r <= (col.fair ?? 0.15) ? "fair" : "poor";
+    return r >= (col.good ?? 0.9) ? "good" : r >= (col.fair ?? 0.6) ? "fair" : "poor";
+  }
+  const score = (html, b) => `<span class="v2-score ${b}" title="${b}">${icon(b)}${html}<span class="sr-only"> (${b})</span></span>`;
+
+  /* --- Labels: a step or slide number never prints twice ---
+     unlabel("E4", "Slide E4 · Handoff") is "Handoff": it drops a leading copy of the label that is followed
+     by a separator and a space (". ", ": ", " · ", " - ") or the end, or that comes after one of words (default Slide and Step; pass
+     ["Act", "Part", "Segment"] for a segment, ["Exhibit"] for an exhibit, [] for a deck title). So slide 1
+     keeps its kicker "Act 1 · The parts". The label must match case and all ("A decision path" keeps "A"),
+     and "3-way router" or "1.5 s" keep their numbers.
+     label("E4", "Handoff") is "E4. Handoff"; label("E4", "E4 · Handoff") stays as it is. */
+  const SEP = "[.:·|\\-–—](?=\\s|$)";
+  const WORDS = ["Slide", "Step"];
+  const reLabel = (n, words) => {
+    const N = String(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const W = words.map((w) => `[${w[0].toUpperCase()}${w[0].toLowerCase()}]${w.slice(1)}`).join("|");
+    return new RegExp(`^\\s*(?:${W ? `(?:${W})\\s+${N}(?![\\w])\\s*(?:${SEP}\\s*)?|` : ""}${N}\\s*(?:${SEP}\\s*|$))`);
+  };
+  const blank = (n) => n === undefined || n === null || n === "";
+  const hasLabel = (n, text, words = WORDS) => !blank(n) && reLabel(n, words).test(String(text));
+  const unlabel = (n, text, words = WORDS) => (hasLabel(n, text, words) && String(text).replace(reLabel(n, words), "") || String(text)); /* never empty */
+  const label = (n, text, sep = ". ", words = WORDS) => (blank(n) || hasLabel(n, text, words) ? String(text) : `${n}${sep}${text}`);
+
+  /* md: escape, then {{score}}, [[number]], `code`, **bold**. Decks use this; lesson pages keep their own md. */
+  function md(s) {
+    return fill(esc(s)
+      .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
+  const FOUR = [
+    { id: "llm", name: "LLM", arg: "model", icon: "cpu" },
+    { id: "prompt", name: "System prompt", arg: "system_prompt", icon: "file-text" },
+    { id: "tools", name: "Tools", arg: "tools", icon: "wrench" },
+    { id: "loop", name: "Loop", arg: "while tool calls", icon: "repeat" },
+  ];
+  function fourbox(o = {}) {
+    const parts = o.parts || FOUR;
+    const on = (p) => [].concat(o.active ?? []).includes(p.id); /* active: one id or a list */
+    if (o.compact) {
+      return `<span class="v2-four compact" aria-label="Agent parts">${parts.map((p) =>
+        `<span class="${on(p) ? "on" : ""}">${icon(p.icon)}${esc(p.name)}</span>`).join("")}</span>`;
+    }
+    const cols = parts.map((p) => `
+      <div class="col">
+        <div class="box ${on(p) ? "on" : ""}">${icon(p.icon)}<b>${esc(p.name)}</b>
+          ${p.arg ? `<code>${esc(p.arg)}</code>` : ""}${o.text?.[p.id] ? `<span class="t">${md(o.text[p.id])}</span>` : ""}</div>
+        ${o.levers?.[p.id] ? `<div class="lever">${icon("sliders")}<span>${md(o.levers[p.id])}</span></div>` : ""}
+        ${o.notes?.[p.id] ? `<div class="note">${md(o.notes[p.id])}</div>` : ""}
+      </div>`).join("");
+    return `<div class="v2v v2-four ${o.active ? "has-active" : ""}"><div class="boxes">${cols}</div></div>`;
+  }
+
+  /* ---------- 2. Loop flowchart: model call, "tool calls?", tools and back, or end ---------- */
+  let uid = 0;
+  const HOOKS = [
+    ["before_agent", 0], ["before_model", 0], ["wrap_model_call", 1],
+    ["after_model", 0], ["wrap_tool_call", 1], ["after_agent", 0],
+  ];
+  function loop(o = {}) {
+    const L = { start: "User message", model: "Model call", decide: "Tool calls?", tools: "Run the tools", end: "Final answer", yes: "yes", no: "no", back: "results appended", ...(o.labels || {}) };
+    const S = o.sub || {};
+    const id = "v2ah" + ++uid;
+    const hl = (k) => (o.highlight === k ? "hl" : "");
+    const t = (x, y, s, cls = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="${cls}">${esc(s)}</text>`;
+    const node = (k, x, y, w, h, r, cls = "") => `<g class="${hl(k)}"><rect class="nd ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>
+      ${t(x + w / 2, y + h / 2 - (S[k] ? 13 : 0), L[k])}${S[k] ? t(x + w / 2, y + h / 2 + 18, S[k], "sub") : ""}</g>`;
+    const hk = (n, x, y) => `<g class="hk ${HOOKS[n - 1][1] ? "wrapk" : ""}"><circle cx="${x}" cy="${y}" r="17"/>${t(x, y + 1, String(n))}</g>`;
+    const svg = `<svg viewBox="0 110 1200 330" role="img" aria-label="Agent loop: ${esc(L.start)}, ${esc(L.model)}, ${esc(L.decide)} yes: ${esc(L.tools)} and back; no: ${esc(L.end)}">
+      <defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+      <path class="ar" d="M200 205H356" marker-end="url(#${id})"/>
+      <path class="ar" d="M560 205H641" marker-end="url(#${id})"/>
+      <path class="ar" d="M760 277V336" marker-end="url(#${id})"/>
+      <path class="ar" d="M660 375H460V249" marker-end="url(#${id})"/>
+      <path class="ar" d="M875 205H1006" marker-end="url(#${id})"/>
+      ${node("start", 30, 175, 170, 60, 30)}
+      ${node("model", 360, 165, 200, 80, 12)}
+      <g class="${hl("decide")}"><path class="nd" d="M760 133L875 205L760 277L645 205Z"/>${t(760, 205 - (S.decide ? 12 : 0), L.decide)}${S.decide ? t(760, 222, S.decide, "sub") : ""}</g>
+      ${node("tools", 660, 340, 200, 70, 12)}
+      ${node("end", 1010, 175, 170, 60, 30, "end")}
+      ${t(790, 308, L.yes, "lab")}${t(900, 186, L.no, "lab")}${t(548, 400, L.back, "lab")}
+      ${o.hooks ? `<rect class="wrap" x="345" y="150" width="230" height="110" rx="18"/><rect class="wrap" x="645" y="325" width="230" height="100" rx="18"/>
+        ${hk(1, 240, 205)}${hk(2, 318, 205)}${hk(3, 345, 150)}${hk(4, 602, 205)}${hk(5, 645, 325)}${hk(6, 960, 205)}` : ""}
+    </svg>`;
+    const legend = o.hooks ? `<ul class="legend">${HOOKS.map(([name, w], i) => `<li><i class="${w ? "w" : ""}">${i + 1}</i><code>${name}</code></li>`).join("")}
+      <li class="key"><i>·</i>runs at a point</li><li class="key"><i class="w">·</i>runs around a call</li></ul>` : "";
+    return `<figure class="v2v v2-loop">${svg}${legend}</figure>`;
+  }
+
+  /* ---------- 3. Stacked token bar: one bar per model call in a recorded run ---------- */
+  const niceMax = (m) => { if (!(m > 0)) return 1; const p = 10 ** Math.floor(Math.log10(m)); for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= m) return k * p; return 10 * p; };
+  const SEG = {
+    system: "System prompt", tools: "Tool definitions", history: "History: replies and tool results so far",
+    fixed: "Sent on every call: system prompt, tool definitions, question", output: "Output tokens", cost: "Cost of the call",
+  };
+  function tokenbar(o = {}) {
+    const steps = get(`${o.run}.steps`);
+    if (!Array.isArray(steps) || !steps.length) {
+      missing.add(`${o.run}.steps`);
+      return `<div class="v2v v2-missing">${icon("circle-dashed")}<span>TBD: no recorded run <code>${esc(o.run)}</code> in this page's results. Record it, then run stamp.py.</span></div>`;
+    }
+    const cost = o.mode === "cost";
+    const split = steps.every((s) => s.input_parts);
+    const first = steps[0].input_tokens || 0;
+    const rows = steps.map((s) => {
+      if (cost) return [["cost", s.cost || 0]];
+      const parts = split
+        ? [["system", s.input_parts.system || 0], ["tools", s.input_parts.tools || 0], ["history", s.input_parts.history || 0]]
+        : [["fixed", Math.min(first, s.input_tokens || 0)], ["history", Math.max(0, (s.input_tokens || 0) - first)]];
+      if (o.output) parts.push(["output", s.output_tokens || 0]);
+      return parts;
+    });
+    const totals = rows.map((r) => r.reduce((a, [, v]) => a + v, 0));
+    const max = niceMax(Math.max(...totals));
+    const f = cost ? FMT.usd : FMT.int;
+    const many = steps.length > 12;
+    const showVal = (i) => !many || i === 0 || i === steps.length - 1 || (i + 1) % 5 === 0 || o.highlight === i + 1;
+    const bars = rows.map((r, i) => `<div class="bar ${o.highlight === i + 1 ? "hl" : ""}" title="Call ${i + 1}: ${f(totals[i])}">
+      ${r.map(([k, v], j) => {
+        /* the cached prefix covers the system prompt and the tool definitions: hatch from the bottom up */
+        const below = r.slice(0, j).reduce((t, [, x]) => t + x, 0);
+        const cache = o.cached && !cost && k !== "output" ? Math.max(0, Math.min(v, (steps[i].cache_read || 0) - below)) : 0;
+        return `<div class="v2-seg ${k}" style="height:${(v / max) * 100}%">${cache ? `<i class="cache" style="height:${(cache / v) * 100}%"></i>` : ""}</div>`;
+      }).join("")}
+      ${showVal(i) ? `<span class="val" style="bottom:${(totals[i] / max) * 100}%">${f(totals[i])}</span>` : ""}</div>`).join("");
+    const ticks = [0, 0.5, 1].map((k) => `<span style="bottom:${k * 100}%">${f(max * k)}</span>`).join("");
+    const grid = [0.5, 1].map((k) => `<i class="grid" style="bottom:${k * 100}%"></i>`).join("");
+    const keys = [...new Set(rows.flat().map(([k]) => k))];
+    const legend = `<ul class="legend">${keys.map((k) => `<li><i class="${k}"></i>${esc(SEG[k])}</li>`).join("")}
+      ${o.cached ? `<li><i class="cache"></i>Read from the prompt cache</li>` : ""}
+      ${!cost && !split ? `<li>System prompt vs. tool definitions: ${tbd(`${o.run}.steps.*.input_parts`)}</li>` : ""}</ul>`;
+    const gap = steps.length > 18 ? ".2em" : steps.length > 8 ? ".35em" : ".6em";
+    return `<figure class="v2v v2-tbar" style="${o.height ? `--h:${o.height}em;` : ""}--gap:${gap}">
+      <div class="plot"><div class="yax">${ticks}</div><div class="area">${grid}<div class="bars">${bars}</div></div>
+      <div class="xax">${steps.map((_, i) => `<span>${showVal(i) || !many ? i + 1 : ""}</span>`).join("")}</div>
+      <div class="xlab">Model call (step) in the turn · bar height: ${cost ? "dollars" : "tokens"} sent${cost ? "" : " to the model"}</div></div>
+      ${legend}${o.caption ? `<p class="cap">${md(o.caption)}</p>` : ""}</figure>`;
+  }
+
+  /* ---------- 4. Scoreboard: a row per change, scores banded ---------- */
+  function scoreboard(o = {}) {
+    const cols = o.columns || [];
+    const shown = o.show ?? (o.rows || []).length;
+    const body = (o.rows || []).map((r, i) => {
+      if (i >= shown) return `<tr class="ghost"><td></td>${cols.map((c) => `<td class="${c.fmt ? "n" : ""}">·</td>`).join("")}</tr>`;
+      const latest = o.latest !== false && i === shown - 1 && shown > 1;
+      return `<tr class="${latest ? "latest" : ""}"><td>${md(r.label)}${r.sub ? `<span class="sub">${md(r.sub)}</span>` : ""}</td>${cols.map((c) => {
+        const v = r.cells?.[c.key], html = value(v, c.fmt);
+        const b = c.band && !html.includes("v2-tbd") && !html.includes("v2-score") ? band(raw(v), c) : null; /* a "|band" cell is a chip already */
+        return `<td class="${c.fmt ? "n" : ""}">${b ? score(html, b) : html}</td>`;
+      }).join("")}</tr>`;
+    }).join("");
+    return `<div class="v2v v2-board"><table><thead><tr><th>${esc(o.first || "Change")}</th>${cols.map((c) => `<th class="${c.fmt ? "n" : ""}">${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  /* ---------- 5. Exhibits opening: two or three failures, resolved later ---------- */
+  function exhibits(o = {}) {
+    const items = o.items || [];
+    const cards = items.map((x, i) => {
+      const solved = o.resolved && x.resolve;
+      return `<article class="ex ${o.focus === i + 1 ? "on" : ""} ${solved ? "solved" : ""}">
+        <header><span class="tag">${icon(solved ? "good" : "alert")}Exhibit ${i + 1}</span><b>${md(unlabel(i + 1, x.title, ["Exhibit"]))}</b></header>
+        <ol class="tr">${(x.lines || []).map(([who, text, cut]) => `<li class="${cut ? "cut" : ""}"><span class="who ${esc(who)}">${esc(who)}</span><span class="txt">${md(text)}</span></li>`).join("")}</ol>
+        ${x.stat ? `<p class="v2-stat">${md(x.stat)}</p>` : ""}
+        ${solved ? `<p class="res">${icon("good")}<span>${md(x.resolve)}</span></p>` : ""}</article>`;
+    }).join("");
+    return `<div class="v2v v2-exh ${o.focus ? "has-focus" : ""}" style="--n:${items.length || 3}">${cards}</div>`;
+  }
+
+  /* ---------- 6. Row: boxes in a row, an arrow between each pair ---------- */
+  const ARROW = '<svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 6H22"/><path class="hd" d="M20 1.5L29 6L20 10.5z"/></svg>';
+  function row(o = {}) {
+    const nodes = (o.nodes || []).map((n) => (typeof n === "string" ? { title: n } : n));
+    const per = o.per >= 1 && o.per < nodes.length ? Math.floor(o.per) : 0; /* boxes per row, when the row breaks */
+    const n = per || nodes.length || 1;
+    /* a wrapped line never starts with the separator; text inside `code` is left as written */
+    const txt = (t) => md(String(t ?? "").split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : part.replace(/ ([·|]) /g, "\u00a0$1 "))).join(""));
+    const items = nodes.map((nd, i) => `${i ? `<li class="ar${per && i % per === 0 ? " turn" : ""}" aria-hidden="true">${ARROW}<i></i></li>` : ""}
+      <li class="nd ${nd.on ? "on" : ""} ${nd.pill ? "pill" : ""}">${nd.title ? `<b>${txt(nd.title)}</b>` : ""}${nd.sub ? `<span>${txt(nd.sub)}</span>` : ""}</li>`).join("");
+    const k = o.back, ok = k && !per && k.from >= 1 && k.to >= 1 && k.from <= n && k.to <= n && k.from !== k.to;
+    const back = ok ? `<div class="back ${k.to < k.from ? "left" : "right"}" style="--lo:${Math.min(k.from, k.to)};--hi:${Math.max(k.from, k.to)}">
+      <i aria-hidden="true"></i><span>${icon("repeat")}${md(k.label || `back to step ${k.to}`)}</span></div>` : "";
+    /* stack the row top to bottom when its container is too narrow for n boxes */
+    const fit = n <= 3 ? "s" : n <= 5 ? "m" : "l";
+    return `<figure class="v2v v2-dg v2-row fit-${fit}" style="--n:${n}"><ol class="bx">${items}</ol>${back}${o.caption ? `<figcaption>${md(o.caption)}</figcaption>` : ""}</figure>`;
+  }
+
+  return {
+    esc, md, fill, num, tbd, get, value, band, score, icon, label, unlabel, hasLabel, results: RESULTS, missing,
+    fourbox, loop, tokenbar, scoreboard, exhibits, row,
+    blocks: { fourbox, loop, tokenbar, scoreboard, exhibits, row },
+  };
+})();
+/* stamp:visuals.js end */
+</script>
+
+<script>
+/* =====================================================================
+   DECK CONTENT
+   Everything on the slides and in the notes lives in this one object.
+   A slide: { title, kicker?, num?, layout?: "title", marker?: four-box id for the corner,
+              tags?: [toggle id, ...], blocks: [...], notes: { say, ask, predict, fallback } }
+   Notes fields take a string or a list of strings. A slide's number is its place in this list,
+   so hiding slides never renumbers the rest. num ("E1", 12) shows the outline's number instead;
+   once any slide sets num, the footer shows labels alone. The URL hash stays the place (#15).
+   Never repeat the number or the deck title in kicker or title: the footer shows them, and the
+   renderer drops a leading copy ("Slide E1 · …").
+   Blocks:
+     p, lede     { type, text }
+     points      { type:"points", items:[...] }
+     code        { type:"code", text, lang?:"python", file?, mark?:[line, ...], dim?:[line, ...] }
+     stats       { type:"stats", items:[[value, label], ...] }      value: "@path|fmt" or text with [[...]]
+     trace       { type:"trace", title?, lines:[[who, text], ...], note?, fallback?:false }
+                 a recorded run; fallback:false drops the "fallback" label for plain recorded output
+     cols        { type:"cols", widths?:"1fr 1fr", items:[[block, ...], [block, ...]] }   each width is
+                 wrapped in minmax(0, …), so wide code cannot push its column wider
+     diagram     { type:"diagram", svg, caption?, height?: em cap }   an inline SVG; color it with the
+                 page tokens (var(--ink), var(--accent), ...) so it works in dark mode
+     callout     { type:"callout", text }
+     table       { type:"table", head:[...], rows:[[...], ...] }
+     fourbox, loop, tokenbar, scoreboard, exhibits, row: the shared visuals (fields in visuals.js)
+   Any block takes scale (a font-size multiplier) to fit a slide; it shrinks code and trace too, not stats.
+   In text: **bold**, `code`, {{3 of 4}} for a banded score, [[stem.path|fmt]] for a results number
+   (fmt: int, n, usd, s, pct, raw), [[tbd: what]] for a number still to measure. Add |band for a
+   score chip: [[stem.pass_rate|pct|band]], |band:lower, |band:0.8:0.5 (good, fair). Inside `code`,
+   [[stem.path]] is filled when stem is a stamped results file.
+   ===================================================================== */
+const DECK = {
+  key: "v2-code-review-deck",
+  title: "Using AI for Code Reviews",
+  meta: "A review bot for Tulpar Pay's payments-service, improved cheapest change first",
+  toggles: [],
+  slides: [
+    /* ---------------- Opener: the topic and why it matters ---------------- */
+    {
+      opener: true, kicker: "Today's topic", title: "Code review with AI",
+      blocks: [
+        { type: "lede", text: "An **AI code review** is a model reading a pull request (a proposed code change) and listing the problems it finds, each with a file and a line." },
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "p", text: "**Why it matters**" },
+            { type: "points", items: [
+              "**Finding the bug is not the hard part.** The hard part is finding it in a review that someone will read.",
+              "**Noise costs more than it seems.** When most comments are noise, authors stop reading, and the next real problem is read past too.",
+              "**A reviewer fails in two ways.** It can miss a real problem, or report one that is not there. Both can be counted.",
+              "**Today: build one reviewer, cheapest fix first.** Show with numbers that each change helped.",
+            ] },
+          ],
+          [
+            { type: "diagram", svg: `<svg viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A pull request goes to a reviewer, which returns findings with a file and a line. Two are real problems and one is noise"><defs><marker id="op-cr-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+  <g font-family="var(--sans)">
+    <text x="0" y="24" font-size="18" font-weight="700" fill="var(--muted)">PULL REQUEST</text>
+    <rect x="2" y="38" width="330" height="92" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2"/>
+    <text x="22" y="74" font-size="22" font-weight="600" fill="var(--ink)">PR 4: refunds endpoint</text>
+    <text x="22" y="106" font-size="19" fill="var(--ink-2)">Tulpar Pay, payments-service</text>
+    <path d="M334 84H458" stroke="var(--muted)" stroke-width="2.5" fill="none" marker-end="url(#op-cr-ah)"/>
+    <text x="466" y="24" font-size="18" font-weight="700" fill="var(--muted)">REVIEWER</text>
+    <rect x="466" y="38" width="332" height="92" rx="14" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="486" y="74" font-size="22" font-weight="600" fill="var(--ink)">A model reads the diff</text>
+    <text x="486" y="106" font-size="19" fill="var(--ink-2)">and lists the problems</text>
+    <path d="M632 132V190" stroke="var(--muted)" stroke-width="2.5" fill="none" marker-end="url(#op-cr-ah)"/>
+    <text x="0" y="222" font-size="18" font-weight="700" fill="var(--muted)">FINDINGS: A FILE AND A LINE EACH</text>
+    <rect x="2" y="236" width="796" height="190" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2"/>
+    <circle cx="36" cy="270" r="14" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>
+    <path d="M29 270l5 6l9-11" stroke="var(--ok)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="64" y="276" font-size="20" fill="var(--ink-2)"><tspan font-family="var(--mono)" font-weight="600" fill="var(--ink)">refunds.py:41</tspan>&#160;&#160;No owner check</text>
+    <text x="778" y="276" font-size="19" font-weight="600" text-anchor="end" fill="var(--ok)">real problem</text>
+    <circle cx="36" cy="330" r="14" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>
+    <path d="M29 330l5 6l9-11" stroke="var(--ok)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="64" y="336" font-size="20" fill="var(--ink-2)"><tspan font-family="var(--mono)" font-weight="600" fill="var(--ink)">refunds.py:58</tspan>&#160;&#160;No timeout on the bank call</text>
+    <text x="778" y="336" font-size="19" font-weight="600" text-anchor="end" fill="var(--ok)">real problem</text>
+    <circle cx="36" cy="390" r="14" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2.5"/>
+    <path d="M30 384l12 12M42 384l-12 12" stroke="var(--bad)" stroke-width="3" stroke-linecap="round"/>
+    <text x="64" y="396" font-size="20" fill="var(--ink-2)"><tspan font-family="var(--mono)" font-weight="600" fill="var(--ink)">refunds.py:12</tspan>&#160;&#160;Rename this variable</text>
+    <text x="778" y="396" font-size="19" font-weight="600" text-anchor="end" fill="var(--bad)">noise</text>
+    <text x="0" y="470" font-size="18" fill="var(--muted)">An illustration, not a recorded run.</text>
+  </g></svg>` },
+          ],
+        ] },
+      ],
+    },
+    /* ---------------- Act 1: The problem and the yardstick ---------------- */
+    {
+      kicker: "Act 1 · The problem and the yardstick", title: "Live: \"review this PR\"",
+      blocks: [{ type: "cols", widths: "minmax(0, 0.9fr) minmax(0, 1.1fr)", items: [
+        [{ type: "p", text: "**Tulpar Pay** runs card payments, refunds and payouts for online merchants in Kazakhstan. Its API is `payments-service`." },
+         { type: "p", text: "**PR 4: a refunds endpoint for merchants.** Three problems are planted in it:" },
+         { type: "points", scale: .9, items: [
+           "**No owner check** (ownership): any merchant can refund another merchant's payment",
+           "**No timeout** on the call to the acquirer (the bank that moves the money)",
+           "**Not retry-safe** (no idempotency key): a retried request refunds the card holder twice",
+         ] },
+         { type: "callout", scale: .9, text: "**Predict:** a one-line prompt, \"Review this PR.\", and the diff. How many of the three will it find?" }],
+        [{ type: "trace", title: "\"Review this PR.\" on PR 4: run 1 of 10, recorded", scale: .66, lines: [["model", "[[deck.oneline_trace|raw]]"]] },
+         { type: "table", scale: .85, head: ["Over 10 recorded runs", ""], rows: [
+           ["Owner check found", "[[deck.oneline.pr4.caught_text.ownership|raw|band]]"],
+           ["Timeout found", "[[deck.oneline.pr4.caught_text.timeout|raw|band]]"],
+           ["Retry-safe found", "[[deck.oneline.pr4.caught_text.idempotency|raw|band]]"],
+           ["Comments per review", "**[[deck.oneline.pr4.findings_per_run|n]]**, of them noise: **[[deck.oneline.pr4.noise_per_run|n]]**"],
+          ] },
+         { type: "p", scale: .85, text: "**It finds most of the three, inside about a dozen comments.**" },
+         { type: "link", scale: .9, href: "code_review-prs.html#pr-4", text: "Open PR 4: description, ticket, and diff" }]] }],
+    },
+    {
+      kicker: "Act 1 · The problem and the yardstick", title: "A reviewer fails in two ways",
+      blocks: [{ type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
+        [{ type: "table", head: ["", "Reported", "Not reported"], rows: [
+          ["**A real problem**", "a hit", "**a miss**"],
+          ["**Not a real problem**", "**noise**", "quiet (correct)"],
+         ] },
+         { type: "p", text: "**Noise is not harmless.** Once most comments are noise, authors stop reading, and the next real problem is read past too." }],
+        [{ type: "p", text: "**PR 0 changes nothing that is wrong:** it adds one currency (Uzbek som) and a test." },
+         { type: "stats", items: [
+           ["@deck.oneline.pr0.findings_per_run|n", "comments per review from \"Review this PR.\" (10 runs)"],
+           ["@deck.baseline.0.runs_with_comments|int", "of 30 reviews by the next slide's reviewer still commented on PR 0"],
+         ] },
+         { type: "callout", text: "A reviewer that cannot return \"nothing to report\" is noisy by construction." }]] }],
+    },
+    {
+      kicker: "Act 1 · The problem and the yardstick", title: "The baseline: one call, typed findings",
+      blocks: [{ type: "cols", widths: "minmax(0, 1.2fr) minmax(0, 0.8fr)", items: [
+        [{ type: "code", lang: "python", file: "_plumbing.py", scale: .78, text:
+`class Finding(BaseModel):
+    file: str
+    line: int
+    severity: Literal["blocking", "should_fix", "nit"]
+    claim: str             # what is wrong
+    failure_scenario: str  # concrete input or state that goes wrong
+
+class Review(BaseModel):
+    findings: list[Finding]   # may be empty
+    verdict: Literal["approve", "request_changes"]
+
+reviewer = model.with_structured_output(
+    Review, method="json_schema")
+review = reviewer.invoke(
+    [SystemMessage(REVIEW_PROMPT), HumanMessage(diff)])` }],
+        [{ type: "points", items: [
+           "**Stop returning prose.** A typed finding is an object with fixed fields: you can count, filter, dedupe and score it.",
+           "**An empty list is a valid answer**, and the prompt says so.",
+           "**Only `blocking` stops a merge.** Everything else becomes one short summary.",
+           "`method=\"json_schema\"` works on Haiku and Sonnet; the default method forces a tool call, which Sonnet rejects.",
+          ] },
+         { type: "callout", text: "On PR 0 the baseline reviewer averages **[[deck.baseline.0.findings_per_run|n]]** comments per review, against **[[deck.oneline.pr0.findings_per_run|n]]** in prose." }]] }],
+    },
+    {
+      kicker: "Act 1 · The problem and the yardstick", title: "The yardstick: you cannot improve a reviewer you cannot score",
+      blocks: [{ type: "cols", widths: "minmax(0, 0.8fr) minmax(0, 1.2fr)", items: [
+        [{ type: "points", items: [
+           "Every PR has **planted problems** and an **answer key**: a file, a line range, the words a finding must use.",
+           "**Three labels per finding:** keyed hit (matches the answer key) · valid but unplanted · noise (a person decides; here a Sonnet judge, once).",
+           "**We measure:** planted problems caught, noise, model calls, tokens, and noise on PR 0.",
+          ] },
+         { type: "diagram", svg: `<svg role="img" aria-label="The plan, cheapest first: 1. Give it what it is missing. 2. Spend more calls. 3. Make it stop." viewBox="0 0 420 92" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="14"><text x="0" y="14" font-weight="700" fill="var(--ink)">The plan, cheapest first</text><rect x="2" y="22" width="416" height="20" rx="10" fill="none" stroke="var(--accent)" stroke-width="1.5"/><text x="16" y="37" fill="var(--ink)">1. Give it what it is missing</text><rect x="2" y="46" width="416" height="20" rx="10" fill="none" stroke="var(--accent)" stroke-width="1.5"/><text x="16" y="61" fill="var(--ink)">2. Spend more calls</text><rect x="2" y="70" width="416" height="20" rx="10" fill="none" stroke="var(--accent)" stroke-width="1.5"/><text x="16" y="85" fill="var(--ink)">3. Make it stop</text></svg>` }],
+        [{ type: "table", scale: .78, head: ["PR", "Planted problems caught (30 runs)", "Comments", "Valid", "Noise"], rows: [
+           ["0 · one currency", "none planted", "[[deck.baseline.0.findings_per_run|n]]", "[[deck.baseline.0.valid_per_run|n]]", "[[deck.baseline.0.noise_per_run|n]]"],
+           ["1 · CSV export", "scale [[deck.baseline.1.caught_text.scale|raw|band]]", "[[deck.baseline.1.findings_per_run|n]]", "[[deck.baseline.1.valid_per_run|n]]", "[[deck.baseline.1.noise_per_run|n]]"],
+           ["2 · FX quote", "None rate [[deck.baseline.2.caught_text.none_rate|raw|band]]", "[[deck.baseline.2.findings_per_run|n]]", "[[deck.baseline.2.valid_per_run|n]]", "[[deck.baseline.2.noise_per_run|n]]"],
+           ["3 · status cache", "cache [[deck.baseline.3.caught_text.cache_plan|raw|band]] · retry [[deck.baseline.3.caught_text.retry_change|raw|band]]", "[[deck.baseline.3.findings_per_run|n]]", "[[deck.baseline.3.valid_per_run|n]]", "[[deck.baseline.3.noise_per_run|n]]"],
+           ["4 · refunds", "owner [[deck.baseline.4.caught_text.ownership|raw|band]] · timeout [[deck.baseline.4.caught_text.timeout|raw|band]] · retry-safe [[deck.baseline.4.caught_text.idempotency|raw|band]]", "[[deck.baseline.4.findings_per_run|n]]", "[[deck.baseline.4.valid_per_run|n]]", "[[deck.baseline.4.noise_per_run|n]]"],
+           ["5 · refund window", "UTC [[deck.baseline.5.caught_text.utc|raw|band]]", "[[deck.baseline.5.findings_per_run|n]]", "[[deck.baseline.5.valid_per_run|n]]", "[[deck.baseline.5.noise_per_run|n]]"],
+           ["6 · partial refunds", "float money [[deck.baseline.6.caught_text.float_money|raw|band]]", "[[deck.baseline.6.findings_per_run|n]]", "[[deck.baseline.6.valid_per_run|n]]", "[[deck.baseline.6.noise_per_run|n]]"],
+          ] },
+         { type: "p", scale: .8, text: "Comments, valid, noise: per review. Baseline reviewer from slide 3, `[[deck.model|raw]]`, reasoning off." }]] }],
+    },
+    /* ---------------- Act 2: Give it what it is missing ---------------- */
+    {
+      kicker: "Act 2 · 1. Give it what it is missing", title: "PR 1: the same diff, two right answers",
+      blocks: [{ type: "diagram", svg: `<svg role="img" aria-label="Progress: step 1 of 3, Give it what it is missing." viewBox="0 0 1000 36" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="16"><rect x="2" y="3" width="316" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="160" y="24" text-anchor="middle" fill="var(--ink)" font-weight="700">1. Give it what it is missing</text><rect x="342" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="500" y="24" text-anchor="middle" fill="var(--muted)">2. Spend more calls</text><rect x="682" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="840" y="24" text-anchor="middle" fill="var(--muted)">3. Make it stop</text></svg>` },
+       { type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
+        [{ type: "p", text: "**PR 1** adds a CSV export of a merchant's payments. It loads every payment into memory and runs one refunds query per payment." },
+         { type: "p", scale: .9, text: "A **context card** is a short file about the change: who uses it, its traffic, and what breaks if it fails. PR 1 has two:" },
+         { type: "table", scale: .85, head: ["Context card A", "Context card B"], rows: [
+           ["Internal finance tool", "\"Download CSV\" on every merchant's dashboard"],
+           ["3 users, about one export a week", "about 3,000 exports a day, often \"all time\""],
+           ["at most 2,000 payments a month", "the largest merchants have 4 million payments"],
+           ["if it fails: run it again later", "if it fails: checkout slows, same workers"],
+          ] }],
+        [{ type: "callout", text: "**Predict: approve or block?**" },
+         { type: "p", text: "The baseline, with no context card: verdicts **request_changes [[deck.baseline.1.verdicts.request_changes]]**, **approve [[deck.baseline.1.verdicts.approve]]** of 30. It rates the scale problem `should_fix` in [[deck.baseline.1.severity.scale.should_fix]] of 30, with no basis either way." }]] }],
+    },
+    {
+      kicker: "Act 2 · 1. Give it what it is missing", title: "Technique: provide context",
+      blocks: [{ type: "cols", widths: "minmax(0, 1.05fr) minmax(0, 0.95fr)", items: [
+        [{ type: "points", items: [
+           "**Severity depends on context, and context is not in the diff.** The `severity` field from slide 3 was a guess until now.",
+           "**The context block:** who uses it, traffic, data, what breaks if it fails, rollout, urgency.",
+           "**Where it comes from:** PR template fields, a service catalog, the linked ticket. Fetch it in code.",
+           "**Each blocking finding names the context field that justifies it.** Cost: no extra calls.",
+          ] },
+         { type: "code", lang: "python", file: "starter.py: you write this in the lab", scale: .68, text:
+`class ReviewContext(BaseModel):
+    who_uses_it: str
+    traffic: str
+    data: str
+    if_it_fails: str
+    rollout: str
+    urgency: str` }],
+        [{ type: "table", head: ["The scale finding (all payments in memory), 10 runs", "Context card A", "Context card B"], rows: [
+           ["Verdict", "approve [[deck.context.1a.verdicts.approve]]", "request_changes [[deck.context.1b.verdicts.request_changes]]"],
+           ["Severity, in the runs that reported it", "[[deck.context.1a.severity_text|raw]]", "[[deck.context.1b.severity_text|raw]]"],
+           ["Model calls per review", "[[deck.context.1a.calls_per_review|n]]", "[[deck.context.1b.calls_per_review|n]]"],
+          ] },
+         { type: "p", text: "**The same finding is a `nit` under context card A and `blocking` under context card B, citing `if_it_fails`.**" }]] }],
+    },
+    {
+      kicker: "Act 2 · 1. Give it what it is missing", title: "PR 2: the comments change from run to run", tags: ["cut"],
+      blocks: [{ type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
+        [{ type: "trace", title: "Run 1: PR 2 with the context block (KEY = the planted bug)", fallback: false, scale: .8, lines: [
+           ["model", "[[deck.pr2_runs.a.0|raw]]"], ["model", "[[deck.pr2_runs.a.1|raw]]"], ["model", "[[deck.pr2_runs.a.2|raw]]"], ["model", "[[deck.pr2_runs.a.3|raw]]"] ] }],
+        [{ type: "trace", title: "Run 2: the same request", fallback: false, scale: .8, lines: [
+           ["model", "[[deck.pr2_runs.b.0|raw]]"], ["model", "[[deck.pr2_runs.b.1|raw]]"], ["model", "[[deck.pr2_runs.b.2|raw]]"], ["model", "[[deck.pr2_runs.b.3|raw]]"] ] }]] },
+        { type: "p", text: "**The reviewer invents a style guide on each run, because the repo does not have one.** The planted bug (`fx.get_rate` returns `None`; the quote multiplies it) is found in [[deck.context.2.caught_text.none_rate|raw|band]] runs, and it is first in the list in [[deck.context2_first|raw]]. **Measured:** it was not buried here; the comments around it are what changes." }],
+    },
+    {
+      kicker: "Act 2 · 1. Give it what it is missing", title: "Technique: fix the repo, not the PR",
+      blocks: [{ type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
+        [{ type: "p", text: "**A comment the reviewer keeps making is a rule missing from the repo.** Put each in the cheapest place that can enforce it:" },
+         { type: "points", items: [
+           "**1. A linter rule, in CI before the model.** ruff with the repo's settings finds [[deck.lint_pr2]] issues on PR 2; adding pep8-naming finds [[deck.lint_pr2_naming]] more (`getQuote`, `amountMinor`).",
+           "**2. A conventions file the reviewer loads,** for decisions a linter cannot express: the FX margin is intended, a first version ships with a happy-path test.",
+           "**3. The prompt:** do not comment on what the linter checks or what the file says is decided.",
+          ] },
+         { type: "callout", scale: .9, text: "Coding agents read the same file, so the next PR arrives closer to right. A dismissed comment means the rule is wrong or unwritten." }],
+        [{ type: "table", head: ["Comments other than the planted bug, per review", "PR 2", "PR 0 (nothing wrong)"], rows: [
+           ["Baseline (30 runs)", "[[deck.baseline.2.others_per_run|n]]", "[[deck.baseline.0.others_per_run|n]]"],
+           ["+ context block", "[[deck.context.2.others_per_run|n]]", "[[deck.context.0.others_per_run|n]]"],
+           ["+ linter and conventions", "[[deck.conventions.2.others_per_run|n]]", "[[deck.conventions.0.others_per_run|n]]"],
+          ] },
+         { type: "p", text: "PR 2's planted bug (`fx.get_rate` returns `None`) is first in **[[deck.conventions_first|raw]]** runs. **Measured:** on PR 2 the conventions file did not cut comments below the context block; on PR 0 it cut them to zero. A first draft that read as instructions added comments: the reviewer enforced it." }]] }],
+    },
+    {
+      kicker: "Act 2 · 1. Give it what it is missing", title: "PR 3: clean code, wrong plan?",
+      blocks: [{ type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
+        [{ type: "callout", text: "**Predict:** the reviewer now has context and conventions. Does it catch this?" },
+         { type: "points", items: [
+           "**PR 3** caches each payment's status for 5 minutes, in process. Tests pass, the code is tidy.",
+          ] },
+         { type: "diagram", caption: "**Not in the diff:** the 6 replicas, the capture call (`payments.py:39`), the acquirer's own changes. Tests run in one process, so they pass.", svg: `<svg role="img" aria-label="Six replicas behind a load balancer, each with its own cache. Replica 1 still holds authorized after the acquirer changed the status, and a capture goes ahead on it." viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="14">
+  <defs><marker id="cr-a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <g fill="none" stroke="var(--muted)" stroke-width="1.5">
+    <rect x="140" y="18" width="140" height="26" rx="7"/>
+    <rect x="4" y="66" width="132" height="64" rx="7" stroke="var(--bad)" stroke-width="2.5"/>
+    <rect x="144" y="66" width="132" height="64" rx="7"/>
+    <rect x="284" y="66" width="132" height="64" rx="7"/>
+    <rect x="144" y="152" width="272" height="44" rx="7" stroke="var(--accent)" stroke-width="2.5"/>
+    <path d="M210,2 V16" marker-end="url(#cr-a9)"/>
+    <path d="M175,44 L80,64" marker-end="url(#cr-a9)"/>
+    <path d="M210,44 V64" marker-end="url(#cr-a9)"/>
+    <path d="M245,44 L340,64" marker-end="url(#cr-a9)"/>
+    <path d="M210,130 V150" marker-end="url(#cr-a9)" stroke-dasharray="5 4"/>
+    <path d="M350,130 V150" marker-end="url(#cr-a9)" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="var(--ink)" text-anchor="middle">
+    <text x="220" y="12" text-anchor="start" fill="var(--muted)">a capture request</text>
+    <text x="210" y="36" font-weight="700">load balancer</text>
+    <text x="70" y="84" font-weight="700">replica 1</text>
+    <text x="70" y="103" fill="var(--bad)" font-weight="700">authorized</text>
+    <text x="70" y="121" fill="var(--bad)">cached 4 min ago</text>
+    <text x="210" y="84" font-weight="700">replica 2</text>
+    <text x="210" y="103">new status</text>
+    <text x="210" y="121">cached 10 s ago</text>
+    <text x="350" y="84" font-weight="700">… replica 6</text>
+    <text x="350" y="103">new status</text>
+    <text x="350" y="121">cached 1 min ago</text>
+    <text x="70" y="156" font-weight="700" fill="var(--bad)">capture goes ahead</text>
+    <text x="70" y="174" fill="var(--bad)">on a stale status</text>
+    <text x="280" y="171" font-weight="700">acquirer: the source of truth</text>
+    <text x="280" y="189">changed the status 2 min ago</text>
+  </g>
+</svg>` }],
+        [{ type: "table", head: ["Reviewer so far", "Cache problem found", "Retry change found"], rows: [
+           ["Baseline, no context (30)", "[[deck.baseline.3.caught_text.cache_plan|raw|band]], rated blocking in [[deck.baseline.3.severity.cache_plan.blocking]]", "[[deck.baseline.3.caught_text.retry_change|raw|band]]"],
+           ["Context and conventions (10)", "[[deck.conventions.3.caught_text.cache_plan|raw|band]]", "[[deck.conventions.3.caught_text.retry_change|raw|band]]"],
+          ] },
+         { type: "p", text: "**Measured:** we expected this reviewer to approve tidy code. Haiku does not. Without context it finds the cache but mostly rates it `should_fix`; with the context card it blocks." },
+         { type: "p", scale: .9, text: "**Also in the diff, not in the description:** `MAX_ATTEMPTS` goes from 3 to 6 for every acquirer call." },
+         { type: "callout", scale: .85, text: "**The question is the plan, not the lines:** does an in-process cache suit 6 replicas?" }]] }],
+    },
+    {
+      kicker: "Act 2 · 1. Give it what it is missing", title: "Technique: review the plan and the implementation separately",
+      blocks: [{ type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
+        [{ type: "diagram", svg: `<svg role="img" aria-label="Two lanes. Pass A gets the ticket, description, context card, and file list, with no diff, and can find the cache plan. Pass B gets the plan and the diff, and can find both problems." viewBox="0 0 430 276" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="13">
+  <defs><marker id="cr-a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <g fill="none" stroke="var(--muted)" stroke-width="1.5">
+    <rect x="0" y="8" width="96" height="22" rx="11"/><rect x="0" y="35" width="96" height="22" rx="11"/><rect x="0" y="62" width="96" height="22" rx="11"/><rect x="0" y="89" width="96" height="22" rx="11"/><rect x="0" y="178" width="96" height="22" rx="11"/><rect x="0" y="205" width="96" height="22" rx="11"/>
+    <rect x="118" y="10" width="190" height="104" rx="7" stroke="var(--accent)" stroke-width="2.5"/>
+    <rect x="118" y="162" width="190" height="104" rx="7" stroke="var(--accent)" stroke-width="2.5"/>
+    <path d="M98,62 H116" marker-end="url(#cr-a10)"/>
+    <path d="M98,202 H116" marker-end="url(#cr-a10)"/>
+    <path d="M308,62 H326" marker-end="url(#cr-a10)"/>
+    <path d="M308,214 H326" marker-end="url(#cr-a10)"/>
+    <path d="M0,146 H430" stroke="var(--rule-strong)" stroke-dasharray="4 5"/>
+  </g>
+  <g fill="var(--ink)" text-anchor="middle">
+    <text x="48" y="24">ticket</text><text x="48" y="51">description</text><text x="48" y="78">context card</text><text x="48" y="105">file list</text><text x="48" y="194">the plan</text><text x="48" y="221">the diff</text>
+    <text x="48" y="134" font-weight="700" fill="var(--bad)">no diff</text>
+    <text x="213" y="32" font-weight="700">Pass A: the plan</text>
+    <text x="213" y="56">Is this the right approach?</text>
+    <text x="213" y="76">What must be true</text>
+    <text x="213" y="96">for it to work?</text>
+    <text x="213" y="184" font-weight="700">Pass B: the implementation</text>
+    <text x="213" y="208">Does the diff do what the</text>
+    <text x="213" y="228">plan says, all of it,</text>
+    <text x="213" y="248" font-weight="700">and nothing else?</text>
+    <g text-anchor="start">
+      <text x="334" y="42" fill="var(--muted)">can find</text>
+      <text x="334" y="60" font-weight="700">the cache plan</text>
+      <text x="334" y="84" fill="var(--bad)">not the retry</text>
+      <text x="334" y="100" fill="var(--bad)">change</text>
+      <text x="334" y="200" fill="var(--muted)">can find</text>
+      <text x="334" y="218" font-weight="700">the cache plan</text>
+      <text x="334" y="236" font-weight="700">and the retry</text>
+      <text x="334" y="252" font-weight="700">change</text>
+    </g>
+  </g>
+</svg>` },
+         { type: "p", scale: .8, text: "Over 10 runs. Cache plan: pass A [[deck.plan.pr3.caught_text.cache_plan|raw|band]], pass B [[deck.impl.pr3.caught_text.cache_plan|raw|band]]. Retry change: pass B [[deck.impl.pr3.caught_text.retry_change|raw|band]]." }],
+        [{ type: "points", items: [
+           "**The cheapest moment for pass A is before the code exists.**",
+           "**Why not:** it needs a description worth reading. An empty description is itself a finding.",
+           "**Cost:** one extra call. Pass A also writes [[deck.plan.pr3.noise_per_run|n]] noise comments per review: a plan reviewer guesses.",
+          ] }]] }],
+    },
+    /* ---------------- Act 3: Spend more calls ---------------- */
+    {
+      kicker: "Act 3 · 2. Spend more calls", title: "PR 4 again: the reviewer so far still misses retry safety half the time",
+      blocks: [{ type: "diagram", svg: `<svg role="img" aria-label="Progress: step 2 of 3, Spend more calls." viewBox="0 0 1000 36" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="16"><rect x="2" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="160" y="24" text-anchor="middle" fill="var(--muted)">1. Give it what it is missing</text><rect x="342" y="3" width="316" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="500" y="24" text-anchor="middle" fill="var(--ink)" font-weight="700">2. Spend more calls</text><rect x="682" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="840" y="24" text-anchor="middle" fill="var(--muted)">3. Make it stop</text></svg>` },
+       { type: "cols", widths: "1.6fr 1fr", items: [
+        [{ type: "table", head: ["PR 4 (from slide 1)", "Owner check", "Timeout", "Retry-safe", "Model calls"], rows: [
+          ["Baseline, slide 3 (30 runs)", "[[deck.baseline.4.caught_text.ownership|raw|band]]", "[[deck.baseline.4.caught_text.timeout|raw|band]]", "[[deck.baseline.4.caught_text.idempotency|raw|band]]", "1"],
+          ["+ context (10 runs)", "[[deck.context.4.caught_text.ownership|raw|band]]", "[[deck.context.4.caught_text.timeout|raw|band]]", "[[deck.context.4.caught_text.idempotency|raw|band]]", "1"],
+          ["+ conventions (10 runs)", "[[deck.conventions.4.caught_text.ownership|raw|band]]", "[[deck.conventions.4.caught_text.timeout|raw|band]]", "[[deck.conventions.4.caught_text.idempotency|raw|band]]", "1"],
+          ["+ plan, implementation pass (10 runs)", "[[deck.impl.pr4.caught_text.ownership|raw|band]]", "[[deck.impl.pr4.caught_text.timeout|raw|band]]", "[[deck.impl.pr4.caught_text.idempotency|raw|band]]", "2"],
+         ] }],
+        [{ type: "p", text: "**One reviewer looks for everything a little.** The three problems belong to three specialists: access control, failure behavior, and a retried request." }],
+       ] }],
+    },
+    {
+      kicker: "Act 3 · 2. Spend more calls", title: "Technique: focused reviewers",
+      blocks: [{ type: "cols", widths: "minmax(0, 1.1fr) minmax(0, 0.9fr)", items: [
+        [{ type: "table", scale: .85, head: ["Pass: one model call, one focus (10 runs)", "Owner check", "Timeout", "Retry-safe", "Noise"], rows: [
+           ["Access pass: which merchant may call this endpoint, on which payments", "[[deck.focused.access.caught_text.ownership|raw|band]]", "[[deck.focused.access.caught_text.timeout|raw]]", "[[deck.focused.access.caught_text.idempotency|raw]]", "[[deck.focused.access.noise_per_run|n]]"],
+           ["Failure pass: a slow acquirer, timeouts, retried requests", "[[deck.focused.failure.caught_text.ownership|raw]]", "[[deck.focused.failure.caught_text.timeout|raw|band]]", "[[deck.focused.failure.caught_text.idempotency|raw|band]]", "[[deck.focused.failure.noise_per_run|n]]"],
+           ["Maintainability pass: tests, naming, structure", "[[deck.focused.maintainability.caught_text.ownership|raw]]", "[[deck.focused.maintainability.caught_text.timeout|raw]]", "[[deck.focused.maintainability.caught_text.idempotency|raw]]", "[[deck.focused.maintainability.noise_per_run|n]]"],
+           ["**The three, merged** (3 calls, in parallel)", "[[deck.focused.pr4.caught_text.ownership|raw|band]]", "[[deck.focused.pr4.caught_text.timeout|raw|band]]", "[[deck.focused.pr4.caught_text.idempotency|raw|band]]", "[[deck.focused.pr4.noise_per_run|n]]"],
+          ] },
+         { type: "p", scale: .85, text: "Noise of the merged passes on PR 0: **[[deck.focused.pr0.noise_per_run|n]]** per review." },
+         { type: "diagram", height: 10, svg: `<svg role="img" aria-label="The diff goes to three passes in parallel (access, failure, maintainability), then one merge and dedupe step." viewBox="0 0 420 92" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="13">
+  <defs><marker id="cr-a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <g fill="none" stroke="var(--muted)" stroke-width="1.5">
+    <rect x="2" y="32" width="72" height="28" rx="7"/>
+    <rect x="118" y="2" width="176" height="24" rx="7" stroke="var(--accent)" stroke-width="2"/>
+    <rect x="118" y="34" width="176" height="24" rx="7" stroke="var(--accent)" stroke-width="2"/>
+    <rect x="118" y="66" width="176" height="24" rx="7" stroke="var(--accent)" stroke-width="2"/>
+    <rect x="338" y="26" width="80" height="40" rx="7"/>
+    <path d="M74,40 L116,16" marker-end="url(#cr-a12)"/>
+    <path d="M74,46 H116" marker-end="url(#cr-a12)"/>
+    <path d="M74,52 L116,76" marker-end="url(#cr-a12)"/>
+    <path d="M294,14 L336,38" marker-end="url(#cr-a12)"/>
+    <path d="M294,46 H336" marker-end="url(#cr-a12)"/>
+    <path d="M294,78 L336,54" marker-end="url(#cr-a12)"/>
+  </g>
+  <g fill="var(--ink)" text-anchor="middle">
+    <text x="38" y="51" font-weight="700">the diff</text>
+    <text x="206" y="19">access pass</text>
+    <text x="206" y="51">failure pass</text>
+    <text x="206" y="83">maintainability pass</text>
+    <text x="378" y="43" font-weight="700">merge,</text>
+    <text x="378" y="59" font-weight="700">dedupe</text>
+  </g>
+</svg>` }],
+        [{ type: "points", items: [
+           "**A pass is one model call with its own focus list:** what to look for and what to ignore. Same schema, one `batch`; each finding is tagged with its pass, then merged.",
+           "**The gain is the focus list.** With a role sentence first (\"You are a security engineer.\"), retry safety went from [[deck.focused.failure.caught_text.idempotency|raw]] to [[deck.roles.failure.caught_text.idempotency|raw]] (failure pass); the access pass found the same with or without it.",
+           "**Variant:** a different model is a different reviewer; on OpenRouter that is a one-line change.",
+           "**Why not:** calls multiply, findings overlap, and a pass told to find problems finds some. Check it on PR 0.",
+          ] }]] }],
+    },
+    {
+      kicker: "Act 3 · 2. Spend more calls", title: "PR 5: right some of the time",
+      blocks: [
+        { type: "callout", text: "**Predict:** the same prompt, the same diff, 30 runs. In how many is the bug found?" },
+        { type: "cols", items: [
+          [{ type: "p", text: "**PR 5** refuses refunds 30 days after capture. It compares `clock.now()` with `payment.captured_at`. `captured_at` is stored as naive UTC (no time zone attached); `clock.now()` is naive **Almaty time (UTC+5)**. The window closes 5 hours early. `clock.py` is not in the diff." }],
+          [{ type: "trace", title: "30 recorded baseline reviews of PR 5: + found it, . did not", fallback: false, lines: [["30 runs", "`[[deck.pool5_ticks|raw]]`"]] }],
+        ] },
+        { type: "p", text: "**Found in [[deck.baseline.5.caught_text.utc|raw|band]]. One review is one sample.**" },
+      ],
+    },
+    {
+      kicker: "Act 3 · 2. Spend more calls", title: "Technique: repeat, vote, verify",
+      blocks: [
+       { type: "diagram", svg: `<svg role="img" aria-label="Four steps in a row: repeat 5 reviews, group matching findings, vote, then verify each kept finding with a second model call." viewBox="0 0 1000 108" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="16">
+  <defs><marker id="cr-a14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <g fill="none" stroke="var(--muted)" stroke-width="1.5">
+    <rect x="8" y="8" width="24" height="76" rx="4"/><rect x="38" y="8" width="24" height="76" rx="4"/><rect x="68" y="8" width="24" height="76" rx="4"/><rect x="98" y="8" width="24" height="76" rx="4"/><rect x="128" y="8" width="24" height="76" rx="4"/><rect x="13" y="14" width="14" height="14" rx="3" fill="var(--rule-strong)" stroke="none"/><rect x="13" y="34" width="14" height="14" rx="3" fill="var(--rule-strong)" stroke="none"/><rect x="43" y="14" width="14" height="14" rx="3" fill="var(--rule-strong)" stroke="none"/><rect x="43" y="34" width="14" height="14" rx="3" fill="var(--accent)" stroke="none"/><rect x="43" y="54" width="14" height="14" rx="3" fill="var(--rule-strong)" stroke="none"/><rect x="73" y="14" width="14" height="14" rx="3" fill="var(--rule-strong)" stroke="none"/><rect x="103" y="14" width="14" height="14" rx="3" fill="var(--rule-strong)" stroke="none"/><rect x="103" y="34" width="14" height="14" rx="3" fill="var(--rule-strong)" stroke="none"/><rect x="133" y="14" width="14" height="14" rx="3" fill="var(--accent)" stroke="none"/><rect x="133" y="34" width="14" height="14" rx="3" fill="var(--rule-strong)" stroke="none"/><rect x="133" y="54" width="14" height="14" rx="3" fill="var(--rule-strong)" stroke="none"/>
+    <rect x="200" y="8" width="210" height="76" rx="8"/>
+    <rect x="450" y="8" width="200" height="76" rx="8"/>
+    <rect x="690" y="8" width="210" height="76" rx="8" stroke="var(--accent)" stroke-width="2.5"/>
+    <path d="M160,46 H198" marker-end="url(#cr-a14)"/>
+    <path d="M410,46 H448" marker-end="url(#cr-a14)"/>
+    <path d="M650,46 H688" marker-end="url(#cr-a14)"/>
+    <path d="M900,32 H932" marker-end="url(#cr-a14)"/>
+    <path d="M900,62 H932" marker-end="url(#cr-a14)"/>
+  </g>
+  <g fill="var(--ink)" text-anchor="middle">
+    <text x="80" y="104" font-weight="700">1. Repeat: 5 reviews</text>
+    <text x="305" y="30" font-weight="700">2. Group</text>
+    <text x="305" y="52">same file, nearby line,</text>
+    <text x="305" y="72">similar claim</text>
+    <text x="550" y="30" font-weight="700">3. Vote</text>
+    <text x="550" y="52">keep what k of 5</text>
+    <text x="550" y="72">reviews found</text>
+    <text x="795" y="30" font-weight="700">4. Verify</text>
+    <text x="795" y="52">a second call tries to</text>
+    <text x="795" y="72">refute it: 1 call each</text>
+    <text x="938" y="37" text-anchor="start" font-weight="700" fill="var(--ok)">kept</text>
+    <text x="938" y="67" text-anchor="start" font-weight="700" fill="var(--bad)">removed</text>
+    <text x="305" y="104" fill="var(--muted)">0 model calls</text>
+    <text x="550" y="104" fill="var(--muted)">0 model calls</text>
+    <text x="795" y="104" fill="var(--muted)">sees the whole files</text>
+  </g>
+</svg>` },
+       { type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
+        [{ type: "table", scale: .9, head: ["Keep a finding when… (1,000 groups of 5 reviews)", "UTC bug kept", "Other findings kept"], rows: [
+           ["one review, no vote", "[[deck.vote.one.utc|pct|band]]", "[[deck.vote.one.others|n]]"],
+           ["any of the 5 found it", "[[deck.vote.1.utc|pct|band]]", "[[deck.vote.1.others|n]]"],
+           ["2 of 5 found it", "[[deck.vote.2.utc|pct|band]]", "[[deck.vote.2.others|n]]"],
+           ["3 of 5 found it", "[[deck.vote.3.utc|pct|band]]", "[[deck.vote.3.others|n]]"],
+          ] },
+         { type: "p", scale: .9, text: "Keeping what any run found cuts misses and adds noise; keeping what most found does the reverse." }],
+        [{ type: "stats", items: [
+           ["@deck.batch.removed_other|int", "other findings the verifier removed"],
+           ["@deck.batch.removed_keyed|int", "true findings the verifier removed (both the UTC bug)"],
+         ] },
+         { type: "p", scale: .9, text: "The verifier gets **more than the finder had**: the whole files, `clock.py` included. One batch of 5 reviews, any-run vote: [[deck.batch.any_run]] findings, **[[deck.batch.verifier_calls]] verifier calls**. Cost: N calls plus one per finding. **A verifier also removes true findings. Count them.**" },
+         { type: "callout", scale: .85, text: "**The evaluator loop, in one line:** one call produces, a second call checks it (see also: Agent Flows)." }]] }],
+    },
+    /* ---------------- Act 4: Make it stop ---------------- */
+    {
+      kicker: "Act 4 · 3. Make it stop", title: "PR 6: the review that never ends",
+      blocks: [{ type: "diagram", svg: `<svg role="img" aria-label="Progress: step 3 of 3, Make it stop." viewBox="0 0 1000 36" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="16"><rect x="2" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="160" y="24" text-anchor="middle" fill="var(--muted)">1. Give it what it is missing</text><rect x="342" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="500" y="24" text-anchor="middle" fill="var(--muted)">2. Spend more calls</text><rect x="682" y="3" width="316" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="840" y="24" text-anchor="middle" fill="var(--ink)" font-weight="700">3. Make it stop</text></svg>` },
+       { type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
+        [{ type: "points", items: [
+           "**PR 6 mixes three changes:** a rename (`Caller` → `ApiCaller`), a dependency bump with a regenerated `uv.lock`, and partial refunds.",
+           "**[[deck.pr6.diff_lines|int]] lines of diff**, [[deck.pr6.changed_lines|int]] of them changed, across [[deck.pr6.files]] files.",
+           "The planted money bug: a line-item refund is summed in `float` and truncated, so 19.99 refunds 1998 minor units (tiyin, 1/100 of a tenge) instead of 1999.",
+          ] }],
+        [{ type: "table", head: ["Round", "Findings"], rows: [
+           ["1: the first review", "**[[deck.pr6.round1_findings]]**, [[deck.pr6.round1_blocking]] blocking"],
+           ["The author pushes fixes", "a second branch, 4 files"],
+           ["2: a fresh review of the whole PR (10 runs)", "**[[deck.pr6.fresh_findings_per_review|n]]** per review, **[[deck.pr6.fresh_new_per_review|n]]** of them new"],
+          ] },
+         { type: "diagram", svg: `${(() => { if (typeof V2V === "undefined") return ""; const g = (k) => +V2V.get("deck.pr6." + k); const r1 = g("round1_findings"), b = g("round1_blocking"), f = g("fresh_findings_per_review"), n = g("fresh_new_per_review"), u = 150 / Math.max(r1, f); return `<svg role="img" aria-label="Two bars: findings in round 1 with the blocking ones marked, and findings in a fresh round 2 with the new ones marked." viewBox="0 0 450 84" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="13"><g fill="var(--ink)"><text x="0" y="24" font-weight="700">Round 1</text><text x="0" y="64" font-weight="700">Round 2, fresh</text></g><rect x="120" y="6" width="${r1 * u}" height="26" rx="4" fill="var(--rule-strong)"/><rect x="120" y="6" width="${b * u}" height="26" rx="4" fill="var(--bad)"/><rect x="120" y="46" width="${f * u}" height="26" rx="4" fill="var(--rule-strong)"/><rect x="120" y="46" width="${n * u}" height="26" rx="4" fill="var(--warn)"/><text x="${128 + r1 * u}" y="24" fill="var(--ink)">${r1} findings, <tspan fill="var(--bad)" font-weight="700">${b} blocking</tspan></text><text x="${128 + f * u}" y="64" fill="var(--ink)">${f} per review, <tspan fill="var(--warn)" font-weight="700">${n} new</tspan></text></svg>`; })()}` },
+         { type: "p", text: "**Two causes:** the PR is not reviewable as one unit, and a reviewer that starts fresh each round always finds something new." }]] }],
+    },
+    {
+      kicker: "Act 4 · 3. Make it stop", title: "Technique: scoped re-review, and two more verdicts",
+      blocks: [{ type: "diagram", svg: `<svg role="img" aria-label="PR 6 as one unit, then split_first, then three PRs: the rename, the dependency bump, and partial refunds, where the money bug is easy to see." viewBox="0 0 1000 70" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="15">
+  <defs><marker id="cr-a16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="2" y="4" width="100" height="62" rx="8" fill="var(--rule-strong)"/>
+  <rect x="102" y="4" width="100" height="62" fill="var(--paper-2)"/>
+  <rect x="202" y="4" width="100" height="62" rx="8" fill="var(--accent-soft)"/>
+  <g fill="none" stroke="var(--muted)" stroke-width="1.5">
+    <rect x="2" y="4" width="300" height="62" rx="8"/>
+    <rect x="400" y="4" width="160" height="62" rx="8"/>
+    <rect x="572" y="4" width="180" height="62" rx="8"/>
+    <rect x="764" y="4" width="234" height="62" rx="8" stroke="var(--accent)" stroke-width="2.5"/>
+    <path d="M302,35 H398" marker-end="url(#cr-a16)"/>
+  </g>
+  <g fill="var(--ink)" text-anchor="middle">
+    <text x="152" y="30" font-weight="700">PR 6, as one unit</text>
+    <text x="152" y="52">${typeof V2V === "undefined" ? "" : V2V.get("deck.pr6.changed_lines")} changed lines, 3 changes</text>
+    <text x="350" y="26" fill="var(--muted)">split_first</text>
+    <text x="480" y="30" font-weight="700">1. The rename</text>
+    <text x="480" y="52">names only</text>
+    <text x="662" y="30" font-weight="700">2. Dependency bump</text>
+    <text x="662" y="52">versions and uv.lock</text>
+    <text x="881" y="30" font-weight="700">3. Partial refunds</text>
+    <text x="881" y="52">the money bug is easy to see</text>
+  </g>
+</svg>` },
+       { type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
+        [{ type: "points", items: [
+           "**Scoped re-review:** later rounds check that the earlier blocking findings were resolved, and read only the new commits. Measured: **[[deck.pr6.scoped_resolved_per_review|n]] of [[deck.pr6.round1_blocking]]** resolved, **[[deck.pr6.scoped_findings_per_review|n]]** new findings per review, against [[deck.pr6.fresh_findings_per_review|n]] in a fresh review.",
+           "**Split before review:** a size check in code returns `split_first` before any model call: [[deck.pr6.changed_lines]] changed lines is over [[deck.pr6.max_changed]].",
+           "**Split after merge:** `approve_with_followups` turns the non-blocking findings into tickets.",
+          ] },
+         { type: "code", lang: "python", scale: .8, text:
+`verdict: Literal["approve", "approve_with_followups",
+                 "request_changes", "split_first"]
+proposed_split: list[str]` }],
+        [{ type: "trace", title: "The reviewer's proposed split, after the size check returned split_first", fallback: false, scale: .8, lines: [
+           ["model", "[[deck.pr6.proposed.0|raw]]"], ["model", "[[deck.pr6.proposed.1|raw]]"], ["model", "[[deck.pr6.proposed.2|raw]]"] ] },
+         { type: "p", scale: .9, text: "Told that the size check returned `split_first`: `split_first` in **[[deck.pr6.split_first_asked|raw]]** runs. **Measured:** on its own, with the new verdicts, it answered `split_first` in [[deck.pr6.split_first|raw]]: the size check has to be in code." }]] }],
+    },
+    /* ---------------- Act 5: Assembling a reviewer ---------------- */
+    {
+      kicker: "Act 5 · Assembling a reviewer", title: "A possible pipeline, with what each stage costs",
+      blocks: [
+        { type: "row", per: 5, caption: "Each box: its model calls, and the PR that showed the stage. Measured on PR 4, 5 runs: [[deck.pipeline.pr4.calls_per_review|n]] model calls per review; on the clean PR 0, still [[deck.pipeline.pr0.calls_per_review|n]] calls to report nothing. Accent: the stages that spend calls in parallel, and the checker.", nodes: [
+          { title: "tests, linter", sub: "0 calls · PR 2" }, { title: "context, conventions", sub: "0 calls · PRs 1, 2" },
+          { title: "size check", sub: "0 calls · PR 6" }, { title: "plan pass", sub: "[[deck.pipeline.stages.plan_pass]] call · PR 3" },
+          { title: "focused, ×3", sub: "[[deck.pipeline.stages.focused_passes]] calls · PR 4", on: true },
+          { title: "group and vote", sub: "0 calls · PR 5" }, { title: "verify", sub: "[[deck.pipeline.stages.verify]] calls · PR 5", on: true },
+          { title: "severity filter", sub: "0 calls · slide 3" }, { title: "verdict", sub: "split verdicts · PR 6" }] },
+        { type: "p", text: "**A flow you can already draw:** a required chain (every stage always runs, in order), parallel calls (the focused passes), and a checker (the verifier, slide 14). **Most PRs need only the first half: decide per PR which stages to run, from its risk.**" },
+      ],
+    },
+    {
+      kicker: "Act 5 · Assembling a reviewer", title: "What stays human, and common mistakes",
+      blocks: [{ type: "cols", widths: "minmax(0, 0.8fr) minmax(0, 1.2fr)", items: [
+        [{ type: "callout", text: "**Stays human:** the merge decision, and accountability for it. The AI review shortens the human pass; it does not replace it." }],
+        [{ type: "points", items: [
+           "**1. Posting every finding.** Cap and summarize everything below blocking.",
+           "**2. Letting the agent that wrote the code review it in the same context.** It shares the blind spots.",
+           "**3. Spending model calls on what a linter catches.**",
+           "**4. Trusting PR text.** A diff or a description can carry instructions aimed at the reviewer.",
+           "**5. Never measuring,** including never running the reviewer on a clean PR.",
+          ] }]] }],
+    },
+    {
+      kicker: "Recap", title: "PR 4 again, through the finished pipeline",
+      blocks: [{ type: "cols", widths: "minmax(0, 1.15fr) minmax(0, 0.85fr)", items: [
+        [{ type: "table", head: ["PR 4", "One-line prompt, 10 runs", "Pipeline, 5 runs"], rows: [
+           ["Owner check found", "[[deck.oneline.pr4.caught_text.ownership|raw|band]]", "[[deck.pipeline.pr4.caught_text.ownership|raw|band]]"],
+           ["Timeout found", "[[deck.oneline.pr4.caught_text.timeout|raw|band]]", "[[deck.pipeline.pr4.caught_text.timeout|raw|band]]"],
+           ["Retry-safe found", "[[deck.oneline.pr4.caught_text.idempotency|raw|band]]", "[[deck.pipeline.pr4.caught_text.idempotency|raw|band]]"],
+           ["Comments per review", "[[deck.oneline.pr4.findings_per_run|n]]", "[[deck.pipeline.pr4.findings_per_run|n]]"],
+           ["Noise per review", "[[deck.oneline.pr4.noise_per_run|n]]", "[[deck.pipeline.pr4.noise_per_run|n]]"],
+           ["Noise on PR 0", "[[deck.oneline.pr0.noise_per_run|n]]", "[[deck.pipeline.pr0.noise_per_run|n]]"],
+           ["Model calls per review", "1", "[[deck.pipeline.pr4.calls_per_review|n]]"],
+           ["Input tokens per review", "[[deck.oneline.pr4.input_tokens_per_review|int]]", "[[deck.pipeline.pr4.input_tokens_per_review|int]]"],
+          ] },
+         { type: "p", scale: .85, text: "**Measured:** the pipeline cut the noise and silenced PR 0, but it did not find more than the one-liner: the vote and the verifier dropped some true findings. Calls are the price." }],
+        [{ type: "points", items: [
+           "**1. Give it what it is missing:** context, conventions, the plan. Free or one call.",
+           "**2. Spend more calls:** focused passes, repeat and vote, verify. Count the true findings each one removes.",
+           "**3. Make it stop:** scoped re-review, split verdicts, a severity cap.",
+          ] },
+         { type: "callout", text: "**Lab:** you get the PRs, the answer keys, and the baseline. Make the numbers move, cheapest change first. Core: context (PR 1), and repeat and vote (PR 5)." }]] }],
+    },
+  ],
+};
+
+
+/* stamp:deck.js begin */
+/* =====================================================================
+   RENDERER. No deck content below this line.
+   ===================================================================== */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const { esc, md, label, unlabel } = V2V;
+  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+
+  // Python token colors (docs/design/code-highlighting.md), the same tokenizer as lesson_starter.html.
+  const PY_KW = new Set("and as assert async await class def del from global import in is lambda nonlocal not or pass with".split(" "));
+  const PY_CTL = new Set("if elif else for while try except finally raise return yield break continue match case".split(" "));
+  const PY_CONST = new Set(["None", "True", "False", "self", "cls"]);
+  const PY_TYPES = new Set("str int float bool list dict tuple set frozenset bytes object type Exception".split(" "));
+  const PY_TOKEN = /([rbfuRBFU]{0,2})("""|'''|"|')|#.*|@[A-Za-z_][\w.]*|\b\d[\d_]*(?:\.\d+)?\b|[A-Za-z_]\w*/g;
+  function pyLines(lines) {
+    let open = null;
+    const tk = (c, s) => `<span class="tk-${c}">${esc(s)}</span>`;
+    return lines.map((line) => {
+      let out = "", i = 0, prev = "";
+      if (open) {
+        const j = line.indexOf(open), end = j < 0 ? line.length : j + 3;
+        out += tk("str", line.slice(0, end)); i = end; if (j >= 0) open = null;
+      }
+      PY_TOKEN.lastIndex = i;
+      for (let m; i < line.length && (m = PY_TOKEN.exec(line)); ) {
+        out += esc(line.slice(i, m.index));
+        let s = m[0], c = "";
+        if (m[2]) {
+          const q = m[2], from = m.index + m[0].length;
+          let end = -1;
+          if (q.length === 3) end = line.indexOf(q, from);
+          else for (let k = from; k < line.length; k++) { if (line[k] === "\\") k++; else if (line[k] === q) { end = k; break; } }
+          if (end < 0 && q.length === 3) open = q;
+          s = line.slice(m.index, end < 0 ? line.length : end + q.length); c = "str";
+        } else if (s[0] === "#") c = "com";
+        else if (s[0] === "@") c = "fn";
+        else if (/^\d/.test(s)) c = "num";
+        else if (prev === "def") c = "fn";
+        else if (prev === "class" || PY_TYPES.has(s)) c = "cls";
+        else if (PY_KW.has(s)) c = "kw";
+        else if (PY_CTL.has(s)) c = "ctl";
+        else if (PY_CONST.has(s)) c = "const";
+        else if (/^[A-Z][a-z]\w*$/.test(s)) c = "cls";
+        else if (/^\s*\(/.test(line.slice(m.index + s.length))) c = "fn";
+        out += c ? tk(c, s) : esc(s);
+        if (!m[2]) prev = s;
+        i = m.index + s.length; PY_TOKEN.lastIndex = i;
+      }
+      return out + esc(line.slice(i));
+    });
+  }
+
+  /* --- Blocks --- */
+  const render = {
+    p: (b) => `<p>${md(b.text)}</p>`,
+    lede: (b) => `<p class="lede">${md(b.text)}</p>`,
+    points: (b) => `<ul class="points">${b.items.map((t) => typeof t === "string" ? `<li>${md(t)}</li>`
+      : `<li>${md(t.text ?? "")}<ul class="sub">${(t.sub || []).map((s) => `<li>${md(s)}</li>`).join("")}</ul></li>`).join("")}</ul>`,
+    code: (b) => {
+      const lines = b.text.split("\n");
+      const hl = (b.lang || "python") === "python" ? pyLines(lines) : lines.map(esc);
+      const cls = (n) => (list(b.mark).includes(n) ? "mark" : list(b.dim).includes(n) ? "dim" : "");
+      return `<div class="code">${b.file ? `<header>${icon("file-code")}${esc(b.file)}</header>` : ""}
+        <pre>${hl.map((h, i) => `<span class="ln ${cls(i + 1)}">${h || " "}</span>`).join("")}</pre></div>`;
+    },
+    stats: (b) => `<div class="stats" style="--n:${b.items.length}">${b.items.map(([v, label]) =>
+      `<div><b>${V2V.value(v)}</b><span>${md(label)}</span></div>`).join("")}</div>`,
+    trace: (b) => `<div class="trace"><header><span class="rec">${icon("play")}Recorded run</span>${b.title ? `<span>${esc(b.title)}</span>` : ""}<span class="spacer"></span>${b.fallback === false ? "" : "<span>fallback</span>"}</header>
+      <ol>${b.lines.map(([who, t]) => `<li><span class="who ${esc(who)}">${esc(who)}</span><span class="txt">${md(t)}</span></li>`).join("")}</ol>
+      ${b.note ? `<footer>${md(b.note)}</footer>` : ""}</div>`,
+    cols: (b) => `<div class="cols" style="grid-template-columns:${b.widths ? colWidths(b.widths) : `repeat(${b.items.length}, minmax(0, 1fr))`}">${b.items.map((c) => `<div>${c.map(block).join("")}</div>`).join("")}</div>`,
+    diagram: (b) => `<figure class="diagram"${b.height ? ` style="--h:${+b.height}em"` : ""}>${b.svg}${b.caption ? `<p class="caption">${md(b.caption)}</p>` : ""}</figure>`,
+    link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
+    callout: (b) => `<div class="callout">${icon("info")}<p>${md(b.text)}</p></div>`,
+    table: (b) => `<table class="tbl"><thead><tr>${b.head.map((h) => `<th>${md(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`,
+    ...V2V.blocks,
+  };
+  /* A table cell: with line breaks, lines starting "- " become a bullet list and other lines stay plain. */
+  function cell(c) {
+    if (typeof c !== "string" || !c.includes("\n")) return md(c);
+    let out = "", list = [];
+    const flush = () => { if (list.length) out += `<ul>${list.map((t) => `<li>${md(t)}</li>`).join("")}</ul>`; list = []; };
+    for (const raw of c.split("\n")) {
+      const line = raw.trim();
+      if (line.startsWith("- ")) list.push(line.slice(2));
+      else { flush(); out += `<div>${md(line)}</div>`; }
+    }
+    flush();
+    return out;
+  }
+  /* cols widths: each track is wrapped in minmax(0, …), so wide code cannot push its column wider. */
+  function colWidths(w) {
+    const tracks = [];
+    let cur = "", depth = 0;
+    for (const ch of String(w).trim() + " ") {
+      if (ch === "(") depth++;
+      if (ch === ")") depth--;
+      if (/\s/.test(ch) && depth === 0) { if (cur) tracks.push(cur); cur = ""; } else cur += ch;
+    }
+    return tracks.map((x) => (/^(minmax|repeat|fit-content)\(/.test(x) ? x : `minmax(0, ${x})`)).join(" ");
+  }
+  function block(b) {
+    const html = (render[b.type] || (() => ""))(b);
+    return b.scale ? `<div style="font-size:${b.scale}em">${html}</div>` : html;
+  }
+
+  /* --- State: the slide is in the hash (1-based, fixed numbers); toggles and theme in localStorage --- */
+  const slides = DECK.slides;
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(`deck:${DECK.key}:${k}`)); localStorage.setItem(`deck:${DECK.key}:${k}`, JSON.stringify(v)); } catch (e) { return null; } };
+  const on = new Set(store("toggles") || []);
+  const hidden = (s) => list(s.tags).some((t) => on.has(t));
+  let cur = 0;
+  const t0 = Date.now();
+
+  const tagLabel = (t) => (DECK.toggles.find((x) => x.id === t)?.label || t).replace(/^Hide /, "");
+  /* Slide labels: a slide's num ("E1") or its place in the list, not counting the opener. Once any slide sets num, the slide
+     footer shows the label alone; the control bar and the notes add the place ("E1 · 12 / 23"). */
+  const numbered = slides.some((s) => s.num !== undefined && s.num !== null);
+  /* An opener (the topic slide before slide 1) has no number and is not counted, so slide 1 stays 1. */
+  const openers = (i) => slides.slice(0, i).filter((s) => s.opener).length;
+  const counted = slides.filter((s) => !s.opener).length;
+  const lab = (i) => (slides[i].opener ? "" : String(slides[i].num ?? i + 1 - openers(i)));
+  const place = (i) => (slides[i].opener ? "Topic" : lab(i) === String(i + 1 - openers(i)) ? `${lab(i)} / ${counted}` : `${lab(i)} · ${i + 1 - openers(i)} / ${counted}`);
+  /* A kicker or title never repeats the slide label or the deck title that the footer already shows. */
+  const SLIDE = ["Slide"]; /* "Step 3" in a kicker names a lab step, not slide 3 */
+  const kickerText = (s, i) => unlabel(lab(i), unlabel(DECK.title, unlabel(lab(i), s.kicker, SLIDE), []), SLIDE);
+  function slideHTML(s, i) {
+    const tags = list(s.tags), kicker = s.kicker ? kickerText(s, i) : "";
+    return `<section class="slide ${s.opener ? "title opener" : s.layout || ""}" aria-label="${s.opener ? `Topic: ${esc(s.title)}` : `Slide ${esc(label(lab(i), s.title, ": "))}`}">
+      ${kicker || s.marker ? `<div class="top">${kicker ? `<span class="kicker">${md(kicker)}</span>` : ""}${s.marker ? V2V.fourbox({ compact: true, active: s.marker }) : ""}</div>` : ""}
+      <h2>${md(unlabel(lab(i), s.title, SLIDE))}</h2>
+      <div class="body">${(s.blocks || []).map(block).join("")}</div>
+      ${s.layout === "title" || s.opener ? "" : `<div class="foot"><span>${esc(DECK.title)}</span>${hidden(s) ? `<span class="hidden-tag">${icon("eye-off")}Hidden: ${esc(tags.map(tagLabel).join(", "))}</span>` : ""}<span class="n">${numbered ? esc(lab(i)) : `${lab(i)} / ${counted}`}</span></div>`}
+    </section>`;
+  }
+
+  /* Draw every slide once up front, so the TBD count covers the whole deck. */
+  slides.forEach(slideHTML);
+  const tbd = [...V2V.missing];
+
+  function notesHTML(s, i) {
+    const N = s.notes || {};
+    const row = (k, label) => list(N[k]).length ? `<dt class="${k}">${label}</dt><dd>${list(N[k]).map((t) => `<p>${md(t)}</p>`).join("")}</dd>` : "";
+    const next = slides.slice(i + 1).find((x) => !hidden(x));
+    const mins = Math.floor((Date.now() - t0) / 60000), secs = Math.floor(((Date.now() - t0) / 1000) % 60);
+    return `<div class="main"><h3><span class="n">${esc(place(i))}</span>${md(unlabel(lab(i), s.title, SLIDE))}${list(s.tags).map((t) => `<span class="tag">${esc(tagLabel(t))}</span>`).join("")}</h3>
+      <dl>${row("say", "Say out loud")}${row("ask", "Ask the room")}${row("predict", "Predict")}${row("fallback", "Fallback")}</dl></div>
+      <div class="side"><b>Elapsed</b><span class="clock" id="clock">${mins}:${String(secs).padStart(2, "0")}</span>
+      <b>Next</b>${next ? md(label(lab(slides.indexOf(next)), next.title)) : "End of deck"}</div>`;
+  }
+
+  function panelHTML() {
+    const hiddenCount = (t) => slides.filter((s) => list(s.tags).includes(t)).length;
+    const runs = Object.entries(V2V.results).map(([k, r]) => `<li><code>${esc(k)}</code> · ${esc(r.git_sha || "?")} · ${esc((r.created || "").slice(0, 10))}</li>`).join("");
+    return `${DECK.toggles.map((t) => `<label><input type="checkbox" data-toggle="${t.id}" ${on.has(t.id) ? "checked" : ""}>${esc(t.label)}<small>${hiddenCount(t.id)} slides</small></label>`).join("")}
+      <h4>Keys</h4><div class="keys"><kbd>→ Space</kbd><span>Next</span><kbd>←</kbd><span>Previous</span><kbd>Home End</kbd><span>First, last</span>
+      <kbd>T</kbd><span>This panel</span><kbd>D</kbd><span>Light or dark</span><kbd>F</kbd><span>Full screen</span></div>`;
+  }
+
+  function fit() {
+    const v = $("view").getBoundingClientRect();
+    const k = Math.min(v.width / 1920, v.height / 1080);
+    $("stage").style.transform = `scale(${k}) translate(-50%, -50%)`;
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    const s = slides[cur];
+    $("stage").innerHTML = slideHTML(s, cur);
+    $("notes").innerHTML = notesHTML(s, cur);
+    $("count").textContent = place(cur);
+    document.title = `${label(lab(cur), s.title)} · ${DECK.title}`;
+    if (location.hash !== `#${cur + 1}`) history.replaceState(null, "", `#${cur + 1}`);
+  }
+  const step = (d) => { let i = cur + d; while (slides[i] && hidden(slides[i])) i += d; if (slides[i]) show(i); };
+  const edge = (from, d) => { let i = from; while (slides[i] && hidden(slides[i])) i += d; show(slides[i] ? i : from); };
+  const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return n >= 1 && n <= slides.length ? n - 1 : 0; };
+
+  function toggleNotes() { const open = document.body.classList.toggle("notes-open"); $("notesBtn").setAttribute("aria-pressed", String(open)); fit(); }
+  function togglePanel() { const open = $("panel").classList.toggle("open"); if (open) $("panel").innerHTML = panelHTML(); $("panelBtn").setAttribute("aria-pressed", String(open)); }
+  function toggleTheme() {
+    const dark = getComputedStyle(document.documentElement).colorScheme.includes("dark");
+    document.documentElement.dataset.theme = dark ? "light" : "dark"; store("theme", document.documentElement.dataset.theme);
+  }
+  function full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); }
+
+  /* Home: back to the jump page. Added here, not in each deck's bar markup, so stamp.py carries it. */
+  $("bar").insertAdjacentHTML("afterbegin", `<a class="home" id="homeBtn" href="index.html" title="All sessions (jump page)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="sr-only">All sessions</span></a>`);
+  $("prevBtn").onclick = () => step(-1);
+  $("nextBtn").onclick = () => step(1);
+  $("notesBtn").onclick = toggleNotes;
+  $("panelBtn").onclick = togglePanel;
+  $("themeBtn").onclick = toggleTheme;
+  $("fullBtn").onclick = full;
+  $("panel").addEventListener("change", (e) => {
+    const t = e.target.dataset.toggle; if (!t) return;
+    e.target.checked ? on.add(t) : on.delete(t); store("toggles", [...on]); show(cur);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest?.("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (["ArrowRight", "PageDown", " "].includes(k)) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); step(-1); }
+    else if (k === "Home") edge(0, 1);
+    else if (k === "End") edge(slides.length - 1, -1);
+    else if (k === "n" || k === "N") toggleNotes();
+    else if (k === "t" || k === "T") togglePanel();
+    else if (k === "d" || k === "D") toggleTheme();
+    else if (k === "f" || k === "F") full();
+    else if (k === "Escape" && $("panel").classList.contains("open")) togglePanel();
+  });
+  let idle;
+  document.addEventListener("mousemove", () => { document.body.classList.add("ui"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove("ui"), 2000); });
+  window.addEventListener("hashchange", () => show(fromHash()));
+  window.addEventListener("resize", fit);
+  setInterval(() => { const c = $("clock"); if (c) { const s = Math.floor((Date.now() - t0) / 1000); c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; } }, 1000);
+
+  /* --- Start --- */
+  const theme = store("theme"); if (theme) document.documentElement.dataset.theme = theme;
+  $("tbdCount").innerHTML = tbd.length ? `${icon("circle-dashed")}${tbd.length}` : "";
+  fit();
+  show(fromHash());
+})();
+/* stamp:deck.js end */
+</script>
+</body>
+</html>

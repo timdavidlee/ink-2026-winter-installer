@@ -99,7 +99,7 @@ There is no glossary file. Each lesson page defines its terms where it first use
 |---|---|
 | To start from nothing | The setup page for your laptop, then `uv run python hello_agent_world.py`, then Agent Anatomy 101 |
 | The steps of a lab | `LAB.md` in the lab's folder, or the "Hands-on" part of its lesson page |
-| The lecture's content again | The "Lecture" part of the lesson page. Slides do not ship in this repository |
+| The lecture's content again | The "Lecture" part of the lesson page, or the lecture slides: `apps/lessons_v2/<lab>-slides.html` (the "Lecture deck" link on the jump page), with an `-extended-slides.html` cut for some sessions |
 | What a lab command does | "How the lab runs" in `LAB.md`, then the lab's `_plumbing.py` |
 | Why `--offline` stopped with no recording | "How the lab runs" in `LAB.md`: a recording covers only the steps as written |
 | Which step they are on | `/lab-status`, or the lab tracker on the lesson site |

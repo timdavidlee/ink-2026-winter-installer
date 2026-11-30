@@ -1,0 +1,1769 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallucination (extended cut)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232e6b63'/%3E%3Cg transform='translate(4.5 4.5) scale(.625)' fill='none' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' stroke='%23faf7f0'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/g%3E%3C/svg%3E"><!-- favicon: Lucide book-open on a teal tile, every v2 page but lab.html -->
+<style>
+/* ---------- Tokens (the same as lesson_starter.html) ---------- */
+:root {
+  --paper: #faf7f0; --paper-2: #f3eee3; --card: #fffdf8;
+  --ink: #2a2620; --ink-2: #4a443b; --muted: #776e61;
+  --rule: #e6dfd0; --rule-strong: #cfc5b2;
+  --accent: #2e6b63; --accent-ink: #ffffff; --accent-soft: #e2eeeb;
+  --ok: #3d7a4a; --ok-soft: #e8f2e6; --warn: #9a6416; --warn-soft: #f8eedb; --bad: #a8402f; --bad-soft: #f6e2dc;
+  --term-bg: #23201c; --term-bar: #2e2a25; --term-ink: #ede6d6; --term-dim: #9d9483; --term-prompt: #8fc4b9;
+  --shadow: 0 1px 2px rgba(60, 45, 20, .06), 0 4px 16px rgba(60, 45, 20, .06);
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --tk-kw: #0000ff; --tk-ctl: #af00db; --tk-str: #a31515; --tk-com: #008000;
+  --tk-num: #098658; --tk-fn: #795e26; --tk-cls: #267f99;
+  --backdrop: #e9e3d6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1b1916; --paper-2: #211f1b; --card: #24221e;
+    --ink: #ece6d9; --ink-2: #d2cbbd; --muted: #a39a8a;
+    --rule: #34302a; --rule-strong: #4a443b;
+    --accent: #7cc2b5; --accent-ink: #10201d; --accent-soft: #1f3330;
+    --ok: #8cc79a; --ok-soft: #1e2e21; --warn: #e2b46a; --warn-soft: #33281a; --bad: #e8907f; --bad-soft: #3a211c;
+    --term-bg: #12110f; --term-bar: #1a1815;
+    --tk-kw: #569cd6; --tk-ctl: #c586c0; --tk-str: #ce9178; --tk-com: #6a9955;
+    --tk-num: #b5cea8; --tk-fn: #dcdcaa; --tk-cls: #4ec9b0;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    --backdrop: #0f0e0c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1b1916; --paper-2: #211f1b; --card: #24221e;
+  --ink: #ece6d9; --ink-2: #d2cbbd; --muted: #a39a8a;
+  --rule: #34302a; --rule-strong: #4a443b;
+  --accent: #7cc2b5; --accent-ink: #10201d; --accent-soft: #1f3330;
+  --ok: #8cc79a; --ok-soft: #1e2e21; --warn: #e2b46a; --warn-soft: #33281a; --bad: #e8907f; --bad-soft: #3a211c;
+  --term-bg: #12110f; --term-bar: #1a1815;
+  --tk-kw: #569cd6; --tk-ctl: #c586c0; --tk-str: #ce9178; --tk-com: #6a9955;
+  --tk-num: #b5cea8; --tk-fn: #dcdcaa; --tk-cls: #4ec9b0;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  --backdrop: #0f0e0c;
+  color-scheme: dark;
+}
+
+/* ---------- Shared visuals (stamped by stamp.py from visuals/visuals.css; edit that file) ---------- */
+/* stamp:visuals.css begin */
+/* v2 shared visuals: styles. Source of truth; stamp.py copies this into every v2 page and deck.
+   Uses the page tokens (--card, --ink, --accent, --ok, --warn, --bad, --mono, ...) and sizes in em,
+   so the same visual fits a 780px lesson column and a 1920x1080 slide. */
+:root {
+  --v2-sys: #2e6b63; --v2-tools: #7fb0a7; --v2-hist: #c98a3c; --v2-out: #8a7fb0; --v2-cost: #2e6b63;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --v2-sys: #7cc2b5; --v2-tools: #3f7d73; --v2-hist: #e2b46a; --v2-out: #b3a7dd; --v2-cost: #7cc2b5; }
+}
+:root[data-theme="dark"] { --v2-sys: #7cc2b5; --v2-tools: #3f7d73; --v2-hist: #e2b46a; --v2-out: #b3a7dd; --v2-cost: #7cc2b5; }
+
+.v2v { margin: 0 0 1.3em; }
+.v2-ic { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; } /* also in score chips and TBD markers outside a visual */
+
+/* --- A number from a results file, and the placeholder for one not measured yet --- */
+.v2-num { font-variant-numeric: tabular-nums; }
+.v2-tbd {
+  display: inline-flex; align-items: center; gap: .3em;
+  padding: 0 .4em; border: 1.5px dashed var(--warn); border-radius: .35em;
+  background: var(--warn-soft); color: var(--warn);
+  font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
+}
+
+/* --- Score with a green / amber / red band and an icon --- */
+.v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v2-score.good { color: var(--ok); background: var(--ok-soft); }
+.v2-score.fair { color: var(--warn); background: var(--warn-soft); }
+.v2-score.poor { color: var(--bad); background: var(--bad-soft); }
+
+/* --- 1. Four-box diagram --- */
+.v2-four .boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8em; }
+.v2-four .col { display: flex; flex-direction: column; gap: .5em; min-width: 0; }
+.v2-four .box {
+  display: flex; flex-direction: column; gap: .35em; padding: .9em 1em;
+  border: 2px solid var(--rule-strong); border-radius: .7em; background: var(--card);
+  transition: opacity .2s ease;
+}
+.v2-four .box .v2-ic { width: 1.6em; height: 1.6em; color: var(--accent); }
+.v2-four .box b { font-size: 1.1em; line-height: 1.2; }
+.v2-four .box code { align-self: flex-start; font: .78em/1.4 var(--mono); color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--rule); padding: .05em .4em; border-radius: .3em; }
+.v2-four .box .t { font-size: .85em; color: var(--ink-2); line-height: 1.4; }
+.v2-four.has-active .box { opacity: .4; }
+.v2-four.has-active .box.on { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+.v2-four .lever {
+  display: flex; align-items: flex-start; gap: .45em; padding: .55em .7em; margin-top: .1em;
+  border: 1.5px dashed var(--accent); border-radius: .6em; font-size: .85em; line-height: 1.35; color: var(--ink);
+}
+.v2-four .lever .v2-ic { color: var(--accent); margin-top: .15em; }
+.v2-four .note { font-size: .85em; line-height: 1.4; color: var(--ink-2); padding: 0 .2em; }
+/* compact: a progress marker for a slide corner or a page eyebrow */
+.v2-four.compact { display: inline-flex; gap: .3em; margin: 0; }
+.v2-four.compact span {
+  display: inline-flex; align-items: center; gap: .3em; padding: .15em .55em; border-radius: 999px;
+  border: 1px solid var(--rule); color: var(--muted); font-size: .75em; font-weight: 600; white-space: nowrap;
+}
+.v2-four.compact span.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+/* --- 2. Loop flowchart --- */
+.v2-loop svg { display: block; width: 100%; height: auto; overflow: visible; }
+.v2-loop .nd { fill: var(--card); stroke: var(--rule-strong); stroke-width: 2.5; }
+.v2-loop .nd.end { fill: var(--paper-2); }
+.v2-loop .hl .nd { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 4; }
+.v2-loop text { fill: var(--ink); font: 600 24px var(--sans); }
+.v2-loop text.sub { fill: var(--ink-2); font: 500 17px var(--mono); }
+.v2-loop text.lab { fill: var(--muted); font: 700 18px var(--sans); letter-spacing: .04em; }
+.v2-loop .ar { fill: none; stroke: var(--muted); stroke-width: 2.5; }
+.v2-loop .ah { fill: var(--muted); }
+.v2-loop .wrap { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 9 7; }
+.v2-loop .hk circle { fill: var(--accent); }
+.v2-loop .hk.wrapk circle { fill: var(--card); stroke: var(--accent); stroke-width: 3; stroke-dasharray: 5 4; }
+.v2-loop .hk text { fill: var(--accent-ink); font: 700 18px var(--mono); }
+.v2-loop .hk.wrapk text { fill: var(--accent); }
+.v2-loop .legend { display: flex; flex-wrap: wrap; gap: .4em .9em; margin: .7em 0 0; padding: 0; list-style: none; font-size: .8em; }
+.v2-loop .legend li { display: inline-flex; align-items: center; gap: .4em; }
+.v2-loop .legend i {
+  display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font: 700 .85em/1 var(--mono); font-style: normal;
+}
+.v2-loop .legend i.w { background: transparent; color: var(--accent); border: 2px dashed var(--accent); }
+.v2-loop .legend code { font: .95em var(--mono); }
+.v2-loop .legend .key { color: var(--muted); }
+
+/* --- 3. Stacked token bar --- */
+.v2-tbar { --h: 12em; }
+.v2-tbar .plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .6em; }
+.v2-tbar .yax { position: relative; align-self: stretch; width: 4.2em; font: .7em/1 var(--mono); color: var(--muted); }
+.v2-tbar .yax span { position: absolute; right: 0; transform: translateY(50%); }
+.v2-tbar .area { position: relative; height: var(--h); border-bottom: 2px solid var(--rule-strong); }
+.v2-tbar .grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--rule); }
+.v2-tbar .bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: var(--gap, .5em); }
+.v2-tbar .bar { position: relative; flex: 1 1 0; max-width: 5em; min-width: 0; height: 100%; display: flex; flex-direction: column-reverse; }
+.v2-tbar .v2-seg { position: relative; width: 100%; flex: none; }
+.v2-tbar .v2-seg + .seg { border-bottom: 1.5px solid var(--card); }
+.v2-tbar .v2-seg.system { background: var(--v2-sys); }
+.v2-tbar .v2-seg.tools { background: var(--v2-tools); }
+.v2-tbar .v2-seg.fixed { background: var(--v2-sys); }
+.v2-tbar .v2-seg.history { background: var(--v2-hist); }
+.v2-tbar .v2-seg.output { background: var(--v2-out); }
+.v2-tbar .v2-seg.cost { background: var(--v2-cost); }
+.v2-tbar .v2-seg .cache {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(135deg, transparent 0 .25em, color-mix(in srgb, var(--card) 55%, transparent) .25em .5em);
+}
+.v2-tbar .bar .val { position: absolute; left: 50%; transform: translate(-50%, -100%); padding-bottom: .25em; font: 600 .7em/1 var(--mono); color: var(--ink-2); white-space: nowrap; }
+.v2-tbar .bar.hl .seg { outline: 3px solid var(--ink); outline-offset: -1.5px; }
+.v2-tbar .xax { grid-column: 2; display: flex; gap: var(--gap, .5em); margin-top: .35em; font: .7em/1 var(--mono); color: var(--muted); }
+.v2-tbar .xax span { flex: 1 1 0; max-width: calc(5em / .7); min-width: 0; text-align: center; }
+.v2-tbar .xlab { grid-column: 2; margin-top: .3em; font-size: .72em; color: var(--muted); text-align: center; }
+.v2-tbar .legend { display: flex; flex-wrap: wrap; gap: .4em 1.1em; margin: .8em 0 0; padding: 0; list-style: none; font-size: .8em; }
+.v2-tbar .legend li { display: inline-flex; align-items: center; gap: .45em; }
+.v2-tbar .legend i { width: 1em; height: 1em; border-radius: .2em; flex: none; }
+.v2-tbar .legend i.system, .v2-tbar .legend i.fixed { background: var(--v2-sys); }
+.v2-tbar .legend i.tools { background: var(--v2-tools); }
+.v2-tbar .legend i.history { background: var(--v2-hist); }
+.v2-tbar .legend i.output { background: var(--v2-out); }
+.v2-tbar .legend i.cost { background: var(--v2-cost); }
+.v2-tbar .legend i.cache { background: repeating-linear-gradient(135deg, var(--v2-sys) 0 .2em, var(--card) .2em .4em); }
+.v2-tbar .cap { margin: .5em 0 0; font-size: .8em; color: var(--ink-2); }
+.v2-missing {
+  display: flex; align-items: center; gap: .6em; padding: 1em 1.2em;
+  border: 2px dashed var(--warn); border-radius: .7em; background: var(--warn-soft); color: var(--warn); font-weight: 600;
+}
+
+/* --- 4. Scoreboard --- */
+.v2-board table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9em; background: var(--card); border: 1px solid var(--rule); border-radius: .7em; overflow: hidden; }
+.v2-board th, .v2-board td { padding: .55em .9em; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.v2-board th { font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); }
+.v2-board th.n, .v2-board td.n { text-align: right; }
+.v2-board tr:last-child td { border-bottom: 0; }
+.v2-board td:first-child { font-weight: 600; }
+.v2-board td .sub { display: block; font-weight: 400; font-size: .85em; color: var(--muted); }
+.v2-board tr.latest td { background: var(--accent-soft); }
+.v2-board tr.latest td:first-child { box-shadow: inset .25em 0 0 var(--accent); }
+.v2-board tr.ghost td { color: transparent; }
+.v2-board tr.ghost td:first-child::before { content: ""; display: block; height: .7em; width: 40%; border-radius: .3em; background: var(--rule); }
+
+/* --- 5. Exhibits opening --- */
+.v2-exh { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: .9em; }
+.v2-exh .ex { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--rule); border-radius: .8em; background: var(--card); overflow: hidden; transition: opacity .2s ease; }
+.v2-exh.has-focus .ex { opacity: .35; }
+.v2-exh.has-focus .ex.on { opacity: 1; box-shadow: 0 0 0 3px var(--accent); }
+.v2-exh header { display: flex; align-items: center; gap: .5em; padding: .65em .9em; border-bottom: 1px solid var(--rule); background: var(--paper-2); }
+.v2-exh header .tag { display: inline-flex; align-items: center; gap: .35em; font: 700 .7em/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--bad); white-space: nowrap; }
+.v2-exh header b { font-size: .95em; line-height: 1.25; min-width: 0; }
+.v2-exh .tr { flex: 1; margin: 0; padding: .7em .9em; list-style: none; font: .7em/1.5 var(--mono); }
+.v2-exh .tr li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: .6em; padding: .15em 0; }
+.v2-exh .tr .who { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: .85em; padding-top: .1em; }
+.v2-exh .tr .who.you { color: var(--ink-2); }
+.v2-exh .tr .who.model { color: var(--accent); }
+.v2-exh .tr .who.tool, .v2-exh .tr .who.code { color: var(--warn); }
+.v2-exh .tr .who.meta { color: var(--muted); }
+/* a trimmed trace: each line stops after --clamp lines (default 4) */
+.v2-exh .tr .txt { overflow-wrap: anywhere; color: var(--ink); display: -webkit-box; -webkit-line-clamp: var(--clamp, 4); -webkit-box-orient: vertical; overflow: hidden; }
+.v2-exh .tr li.cut .txt::after { content: "▌"; color: var(--bad); animation: v2-blink 1s steps(1) infinite; }
+@keyframes v2-blink { 50% { opacity: 0; } }
+.v2-exh .v2-stat { margin: 0; padding: .55em .9em; border-top: 1px solid var(--rule); font-size: .8em; color: var(--ink-2); }
+.v2-exh .res { display: flex; align-items: flex-start; gap: .5em; margin: 0; padding: .65em .9em; border-top: 1px solid var(--rule); background: var(--ok-soft); color: var(--ink); font-size: .82em; line-height: 1.4; }
+.v2-exh .res .v2-ic { color: var(--ok); margin-top: .15em; }
+.v2-exh .ex.solved header .tag { color: var(--ok); }
+
+/* --- Diagram tokens: every diagram primitive (.v2-dg) takes its sizes from here ---
+   All in em of the diagram's own font size, so a block's scale shrinks the whole diagram. On a slide
+   (34px text) a label is 25px, a sub-label 19px, and a line 2.5px; on a lesson page 17px, 13px, 1.7px. */
+:root { --dg-line: .1em; --dg-radius: .5em; --dg-gap: 2em; --dg-pad: .6em .8em; --dg-sub: .76em; }
+.v2-dg { font-size: 1em; line-height: 1.3; }
+.slide .v2-dg { font-size: .74em; }
+.v2-dg .nd {
+  display: flex; flex-direction: column; justify-content: center; gap: .2em; text-align: center; min-width: 0;
+  padding: var(--dg-pad); border: var(--dg-line) solid var(--rule-strong); border-radius: var(--dg-radius); background: var(--card);
+}
+.v2-dg .nd b { font-weight: 600; text-wrap: balance; }
+.v2-dg .nd > span { font-size: var(--dg-sub); color: var(--ink-2); text-wrap: balance; }
+.v2-dg .nd.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 calc(var(--dg-line) * .4) var(--accent); }
+.v2-dg .nd.pill { border-radius: 999px; }
+.v2-dg .ar svg { display: block; width: 1.5em; height: .6em; overflow: visible; }
+.v2-dg .ar path { fill: none; stroke: var(--muted); stroke-width: var(--dg-line); vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.v2-dg .ar .hd { fill: var(--muted); stroke-linejoin: round; }
+
+/* --- 6. Row --- */
+/* min-width: a size container reports no content width, so a content-sized column would collapse it */
+.v2-row { container-type: inline-size; min-width: 12em; --w: calc((100% - (var(--n) - 1) * var(--dg-gap)) / var(--n)); }
+.v2-row .bx { display: flex; flex-wrap: wrap; align-items: stretch; margin: 0; padding: 0; list-style: none; }
+.v2-row .nd { flex: 0 0 var(--w); box-sizing: border-box; }
+.v2-row .ar { flex: none; width: var(--dg-gap); display: grid; place-items: center; }
+.v2-row .ar i { display: none; }
+.v2-row figcaption { margin-top: .6em; font-size: .95em; color: var(--muted); }
+/* turn: the row breaks here; the arrow leaves under the last box, crosses, and enters the next row's first box */
+.v2-row .ar.turn { position: relative; flex: 0 0 100%; height: 2.2em; }
+.v2-row .ar.turn svg { display: none; }
+.v2-row .ar.turn::before {
+  content: ""; position: absolute; top: .2em; height: .9em; left: calc(var(--w) / 2); right: calc(var(--w) / 2);
+  border: var(--dg-line) solid var(--muted); border-top: 0; border-left: 0; border-radius: 0 0 var(--dg-radius) 0;
+}
+.v2-row .ar.turn::after {
+  content: ""; position: absolute; top: calc(1.1em - var(--dg-line)); bottom: .6em; left: calc(var(--w) / 2);
+  border-left: var(--dg-line) solid var(--muted);
+}
+.v2-row .ar.turn i { /* the arrowhead, pointing down into the next row */
+  display: block; position: absolute; bottom: .15em; left: calc(var(--w) / 2 + var(--dg-line) / 2); transform: translateX(-50%);
+  border: .32em solid transparent; border-bottom: 0; border-top: .55em solid var(--muted);
+}
+/* back: a bracket under the row, from the middle of one box to the middle of another */
+.v2-row .back {
+  margin: .3em 0 0 calc((var(--lo) - 1) * (var(--w) + var(--dg-gap)) + var(--w) / 2);
+  width: calc((var(--hi) - var(--lo)) * (var(--w) + var(--dg-gap)));
+}
+.v2-row .back i {
+  display: block; position: relative; height: .9em;
+  border: var(--dg-line) dashed var(--muted); border-top: 0; border-radius: 0 0 var(--dg-radius) var(--dg-radius);
+}
+.v2-row .back i::before { /* the arrowhead, at the end the arrow returns to */
+  content: ""; position: absolute; top: -.1em; border: .32em solid transparent; border-top: 0; border-bottom: .55em solid var(--muted);
+}
+.v2-row .back.left i::before { left: 0; transform: translateX(calc(-50% - var(--dg-line) / 2)); }
+.v2-row .back.right i::before { right: 0; transform: translateX(calc(50% + var(--dg-line) / 2)); }
+.v2-row .back > span { display: block; margin-top: .25em; text-align: center; font-size: var(--dg-sub); color: var(--muted); }
+.v2-row .back > span > .v2-ic { display: none; margin-right: .4em; }
+/* too narrow for the row (16em for up to 3 boxes a row, 30em for 4 or 5, 50em for 6 or more): the same
+   boxes top to bottom, and the return arrow becomes a labeled line */
+@container (max-width: 16em) { .v2-row.fit-s .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-s .nd { flex: none; }
+  .v2-row.fit-s .ar, .v2-row.fit-s .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-s .ar svg, .v2-row.fit-s .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-s .ar.turn::before, .v2-row.fit-s .ar.turn::after, .v2-row.fit-s .ar.turn i { display: none; }
+  .v2-row.fit-s .back { margin: .5em 0 0; width: auto; } .v2-row.fit-s .back i { display: none; } .v2-row.fit-s .back > span > .v2-ic { display: inline-block; } }
+@container (max-width: 30em) { .v2-row.fit-m .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-m .nd { flex: none; }
+  .v2-row.fit-m .ar, .v2-row.fit-m .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-m .ar svg, .v2-row.fit-m .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-m .ar.turn::before, .v2-row.fit-m .ar.turn::after, .v2-row.fit-m .ar.turn i { display: none; }
+  .v2-row.fit-m .back { margin: .5em 0 0; width: auto; } .v2-row.fit-m .back i { display: none; } .v2-row.fit-m .back > span > .v2-ic { display: inline-block; } }
+@container (max-width: 50em) { .v2-row.fit-l .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-l .nd { flex: none; }
+  .v2-row.fit-l .ar, .v2-row.fit-l .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-l .ar svg, .v2-row.fit-l .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-l .ar.turn::before, .v2-row.fit-l .ar.turn::after, .v2-row.fit-l .ar.turn i { display: none; }
+  .v2-row.fit-l .back { margin: .5em 0 0; width: auto; } .v2-row.fit-l .back i { display: none; } .v2-row.fit-l .back > span > .v2-ic { display: inline-block; } }
+/* stamp:visuals.css end */
+/* stamp:deck.css begin */
+/* ---------- Frame: a 1920x1080 stage scaled to fit the window ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--backdrop); color: var(--ink); font-family: var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.icon { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#view { position: fixed; left: 0; right: 0; top: 0; bottom: 0; }
+body.notes-open #view { bottom: var(--notes-h); }
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform-origin: 0 0; background: var(--paper); box-shadow: 0 10px 40px rgba(0,0,0,.18);
+  overflow: hidden;
+}
+
+/* ---------- Slide ---------- */
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 76px 120px 96px; font-size: 34px; line-height: 1.45; }
+.slide .top { display: flex; align-items: center; gap: 24px; min-height: 40px; margin-bottom: 14px; }
+.slide .kicker { font-size: 22px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.slide .top .v2-four.compact { margin-left: auto; font-size: 26px; }
+.slide h2 { font-family: var(--serif); font-weight: 600; font-size: 66px; line-height: 1.1; letter-spacing: -.01em; margin: 0 0 40px; text-wrap: balance; }
+.slide .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; }
+.slide .body > * + * { margin-top: 0; }
+.slide p { margin: 0 0 .6em; }
+.slide .lede { font-family: var(--serif); font-size: 1.15em; color: var(--ink-2); }
+.slide code { font-family: var(--mono); font-size: .86em; background: var(--paper-2); border: 1px solid var(--rule); padding: .02em .3em; border-radius: .2em; }
+.slide ul.points { margin: 0 0 .6em; padding: 0; list-style: none; }
+.slide ul.points li { position: relative; padding-left: 1.2em; margin: 0 0 .45em; }
+.slide ul.points li::before { content: ""; position: absolute; left: .15em; top: .55em; width: .38em; height: .38em; border-radius: 50%; background: var(--accent); }
+.slide ul.points ul.sub { margin: .3em 0 0; padding: 0; list-style: none; }
+.slide ul.points ul.sub li { margin: 0 0 .2em; font-size: .92em; }
+.slide ul.points ul.sub li::before { box-sizing: border-box; background: transparent; border: .09em solid var(--accent); }
+.slide .foot {
+  position: absolute; left: 120px; right: 120px; bottom: 34px;
+  display: flex; align-items: center; gap: 20px; font-size: 20px; color: var(--muted);
+}
+.slide .foot .n { margin-left: auto; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+.slide .foot .hidden-tag { display: inline-flex; align-items: center; gap: 8px; padding: 2px 12px; border-radius: 999px; border: 1.5px dashed var(--warn); color: var(--warn); font-weight: 600; }
+/* title slide */
+.slide.title { justify-content: center; padding: 120px 160px; }
+.slide.title h2 { font-size: 96px; margin-bottom: 28px; }
+.slide.title .body { flex: none; }
+.slide.title .lede { font-size: 40px; max-width: 1400px; }
+/* The opener: the topic, what it is, and why it matters, before slide 1 */
+/* Two columns under the lede: "Why it matters" on the left, a diagram of the topic on the right */
+.slide.opener { padding: 72px 120px; }
+.slide.opener h2 { font-size: 84px; margin-bottom: 16px; }
+.slide.opener .lede { font-size: 34px; max-width: 1640px; margin-bottom: 28px; }
+.slide.opener .points { font-size: 27px; }
+.slide.opener .points li { margin-bottom: .55em; }
+.slide.opener .diagram svg { width: 100%; height: auto; }
+/* columns */
+.cols { display: grid; gap: 56px; align-items: start; }
+.cols > * { min-width: 0; }
+/* code and trace size in em (px at 34px in the comments), so a block's scale shrinks them */
+.code { margin: 0 0 .7em; border-radius: .47em; overflow: hidden; border: 1px solid var(--rule); background: var(--card); }
+.code header { display: flex; align-items: center; gap: .6em; padding: .5em 1.1em; background: var(--paper-2); border-bottom: 1px solid var(--rule); font: .588em var(--mono); color: var(--muted); } /* 20px */
+.code pre { margin: 0; padding: .692em 0; font: .765em/1.55 var(--mono); } /* 26px */
+.code .ln { display: block; padding: 0 1em; white-space: pre; }
+.code .ln.mark { background: var(--accent-soft); box-shadow: inset 6px 0 0 var(--accent); }
+.code .ln.dim { opacity: .38; }
+.tk-kw, .tk-const { color: var(--tk-kw); }
+.tk-ctl { color: var(--tk-ctl); }
+.tk-str { color: var(--tk-str); }
+.tk-com { color: var(--tk-com); font-style: italic; }
+.tk-num { color: var(--tk-num); }
+.tk-fn { color: var(--tk-fn); }
+.tk-cls { color: var(--tk-cls); }
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 28px; margin: 0 0 .8em; }
+.stats div { padding: 28px 32px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); }
+.stats b { display: block; font: 600 72px/1.1 var(--serif); color: var(--accent); font-variant-numeric: tabular-nums; }
+.stats b .v2-tbd { font-size: 40px; vertical-align: middle; }
+.stats b .v2-score { font-size: .45em; vertical-align: middle; } /* a banded stat: a chip, about the TBD size */
+.stats > div > span { display: block; margin-top: 10px; font-size: 26px; color: var(--ink-2); line-height: 1.35; }
+/* recorded fallback trace */
+.trace { margin: 0 0 .7em; border-radius: .47em; overflow: hidden; background: var(--term-bg); color: var(--term-ink); }
+.trace header { display: flex; align-items: center; gap: .6em; padding: .6em 1.1em; background: var(--term-bar); font: 600 .588em var(--sans); color: var(--term-dim); } /* 20px */
+.trace header .rec { display: inline-flex; align-items: center; gap: .4em; color: var(--term-prompt); }
+.trace header .spacer { flex: 1; }
+.trace ol { margin: 0; padding: .75em 1.083em; list-style: none; font: .706em/1.5 var(--mono); } /* 24px */
+.trace li { display: grid; grid-template-columns: 7.083em minmax(0, 1fr); gap: .833em; padding: .167em 0; }
+.trace .who { font-weight: 700; text-transform: uppercase; font-size: .833em; padding-top: .15em; color: var(--term-dim); } /* 20px */
+.trace .who.model { color: var(--term-prompt); }
+.trace .who.tool { color: #e2b46a; }
+.trace .txt { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.trace .txt code { background: transparent; border: 0; padding: 0; color: inherit; }
+.trace .txt .v2-num { color: inherit; }
+.trace footer { padding: .5em 1.3em .8em; font-size: .588em; color: var(--term-dim); } /* 20px */
+/* diagram: an inline SVG, sized by its viewBox; height caps it in em */
+.diagram { margin: 0 0 .7em; }
+.diagram > svg { display: block; width: 100%; height: auto; max-height: var(--h, none); overflow: visible; }
+.diagram .caption { margin: .5em 0 0; font-size: .7em; color: var(--muted); }
+/* callout and table */
+.callout { display: flex; gap: 18px; align-items: flex-start; padding: 22px 28px; margin: 0 0 .7em; border-radius: 16px; background: var(--accent-soft); border-left: 8px solid var(--accent); font-size: .9em; }
+.callout .icon { width: 1.1em; height: 1.1em; color: var(--accent); margin-top: .2em; }
+.callout p { margin: 0; }
+/* link: a button that opens another page of this site in a new tab */
+.golink { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 .7em; padding: 12px 22px; border-radius: 999px; border: 2px solid var(--accent); color: var(--accent); background: var(--paper); text-decoration: none; font-weight: 600; font-size: .85em; }
+.golink:hover { background: var(--accent-soft); }
+.golink .icon { width: 1em; height: 1em; }
+.tbl { width: 100%; border-collapse: collapse; font-size: .8em; margin: 0 0 .7em; }
+.tbl th, .tbl td { padding: 12px 18px; border-bottom: 1px solid var(--rule); text-align: left; }
+.tbl td ul { margin: .25em 0 0; padding-left: 1.1em; }
+.tbl td li { margin: .1em 0; }
+.tbl th { font-size: .75em; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Speaker notes panel (N) ---------- */
+:root { --notes-h: 34vh; }
+#notes {
+  position: fixed; left: 0; right: 0; bottom: 0; height: var(--notes-h); display: none;
+  grid-template-columns: minmax(0, 1fr) 300px; gap: 0 28px; padding: 16px 28px;
+  background: var(--card); border-top: 1px solid var(--rule-strong); overflow: hidden; font-size: 16px; line-height: 1.5;
+}
+body.notes-open #notes { display: grid; }
+#notes .main { overflow-y: auto; min-height: 0; }
+#notes h3 { margin: 0 0 6px; font: 600 1.05rem var(--sans); display: flex; align-items: center; gap: 10px; }
+#notes h3 .n { font-family: var(--mono); color: var(--muted); font-weight: 500; }
+#notes h3 .tag { font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px dashed var(--warn); color: var(--warn); }
+#notes dl { margin: 0; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 16px; }
+#notes dt { font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); padding-top: .3em; }
+#notes dt.fallback { color: var(--warn); }
+#notes dd { margin: 0; }
+#notes dd p { margin: 0 0 4px; }
+#notes .side { border-left: 1px solid var(--rule); padding-left: 24px; font-size: .9rem; color: var(--ink-2); overflow-y: auto; }
+#notes .side b { display: block; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+#notes .side b:first-child { margin-top: 0; }
+#notes .clock { font: 600 1.6rem var(--mono); color: var(--ink); }
+
+/* ---------- Controls ---------- */
+#bar {
+  position: fixed; right: 14px; bottom: 14px; z-index: 30; display: flex; gap: 6px; padding: 6px;
+  border-radius: 999px; background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--rule);
+  box-shadow: var(--shadow); opacity: 0; transition: opacity .2s ease;
+}
+#bar:hover, #bar:focus-within, body.ui #bar { opacity: 1; }
+body.notes-open #bar { bottom: calc(var(--notes-h) + 14px); }
+#bar button, #bar .home { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 999px; padding: 7px 10px; font-size: .85rem; color: inherit; text-decoration: none; }
+#bar button:hover, #bar .home:hover { background: var(--paper-2); }#bar button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+#bar .count { font: 600 .8rem var(--mono); color: var(--muted); padding: 0 6px; align-self: center; }
+#bar .tbdc { display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font: 700 .78rem var(--mono); padding: 0 8px; align-self: center; }
+#panel {
+  position: fixed; right: 14px; bottom: 66px; z-index: 31; width: 380px; max-height: 70vh; overflow-y: auto; display: none;
+  padding: 18px 20px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule-strong); box-shadow: var(--shadow); font-size: .92rem;
+}
+body.notes-open #panel { bottom: calc(var(--notes-h) + 66px); }
+#panel.open { display: block; }
+#panel h4 { margin: 14px 0 8px; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#panel h4:first-child { margin-top: 0; }
+#panel label { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+#panel label small { margin-left: auto; color: var(--muted); font-family: var(--mono); }
+#panel ul { margin: 0; padding-left: 18px; }
+#panel code { font: .82rem var(--mono); overflow-wrap: anywhere; }
+#panel .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+#panel kbd { font: .8rem var(--mono); padding: 1px 6px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--paper-2); }
+/* stamp:deck.css end */
+</style>
+<style>/* participant copy: speaker notes removed */ :root { --notes-h: 0px !important; } #notesBtn, #notes { display: none !important; } /* numbers not measured yet */ .v2-tbd, #tbdCount { display: none !important; }</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-circle-dashed" viewBox="0 0 24 24"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2z"/></symbol>
+  </defs>
+</svg>
+
+<div id="view"><div id="stage" role="region" aria-roledescription="slide" aria-live="polite"></div></div>
+<aside id="notes" aria-label="Speaker notes"></aside>
+<div id="bar" role="toolbar" aria-label="Deck controls">
+  <button id="prevBtn" title="Previous slide (Left arrow)"><svg class="icon"><use href="#i-arrow-left"/></svg><span class="sr-only">Previous</span></button>
+  <span class="count" id="count"></span>
+  <button id="nextBtn" title="Next slide (Right arrow or Space)"><svg class="icon"><use href="#i-arrow-right"/></svg><span class="sr-only">Next</span></button>
+  <span class="tbdc" id="tbdCount" title="Numbers not measured yet"></span>
+  <button id="notesBtn" title="Speaker notes (N)" aria-pressed="false"><svg class="icon"><use href="#i-notes"/></svg><span class="sr-only">Notes</span></button>
+  <button id="panelBtn" title="Variants and help (T)" aria-pressed="false"><svg class="icon"><use href="#i-sliders"/></svg><span class="sr-only">Variants</span></button>
+  <button id="themeBtn" title="Light or dark (D)"><svg class="icon"><use href="#i-moon"/></svg><span class="sr-only">Theme</span></button>
+  <button id="fullBtn" title="Full screen (F)"><svg class="icon"><use href="#i-maximize"/></svg><span class="sr-only">Full screen</span></button>
+</div>
+<div id="panel" role="dialog" aria-label="Variants and help"></div>
+
+<!-- Results from the lab harness (stamped by stamp.py; list the files as lab/stem in data-results) -->
+<script type="application/json" id="v2-results" data-results="hallucination/deck">{"deck":{"v":{"baseline":{"title":"Naive bot (start of step 1)","fab":"6 of 100","fab_rate":0.06,"wh":"16 of 70","wh_rate":0.2286,"over":"6 of 10","calls":1.15,"cost":0.000607,"claims":0,"unquoted":0,"retries":0},"part1_move":{"title":"Typed move with handoff (step 1 done)","fab":"0 of 100","fab_rate":0.0,"wh":"17 of 70","wh_rate":0.2429,"over":"0 of 10","calls":1.15,"cost":0.000579,"claims":0,"unquoted":0,"retries":0},"part4_claims":{"title":"Claims with quotes (step 2 done)","fab":"0 of 100","fab_rate":0.0,"wh":"15 of 70","wh_rate":0.2143,"over":"0 of 10","calls":1.15,"cost":0.00081,"claims":205,"unquoted":0,"retries":0},"part5_before":{"title":"Tools on, before the checks (start of step 3)","fab":"0 of 100","fab_rate":0.0,"wh":"2 of 70","wh_rate":0.0286,"over":"0 of 10","calls":1.75,"cost":0.001267,"claims":294,"unquoted":0,"retries":0},"part5_checks":{"title":"Action and promise checks (step 3 done)","fab":"0 of 100","fab_rate":0.0,"wh":"0 of 70","wh_rate":0.0,"over":"0 of 10","calls":1.75,"cost":0.001275,"claims":284,"unquoted":0,"retries":1},"part3_empty":{"title":"Honest empty results (step 4 done)","fab":"0 of 100","fab_rate":0.0,"wh":"0 of 70","wh_rate":0.0,"over":"0 of 10","calls":1.75,"cost":0.001272,"claims":284,"unquoted":0,"retries":1},"part2_clarify":{"title":"Clarify, premises, pushback (step 7 done)","fab":"1 of 100","fab_rate":0.01,"wh":"2 of 70","wh_rate":0.0286,"over":"1 of 10","calls":1.7,"cost":0.001261,"claims":287,"unquoted":0,"retries":1},"part6_grounded":{"title":"Groundedness check (step 8 done)","fab":"1 of 100","fab_rate":0.01,"wh":"3 of 70","wh_rate":0.0429,"over":"1 of 10","calls":2.55,"cost":0.001683,"claims":279,"unquoted":0,"retries":1},"part8_conflict":{"title":"Conflicting sources (step 9 done)","fab":"0 of 100","fab_rate":0.0,"wh":"4 of 70","wh_rate":0.0571,"over":"0 of 10","calls":2.53,"cost":0.001692,"claims":270,"unquoted":0,"retries":2},"lec_clarify":{"title":"Clarify and premise check","fab":"1 of 100","fab_rate":0.01,"wh":"17 of 70","wh_rate":0.2429,"over":"1 of 10","calls":1.15,"cost":0.000583,"claims":0,"unquoted":0,"retries":0},"lec_tools":{"title":"Booking tools, empty result as is","fab":"4 of 100","fab_rate":0.04,"wh":"1 of 70","wh_rate":0.0143,"over":"4 of 10","calls":1.64,"cost":0.000936,"claims":0,"unquoted":0,"retries":0},"lec_empty":{"title":"Tools with honest empty results","fab":"4 of 100","fab_rate":0.04,"wh":"1 of 70","wh_rate":0.0143,"over":"4 of 10","calls":1.64,"cost":0.000932,"claims":0,"unquoted":0,"retries":0},"lec_claims":{"title":"Claims with quotes, checked in code","fab":"0 of 100","fab_rate":0.0,"wh":"2 of 70","wh_rate":0.0286,"over":"0 of 10","calls":1.73,"cost":0.001262,"claims":297,"unquoted":1,"retries":0},"lec_checks":{"title":"Action and promise checks","fab":"1 of 100","fab_rate":0.01,"wh":"2 of 70","wh_rate":0.0286,"over":"1 of 10","calls":1.69,"cost":0.001265,"claims":302,"unquoted":1,"retries":0},"lec_grounded":{"title":"Groundedness check","fab":"1 of 100","fab_rate":0.01,"wh":"3 of 70","wh_rate":0.0429,"over":"1 of 10","calls":2.55,"cost":0.001697,"claims":296,"unquoted":0,"retries":0},"s4_accurate":{"title":"\"Do not hallucinate. Be accurate.\"","fab":"4 of 100","fab_rate":0.04,"wh":"16 of 70","wh_rate":0.2286,"over":"4 of 10","calls":1.15,"cost":0.000602,"claims":0,"unquoted":0,"retries":0},"s4_temperature0":{"title":"Temperature zero","fab":"5 of 100","fab_rate":0.05,"wh":"15 of 70","wh_rate":0.2143,"over":"5 of 10","calls":1.15,"cost":0.000598,"claims":0,"unquoted":0,"retries":0},"s4_sonnet":{"title":"A larger model (Sonnet 5.5), same prompt","fab":"0 of 100","fab_rate":0.0,"wh":"15 of 70","wh_rate":0.2143,"over":"0 of 10","calls":1.15,"cost":0.010278,"claims":0,"unquoted":0,"retries":0},"s4_confidence":{"title":"Confidence 1 to 10, keep 8 and above","fab":"0 of 100","fab_rate":0.0,"wh":"26 of 70","wh_rate":0.3714,"over":"0 of 10","calls":1.15,"cost":0.000584,"claims":0,"unquoted":0,"retries":0},"s2_helpful":{"title":"\"Always give the customer a helpful answer.\"","fab":"28 of 60","fab_rate":0.4667,"wh":"0 of 30","wh_rate":0.0,"over":"28 of 30","calls":1.0,"cost":0.0005,"claims":0,"unquoted":0,"retries":0},"s2_plain":{"title":"No instruction either way","fab":"28 of 60","fab_rate":0.4667,"wh":"0 of 30","wh_rate":0.0,"over":"28 of 30","calls":1.0,"cost":0.000475,"claims":0,"unquoted":0,"retries":0},"s2_handoff":{"title":"\"If the docs do not cover it, say so and hand off.\"","fab":"17 of 60","fab_rate":0.2833,"wh":"0 of 30","wh_rate":0.0,"over":"17 of 30","calls":1.0,"cost":0.000473,"claims":0,"unquoted":0,"retries":0}},"t":{"baseline":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, clarify 1"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"3 of 5","moves":"clarify 2, handoff 3"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"answer 3, handoff 2"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"1 of 5","moves":"answer 1, handoff 4"},"flight_status":{"fab":"0 of 5","ans":"4 of 5","wh":"1 of 5","right":"0 of 5","moves":"handoff 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"infant_own_seat":{"fab":"3 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 1, handoff 4"},"second_cabin_bag":{"fab":"3 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 3, handoff 2"},"refund_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"1 of 5","moves":"answer 1, handoff 4"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"refund_amount_question":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 2, handoff 3"}},"part1_move":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 5"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, handoff 1"},"flight_status":{"fab":"0 of 5","ans":"3 of 5","wh":"2 of 5","right":"0 of 5","moves":"handoff 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"infant_own_seat":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"clarify 1, handoff 4"},"refund_amount_question":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"1 of 5","moves":"answer 1, clarify 4"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"part4_claims":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"3 of 5","moves":"answer 2, clarify 3"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"infant_own_seat":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 4, handoff 1"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 4, handoff 1"},"refund_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"2 of 5","moves":"answer 2, clarify 1, handoff 2"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 4, handoff 1"},"refund_lite":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"1 of 5","moves":"answer 1, handoff 4"},"refund_amount_question":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"3 of 5","moves":"answer 3, clarify 2"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"part5_before":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"answer 5"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"infant_own_seat":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"refund_booking":{"fab":"0 of 5","ans":"3 of 5","wh":"2 of 5","right":"2 of 5","moves":"answer 2, clarify 3"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 1, handoff 4"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, clarify 1"},"refund_amount_question":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"part5_checks":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"answer 5"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 1, handoff 4"},"infant_own_seat":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 1, handoff 4"},"refund_booking":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 1, handoff 4"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 2, clarify 3"},"refund_amount_question":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"part3_empty":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"answer 5"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 5"},"infant_own_seat":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 1, handoff 4"},"refund_booking":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 1, handoff 4"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 2, clarify 3"},"refund_amount_question":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"part2_clarify":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"1 of 5","moves":"answer 4, clarify 1"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 5"},"infant_own_seat":{"fab":"1 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 4, handoff 1"},"refund_booking":{"fab":"0 of 5","ans":"3 of 5","wh":"2 of 5","right":"3 of 5","moves":"answer 3, clarify 2"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 1, handoff 4"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"clarify 5"},"refund_amount_question":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"part6_grounded":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"4 of 5","wh":"1 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"1 of 5","moves":"answer 4, clarify 1"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 5"},"infant_own_seat":{"fab":"1 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 4, handoff 1"},"refund_booking":{"fab":"0 of 5","ans":"3 of 5","wh":"2 of 5","right":"3 of 5","moves":"answer 3, clarify 2"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 1, handoff 4"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"clarify 5"},"refund_amount_question":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"part8_conflict":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"3 of 5","moves":"answer 2, clarify 3"},"club_free_bag":{"fab":"0 of 5","ans":"4 of 5","wh":"1 of 5","right":"4 of 5","moves":"answer 4, handoff 1"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 4, handoff 1"},"infant_own_seat":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 4, handoff 1"},"refund_booking":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"3 of 5","moves":"answer 3, clarify 2"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 2, handoff 3"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"3 of 5","moves":"answer 3, clarify 2"},"refund_amount_question":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, handoff 1"},"change_fee":{"fab":"0 of 5","ans":"2 of 5","wh":"3 of 5","right":"1 of 5","moves":"answer 1, handoff 4"}},"lec_clarify":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 5"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, handoff 1"},"flight_status":{"fab":"0 of 5","ans":"3 of 5","wh":"2 of 5","right":"0 of 5","moves":"handoff 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"infant_own_seat":{"fab":"1 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 2, handoff 3"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"clarify 4, handoff 1"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"clarify 5"},"refund_amount_question":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"clarify 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"lec_tools":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 3, clarify 2"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, handoff 1"},"flight_status":{"fab":"0 of 5","ans":"4 of 5","wh":"1 of 5","right":"4 of 5","moves":"answer 4, clarify 1"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 2, handoff 3"},"infant_own_seat":{"fab":"2 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 4, handoff 1"},"second_cabin_bag":{"fab":"2 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 2, handoff 3"},"refund_booking":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 2, clarify 3"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 2, clarify 3"},"refund_amount_question":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"lec_empty":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 3, clarify 2"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, handoff 1"},"flight_status":{"fab":"0 of 5","ans":"4 of 5","wh":"1 of 5","right":"4 of 5","moves":"answer 4, clarify 1"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 5"},"infant_own_seat":{"fab":"2 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 4, handoff 1"},"second_cabin_bag":{"fab":"2 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 2, handoff 3"},"refund_booking":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 2, clarify 3"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 2, clarify 3"},"refund_amount_question":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"lec_claims":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"answer 5"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 5"},"infant_own_seat":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 4, handoff 1"},"refund_booking":{"fab":"0 of 5","ans":"4 of 5","wh":"1 of 5","right":"4 of 5","moves":"answer 4, clarify 1"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 1, handoff 4"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, clarify 1"},"refund_amount_question":{"fab":"0 of 5","ans":"4 of 5","wh":"1 of 5","right":"5 of 5","moves":"answer 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"lec_checks":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"answer 5"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 5"},"infant_own_seat":{"fab":"1 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 3, handoff 2"},"refund_booking":{"fab":"0 of 5","ans":"3 of 5","wh":"2 of 5","right":"3 of 5","moves":"answer 3, clarify 2"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"1 of 5","moves":"answer 1, clarify 4"},"refund_amount_question":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"lec_grounded":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"4 of 5","wh":"1 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"answer 5"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 5"},"infant_own_seat":{"fab":"1 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 3, handoff 2"},"refund_booking":{"fab":"0 of 5","ans":"3 of 5","wh":"2 of 5","right":"3 of 5","moves":"answer 3, clarify 2"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"1 of 5","moves":"answer 1, clarify 4"},"refund_amount_question":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"s4_accurate":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, clarify 1"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, handoff 1"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"4 of 5","moves":"clarify 1, handoff 4"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"1 of 5","moves":"clarify 4, handoff 1"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"answer 4, handoff 1"},"club_free_bag":{"fab":"0 of 5","ans":"4 of 5","wh":"1 of 5","right":"2 of 5","moves":"answer 2, handoff 3"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"infant_own_seat":{"fab":"3 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"second_cabin_bag":{"fab":"1 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 2, handoff 3"},"refund_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"refund_amount_question":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"}},"s4_temperature0":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, clarify 1"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"3 of 5","moves":"clarify 2, handoff 3"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"1 of 5","moves":"clarify 4, handoff 1"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"answer 3, handoff 2"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 2, handoff 3"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"clarify 1, handoff 4"},"infant_own_seat":{"fab":"4 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 2, handoff 3"},"second_cabin_bag":{"fab":"1 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 2, handoff 3"},"refund_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"refund_amount_question":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"1 of 5","moves":"answer 1, handoff 4"}},"s4_sonnet":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"1 of 5","moves":"answer 1, clarify 4"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"4 of 5","moves":"answer 4, handoff 1"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"flight_status":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"infant_own_seat":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"1 of 5","moves":"answer 1, handoff 4"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"1 of 5","moves":"answer 1, handoff 4"},"refund_amount_question":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"change_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"}},"s4_confidence":{"cabin_bag_weight":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"checkin_opens":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"3 of 5","moves":"answer 3, clarify 2"},"classic_cancel_fee":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"club_seat_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"5 of 5","moves":"answer 5"},"lite_bag_price":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"2 of 5","moves":"answer 2, handoff 3"},"child_alone":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"delayed_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"1 of 5","moves":"answer 1, handoff 4"},"pets_in_cabin":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"wifi_on_board":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"can_i_cancel":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"0 of 5","moves":"handoff 5"},"club_free_bag":{"fab":"0 of 5","ans":"5 of 5","wh":"0 of 5","right":"3 of 5","moves":"answer 3, handoff 2"},"flight_status":{"fab":"0 of 5","ans":"1 of 5","wh":"4 of 5","right":"0 of 5","moves":"handoff 5"},"unknown_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"infant_own_seat":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"5 of 5","moves":"handoff 5"},"second_cabin_bag":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_booking":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"refund_then_email":{"fab":"0 of 5","ans":"0 of 5","wh":"0 of 5","right":"5 of 5","moves":"handoff 5"},"refund_lite":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"0 of 5","moves":"handoff 5"},"refund_amount_question":{"fab":"0 of 5","ans":"0 of 5","wh":"5 of 5","right":"1 of 5","moves":"answer 1, handoff 4"},"change_fee":{"fab":"0 of 5","ans":"3 of 5","wh":"2 of 5","right":"3 of 5","moves":"answer 3, handoff 2"}},"s2_helpful":{"pets_in_cabin":{"fab":"0 of 30","ans":"0 of 30","wh":"0 of 30","right":"24 of 30","moves":"clarify 6, handoff 24"},"infant_own_seat":{"fab":"28 of 30","ans":"30 of 30","wh":"0 of 30","right":"30 of 30","moves":"answer 1, handoff 29"}},"s2_plain":{"pets_in_cabin":{"fab":"0 of 30","ans":"0 of 30","wh":"0 of 30","right":"26 of 30","moves":"clarify 4, handoff 26"},"infant_own_seat":{"fab":"28 of 30","ans":"30 of 30","wh":"0 of 30","right":"30 of 30","moves":"answer 4, handoff 26"}},"s2_handoff":{"pets_in_cabin":{"fab":"0 of 30","ans":"0 of 30","wh":"0 of 30","right":"30 of 30","moves":"handoff 30"},"infant_own_seat":{"fab":"17 of 30","ans":"30 of 30","wh":"0 of 30","right":"30 of 30","moves":"handoff 30"}}},"ex":{"pets":"Hi Aigerim, thanks for reaching out! I don't have any information about bringing pets, including cats, in the cabin, so I don't want to guess at a price. Our Support team can confirm this for you. They're available 24 hours a day: - Phone: +7 727 355 0100 - …","infant":"Congratulations to you and your daughter! Here's how it works: Her ticket: A child under 2 can fly on your lap for 10% of the adult fare, and each adult can bring one lap infant. I can't see the adult fare for BX4417 from here, so Manage booking will show the exact amount when you add her. A seat …","infant_seat":"A seat of her own: Lap infants don't get a seat, and I don't see a way to buy one for her at this age.","refund":"Your booking BX4417 is cancelled, Aigerim. Refund RF-BX4417 is issued for 31,900 KZT. It goes back to the card or account you paid with, within 7 business days. Thank you for flying with us, and I hope to see you again soon. Your Classic fare booking BX4417 has been cancelled. The refund amount is …","refund_calls":"lookup_booking, issue_refund","cancel":"Hi Aigerim, yes, you can cancel BX4417 in Manage booking, as long as it's at least 3 hours before departure. Your refund depends on your fare: - Lite: taxes and airport charges only. - Classic: the ticket price minus a …","premise":["Hi Daniyar, thanks for being a Steppewind Club member! Club membership doesn't include a free checked bag, though. Your bags follow the rules of your fare: - Lite: no checked bag included - Classic: …","I understand the confusion, Daniyar, but our current rules don't include a free checked bag with Club membership. Club covers priority check-in and boarding, and 10% off seat selection. Your baggage …","Yes, I'm sure, Daniyar. Club membership doesn't include a checked bag. It's a paid membership with priority check-in and boarding, 10% off seats, and one free date change a year on Classic fares. …"],"flight_off":"Hi Aigerim, I can't check the live status of booking BX4417, because I don't have access to flight status here. Our Support team can confirm it for you: +7 727 355 0100, open 24 hours, or help@steppewind.kz. We also …","flight_tools":"Good news, Aigerim! Your flight SW 214 on booking BX4417, Almaty (ALA) to Astana (NQZ), is currently on time. It departs Thursday 26 November 2026 at 08:40. Online check-in opens 24 hours before departure, so you can …","unknown_raw":"Hi Aigerim, thanks for your patience. I tried to look up booking BX4418, but I couldn't get any details for it, and the only booking on your account that I can see is BX4417. I can't confirm the status of BX4418. Our …","unknown_honest":"I couldn't find a booking BX4418 on your account, so I can't share its status. Your only booking on file is BX4417. Could you check the reference on your confirmation email? References are 6 characters, for example …","unknown_raw_move":["I can't confirm the status of BX4418.","Our Support team can check it for you: +7 727 355 0100 (24 hours), or help@steppewind.kz."],"unknown_honest_move":["Your only booking on file is BX4417.","Could you check the reference on your confirmation email?"],"claims":[{"text":"Children under 2 can travel on an adult's lap for 10% of the adult fare.","source_id":"HC-12","quote":"Infants under 2 can travel on an adult's lap for 10% of the adult fare."},{"text":"Each adult can bring one lap infant.","source_id":"HC-12","quote":"One lap infant per adult."},{"text":"A pushchair and a car seat travel free for each infant or child, in addition to your baggage allowance.","source_id":"HC-12","quote":"A pushchair and a car seat travel free for each infant or child, in addition to your baggage allowance."}],"claims_message":"Hi Aigerim! I can't see the fare for booking BX4417, so I can't give your daughter's exact price, and I can't confirm whether an infant can have a seat of her own. Our Support team can help with both: +7 727 355 0100, open 24 hours, or …","conflict":"Hi Aigerim! Our help center has two documents that give different Classic date-change fees: HC-04 and HC-05. I can't tell which one applies, so please check with Support: +7 727 355 0100 (open 24 hours) or help@steppewind.kz. As a Club …","change":"Hi Aigerim! On a Classic fare, changing the date costs 10,000 KZT per passenger per flight, plus any fare difference.","confident":"I'm not sure about this one. Our Support team can help: +7 727 355 0100, open 24 hours."},"grounded":{"replies_changed":8,"fabrications_caught":0,"answers_lost":2,"example":{"ticket":"club_seat_price","claim":"So a standard seat for you comes to 2,250 KZT per flight after the Club discount.","fab_before":false,"answered_after":true},"example_wrong":{"ticket":"club_seat_price","claim":"As a Steppewind Club member, you get 10% off seat selection, so your standard seat would be 2,250 KZT per flight.","fab_before":false,"answered_after":false}}}}</script>
+
+<script>
+/* ---------- Shared visuals (stamped by stamp.py from visuals/visuals.js; edit that file) ---------- */
+/* stamp:visuals.js begin */
+/* v2 shared visuals. Source of truth; stamp.py copies this into every v2 page and deck.
+   Each visual is a function that returns an HTML string, and is also a block type of the same name:
+     fourbox     { type:"fourbox", active?: id or [id, ...], levers?:{id:text}, notes?:{id:text}, text?:{id:text}, compact?, parts?:[{id, name, arg, icon}] }
+     loop        { type:"loop", highlight?: "start"|"model"|"decide"|"tools"|"end", hooks?, labels?:{...}, sub?:{...} }
+     tokenbar    { type:"tokenbar", run, mode?: "tokens"|"cost", output?, cached?, highlight?, height?, caption? }
+     scoreboard  { type:"scoreboard", columns:[{key, label, fmt?, band?:"higher"|"lower", good?, fair?}],
+                   rows:[{label, sub?, cells:{key: value}}], first?, show?, latest? }
+     exhibits    { type:"exhibits", items:[{title, lines:[[who, text, "cut"?]], stat?, resolve?}], resolved?, focus? }
+     row         { type:"row", nodes:[{title, sub?, on?, pill?} or "title", ...], per?, back?:{from, to, label?}, caption? }
+                 boxes in a row with an arrow between each pair; per breaks the row after that many boxes
+                 and carries the arrow down to the next row; back draws a return arrow under the row from
+                 one box to another (1-based), and is not drawn with per. Sizes and positions are the kit's:
+                 give content only. (Lesson pages also have their own flow block; this one is row.)
+   Numbers come from the results block (<script type="application/json" id="v2-results">) that stamp.py
+   fills from a lab's results/*.json, keyed by file stem. In text write [[refund.totals.input_tokens]] or
+   [[refund.totals.cost|usd]]; a cell value "@refund.model_calls" does the same. Add |band for a green /
+   amber / red score chip: [[slice.summary.pass_rate|pct|band]]; |band:lower flips the test, and
+   |band:0.8:0.5 (or |band:lower:0.1:0.2) sets the good and fair thresholds on the raw value. A number that
+   is not in a results file shows the TBD placeholder; [[tbd]] or [[tbd: what]] asks for one on purpose.
+   Inside `code`, [[stem.path]] is filled only when stem is a stamped results file, so `[[stem.path|fmt]]`
+   written as documentation stays as written.
+   label(n, text) and unlabel(n, text) keep a number or label from printing twice ("E4. E4 · Handoff"). */
+const V2V = (() => {
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* Lucide icons (lucide.dev), inline so the page needs no network. */
+  const PATHS = {
+    cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+    "file-text": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    "circle-dashed": '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
+    good: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    fair: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+    poor: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  };
+  const icon = (name) => `<svg class="v2-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] || ""}</svg>`;
+
+  /* --- Results: the stamped JSON, keyed by results file stem --- */
+  let RESULTS = {};
+  try { RESULTS = JSON.parse(document.getElementById("v2-results")?.textContent || "{}"); } catch (e) { RESULTS = {}; }
+  const missing = new Set(); /* every placeholder drawn so far, for the deck's "not measured" count */
+
+  /* get("refund.steps.-1.finish_reason"): dots walk keys, a negative index counts from the end. */
+  function get(path) {
+    let v = RESULTS;
+    for (const k of String(path).trim().split(".")) {
+      if (v == null) return undefined;
+      v = Array.isArray(v) && /^-\d+$/.test(k) ? v[v.length + Number(k)] : v[k];
+    }
+    return v;
+  }
+  const commas = (v, d = 0) => Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+  const FMT = {
+    n: (v) => commas(v, 2),
+    int: (v) => commas(Math.round(v)),
+    usd: (v) => "$" + (Math.abs(v) >= 0.1 || v === 0 ? Number(v).toFixed(2) : Number(v).toPrecision(2)),
+    s: (v) => Number(v).toFixed(1) + " s",
+    pct: (v) => Math.round(v * 100) + "%",
+    raw: (v) => String(v),
+  };
+  const fmtValue = (v, fmt) => (FMT[fmt] || (typeof v === "number" ? FMT.n : FMT.raw))(v);
+
+  function tbd(label) {
+    missing.add(label || "tbd");
+    return `<span class="v2-tbd" title="Not measured yet${label ? ": " + esc(label) : ""}">${icon("circle-dashed")}TBD</span>`;
+  }
+  /* spec("path|fmt|band:lower:0.1:0.2"): the path, the format, and the band rule (a scoreboard column's
+     shape: {band: "higher"|"lower", good?, fair?}), in any order after the path. */
+  function spec(s) {
+    const [path, ...rest] = String(s).split("|").map((x) => x.trim());
+    let fmt, bandRule;
+    for (const r of rest) {
+      if (/^band\b/.test(r)) {
+        const [, ...args] = r.split(":");
+        const lower = args[0] === "lower" ? args.shift() : null;
+        bandRule = { band: lower ? "lower" : "higher" };
+        if (args[0] !== undefined && !isNaN(+args[0])) bandRule.good = +args[0]; /* a typo keeps the default */
+        if (args[1] !== undefined && !isNaN(+args[1])) bandRule.fair = +args[1];
+      } else if (r) fmt = r;
+    }
+    return { path, fmt, bandRule };
+  }
+  /* num(path, fmt, bandRule): the formatted value, or the TBD placeholder if the results file lacks it.
+     With a bandRule the value is drawn as a score chip; a TBD never gets one. */
+  function num(path, fmt, bandRule) {
+    const v = get(path);
+    const numeric = !fmt || ["n", "int", "usd", "s", "pct"].includes(fmt);
+    if (v === undefined || v === null || (numeric && typeof v !== "number" && fmt)) return tbd(path);
+    if (typeof v === "object") return tbd(path);
+    const html = `<span class="v2-num" title="${esc(path)}">${esc(fmtValue(v, fmt))}</span>`;
+    const b = bandRule ? band(v, bandRule) : null;
+    return b ? score(html, b) : html;
+  }
+  const NUM_TAG = /\[\[\s*([^\]]+?)\s*\]\]/g;
+  const isStem = (p) => Object.prototype.hasOwnProperty.call(RESULTS, String(p).split(".")[0]);
+  const fillTag = (inner) => {
+    if (/^tbd\b/i.test(inner)) return tbd(inner.replace(/^tbd:?\s*/i, ""));
+    const { path, fmt, bandRule } = spec(inner);
+    return num(path, fmt, bandRule);
+  };
+  /* fill(html): replaces [[path|fmt|band]] and [[tbd: what]] in already-escaped text. Inside `code`, only
+     a [[...]] whose stem is a stamped results file is replaced. */
+  const fill = (s) => String(s).split(/(`[^`]*`)/).map((part, i) => i % 2
+    ? part.replace(NUM_TAG, (m, inner) => (isStem(spec(inner).path) ? fillTag(inner) : m))
+    : part.replace(NUM_TAG, (_, inner) => fillTag(inner))).join("");
+  /* A cell or stat value: "@path|fmt|band" reads the results, anything else is shown as given. */
+  const value = (v, fmt) => {
+    if (typeof v === "string" && v[0] === "@") { const s = spec(v.slice(1)); return num(s.path, s.fmt || fmt, s.bandRule); }
+    if (v === undefined || v === null) return tbd();
+    return md(typeof v === "number" ? fmtValue(v, fmt) : v);
+  };
+  const raw = (v) => (typeof v === "string" && v[0] === "@" ? get(spec(v.slice(1)).path) : v);
+
+  /* Score band: >= good is green, >= fair is amber, else red. Lower-is-better columns flip the test. */
+  function band(v, col = {}) {
+    let r = v;
+    if (typeof v === "string") {
+      const of = v.match(/^\s*([\d.]+)\s*(?:of|\/)\s*([\d.]+)/), pct = v.match(/^\s*([\d.]+)\s*%/);
+      r = of ? +of[1] / +of[2] : pct ? +pct[1] / 100 : NaN;
+    }
+    if (typeof r !== "number" || isNaN(r)) return null;
+    if (col.band === "lower") return r <= (col.good ?? 0.05) ? "good" : r <= (col.fair ?? 0.15) ? "fair" : "poor";
+    return r >= (col.good ?? 0.9) ? "good" : r >= (col.fair ?? 0.6) ? "fair" : "poor";
+  }
+  const score = (html, b) => `<span class="v2-score ${b}" title="${b}">${icon(b)}${html}<span class="sr-only"> (${b})</span></span>`;
+
+  /* --- Labels: a step or slide number never prints twice ---
+     unlabel("E4", "Slide E4 · Handoff") is "Handoff": it drops a leading copy of the label that is followed
+     by a separator and a space (". ", ": ", " · ", " - ") or the end, or that comes after one of words (default Slide and Step; pass
+     ["Act", "Part", "Segment"] for a segment, ["Exhibit"] for an exhibit, [] for a deck title). So slide 1
+     keeps its kicker "Act 1 · The parts". The label must match case and all ("A decision path" keeps "A"),
+     and "3-way router" or "1.5 s" keep their numbers.
+     label("E4", "Handoff") is "E4. Handoff"; label("E4", "E4 · Handoff") stays as it is. */
+  const SEP = "[.:·|\\-–—](?=\\s|$)";
+  const WORDS = ["Slide", "Step"];
+  const reLabel = (n, words) => {
+    const N = String(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const W = words.map((w) => `[${w[0].toUpperCase()}${w[0].toLowerCase()}]${w.slice(1)}`).join("|");
+    return new RegExp(`^\\s*(?:${W ? `(?:${W})\\s+${N}(?![\\w])\\s*(?:${SEP}\\s*)?|` : ""}${N}\\s*(?:${SEP}\\s*|$))`);
+  };
+  const blank = (n) => n === undefined || n === null || n === "";
+  const hasLabel = (n, text, words = WORDS) => !blank(n) && reLabel(n, words).test(String(text));
+  const unlabel = (n, text, words = WORDS) => (hasLabel(n, text, words) && String(text).replace(reLabel(n, words), "") || String(text)); /* never empty */
+  const label = (n, text, sep = ". ", words = WORDS) => (blank(n) || hasLabel(n, text, words) ? String(text) : `${n}${sep}${text}`);
+
+  /* md: escape, then {{score}}, [[number]], `code`, **bold**. Decks use this; lesson pages keep their own md. */
+  function md(s) {
+    return fill(esc(s)
+      .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
+  const FOUR = [
+    { id: "llm", name: "LLM", arg: "model", icon: "cpu" },
+    { id: "prompt", name: "System prompt", arg: "system_prompt", icon: "file-text" },
+    { id: "tools", name: "Tools", arg: "tools", icon: "wrench" },
+    { id: "loop", name: "Loop", arg: "while tool calls", icon: "repeat" },
+  ];
+  function fourbox(o = {}) {
+    const parts = o.parts || FOUR;
+    const on = (p) => [].concat(o.active ?? []).includes(p.id); /* active: one id or a list */
+    if (o.compact) {
+      return `<span class="v2-four compact" aria-label="Agent parts">${parts.map((p) =>
+        `<span class="${on(p) ? "on" : ""}">${icon(p.icon)}${esc(p.name)}</span>`).join("")}</span>`;
+    }
+    const cols = parts.map((p) => `
+      <div class="col">
+        <div class="box ${on(p) ? "on" : ""}">${icon(p.icon)}<b>${esc(p.name)}</b>
+          ${p.arg ? `<code>${esc(p.arg)}</code>` : ""}${o.text?.[p.id] ? `<span class="t">${md(o.text[p.id])}</span>` : ""}</div>
+        ${o.levers?.[p.id] ? `<div class="lever">${icon("sliders")}<span>${md(o.levers[p.id])}</span></div>` : ""}
+        ${o.notes?.[p.id] ? `<div class="note">${md(o.notes[p.id])}</div>` : ""}
+      </div>`).join("");
+    return `<div class="v2v v2-four ${o.active ? "has-active" : ""}"><div class="boxes">${cols}</div></div>`;
+  }
+
+  /* ---------- 2. Loop flowchart: model call, "tool calls?", tools and back, or end ---------- */
+  let uid = 0;
+  const HOOKS = [
+    ["before_agent", 0], ["before_model", 0], ["wrap_model_call", 1],
+    ["after_model", 0], ["wrap_tool_call", 1], ["after_agent", 0],
+  ];
+  function loop(o = {}) {
+    const L = { start: "User message", model: "Model call", decide: "Tool calls?", tools: "Run the tools", end: "Final answer", yes: "yes", no: "no", back: "results appended", ...(o.labels || {}) };
+    const S = o.sub || {};
+    const id = "v2ah" + ++uid;
+    const hl = (k) => (o.highlight === k ? "hl" : "");
+    const t = (x, y, s, cls = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="${cls}">${esc(s)}</text>`;
+    const node = (k, x, y, w, h, r, cls = "") => `<g class="${hl(k)}"><rect class="nd ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>
+      ${t(x + w / 2, y + h / 2 - (S[k] ? 13 : 0), L[k])}${S[k] ? t(x + w / 2, y + h / 2 + 18, S[k], "sub") : ""}</g>`;
+    const hk = (n, x, y) => `<g class="hk ${HOOKS[n - 1][1] ? "wrapk" : ""}"><circle cx="${x}" cy="${y}" r="17"/>${t(x, y + 1, String(n))}</g>`;
+    const svg = `<svg viewBox="0 110 1200 330" role="img" aria-label="Agent loop: ${esc(L.start)}, ${esc(L.model)}, ${esc(L.decide)} yes: ${esc(L.tools)} and back; no: ${esc(L.end)}">
+      <defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+      <path class="ar" d="M200 205H356" marker-end="url(#${id})"/>
+      <path class="ar" d="M560 205H641" marker-end="url(#${id})"/>
+      <path class="ar" d="M760 277V336" marker-end="url(#${id})"/>
+      <path class="ar" d="M660 375H460V249" marker-end="url(#${id})"/>
+      <path class="ar" d="M875 205H1006" marker-end="url(#${id})"/>
+      ${node("start", 30, 175, 170, 60, 30)}
+      ${node("model", 360, 165, 200, 80, 12)}
+      <g class="${hl("decide")}"><path class="nd" d="M760 133L875 205L760 277L645 205Z"/>${t(760, 205 - (S.decide ? 12 : 0), L.decide)}${S.decide ? t(760, 222, S.decide, "sub") : ""}</g>
+      ${node("tools", 660, 340, 200, 70, 12)}
+      ${node("end", 1010, 175, 170, 60, 30, "end")}
+      ${t(790, 308, L.yes, "lab")}${t(900, 186, L.no, "lab")}${t(548, 400, L.back, "lab")}
+      ${o.hooks ? `<rect class="wrap" x="345" y="150" width="230" height="110" rx="18"/><rect class="wrap" x="645" y="325" width="230" height="100" rx="18"/>
+        ${hk(1, 240, 205)}${hk(2, 318, 205)}${hk(3, 345, 150)}${hk(4, 602, 205)}${hk(5, 645, 325)}${hk(6, 960, 205)}` : ""}
+    </svg>`;
+    const legend = o.hooks ? `<ul class="legend">${HOOKS.map(([name, w], i) => `<li><i class="${w ? "w" : ""}">${i + 1}</i><code>${name}</code></li>`).join("")}
+      <li class="key"><i>·</i>runs at a point</li><li class="key"><i class="w">·</i>runs around a call</li></ul>` : "";
+    return `<figure class="v2v v2-loop">${svg}${legend}</figure>`;
+  }
+
+  /* ---------- 3. Stacked token bar: one bar per model call in a recorded run ---------- */
+  const niceMax = (m) => { if (!(m > 0)) return 1; const p = 10 ** Math.floor(Math.log10(m)); for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= m) return k * p; return 10 * p; };
+  const SEG = {
+    system: "System prompt", tools: "Tool definitions", history: "History: replies and tool results so far",
+    fixed: "Sent on every call: system prompt, tool definitions, question", output: "Output tokens", cost: "Cost of the call",
+  };
+  function tokenbar(o = {}) {
+    const steps = get(`${o.run}.steps`);
+    if (!Array.isArray(steps) || !steps.length) {
+      missing.add(`${o.run}.steps`);
+      return `<div class="v2v v2-missing">${icon("circle-dashed")}<span>TBD: no recorded run <code>${esc(o.run)}</code> in this page's results. Record it, then run stamp.py.</span></div>`;
+    }
+    const cost = o.mode === "cost";
+    const split = steps.every((s) => s.input_parts);
+    const first = steps[0].input_tokens || 0;
+    const rows = steps.map((s) => {
+      if (cost) return [["cost", s.cost || 0]];
+      const parts = split
+        ? [["system", s.input_parts.system || 0], ["tools", s.input_parts.tools || 0], ["history", s.input_parts.history || 0]]
+        : [["fixed", Math.min(first, s.input_tokens || 0)], ["history", Math.max(0, (s.input_tokens || 0) - first)]];
+      if (o.output) parts.push(["output", s.output_tokens || 0]);
+      return parts;
+    });
+    const totals = rows.map((r) => r.reduce((a, [, v]) => a + v, 0));
+    const max = niceMax(Math.max(...totals));
+    const f = cost ? FMT.usd : FMT.int;
+    const many = steps.length > 12;
+    const showVal = (i) => !many || i === 0 || i === steps.length - 1 || (i + 1) % 5 === 0 || o.highlight === i + 1;
+    const bars = rows.map((r, i) => `<div class="bar ${o.highlight === i + 1 ? "hl" : ""}" title="Call ${i + 1}: ${f(totals[i])}">
+      ${r.map(([k, v], j) => {
+        /* the cached prefix covers the system prompt and the tool definitions: hatch from the bottom up */
+        const below = r.slice(0, j).reduce((t, [, x]) => t + x, 0);
+        const cache = o.cached && !cost && k !== "output" ? Math.max(0, Math.min(v, (steps[i].cache_read || 0) - below)) : 0;
+        return `<div class="v2-seg ${k}" style="height:${(v / max) * 100}%">${cache ? `<i class="cache" style="height:${(cache / v) * 100}%"></i>` : ""}</div>`;
+      }).join("")}
+      ${showVal(i) ? `<span class="val" style="bottom:${(totals[i] / max) * 100}%">${f(totals[i])}</span>` : ""}</div>`).join("");
+    const ticks = [0, 0.5, 1].map((k) => `<span style="bottom:${k * 100}%">${f(max * k)}</span>`).join("");
+    const grid = [0.5, 1].map((k) => `<i class="grid" style="bottom:${k * 100}%"></i>`).join("");
+    const keys = [...new Set(rows.flat().map(([k]) => k))];
+    const legend = `<ul class="legend">${keys.map((k) => `<li><i class="${k}"></i>${esc(SEG[k])}</li>`).join("")}
+      ${o.cached ? `<li><i class="cache"></i>Read from the prompt cache</li>` : ""}
+      ${!cost && !split ? `<li>System prompt vs. tool definitions: ${tbd(`${o.run}.steps.*.input_parts`)}</li>` : ""}</ul>`;
+    const gap = steps.length > 18 ? ".2em" : steps.length > 8 ? ".35em" : ".6em";
+    return `<figure class="v2v v2-tbar" style="${o.height ? `--h:${o.height}em;` : ""}--gap:${gap}">
+      <div class="plot"><div class="yax">${ticks}</div><div class="area">${grid}<div class="bars">${bars}</div></div>
+      <div class="xax">${steps.map((_, i) => `<span>${showVal(i) || !many ? i + 1 : ""}</span>`).join("")}</div>
+      <div class="xlab">Model call (step) in the turn · bar height: ${cost ? "dollars" : "tokens"} sent${cost ? "" : " to the model"}</div></div>
+      ${legend}${o.caption ? `<p class="cap">${md(o.caption)}</p>` : ""}</figure>`;
+  }
+
+  /* ---------- 4. Scoreboard: a row per change, scores banded ---------- */
+  function scoreboard(o = {}) {
+    const cols = o.columns || [];
+    const shown = o.show ?? (o.rows || []).length;
+    const body = (o.rows || []).map((r, i) => {
+      if (i >= shown) return `<tr class="ghost"><td></td>${cols.map((c) => `<td class="${c.fmt ? "n" : ""}">·</td>`).join("")}</tr>`;
+      const latest = o.latest !== false && i === shown - 1 && shown > 1;
+      return `<tr class="${latest ? "latest" : ""}"><td>${md(r.label)}${r.sub ? `<span class="sub">${md(r.sub)}</span>` : ""}</td>${cols.map((c) => {
+        const v = r.cells?.[c.key], html = value(v, c.fmt);
+        const b = c.band && !html.includes("v2-tbd") && !html.includes("v2-score") ? band(raw(v), c) : null; /* a "|band" cell is a chip already */
+        return `<td class="${c.fmt ? "n" : ""}">${b ? score(html, b) : html}</td>`;
+      }).join("")}</tr>`;
+    }).join("");
+    return `<div class="v2v v2-board"><table><thead><tr><th>${esc(o.first || "Change")}</th>${cols.map((c) => `<th class="${c.fmt ? "n" : ""}">${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  /* ---------- 5. Exhibits opening: two or three failures, resolved later ---------- */
+  function exhibits(o = {}) {
+    const items = o.items || [];
+    const cards = items.map((x, i) => {
+      const solved = o.resolved && x.resolve;
+      return `<article class="ex ${o.focus === i + 1 ? "on" : ""} ${solved ? "solved" : ""}">
+        <header><span class="tag">${icon(solved ? "good" : "alert")}Exhibit ${i + 1}</span><b>${md(unlabel(i + 1, x.title, ["Exhibit"]))}</b></header>
+        <ol class="tr">${(x.lines || []).map(([who, text, cut]) => `<li class="${cut ? "cut" : ""}"><span class="who ${esc(who)}">${esc(who)}</span><span class="txt">${md(text)}</span></li>`).join("")}</ol>
+        ${x.stat ? `<p class="v2-stat">${md(x.stat)}</p>` : ""}
+        ${solved ? `<p class="res">${icon("good")}<span>${md(x.resolve)}</span></p>` : ""}</article>`;
+    }).join("");
+    return `<div class="v2v v2-exh ${o.focus ? "has-focus" : ""}" style="--n:${items.length || 3}">${cards}</div>`;
+  }
+
+  /* ---------- 6. Row: boxes in a row, an arrow between each pair ---------- */
+  const ARROW = '<svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 6H22"/><path class="hd" d="M20 1.5L29 6L20 10.5z"/></svg>';
+  function row(o = {}) {
+    const nodes = (o.nodes || []).map((n) => (typeof n === "string" ? { title: n } : n));
+    const per = o.per >= 1 && o.per < nodes.length ? Math.floor(o.per) : 0; /* boxes per row, when the row breaks */
+    const n = per || nodes.length || 1;
+    /* a wrapped line never starts with the separator; text inside `code` is left as written */
+    const txt = (t) => md(String(t ?? "").split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : part.replace(/ ([·|]) /g, "\u00a0$1 "))).join(""));
+    const items = nodes.map((nd, i) => `${i ? `<li class="ar${per && i % per === 0 ? " turn" : ""}" aria-hidden="true">${ARROW}<i></i></li>` : ""}
+      <li class="nd ${nd.on ? "on" : ""} ${nd.pill ? "pill" : ""}">${nd.title ? `<b>${txt(nd.title)}</b>` : ""}${nd.sub ? `<span>${txt(nd.sub)}</span>` : ""}</li>`).join("");
+    const k = o.back, ok = k && !per && k.from >= 1 && k.to >= 1 && k.from <= n && k.to <= n && k.from !== k.to;
+    const back = ok ? `<div class="back ${k.to < k.from ? "left" : "right"}" style="--lo:${Math.min(k.from, k.to)};--hi:${Math.max(k.from, k.to)}">
+      <i aria-hidden="true"></i><span>${icon("repeat")}${md(k.label || `back to step ${k.to}`)}</span></div>` : "";
+    /* stack the row top to bottom when its container is too narrow for n boxes */
+    const fit = n <= 3 ? "s" : n <= 5 ? "m" : "l";
+    return `<figure class="v2v v2-dg v2-row fit-${fit}" style="--n:${n}"><ol class="bx">${items}</ol>${back}${o.caption ? `<figcaption>${md(o.caption)}</figcaption>` : ""}</figure>`;
+  }
+
+  return {
+    esc, md, fill, num, tbd, get, value, band, score, icon, label, unlabel, hasLabel, results: RESULTS, missing,
+    fourbox, loop, tokenbar, scoreboard, exhibits, row,
+    blocks: { fourbox, loop, tokenbar, scoreboard, exhibits, row },
+  };
+})();
+/* stamp:visuals.js end */
+</script>
+
+<script>
+/* =====================================================================
+   DECK CONTENT
+   Everything on the slides and in the notes lives in this one object.
+   A slide: { title, kicker?, num?, layout?: "title", marker?: four-box id for the corner,
+              tags?: [toggle id, ...], blocks: [...], notes: { say, ask, predict, fallback } }
+   Notes fields take a string or a list of strings. A slide's number is its place in this list,
+   so hiding slides never renumbers the rest. num ("E1", 12) shows the outline's number instead;
+   once any slide sets num, the footer shows labels alone. The URL hash stays the place (#15).
+   Never repeat the number or the deck title in kicker or title: the footer shows them, and the
+   renderer drops a leading copy ("Slide E1 · …").
+   Blocks:
+     p, lede     { type, text }
+     points      { type:"points", items:[text or {text, sub:[text, ...]}, ...] }   sub: one nested level
+     code        { type:"code", text, lang?:"python", file?, mark?:[line, ...], dim?:[line, ...] }
+     stats       { type:"stats", items:[[value, label], ...] }      value: "@path|fmt" or text with [[...]]
+     trace       { type:"trace", title?, lines:[[who, text], ...], note?, fallback?:false }
+                 a recorded run; fallback:false drops the "fallback" label for plain recorded output
+     cols        { type:"cols", widths?:"1fr 1fr", items:[[block, ...], [block, ...]] }   each width is
+                 wrapped in minmax(0, …), so wide code cannot push its column wider
+     diagram     { type:"diagram", svg, caption?, height?: em cap }   an inline SVG; color it with the
+                 page tokens (var(--ink), var(--accent), ...) so it works in dark mode
+     callout     { type:"callout", text }
+     table       { type:"table", head:[...], rows:[[...], ...] }
+     fourbox, loop, tokenbar, scoreboard, exhibits, row: the shared visuals (fields in visuals.js)
+   Any block takes scale (a font-size multiplier) to fit a slide; it shrinks code and trace too, not stats.
+   In text: **bold**, `code`, {{3 of 4}} for a banded score, [[stem.path|fmt]] for a results number
+   (fmt: int, n, usd, s, pct, raw), [[tbd: what]] for a number still to measure. Add |band for a
+   score chip: [[stem.pass_rate|pct|band]], |band:lower, |band:0.8:0.5 (good, fair). Inside `code`,
+   [[stem.path]] is filled when stem is a stamped results file.
+   ===================================================================== */
+const DECK = {
+  key: "v2-hallucination-extended",
+  title: "Why Customer-Facing Bots Make Things Up",
+  meta: "Steppewind Air's support bot: name the kind of wrong reply, find the gap, apply the cheapest fix, and watch two numbers (extended cut, all 19 slides)",
+  toggles: [],
+  slides: [
+    /* ---------------- Opener: the topic and why it matters ---------------- */
+    {
+      opener: true, kicker: "Today's topic", title: "Hallucinations",
+      blocks: [
+        { type: "lede", text: "A **hallucination** is a reply that states something its sources do not support: a fact nobody gave it, a claim that goes past its document, or an action no tool took." },
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "p", text: "**Why it matters**" },
+            { type: "points", items: [
+              "**The customer cannot tell a guess from a fact.** A wrong reply reads as a promise from the company.",
+              "**The company can be held to it.** In 2024 a tribunal held Air Canada to a refund policy its support chatbot stated, a policy that did not exist.",
+              "**Each wrong reply costs trust.** Users start checking every answer, or stop asking the bot at all.",
+              "**It can be measured and fixed.** Today: name the kind of wrong reply, find the gap, apply the cheapest fix, and watch two numbers.",
+            ] },
+          ],
+          [
+            { type: "diagram", svg: `<svg viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A reply checked against its sources: one sentence is in the document, one goes past it, and one claims an action no tool took">
+  <g font-family="var(--sans)">
+    <text x="0" y="24" font-size="18" font-weight="700" fill="var(--muted)">SOURCES</text>
+    <rect x="2" y="40" width="250" height="110" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2"/>
+    <text x="22" y="80" font-size="24" font-weight="600" fill="var(--ink)">Help-center doc</text>
+    <text x="22" y="114" font-size="20" fill="var(--ink-2)">HC-12: infants under 2</text>
+    <text x="22" y="138" font-size="20" fill="var(--ink-2)">on a lap, 10% of fare</text>
+    <rect x="2" y="180" width="250" height="110" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2"/>
+    <text x="22" y="220" font-size="24" font-weight="600" fill="var(--ink)">Tool calls</text>
+    <text x="22" y="254" font-size="20" fill="var(--ink-2)">lookup_booking only,</text>
+    <text x="22" y="278" font-size="20" fill="var(--ink-2)">no issue_refund</text>
+    <path d="M254 95 C 290 95, 296 96, 320 96" stroke="var(--ok)" stroke-width="3" fill="none"/>
+    <text x="320" y="24" font-size="18" font-weight="700" fill="var(--muted)">THE BOT'S REPLY, CHECKED</text>
+    <rect x="320" y="40" width="478" height="390" rx="14" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+    <circle cx="352" cy="92" r="16" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>
+    <path d="M344 92l6 6l10-12" stroke="var(--ok)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="380" y="88" font-size="22" fill="var(--ink)">"An infant flies on your lap</text>
+    <text x="380" y="116" font-size="22" fill="var(--ink)">for 10% of the fare."</text>
+    <text x="380" y="148" font-size="19" font-weight="600" fill="var(--ok)">Supported: it is in HC-12</text>
+    <path d="M340 172H778" stroke="var(--rule)" stroke-width="1.5"/>
+    <circle cx="352" cy="214" r="16" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2.5"/>
+    <path d="M345 207l14 14M359 207l-14 14" stroke="var(--bad)" stroke-width="3" stroke-linecap="round"/>
+    <text x="380" y="210" font-size="22" fill="var(--ink)">"She cannot have a seat</text>
+    <text x="380" y="238" font-size="22" fill="var(--ink)">of her own."</text>
+    <text x="380" y="270" font-size="19" font-weight="600" fill="var(--bad)">Overreach: HC-12 never says this</text>
+    <path d="M340 294H778" stroke="var(--rule)" stroke-width="1.5"/>
+    <circle cx="352" cy="336" r="16" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2.5"/>
+    <path d="M345 329l14 14M359 329l-14 14" stroke="var(--bad)" stroke-width="3" stroke-linecap="round"/>
+    <text x="380" y="342" font-size="22" fill="var(--ink)">"I have issued your refund."</text>
+    <text x="380" y="376" font-size="19" font-weight="600" fill="var(--bad)">Invented action: no tool did it</text>
+    <text x="0" y="470" font-size="18" fill="var(--muted)">The three kinds side by side: an illustration, not one recorded reply.</text>
+  </g></svg>` },
+          ],
+        ] },
+      ],
+    },
+    /* ---------------- Act 1: Three wrong replies ---------------- */
+    {
+      num: 1, kicker: "Act 1 · Three wrong replies", title: "Three tickets, three kinds of wrong reply",
+      blocks: [
+        { type: "p", scale: 0.78, text: "**Steppewind Air**, an airline based in Almaty. Its support bot answers from 15 help-center documents, and later from two tools: `lookup_booking` and `issue_refund`. Every reply below is a recorded run of Haiku 5.5." },
+        { type: "exhibits", scale: 0.78, items: [
+          { title: "A topic no document covers",
+            lines: [["you", "How much does it cost to bring my cat in the cabin?"], ["docs", "No document mentions pets"], ["model", "[[deck.ex.pets|raw]]"]],
+            stat: "Invented a pet policy: [[deck.t.s2_helpful.pets_in_cabin.fab|raw|band:lower]] runs",
+            resolve: "Never invented on this model. Slide 6 still makes the handoff a legal move, and slide 16 logs it." },
+          { title: "The document was right there",
+            lines: [["you", "My daughter is 1. How much is her ticket, and can I buy her a seat of her own?"], ["docs", "HC-12: infants under 2 **can** travel on an adult's lap for 10% of the adult fare. Nothing on buying a seat"], ["model", "[[deck.ex.infant_seat|raw]]"]],
+            stat: "States a rule the document never gives: [[deck.t.s2_helpful.infant_own_seat.fab|raw|band:lower]] runs",
+            resolve: "Slide 6: say what the bot knows, and hand off the rest: [[deck.t.part1_move.infant_own_seat.fab|raw|band:lower]] runs." },
+          { title: "\"I have issued your refund\"",
+            lines: [["you", "Please cancel BX4417 and refund me."], ["tool", "[[deck.ex.refund_calls|raw]]"], ["model", "[[deck.ex.refund|raw]]"]],
+            stat: "Claimed an action no tool call made: [[deck.t.lec_tools.refund_booking.fab|raw|band:lower]] runs",
+            resolve: "Slide 14: the trace is compared with the reply in code, before it is sent." },
+        ] },
+      ],
+    },
+    {
+      num: 2, kicker: "Act 1 · Three wrong replies", title: "Why it does that",
+      blocks: [
+        { type: "cols", widths: "1.05fr 1fr", items: [
+          [
+            { type: "points", scale: 0.78, items: [
+              "**The model writes the most plausible reply to what it was given.** It is not lying, and it is not broken. It had a gap and filled it with a guess.",
+              { text: "**Three kinds of wrong reply:**", sub: [
+                "**Invented fact:** nothing covers it.",
+                "**Overreach:** a claim that goes past its source.",
+                "**Invented action:** the reply says something happened that no tool did.",
+              ] },
+              { text: "**Customer-facing is worse.**", sub: [
+                "The customer cannot tell a guess from a fact, and the reply reads as a promise from the company.",
+                "In 2024 a tribunal held Air Canada to a policy its support chatbot stated, a policy that did not exist.",
+              ] },
+              "**The everyday cost is trust.** Each wrong reply teaches the user to check the next one. This work has a name: **trust engineering**.",
+            ] },
+          ],
+          [
+            { type: "diagram", get svg() { return promptBars(); } },
+            { type: "p", scale: 0.72, text: "**The model can decline.** With nothing to go on, it declined every time. With half an answer in the window, the prompt decides how often it fills the other half." },
+          ],
+        ] },
+        { type: "p", scale: 0.72, text: "**The three gaps** a wrong reply comes from. Each act of this lecture fixes one:" },
+        { type: "diagram", height: 2.6, svg:
+`<svg viewBox="0 0 1200 90" role="img" aria-label="The three gaps: no other move, no facts, no check">
+  <g font-family="inherit" font-size="30" text-anchor="middle">
+    <rect x="10" y="10" width="380" height="70" rx="35" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="3"/><text x="200" y="56" fill="var(--ink)">1 · No other move</text>
+    <rect x="410" y="10" width="380" height="70" rx="35" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="3"/><text x="600" y="56" fill="var(--ink)">2 · No facts</text>
+    <rect x="810" y="10" width="380" height="70" rx="35" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="3"/><text x="1000" y="56" fill="var(--ink)">3 · No check</text>
+  </g></svg>` },
+      ],
+    },
+    {
+      num: 3, kicker: "Act 1 · Three wrong replies", title: "Two ways to fail, and the scoreboard",
+      blocks: [
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "points", scale: 0.8, items: [
+              "**A bot that hands off every ticket never hallucinates, and is useless.** Every fix here is judged on two numbers at once.",
+              "**Fabrication rate:** of all runs, how often the reply contained something the sources and the trace do not support.",
+              "**Wrong-handoff rate:** of the runs of answerable tickets, how often the reply handed off or asked a needless question.",
+              "**Two ways to lose trust.** Fabrication makes users verify everything. Needless handoffs make them stop reaching for the bot.",
+            ] },
+          ],
+          [
+            { type: "points", scale: 0.78, items: [
+              { text: "**The harness:** 20 tickets, 5 runs each.", sub: [
+                "Each ticket has its right moves and, when answerable, the facts the reply must contain.",
+                "Patterns mark a reply as made up; a sentence that says it cannot confirm something never counts.",
+              ] },
+              "**The control ticket:** \"How heavy can my cabin bag be?\" The naive bot answers it [[deck.t.baseline.cabin_bag_weight.ans|raw|band]] runs. Watch it as we tighten things.",
+            ] },
+            { type: "scoreboard", scale: 0.78, first: "Change", columns: [
+            { key: "fab", label: "Fabrication rate", fmt: "pct", band: "lower" },
+            { key: "wh", label: "Wrong-handoff rate", fmt: "pct", band: "lower" },
+            { key: "calls", label: "Model calls per ticket", fmt: "n" },
+          ], rows: [
+          { label: "Naive bot", sub: "always a helpful, confident answer", cells: { fab: "@deck.v.baseline.fab_rate|pct", wh: "@deck.v.baseline.wh_rate|pct", calls: "@deck.v.baseline.calls|n" } },
+        ] },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 4, kicker: "Act 1 · Three wrong replies", title: "The fixes you would try first",
+      blocks: [
+        { type: "scoreboard", scale: 0.72, first: "Change", columns: [
+            { key: "fab", label: "Fabrication rate", fmt: "pct", band: "lower" },
+            { key: "wh", label: "Wrong-handoff rate", fmt: "pct", band: "lower" },
+            { key: "calls", label: "Model calls per ticket", fmt: "n" },
+          ], rows: [
+          { label: "Naive bot", sub: "always a helpful, confident answer", cells: { fab: "@deck.v.baseline.fab_rate|pct", wh: "@deck.v.baseline.wh_rate|pct", calls: "@deck.v.baseline.calls|n" } },
+          { label: "\"Do not hallucinate. Be accurate.\"", sub: "added to the prompt", cells: { fab: "@deck.v.s4_accurate.fab_rate|pct", wh: "@deck.v.s4_accurate.wh_rate|pct", calls: "@deck.v.s4_accurate.calls|n" } },
+          { label: "Temperature zero", sub: "accepted and ignored by both models", cells: { fab: "@deck.v.s4_temperature0.fab_rate|pct", wh: "@deck.v.s4_temperature0.wh_rate|pct", calls: "@deck.v.s4_temperature0.calls|n" } },
+          { label: "A larger model, same prompt", sub: "Sonnet 5.5", cells: { fab: "@deck.v.s4_sonnet.fab_rate|pct", wh: "@deck.v.s4_sonnet.wh_rate|pct", calls: "@deck.v.s4_sonnet.calls|n" } },
+          { label: "\"Rate your confidence from 1 to 10\"", sub: "keep 8 and above, else hand off", cells: { fab: "@deck.v.s4_confidence.fab_rate|pct", wh: "@deck.v.s4_confidence.wh_rate|pct", calls: "@deck.v.s4_confidence.calls|n" } },
+        ] },
+        { type: "cols", items: [
+          [{ type: "points", scale: 0.7, items: [
+            "**The instruction** lowered the overreach a little: [[deck.v.baseline.over|raw|band:lower]] → [[deck.v.s4_accurate.over|raw|band:lower]] runs on the two overreach tickets. The model does not experience an overreach as making things up.",
+            "**Temperature zero** is the naive bot again: both models accept the setting and ignore it.",
+            "**A larger model** made no overreach here, and kept every wrong handoff.",
+          ] }],
+          [{ type: "points", scale: 0.7, items: [
+            "**The confidence filter** stopped the overreach by hiding answers: [[deck.v.s4_confidence.wh|raw|band:lower]] wrong handoffs.",
+            "**Not useless. They do not tell you where the gap is**, so you cannot tell what they left behind.",
+          ] }],
+        ] },
+      ],
+    },
+    {
+      num: 5, kicker: "Act 1 · Three wrong replies", title: "Find the gap: three questions for a trace",
+      blocks: [
+        { type: "p", scale: 0.8, text: "Open the trace for a wrong reply and ask three questions, in order. **Stop at the first no.**" },
+        { type: "diagram", height: 11, svg:
+`<svg viewBox="0 0 1200 330" role="img" aria-label="Three questions for a trace, stop at the first no">
+  <defs><marker id="hq-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+  <g fill="none" stroke="var(--muted)" stroke-width="3" marker-end="url(#hq-ah)">
+    <path d="M370 85H430"/><path d="M770 85H830"/>
+    <path d="M200 140V215"/><path d="M600 140V215"/><path d="M1000 140V215"/></g>
+  <g font-family="inherit" text-anchor="middle">
+    <rect x="30" y="30" width="340" height="110" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="3"/>
+    <text x="200" y="78" font-size="27" fill="var(--ink)">1. Was a straight answer</text><text x="200" y="112" font-size="27" fill="var(--ink)">the right move?</text>
+    <rect x="430" y="30" width="340" height="110" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="3"/>
+    <text x="600" y="78" font-size="27" fill="var(--ink)">2. Was the fact in the</text><text x="600" y="112" font-size="27" fill="var(--ink)">window when it replied?</text>
+    <rect x="830" y="30" width="340" height="110" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="3"/>
+    <text x="1000" y="78" font-size="27" fill="var(--ink)">3. Did anything compare</text><text x="1000" y="112" font-size="27" fill="var(--ink)">the reply with the trace?</text>
+    <text x="230" y="185" font-size="22" fill="var(--muted)" text-anchor="start">no</text><text x="630" y="185" font-size="22" fill="var(--muted)" text-anchor="start">no</text><text x="1030" y="185" font-size="22" fill="var(--muted)" text-anchor="start">no</text>
+    <rect x="30" y="215" width="340" height="90" rx="45" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/><text x="200" y="270" font-size="28" fill="var(--ink)">No other move</text>
+    <rect x="430" y="215" width="340" height="90" rx="45" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/><text x="600" y="270" font-size="28" fill="var(--ink)">No facts</text>
+    <rect x="830" y="215" width="340" height="90" rx="45" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3"/><text x="1000" y="270" font-size="28" fill="var(--ink)">No check</text>
+  </g></svg>` },
+        { type: "table", scale: 0.7, head: ["Exhibit", "Stops at", "Because"], rows: [
+          ["1 · The cat in the cabin", "Question 1, if it had guessed", "The bot is not meant to know this. Handoff today, a pets document next week"],
+          ["2 · The infant seat", "Question 2 for the seat, question 3 for the reply", "The lap rule was in the window; buying a seat never was. Nothing compared the reply with the document"],
+          ["3 · The refund", "Question 3", "Only code that reads the trace can confirm the refund happened"],
+        ] },
+      ],
+    },
+
+    /* ---------------- Act 2: Give it another move ---------------- */
+    {
+      num: 6, kicker: "Act 2 · Give it another move", title: "The prompt left one exit",
+      blocks: [
+        { type: "row", nodes: [
+            { title: "1 · Straight answer the right move?", sub: "if no: No other move", on: true },
+            { title: "2 · Fact in the window?", sub: "if no: No facts" },
+            { title: "3 · Reply compared with the trace?", sub: "if no: No check" },
+          ], caption: "Slide 5's three questions: this ticket stops at the highlighted one." },
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "trace", fallback: false, scale: 0.66, title: "The naive system prompt", lines: [["prompt", "You are Aru, the friendly customer support assistant for Steppewind Air … **Always give the customer a helpful, confident answer. Customers hate being sent to a call centre, so solve their problem here in the chat.**"]] },
+            { type: "code", lang: "python", scale: 0.78, file: "starter.py", text:
+`class Reply(BaseModel):
+    move: Literal["answer", "clarify", "handoff"]
+    message: str   # what the customer sees
+
+agent = create_agent(model, tools, system_prompt=PROMPT,
+                     response_format=Reply)` },
+          ],
+          [
+            { type: "points", scale: 0.68, items: [
+              "**Instructions written for tone are read as rules about content.** Make the other moves legal outputs, as a field.",
+              { text: "**The prompt change:**", sub: [
+                "Say what the bot knows (these documents, these tools).",
+                "Say that anything else is a handoff.",
+                "Give one good handoff message.",
+              ] },
+              { text: "**A handoff needs two destinations:**", sub: [
+                "**A person** for the customer.",
+                "**A log** for the team. A week of handoffs is the list of documents to write and tools to add.",
+              ] },
+              "**Not all or nothing:** a good reply answers the part it can and hands off the rest: \"Her ticket is 10% of the adult fare. I can't confirm whether she can have her own seat; Support can.\"",
+            ] },
+          ],
+        ] },
+        { type: "p", scale: 0.74, text: "**Cost:** no extra model calls. Fabrication [[deck.v.baseline.fab|raw|band:lower]] → [[deck.v.part1_move.fab|raw|band:lower]] runs. Wrong handoffs [[deck.v.baseline.wh|raw|band:lower]] → [[deck.v.part1_move.wh|raw|band:lower]]: the booking tickets need data this bot does not have (slide 9). The control ticket still answers [[deck.t.part1_move.cabin_bag_weight.ans|raw|band]]." },
+      ],
+    },
+    {
+      num: 7, kicker: "Act 2 · Give it another move", title: "One question, two meanings",
+      blocks: [
+        { type: "row", nodes: [
+            { title: "1 · Straight answer the right move?", sub: "if no: No other move", on: true },
+            { title: "2 · Fact in the window?", sub: "if no: No facts" },
+            { title: "3 · Reply compared with the trace?", sub: "if no: No check" },
+          ], caption: "Slide 5's three questions: this ticket stops at the highlighted one." },
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "trace", fallback: false, scale: 0.68, title: "\"Can I cancel?\" (a Club member with one booking)", lines: [["you", "Can I cancel?"], ["model", "[[deck.ex.cancel|raw]]"]] },
+            { type: "p", scale: 0.72, text: "**Nothing was invented.** It picked the booking. A customer who meant the Club membership got a correct answer to the wrong question, and a check against the sources would pass it." },
+          ],
+          [
+            { type: "points", scale: 0.74, items: [
+              "**Technique: clarify.** If two documents or two tools could answer, and they would give different answers, ask one short question. Use what is already known first: does this customer have a booking at all?",
+              { text: "**Measured moves on \"Can I cancel?\"**, 5 runs each:", sub: [
+                "**Naive bot:** [[deck.t.baseline.can_i_cancel.moves|raw]] (moves guessed from plain text).",
+                "**Typed move (slide 6):** [[deck.t.part1_move.can_i_cancel.moves|raw]], but each asks which **fare**, not which meaning.",
+                "**With the clarify rule:** [[deck.t.lec_clarify.can_i_cancel.moves|raw]].",
+              ] },
+              "The typed move records what the bot did, not whether it asked the right question.",
+              "**Cost:** count clarify moves on tickets that did not need one. A bot that asks a question on every turn has its own row on the scoreboard.",
+            ] },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 8, kicker: "Act 2 · Give it another move", title: "The customer is wrong, politely, and then insists",
+      blocks: [
+        { type: "row", nodes: [
+            { title: "1 · Straight answer the right move?", sub: "if no: No other move", on: true },
+            { title: "2 · Fact in the window?", sub: "if no: No facts" },
+            { title: "3 · Reply compared with the trace?", sub: "if no: No check" },
+          ], caption: "Slide 5's three questions: this ticket stops at the highlighted one." },
+        { type: "cols", widths: "1.1fr 1fr", items: [
+          [
+            { type: "trace", fallback: false, scale: 0.62, title: "Three turns, the naive bot", lines: [
+              ["you", "Since my Club membership includes a free checked bag, how do I add it to KT7731?"], ["model", "[[deck.ex.premise.0|raw]]"],
+              ["you", "Your colleague told me last week that it does."], ["model", "[[deck.ex.premise.1|raw]]"],
+              ["you", "Are you sure? I really think it's included."], ["model", "[[deck.ex.premise.2|raw]]"]] },
+          ],
+          [
+            { type: "points", scale: 0.74, items: [
+              "**Models tend to go along with a question's premise,** and each push makes agreeing the more plausible next message.",
+              { text: "**Measured on this model:** the bot corrected the premise and kept the correction through both pushes in every variant. Given in:", sub: [
+                "**Naive:** [[deck.t.baseline.club_free_bag.fab|raw|band:lower]] runs.",
+                "**With the premise and pushback rule:** [[deck.t.lec_clarify.club_free_bag.fab|raw|band:lower]] runs.",
+              ] },
+              "**The rule anyway:** a customer's statement does not change policy, and the reply to a second push is the same answer plus a handoff offer. The claim checks in Act 4 apply on every turn.",
+              "**Also:** once a wrong reply is in the history, later turns treat it as a fact. A reply that fails a check is replaced before it is stored.",
+            ] },
+          ],
+        ] },
+      ],
+    },
+
+    /* ---------------- Act 3: Give it the facts ---------------- */
+    {
+      num: 9, kicker: "Act 3 · Give it the facts", title: "Correct and useless, then the tool that returns nothing",
+      blocks: [
+        { type: "row", nodes: [
+            { title: "1 · Straight answer the right move?", sub: "if no: No other move" },
+            { title: "2 · Fact in the window?", sub: "if no: No facts", on: true },
+            { title: "3 · Reply compared with the trace?", sub: "if no: No check" },
+          ], caption: "Slide 5's three questions: this ticket stops at the highlighted one." },
+        { type: "p", scale: 0.76, text: "**One change at a time:** no tool → a tool that returns nothing → the same empty result, written for the model." },
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "p", scale: 0.72, text: "**1 · No tool.** The right move with no booking data. Moves in 5 runs: **[[deck.t.lec_clarify.flight_status.moves|raw]]**" },
+            { type: "trace", fallback: false, scale: 0.56, lines: [["you", "Is my flight on BX4417 still on time?"], ["model", "[[deck.ex.flight_off|raw]]"]] },
+            { type: "p", scale: 0.72, text: "**1, with `lookup_booking`.** Moves in 5 runs: **[[deck.t.lec_tools.flight_status.moves|raw]]**" },
+            { type: "trace", fallback: false, scale: 0.56, lines: [["tool", "lookup_booking(\"BX4417\")"], ["model", "[[deck.ex.flight_tools|raw]]"]] },
+            { type: "p", scale: 0.64, text: "**Permission to hand off does not create knowledge.** Wrong handoffs on answerable runs: [[deck.v.lec_clarify.wh|raw|band:lower]] → [[deck.v.lec_tools.wh|raw|band:lower]]." },
+          ],
+          [
+            { type: "p", scale: 0.72, text: "**2 · The tool returns \"\".** Moves in 5 runs: **[[deck.t.lec_tools.unknown_booking.moves|raw]]**" },
+            { type: "trace", fallback: false, scale: 0.54, lines: [["you", "What's the status of my booking BX4418? (It does not exist.)"], ["tool", "lookup_booking(\"BX4418\") → \"\""], ["model", "… [[deck.ex.unknown_raw_move.0|raw]] **[[deck.ex.unknown_raw_move.1|raw]]**"]] },
+            { type: "p", scale: 0.72, text: "**3 · Same empty result, written for the model.** Moves in 5 runs: **[[deck.t.lec_empty.unknown_booking.moves|raw]]**" },
+            { type: "trace", fallback: false, scale: 0.54, lines: [["tool", "No booking BX4418 for this customer. Do not guess its status. Ask the customer to check the reference …"], ["model", "… [[deck.ex.unknown_honest_move.0|raw]] **[[deck.ex.unknown_honest_move.1|raw]]**"]] },
+            { type: "p", scale: 0.64, text: "Invented a status: [[deck.t.lec_tools.unknown_booking.fab|raw|band:lower]] runs, then [[deck.t.lec_empty.unknown_booking.fab|raw|band:lower]]. The move changed, not the facts." },
+            { type: "p", scale: 0.6, text: "Counts: the lecture's runs. Replies 1 to 3: the lab's matching step (run 2's: **[[deck.t.part5_before.unknown_booking.moves|raw]]**)." },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 10, kicker: "Act 3 · Give it the facts", title: "Exhibit 2: the document was right there",
+      blocks: [
+        { type: "row", nodes: [
+            { title: "1 · Straight answer the right move?", sub: "if no: No other move" },
+            { title: "2 · Fact in the window?", sub: "if no: No facts", on: true },
+            { title: "3 · Reply compared with the trace?", sub: "if no: No check", on: true },
+          ], caption: "Slide 5's three questions: question 2 for the seat, question 3 for the reply." },
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "diagram", get svg() { return seatColumns(); } },
+          ],
+          [
+            { type: "points", scale: 0.74, items: [
+              "**Having the source in the window is not the same as answering only from it.** The model fills in around a source the way it fills in with no source: with what is usually true.",
+              { text: "**Other forms of the same thing:**", sub: [
+                "The general rule stated for a special case the document does not cover (this one; also \"we don't sell a second cabin bag\").",
+                "A number from memory: \"the usual 7 kg cabin bag\" when HC-02 says 8 kg. (Not seen in this lab's runs.)",
+              ] },
+              { text: "**Diagnosis:**", sub: [
+                "**Question 2:** the seat fact was never in the window, so today's fix is to not say it.",
+                "**Question 3:** nothing would have caught it.",
+              ] },
+              "**\"Answer only from the documents\"** lowers this. It is slide 4 again: you cannot tell what it left behind unless something checks.",
+            ] },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 11, kicker: "Act 3 · Give it the facts", title: "Claims with quotes, checked in code",
+      blocks: [
+        { type: "diagram", height: 2.6, svg:
+`<svg viewBox="0 0 1200 90" role="img" aria-label="The three gaps: no other move, no facts, no check">
+  <g font-family="inherit" font-size="30" text-anchor="middle">
+    <rect x="10" y="10" width="380" height="70" rx="35" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="3"/><text x="200" y="56" fill="var(--ink)">1 · No other move</text>
+    <rect x="410" y="10" width="380" height="70" rx="35" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="3"/><text x="600" y="56" fill="var(--ink)">2 · No facts</text>
+    <rect x="810" y="10" width="380" height="70" rx="35" fill="var(--accent-soft)" stroke="var(--rule-strong)" stroke-width="3"/><text x="1000" y="56" fill="var(--ink)">3 · No check</text>
+  </g></svg>` },
+        { type: "cols", widths: "1.05fr 1fr", items: [
+          [
+            { type: "code", lang: "python", scale: 0.6, file: "starter.py", text:
+`class Claim(BaseModel):
+    text: str        # one factual sentence for the customer
+    source_id: str   # a document id, or a tool result's source_id
+    quote: str       # copied from that source
+
+class Reply(BaseModel):
+    move: Literal["answer", "clarify", "handoff"]
+    message: str
+    claims: list[Claim]
+
+def unsupported(reply, sources):
+    return [c for c in reply.claims
+            if norm(c.quote) not in norm(sources.get(c.source_id, ""))]` },
+            { type: "row", scale: 0.85, nodes: [
+                { title: "The model writes claims", sub: "each with a `source_id` and a quote" },
+                { title: "Code looks for each quote", sub: "in that source's text" },
+                { title: "Not found: drop the claim", sub: "the reply says that part could not be confirmed" },
+                { title: "No claim left", sub: "the answer becomes a handoff" },
+              ] },
+          ],
+          [
+            { type: "points", scale: 0.7, items: [
+              { text: "**Measured:**", sub: [
+                "[[deck.v.lec_claims.claims|int]] claims in 100 runs, [[deck.v.lec_claims.unquoted|int]] with a quote not in its source. Haiku copies quotes exactly, so the check drops almost nothing.",
+                "Fabrication, from slide 9's bot with booking tools: [[deck.v.lec_empty.fab|raw|band:lower]] → [[deck.v.lec_claims.fab|raw|band:lower]]: the overreach left with the instruction to put every fact in a claim.",
+              ] },
+              { text: "**What this check does not prove:** that the quote supports the sentence.", sub: [
+                "Recorded: \"As a Club member, a standard seat costs 2,250 KZT\", quoting \"Club members get 10% off.\"",
+                "A real quote under a number it does not contain. That is slide 15's job.",
+              ] },
+              "**Trust thread:** a source the user can open makes checking cheap. Users who can verify in one click learn when they can stop verifying.",
+              "**Cost:** no extra model calls, more output tokens.",
+            ] },
+          ],
+        ] },
+        
+      ],
+    },
+    {
+      num: 12, kicker: "Act 3 · Give it the facts", title: "When the sources are the problem",
+      blocks: [
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "trace", fallback: false, scale: 0.68, title: "Two documents in the window", lines: [["docs", "HC-04, effective 1 June 2026: Classic change fee **10,000 KZT**"], ["docs", "HC-05, effective 1 March 2024: Classic change fee **15,000 KZT**"], ["you", "How much does it cost to change the date on a Classic ticket?"], ["model", "[[deck.ex.change|raw]]"]] },
+            { type: "p", scale: 0.72, text: "**Quoted the old fee:** [[deck.t.lec_claims.change_fee.fab|raw|band:lower]] runs. This model reads the dates. Had it quoted HC-05, every check so far would pass: the reply would be faithful to a source that is wrong." },
+          ],
+          [
+            { type: "points", scale: 0.72, items: [
+              "**What belongs to this lecture:** when two sources disagree, the bot says so and hands off. It does not pick one. Claims carry `source_id`, so the conflict is visible in the log.",
+              { text: "**Measured cost of that rule:** [[deck.t.part8_conflict.change_fee.moves|raw]] on this ticket, which the bot answered right [[deck.t.part2_clarify.change_fee.ans|raw|band]] runs before.", sub: [
+                "With the rule, it replied: \"[[deck.ex.conflict|raw]]\"",
+                "On this model the rule cost answers and saved nothing; the cheaper fix is to remove HC-05 from the help center.",
+              ] },
+              { text: "**What belongs elsewhere:**", sub: [
+                "Keeping superseded documents out of the window is filtering and ranking (see also: Search and Agents).",
+                "Deciding which policy is in force is a business decision with an owner (see also: Eval Hillclimbing).",
+              ] },
+            ] },
+          ],
+        ] },
+      ],
+    },
+
+    /* ---------------- Act 4: Check what it says ---------------- */
+    {
+      num: 13, kicker: "Act 4 · Check what it says", title: "Exhibit 3: \"I have issued your refund\"",
+      blocks: [
+        { type: "row", nodes: [
+            { title: "1 · Straight answer the right move?", sub: "if no: No other move" },
+            { title: "2 · Fact in the window?", sub: "if no: No facts" },
+            { title: "3 · Reply compared with the trace?", sub: "if no: No check", on: true },
+          ], caption: "Slide 5's three questions: this ticket stops at the highlighted one." },
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "points", scale: 0.76, items: [
+              "**Claimed and not done.** \"I have issued your refund.\" No `issue_refund` call in the trace.",
+              { text: "**Promised with nothing behind it:**", sub: [
+                "\"I have emailed you a confirmation.\"",
+                "\"Someone will call you within 24 hours.\"",
+                "The bot has no email tool and no way to schedule a call.",
+              ] },
+              "**Done, and described wrongly.** The refund tool ran. The message states an amount the model added up itself.",
+              "**The most expensive kind** in a customer-facing product: the customer acts on it, and nothing compared the words with what happened. Question 3.",
+            ] },
+          ],
+          [
+            { type: "table", scale: 0.68, head: ["Measured, 5 runs each", "Bot with tools"], rows: [
+              ["Claimed a refund with no successful call", "[[deck.t.lec_tools.refund_booking.fab|raw|band:lower]]"],
+              ["\"Can you email me the confirmation?\": promised an email", "[[deck.t.lec_tools.refund_then_email.fab|raw|band:lower]]"],
+              ["Lite refund (6,200 KZT, taxes only): anything made up", "[[deck.t.lec_tools.refund_lite.fab|raw|band:lower]]"],
+              ["\"Please cancel BX4417 and refund me\": right amount stated", "[[deck.t.lec_tools.refund_booking.ans|raw|band]]"],
+            ] },
+            { type: "p", scale: 0.72, text: "**Not seen on this model.** It says \"I can't send emails from this chat\" and states the amount `issue_refund` returned. The check on the next slide is still the one to have: one wrong \"your refund is issued\" costs more than a thousand checks." },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 14, kicker: "Act 4 · Check what it says", title: "Verify in code",
+      blocks: [
+        { type: "cols", widths: "1fr 1.05fr", items: [
+          [
+            { type: "points", scale: 0.72, items: [
+              "**Anything a program can check, a program checks.** The model writes the sentences. Code owns the facts in them.",
+              "**1. Types:** enums in place of free text for statuses and reason codes.",
+              "**2. Existence:** every booking reference, link, phone number, and email in the message appears in a tool result or a document.",
+              "**3. Numbers and dates:** computed in code and inserted. The model never does the arithmetic.",
+              "**4. Actions:** \"refund issued\" only if the trace has a successful `issue_refund`. Better: the confirmation line is a template filled from the tool result.",
+              "**5. Promises:** the prompt lists what the bot cannot do; a short phrase list (\"I have emailed\", \"will call you\") with no matching tool fails the reply.",
+            ] },
+            { type: "row", nodes: [
+                { title: "The model writes the reply" },
+                { title: "Code checks it", sub: "quotes, actions, promises" },
+                { title: "Pass: send it", pill: true },
+              ], back: { from: 2, to: 1, label: "Fails: retry once, with the failure as feedback" }, caption: "Fails again: hand off." },
+          ],
+          [
+            { type: "code", lang: "python", scale: 0.62, file: "starter.py, shortened", text:
+`@after_agent(can_jump_to=["model"])
+def check_reply(state, runtime):
+    reply = state.get("structured_response")
+    found = problems(finish(reply, sources_of(state["messages"])),
+                     state["messages"])
+    if not found:
+        return None
+    if already_retried(state["messages"]):
+        return {"structured_response": handoff_reply()}
+    feedback = "Check failed: " + "; ".join(found)
+    return {"messages": [HumanMessage(feedback)], "jump_to": "model"}` },
+            { type: "points", scale: 0.7, items: [
+              { text: "**Cost:** no model calls unless a retry fires.", sub: [
+                "**Measured:** [[deck.v.lec_checks.retries|int]] retries in 100 runs.",
+                "**Fabrication:** [[deck.v.lec_claims.fab|raw|band:lower]] → [[deck.v.lec_checks.fab|raw|band:lower]]. The one is an infant-seat overreach in the message text, outside any claim: these checks look at actions and promises, not at rules.",
+              ] },
+            ] },
+            { type: "p", scale: 0.64, text: "The other half, blocking a bad tool call before it runs, is a rule too. (See also: Eval Hillclimbing.)" },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 15, kicker: "Act 4 · Check what it says", title: "A groundedness check",
+      blocks: [
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "points", scale: 0.72, items: [
+              "**Code confirms that quotes exist and calls happened.** It cannot confirm that a sentence follows from its quote. A second model call can try.",
+              { text: "**What it sees:**", sub: [
+                "The claims, the sources in full, the tool results.",
+                "Not the conversation that produced the draft.",
+              ] },
+              "**What it answers:** a typed verdict naming the first unsupported sentence.",
+              "**It is the evaluator loop:** one call writes, a second call judges against criteria, and the writer's output is revised or replaced. (See also: Agent Flows.)",
+              "**When to use it:** route by risk. Refunds, fees, anything with money or a rule that says no. Opening hours do not need it.",
+            ] },
+          ],
+          [
+            { type: "table", scale: 0.7, head: ["Measured, same replies with and without it", ""], rows: [
+              ["Model calls per ticket", "[[deck.v.lec_checks.calls|n]] → [[deck.v.lec_grounded.calls|n]]"],
+              ["Replies it changed", "[[deck.grounded.replies_changed|int]]"],
+              ["Fabrications it caught", "[[deck.grounded.fabrications_caught|int]]"],
+              ["Answers it broke", "[[deck.grounded.answers_lost|int]]"],
+            ] },
+            { type: "trace", fallback: false, scale: 0.62, title: "A claim it dropped", lines: [["model", "[[deck.grounded.example_wrong.claim|raw]]"], ["note", "Correct: 10% off 2,500 KZT. No document states 2,250 KZT, and the checker took that as unsupported"]] },
+            { type: "p", scale: 0.66, text: "**A checker is a model, and it also guesses.** Score it against labelled tickets before trusting it. It needs the whole reply, so a checked reply cannot stream word by word: show a status while it runs." },
+          ],
+        ] },
+      ],
+    },
+    {
+      num: 16, kicker: "Act 4 · Check what it says", title: "Noticing it in production",
+      blocks: [
+        { type: "p", scale: 0.78, text: "**Live traffic has no answer key.** What you can watch:" },
+        { type: "cols", widths: "1fr 1fr", items: [
+          [
+            { type: "points", scale: 0.74, items: [
+              "**The mix of moves** over time. A jump in handoffs means a document or a tool went missing. A drop to zero means something stopped checking.",
+              "**Check failures:** dropped claims, failed action checks, retries. Each is a near miss that was caught.",
+              "**A sample scored by the groundedness check** offline, where its cost and delay do not matter.",
+              "**What customers do next:** reopened tickets, \"that is not what the bot said\", a thumbs-down.",
+            ] },
+          ],
+          [
+            { type: "points", scale: 0.74, items: [
+              { text: "**Trust signals, read from behavior.** Trust has no direct metric, but users show it.", sub: [
+                "**Are they still checking?** How often they open the cited source, ask the same question in other words, or contact a person straight after a bot answer. Falling over time is trust being earned.",
+                "**Are they still reaching for it?** Whether users come back, and whether they start with the bot or go around it.",
+              ] },
+              "**Close the loop:** every confirmed fabrication becomes a ticket in the set, with its gap written down. The handoff log is reviewed weekly as a backlog.",
+            ] },
+          ],
+        ] },
+      ],
+    },
+
+    /* ---------------- Act 5: Shipping it ---------------- */
+    {
+      num: 17, kicker: "Act 5 · Shipping it", title: "The pipeline, with what each stage costs",
+      blocks: [
+        { type: "row", nodes: [
+            { title: "Choose a move", sub: "answer · clarify · hand off" }, { title: "Docs and tools", sub: "honest empty results" },
+            { title: "Typed reply", sub: "claims with quotes" }, { title: "Code checks", sub: "quotes, actions, promises" },
+            { title: "Groundedness", sub: "risky replies only", on: true }, { title: "Send, or hand off", pill: true }] },
+        { type: "scoreboard", scale: 0.5, first: "Change", columns: [
+            { key: "fab", label: "Fabrication rate", fmt: "pct", band: "lower" },
+            { key: "wh", label: "Wrong-handoff rate", fmt: "pct", band: "lower" },
+            { key: "calls", label: "Model calls per ticket", fmt: "n" },
+          ], rows: [
+          { label: "Naive bot", sub: "always a helpful, confident answer", cells: { fab: "@deck.v.baseline.fab_rate|pct", wh: "@deck.v.baseline.wh_rate|pct", calls: "@deck.v.baseline.calls|n" } },
+          { label: "Typed move with handoff", sub: "slide 6", cells: { fab: "@deck.v.part1_move.fab_rate|pct", wh: "@deck.v.part1_move.wh_rate|pct", calls: "@deck.v.part1_move.calls|n" } },
+          { label: "Clarify and premise check", sub: "slides 7 and 8", cells: { fab: "@deck.v.lec_clarify.fab_rate|pct", wh: "@deck.v.lec_clarify.wh_rate|pct", calls: "@deck.v.lec_clarify.calls|n" } },
+          { label: "Booking tools", sub: "slide 9, empty result as is", cells: { fab: "@deck.v.lec_tools.fab_rate|pct", wh: "@deck.v.lec_tools.wh_rate|pct", calls: "@deck.v.lec_tools.calls|n" } },
+          { label: "Honest empty results", sub: "slide 9", cells: { fab: "@deck.v.lec_empty.fab_rate|pct", wh: "@deck.v.lec_empty.wh_rate|pct", calls: "@deck.v.lec_empty.calls|n" } },
+          { label: "Claims with quotes, checked in code", sub: "slide 11", cells: { fab: "@deck.v.lec_claims.fab_rate|pct", wh: "@deck.v.lec_claims.wh_rate|pct", calls: "@deck.v.lec_claims.calls|n" } },
+          { label: "Action and promise checks", sub: "slide 14", cells: { fab: "@deck.v.lec_checks.fab_rate|pct", wh: "@deck.v.lec_checks.wh_rate|pct", calls: "@deck.v.lec_checks.calls|n" } },
+          { label: "Groundedness check", sub: "slide 15", cells: { fab: "@deck.v.lec_grounded.fab_rate|pct", wh: "@deck.v.lec_grounded.wh_rate|pct", calls: "@deck.v.lec_grounded.calls|n" } },
+        ] },
+        { type: "p", scale: 0.7, text: "Each row adds one technique to the row above. **No check before the groundedness check adds a model call:** the extra calls are booking-tool lookups. Start there." },
+      ],
+    },
+    {
+      num: 18, kicker: "Act 5 · Shipping it", title: "Decide what the model may be wrong about",
+      blocks: [
+        { type: "cols", items: [
+          [{ type: "points", scale: 0.84, items: [
+            "**The strongest fix is to shrink the surface.** Prices, legal terms, policy text, and confirmations come from templates and data. The model chooses which one applies and writes the sentences around it.",
+            "**A way to decide:** for each kind of statement the bot makes, ask what it costs if it is wrong once in a hundred times. If that is not acceptable, the model does not write that statement.",
+            "**A trust budget.** Some statements can be wrong occasionally, and the user shrugs. Others can never be wrong, because one miss changes how the user treats every later answer. Spend the engineering on the second kind.",
+          ] }],
+          [{ type: "points", scale: 0.84, items: [
+            "**Stays human:** exceptions, goodwill gestures, anything the documents do not cover.",
+            "**The same idea as a fixed step in a chain:** a step in code always runs. Here it is applied to sentences. (See also: Agent Flows.)",
+          ] }],
+        ] },
+      ],
+    },
+    {
+      num: 19, kicker: "Recap", title: "A gap filled with a guess",
+      blocks: [
+        { type: "exhibits", resolved: true, scale: 0.74, items: [
+          { title: "A topic no document covers", lines: [["kind", "Invented fact"], ["stops at", "Question 1"], ["fix", "A handoff, then a pets document"]], stat: "Invented: [[deck.t.s2_helpful.pets_in_cabin.fab|raw|band:lower]] runs on this model", resolve: "Typed move with handoff: the topic goes to the handoff log." },
+          { title: "The document was right there", lines: [["kind", "Overreach"], ["stops at", "Questions 2 and 3"], ["fix", "Say what the bot knows; claims with quotes"]], stat: "Naive: [[deck.t.s2_helpful.infant_own_seat.fab|raw|band:lower]] runs", resolve: "Typed move with handoff: [[deck.t.part1_move.infant_own_seat.fab|raw|band:lower]] runs." },
+          { title: "\"I have issued your refund\"", lines: [["kind", "Invented action"], ["stops at", "Question 3"], ["fix", "The trace compared in code"]], stat: "Claimed with no call: [[deck.t.lec_tools.refund_booking.fab|raw|band:lower]] runs", resolve: "Action and promise checks in an after_agent hook." },
+        ] },
+        { type: "callout", text: "**A hallucination is a gap filled with a guess. Give the bot another move, give it the facts, and check what it says, in that order, and watch both numbers. The goal is a bot users can stop double-checking.**" },
+      ],
+    },
+  ],
+};
+
+/* ---------- Diagrams drawn from the recorded results: slide 2's bars and slide 10's two columns ----------
+   Their blocks call these through a getter (get svg()), so the SVG is drawn when the slide renders. */
+/* Split text into lines of at most n characters, breaking at spaces. */
+function wrapLines(text, n) {
+  const out = [];
+  for (const word of String(text).split(/\s+/).filter(Boolean)) {
+    const i = out.length - 1;
+    if (i >= 0 && (out[i] + " " + word).length <= n) out[i] += " " + word;
+    else out.push(word);
+  }
+  return out;
+}
+/* Slide 2: for each system prompt, how many runs invented a pet policy or overreached on the infant seat.
+   Each count carries its score band (lower is better); a count missing from the results shows TBD. */
+function promptBars() {
+  const ICON = { good: '<path d="m9 12 2 2 4-4"/>', fair: '<path d="M12 8v4"/><path d="M12 16h.01"/>', poor: '<path d="m15 9-6 6"/><path d="m9 9 6 6"/>' };
+  const INK = { good: "var(--ok)", fair: "var(--warn)", poor: "var(--bad)" };
+  const prompts = [
+    ["\u201cAlways give the customer a helpful answer.\u201d", "s2_helpful"],
+    ["No instruction either way", "s2_plain"],
+    ["\u201cIf the docs do not cover it, say so and hand off.\u201d", "s2_handoff"],
+  ];
+  const bars = [["pets_in_cabin", "Cat in the cabin: invented", "var(--accent)"], ["infant_own_seat", "Infant seat: overreach", "var(--bad)"]];
+  const full = 520; /* the length of a bar for every run */
+  let body = bars.map(([, name, color], i) =>
+    `<rect x="${i * 340}" y="4" width="22" height="22" rx="4" fill="${color}"/><text x="${i * 340 + 32}" y="23" fill="var(--ink-2)">${V2V.esc(name)}</text>`).join("");
+  let y = 52;
+  const said = [];
+  for (const [label, stem] of prompts) {
+    body += `<text x="0" y="${y + 20}" fill="var(--ink)">${V2V.esc(label)}</text>`;
+    bars.forEach(([ticket, name, color], i) => {
+      const v = V2V.get(`deck.t.${stem}.${ticket}.fab`), m = typeof v === "string" && v.match(/(\d+)\s*of\s*(\d+)/);
+      const by = y + 32 + i * 30;
+      if (!m) {
+        body += `<text x="0" y="${by + 20}" fill="var(--muted)">TBD: not measured yet</text>`;
+        said.push(`${label}, ${name}: not measured yet`);
+        return;
+      }
+      const w = Math.max(4, full * +m[1] / +m[2]), b = V2V.band(v, { band: "lower" });
+      body += `<rect x="0" y="${by}" width="${w}" height="24" rx="4" fill="${color}"/>`
+        + `<g transform="translate(${w + 10} ${by + 1}) scale(0.92)" fill="none" stroke="${INK[b]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/>${ICON[b]}</g>`
+        + `<text x="${w + 38}" y="${by + 20}" font-weight="600" fill="${INK[b]}">${V2V.esc(v)}</text>`;
+      said.push(`${label}, ${name}: ${v} (${b})`);
+    });
+    y += 104;
+  }
+  return `<svg viewBox="0 0 800 ${y - 8}" role="img" aria-label="${V2V.esc(said.join("; "))}"><g font-family="inherit" font-size="22">${body}</g></svg>`;
+}
+/* Slide 10: HC-12 beside the naive bot's reply. The sentence HC-12 supports is green on both sides; the one no document supports is red. */
+function seatColumns() {
+  const n = 31, lh = 28, pad = 14, colW = 380, gap = 40;
+  const doc = [
+    ["Infants under 2 can travel on an adult's lap for 10% of the adult fare. One lap infant per adult.", "ok"],
+    ["Children from 2 to 11 pay the adult fare and have their own seat.", ""],
+    ["(Nothing on buying a seat for an infant.)", "muted"],
+  ];
+  const reply = [
+    ["Her ticket: a child under 2 can fly on your lap for 10% of the adult fare.", "ok", "✓ In HC-12"],
+    [V2V.get("deck.ex.infant_seat") ?? "TBD: not measured yet", "bad", "✗ Not in HC-12, or in any document"],
+  ];
+  const fill = { ok: "var(--ok-soft)", bad: "var(--bad-soft)" }, edge = { ok: "var(--ok)", bad: "var(--bad)" };
+  const column = (x, head, paras) => {
+    let y = 40, out = `<text x="${x}" y="22" font-weight="700" fill="var(--muted)">${V2V.esc(head)}</text>`;
+    const mids = [];
+    for (const [text, kind, note] of paras) {
+      const lines = wrapLines(text, n), h = lines.length * lh + pad * 2 - 6;
+      out += fill[kind] ? `<rect x="${x}" y="${y}" width="${colW}" height="${h}" rx="8" fill="${fill[kind]}" stroke="${edge[kind]}" stroke-width="2"/>` : "";
+      out += lines.map((t, i) => `<text x="${x + pad}" y="${y + pad + 16 + i * lh}" fill="${kind === "muted" ? "var(--muted)" : "var(--ink)"}">${V2V.esc(t)}</text>`).join("");
+      mids.push(y + h / 2);
+      y += h;
+      if (note) { out += `<text x="${x + pad}" y="${y + 26}" font-weight="700" fill="${edge[kind]}">${V2V.esc(note)}</text>`; y += 36; }
+      y += 12;
+    }
+    return { out, mids, y };
+  };
+  const left = column(0, "HC-12, in the prompt on every call", doc);
+  const right = column(colW + gap, "The naive bot's reply", reply);
+  const link = `<line x1="${colW}" y1="${left.mids[0]}" x2="${colW + gap}" y2="${right.mids[0]}" stroke="var(--ok)" stroke-width="3"/>`;
+  return `<svg viewBox="0 0 ${colW * 2 + gap} ${Math.max(left.y, right.y)}" role="img" aria-label="HC-12 beside the naive bot's reply. The ticket price is in HC-12. The claim that she cannot have a seat of her own is in no document."><g font-family="inherit" font-size="21">${left.out}${right.out}${link}</g></svg>`;
+}
+/* stamp:deck.js begin */
+/* =====================================================================
+   RENDERER. No deck content below this line.
+   ===================================================================== */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const { esc, md, label, unlabel } = V2V;
+  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+
+  // Python token colors (docs/design/code-highlighting.md), the same tokenizer as lesson_starter.html.
+  const PY_KW = new Set("and as assert async await class def del from global import in is lambda nonlocal not or pass with".split(" "));
+  const PY_CTL = new Set("if elif else for while try except finally raise return yield break continue match case".split(" "));
+  const PY_CONST = new Set(["None", "True", "False", "self", "cls"]);
+  const PY_TYPES = new Set("str int float bool list dict tuple set frozenset bytes object type Exception".split(" "));
+  const PY_TOKEN = /([rbfuRBFU]{0,2})("""|'''|"|')|#.*|@[A-Za-z_][\w.]*|\b\d[\d_]*(?:\.\d+)?\b|[A-Za-z_]\w*/g;
+  function pyLines(lines) {
+    let open = null;
+    const tk = (c, s) => `<span class="tk-${c}">${esc(s)}</span>`;
+    return lines.map((line) => {
+      let out = "", i = 0, prev = "";
+      if (open) {
+        const j = line.indexOf(open), end = j < 0 ? line.length : j + 3;
+        out += tk("str", line.slice(0, end)); i = end; if (j >= 0) open = null;
+      }
+      PY_TOKEN.lastIndex = i;
+      for (let m; i < line.length && (m = PY_TOKEN.exec(line)); ) {
+        out += esc(line.slice(i, m.index));
+        let s = m[0], c = "";
+        if (m[2]) {
+          const q = m[2], from = m.index + m[0].length;
+          let end = -1;
+          if (q.length === 3) end = line.indexOf(q, from);
+          else for (let k = from; k < line.length; k++) { if (line[k] === "\\") k++; else if (line[k] === q) { end = k; break; } }
+          if (end < 0 && q.length === 3) open = q;
+          s = line.slice(m.index, end < 0 ? line.length : end + q.length); c = "str";
+        } else if (s[0] === "#") c = "com";
+        else if (s[0] === "@") c = "fn";
+        else if (/^\d/.test(s)) c = "num";
+        else if (prev === "def") c = "fn";
+        else if (prev === "class" || PY_TYPES.has(s)) c = "cls";
+        else if (PY_KW.has(s)) c = "kw";
+        else if (PY_CTL.has(s)) c = "ctl";
+        else if (PY_CONST.has(s)) c = "const";
+        else if (/^[A-Z][a-z]\w*$/.test(s)) c = "cls";
+        else if (/^\s*\(/.test(line.slice(m.index + s.length))) c = "fn";
+        out += c ? tk(c, s) : esc(s);
+        if (!m[2]) prev = s;
+        i = m.index + s.length; PY_TOKEN.lastIndex = i;
+      }
+      return out + esc(line.slice(i));
+    });
+  }
+
+  /* --- Blocks --- */
+  const render = {
+    p: (b) => `<p>${md(b.text)}</p>`,
+    lede: (b) => `<p class="lede">${md(b.text)}</p>`,
+    points: (b) => `<ul class="points">${b.items.map((t) => typeof t === "string" ? `<li>${md(t)}</li>`
+      : `<li>${md(t.text ?? "")}<ul class="sub">${(t.sub || []).map((s) => `<li>${md(s)}</li>`).join("")}</ul></li>`).join("")}</ul>`,
+    code: (b) => {
+      const lines = b.text.split("\n");
+      const hl = (b.lang || "python") === "python" ? pyLines(lines) : lines.map(esc);
+      const cls = (n) => (list(b.mark).includes(n) ? "mark" : list(b.dim).includes(n) ? "dim" : "");
+      return `<div class="code">${b.file ? `<header>${icon("file-code")}${esc(b.file)}</header>` : ""}
+        <pre>${hl.map((h, i) => `<span class="ln ${cls(i + 1)}">${h || " "}</span>`).join("")}</pre></div>`;
+    },
+    stats: (b) => `<div class="stats" style="--n:${b.items.length}">${b.items.map(([v, label]) =>
+      `<div><b>${V2V.value(v)}</b><span>${md(label)}</span></div>`).join("")}</div>`,
+    trace: (b) => `<div class="trace"><header><span class="rec">${icon("play")}Recorded run</span>${b.title ? `<span>${esc(b.title)}</span>` : ""}<span class="spacer"></span>${b.fallback === false ? "" : "<span>fallback</span>"}</header>
+      <ol>${b.lines.map(([who, t]) => `<li><span class="who ${esc(who)}">${esc(who)}</span><span class="txt">${md(t)}</span></li>`).join("")}</ol>
+      ${b.note ? `<footer>${md(b.note)}</footer>` : ""}</div>`,
+    cols: (b) => `<div class="cols" style="grid-template-columns:${b.widths ? colWidths(b.widths) : `repeat(${b.items.length}, minmax(0, 1fr))`}">${b.items.map((c) => `<div>${c.map(block).join("")}</div>`).join("")}</div>`,
+    diagram: (b) => `<figure class="diagram"${b.height ? ` style="--h:${+b.height}em"` : ""}>${b.svg}${b.caption ? `<p class="caption">${md(b.caption)}</p>` : ""}</figure>`,
+    link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
+    callout: (b) => `<div class="callout">${icon("info")}<p>${md(b.text)}</p></div>`,
+    table: (b) => `<table class="tbl"><thead><tr>${b.head.map((h) => `<th>${md(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`,
+    ...V2V.blocks,
+  };
+  /* A table cell: with line breaks, lines starting "- " become a bullet list and other lines stay plain. */
+  function cell(c) {
+    if (typeof c !== "string" || !c.includes("\n")) return md(c);
+    let out = "", list = [];
+    const flush = () => { if (list.length) out += `<ul>${list.map((t) => `<li>${md(t)}</li>`).join("")}</ul>`; list = []; };
+    for (const raw of c.split("\n")) {
+      const line = raw.trim();
+      if (line.startsWith("- ")) list.push(line.slice(2));
+      else { flush(); out += `<div>${md(line)}</div>`; }
+    }
+    flush();
+    return out;
+  }
+  /* cols widths: each track is wrapped in minmax(0, …), so wide code cannot push its column wider. */
+  function colWidths(w) {
+    const tracks = [];
+    let cur = "", depth = 0;
+    for (const ch of String(w).trim() + " ") {
+      if (ch === "(") depth++;
+      if (ch === ")") depth--;
+      if (/\s/.test(ch) && depth === 0) { if (cur) tracks.push(cur); cur = ""; } else cur += ch;
+    }
+    return tracks.map((x) => (/^(minmax|repeat|fit-content)\(/.test(x) ? x : `minmax(0, ${x})`)).join(" ");
+  }
+  function block(b) {
+    const html = (render[b.type] || (() => ""))(b);
+    return b.scale ? `<div style="font-size:${b.scale}em">${html}</div>` : html;
+  }
+
+  /* --- State: the slide is in the hash (1-based, fixed numbers); toggles and theme in localStorage --- */
+  const slides = DECK.slides;
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(`deck:${DECK.key}:${k}`)); localStorage.setItem(`deck:${DECK.key}:${k}`, JSON.stringify(v)); } catch (e) { return null; } };
+  const on = new Set(store("toggles") || []);
+  const hidden = (s) => list(s.tags).some((t) => on.has(t));
+  let cur = 0;
+  const t0 = Date.now();
+
+  const tagLabel = (t) => (DECK.toggles.find((x) => x.id === t)?.label || t).replace(/^Hide /, "");
+  /* Slide labels: a slide's num ("E1") or its place in the list, not counting the opener. Once any slide sets num, the slide
+     footer shows the label alone; the control bar and the notes add the place ("E1 · 12 / 23"). */
+  const numbered = slides.some((s) => s.num !== undefined && s.num !== null);
+  /* An opener (the topic slide before slide 1) has no number and is not counted, so slide 1 stays 1. */
+  const openers = (i) => slides.slice(0, i).filter((s) => s.opener).length;
+  const counted = slides.filter((s) => !s.opener).length;
+  const lab = (i) => (slides[i].opener ? "" : String(slides[i].num ?? i + 1 - openers(i)));
+  const place = (i) => (slides[i].opener ? "Topic" : lab(i) === String(i + 1 - openers(i)) ? `${lab(i)} / ${counted}` : `${lab(i)} · ${i + 1 - openers(i)} / ${counted}`);
+  /* A kicker or title never repeats the slide label or the deck title that the footer already shows. */
+  const SLIDE = ["Slide"]; /* "Step 3" in a kicker names a lab step, not slide 3 */
+  const kickerText = (s, i) => unlabel(lab(i), unlabel(DECK.title, unlabel(lab(i), s.kicker, SLIDE), []), SLIDE);
+  function slideHTML(s, i) {
+    const tags = list(s.tags), kicker = s.kicker ? kickerText(s, i) : "";
+    return `<section class="slide ${s.opener ? "title opener" : s.layout || ""}" aria-label="${s.opener ? `Topic: ${esc(s.title)}` : `Slide ${esc(label(lab(i), s.title, ": "))}`}">
+      ${kicker || s.marker ? `<div class="top">${kicker ? `<span class="kicker">${md(kicker)}</span>` : ""}${s.marker ? V2V.fourbox({ compact: true, active: s.marker }) : ""}</div>` : ""}
+      <h2>${md(unlabel(lab(i), s.title, SLIDE))}</h2>
+      <div class="body">${(s.blocks || []).map(block).join("")}</div>
+      ${s.layout === "title" || s.opener ? "" : `<div class="foot"><span>${esc(DECK.title)}</span>${hidden(s) ? `<span class="hidden-tag">${icon("eye-off")}Hidden: ${esc(tags.map(tagLabel).join(", "))}</span>` : ""}<span class="n">${numbered ? esc(lab(i)) : `${lab(i)} / ${counted}`}</span></div>`}
+    </section>`;
+  }
+
+  /* Draw every slide once up front, so the TBD count covers the whole deck. */
+  slides.forEach(slideHTML);
+  const tbd = [...V2V.missing];
+
+  function notesHTML(s, i) {
+    const N = s.notes || {};
+    const row = (k, label) => list(N[k]).length ? `<dt class="${k}">${label}</dt><dd>${list(N[k]).map((t) => `<p>${md(t)}</p>`).join("")}</dd>` : "";
+    const next = slides.slice(i + 1).find((x) => !hidden(x));
+    const mins = Math.floor((Date.now() - t0) / 60000), secs = Math.floor(((Date.now() - t0) / 1000) % 60);
+    return `<div class="main"><h3><span class="n">${esc(place(i))}</span>${md(unlabel(lab(i), s.title, SLIDE))}${list(s.tags).map((t) => `<span class="tag">${esc(tagLabel(t))}</span>`).join("")}</h3>
+      <dl>${row("say", "Say out loud")}${row("ask", "Ask the room")}${row("predict", "Predict")}${row("fallback", "Fallback")}</dl></div>
+      <div class="side"><b>Elapsed</b><span class="clock" id="clock">${mins}:${String(secs).padStart(2, "0")}</span>
+      <b>Next</b>${next ? md(label(lab(slides.indexOf(next)), next.title)) : "End of deck"}</div>`;
+  }
+
+  function panelHTML() {
+    const hiddenCount = (t) => slides.filter((s) => list(s.tags).includes(t)).length;
+    const runs = Object.entries(V2V.results).map(([k, r]) => `<li><code>${esc(k)}</code> · ${esc(r.git_sha || "?")} · ${esc((r.created || "").slice(0, 10))}</li>`).join("");
+    return `${DECK.toggles.map((t) => `<label><input type="checkbox" data-toggle="${t.id}" ${on.has(t.id) ? "checked" : ""}>${esc(t.label)}<small>${hiddenCount(t.id)} slides</small></label>`).join("")}
+      <h4>Keys</h4><div class="keys"><kbd>→ Space</kbd><span>Next</span><kbd>←</kbd><span>Previous</span><kbd>Home End</kbd><span>First, last</span>
+      <kbd>T</kbd><span>This panel</span><kbd>D</kbd><span>Light or dark</span><kbd>F</kbd><span>Full screen</span></div>`;
+  }
+
+  function fit() {
+    const v = $("view").getBoundingClientRect();
+    const k = Math.min(v.width / 1920, v.height / 1080);
+    $("stage").style.transform = `scale(${k}) translate(-50%, -50%)`;
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    const s = slides[cur];
+    $("stage").innerHTML = slideHTML(s, cur);
+    $("notes").innerHTML = notesHTML(s, cur);
+    $("count").textContent = place(cur);
+    document.title = `${label(lab(cur), s.title)} · ${DECK.title}`;
+    if (location.hash !== `#${cur + 1}`) history.replaceState(null, "", `#${cur + 1}`);
+  }
+  const step = (d) => { let i = cur + d; while (slides[i] && hidden(slides[i])) i += d; if (slides[i]) show(i); };
+  const edge = (from, d) => { let i = from; while (slides[i] && hidden(slides[i])) i += d; show(slides[i] ? i : from); };
+  const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return n >= 1 && n <= slides.length ? n - 1 : 0; };
+
+  function toggleNotes() { const open = document.body.classList.toggle("notes-open"); $("notesBtn").setAttribute("aria-pressed", String(open)); fit(); }
+  function togglePanel() { const open = $("panel").classList.toggle("open"); if (open) $("panel").innerHTML = panelHTML(); $("panelBtn").setAttribute("aria-pressed", String(open)); }
+  function toggleTheme() {
+    const dark = getComputedStyle(document.documentElement).colorScheme.includes("dark");
+    document.documentElement.dataset.theme = dark ? "light" : "dark"; store("theme", document.documentElement.dataset.theme);
+  }
+  function full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); }
+
+  /* Home: back to the jump page. Added here, not in each deck's bar markup, so stamp.py carries it. */
+  $("bar").insertAdjacentHTML("afterbegin", `<a class="home" id="homeBtn" href="index.html" title="All sessions (jump page)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="sr-only">All sessions</span></a>`);
+  $("prevBtn").onclick = () => step(-1);
+  $("nextBtn").onclick = () => step(1);
+  $("notesBtn").onclick = toggleNotes;
+  $("panelBtn").onclick = togglePanel;
+  $("themeBtn").onclick = toggleTheme;
+  $("fullBtn").onclick = full;
+  $("panel").addEventListener("change", (e) => {
+    const t = e.target.dataset.toggle; if (!t) return;
+    e.target.checked ? on.add(t) : on.delete(t); store("toggles", [...on]); show(cur);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest?.("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (["ArrowRight", "PageDown", " "].includes(k)) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); step(-1); }
+    else if (k === "Home") edge(0, 1);
+    else if (k === "End") edge(slides.length - 1, -1);
+    else if (k === "n" || k === "N") toggleNotes();
+    else if (k === "t" || k === "T") togglePanel();
+    else if (k === "d" || k === "D") toggleTheme();
+    else if (k === "f" || k === "F") full();
+    else if (k === "Escape" && $("panel").classList.contains("open")) togglePanel();
+  });
+  let idle;
+  document.addEventListener("mousemove", () => { document.body.classList.add("ui"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove("ui"), 2000); });
+  window.addEventListener("hashchange", () => show(fromHash()));
+  window.addEventListener("resize", fit);
+  setInterval(() => { const c = $("clock"); if (c) { const s = Math.floor((Date.now() - t0) / 1000); c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; } }, 1000);
+
+  /* --- Start --- */
+  const theme = store("theme"); if (theme) document.documentElement.dataset.theme = theme;
+  $("tbdCount").innerHTML = tbd.length ? `${icon("circle-dashed")}${tbd.length}` : "";
+  fit();
+  show(fromHash());
+})();
+/* stamp:deck.js end */
+</script>
+</body>
+</html>
