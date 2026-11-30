@@ -30,6 +30,8 @@ RECORDINGS = Path(os.environ.get("PRODUCT_SPECS_RECORDINGS") or LAB / "recording
 
 PROMPT = "Read SPEC.md and implement it. Run ./checks/run and make it pass before you finish."
 MODEL = "haiku"
+MAX_OUTPUT = "CLAUDE_CODE_MAX_OUTPUT_TOKENS"  # the longest reply Claude Code may ask for
+MAX_OUTPUT_DEFAULT = "16000"
 TOOLS = "Read,Edit,Write,Glob,Grep,Bash"
 ALLOWED = "Read,Edit,Write,Glob,Grep,Bash(./checks/run),Bash(./checks/run *)"
 TIME_LIMIT_S = int(os.environ.get("PRODUCT_SPECS_TIME_LIMIT_S") or 240)
@@ -100,13 +102,16 @@ def build_env() -> dict[str, str]:
 
     Shell variables win over settings files. With OpenRouter, a Claude Code session's own
     variables are dropped: a build started from the VS Code panel would otherwise pass on the
-    panel's sign-in, and hang.
+    panel's sign-in, and hang. The reply limit stays (16,000 tokens if none is set): OpenRouter
+    refuses a call, with error 402, when the key can't cover the longest reply Claude Code asks for.
     """
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_CODE_SSE")}
     if not env.get("ANTHROPIC_BASE_URL"):
         env.update(settings_env())
     if env.get("ANTHROPIC_BASE_URL"):
+        limit = env.get(MAX_OUTPUT, MAX_OUTPUT_DEFAULT)
         env = {k: v for k, v in env.items() if not k.startswith(("CLAUDECODE", "CLAUDE_CODE_"))}
+        env[MAX_OUTPUT] = limit
     env["VIRTUAL_ENV"] = sys.prefix  # ./checks/run runs `uv run --no-project` in this environment
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     return env

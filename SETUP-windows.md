@@ -124,14 +124,30 @@ You now have one folder: `ink-2026-winter-ai-course`. This folder is "the reposi
 1. In the same Ubuntu terminal, run `code .`
 2. The bottom-left corner of VS Code must say **WSL: Ubuntu**.
 
-**If the instructor says a newer version is out,** download it into a new folder beside the old one, so nothing you wrote is replaced:
+### 2.4 Get the latest lessons
+
+The instructor fixes and adds lesson content during the course. The top of `README.md`, under the title, says which version you have, such as **Version v258**. To get the latest:
+
+1. In the Ubuntu terminal, in the repository's folder:
+
+   ```bash
+   git pull
+   uv sync
+   ```
+
+2. You should see a list of changed files, or `Already up to date.` Your own work stays: `git pull` never overwrites a file you changed.
+3. Open the lesson page again in the browser (or press F5) to see the new content.
+
+**If `git pull` says** `Your local changes to the following files would be overwritten by merge` and `Aborting`: nothing changed. The new version changes a file that you edited too. Get the new version into a second folder beside the old one instead:
 
 ```bash
 cd ~
 git clone https://github.com/timdavidlee/ink-2026-winter-installer.git ink-2026-winter-ai-course-2
 ```
 
-Then copy your `.env` file into the new folder, and any `starter.py` you want to keep. In the new folder, run `uv sync`, then `code .` to open it. For the next version, use `-3`, and so on. Don't use `git pull` in the old folder: your own edits would clash with the new version.
+Then copy your `.env` file into the new folder, and any `starter.py` you want to keep. In the new folder, run `uv sync`, then `code .` to open it. For the next version, use `-3`, and so on.
+
+If you used the ZIP (part 2.1), there is no `git pull`: ask the instructor for the newer ZIP and unzip it beside the old folder.
 
 ## 3. Check it
 
