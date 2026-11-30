@@ -10,9 +10,17 @@ On macOS or Linux, use [SETUP-macos-linux.md](SETUP-macos-linux.md) instead.
 
 **Why WSL:** WSL gives Windows a Linux shell, so the lab commands (`cat`, `curl`) work as written. Windows without WSL (PowerShell or Command Prompt) is not supported. Some labs may run, but the lab steps are written for a Unix shell. If your company blocks WSL, tell the instructor before the day.
 
-**Two rules, from part 1.3 on:**
+**Two terminals.** Windows has two, and they look alike. Check which one you are in before you type a command:
 
-- Do every step **inside the Ubuntu terminal**, not in PowerShell
+| Terminal | Its prompt looks like | Use it for |
+|---|---|---|
+| **PowerShell** | `PS C:\Users\you>` | Only part 1.1 (`wsl --install`). Nothing else |
+| **Ubuntu** | `you@LAPTOP:~$` | Every other step. Open **Ubuntu** from the Start menu, or VS Code's terminal once VS Code's bottom-left corner says **WSL: Ubuntu** |
+
+Every command box below is for the Ubuntu terminal, except the one in part 1.1. If a command fails with `is not recognized as the name of a cmdlet`, you are in PowerShell: open Ubuntu and type it again.
+
+**One more rule:**
+
 - Keep this repository in the Linux home folder (`~/`), never under `/mnt/c/`. Files on the Windows drive are slow from WSL
 
 ## 1. Tools
@@ -21,7 +29,7 @@ You do not install Python yourself: `uv sync` in part 2.2 downloads Python 3.13 
 
 ### 1.1 WSL and Ubuntu
 
-1. Open PowerShell as administrator and run:
+1. Open **PowerShell** as administrator (the only step that uses PowerShell) and run:
 
    ```powershell
    wsl --install -d Ubuntu
@@ -69,7 +77,7 @@ Claude Code has two parts: the command-line program (this part) and the VS Code 
    ```
 
 2. Open a new Ubuntu terminal.
-3. Check it: `claude --version` prints a version number, such as `2.1.211 (Claude Code)`. If it says `claude: command not found`, open a new terminal and try again.
+3. Check it: `claude --version` prints a version number, such as `2.1.211 (Claude Code)`. If it says `claude: command not found`, open a new Ubuntu terminal and try again.
 
 ### 1.6 Claude Code: the VS Code extension
 
@@ -78,7 +86,7 @@ Claude Code has two parts: the command-line program (this part) and the VS Code 
 3. Open the panel: click **Claude Code** in the status bar at the bottom right, or the spark icon at the top right of an open file. Or open the Command Palette (Ctrl+Shift+P) and type "Claude Code".
 4. **Don't log in yet.** The panel may show a sign-in screen. Close it for now: part 4.2 connects Claude Code to your OpenRouter key, and you need no Claude account for the workshop.
 
-You can use Claude Code in two places, and the labs work in both: the panel, or `claude` typed in VS Code's terminal (Terminal, then New Terminal).
+You can use Claude Code in two places, and the labs work in both: the panel, or `claude` typed in VS Code's terminal (Terminal, then New Terminal). With **WSL: Ubuntu** in VS Code's corner, that terminal is an Ubuntu terminal.
 
 ## 2. The repository
 
@@ -113,7 +121,7 @@ You now have one folder: `ink-2026-winter-ai-course`. This folder is "the reposi
 
 ### 2.3 Open it in VS Code
 
-1. In the same terminal, run `code .`
+1. In the same Ubuntu terminal, run `code .`
 2. The bottom-left corner of VS Code must say **WSL: Ubuntu**.
 
 **If the instructor says a newer version is out,** download it into a new folder beside the old one, so nothing you wrote is replaced:
@@ -131,7 +139,7 @@ These two checks need no API key and no Wi-Fi. Once Claude Code works (part 4), 
 
 ### 3.1 Run the first lab offline
 
-1. In the repository's folder, run the first lab's starter. It prints a recorded run:
+1. In the Ubuntu terminal, in the repository's folder, run the first lab's starter. It prints a recorded run:
 
    ```bash
    uv run lab agent_anatomy_101 starter.py --offline
@@ -141,7 +149,7 @@ These two checks need no API key and no Wi-Fi. Once Claude Code works (part 4), 
 
 ### 3.2 Open the lesson site
 
-1. In the repository's folder, start the site:
+1. In the Ubuntu terminal, in the repository's folder, start the site:
 
    ```bash
    uv run lab-site
@@ -165,7 +173,7 @@ The key is yours alone. Never commit it, never paste it into a chat or a screens
 
 ### 4.1 The lab's own model calls
 
-1. In the repository's root folder, copy `.env.example` to `.env`:
+1. In the Ubuntu terminal, in the repository's root folder, copy `.env.example` to `.env`:
 
    ```bash
    cp .env.example .env
@@ -229,7 +237,7 @@ Claude Code in VS Code's terminal (`claude`) works the same as the panel for eve
 
 ### 4.4 Check the key: hello, agent world
 
-1. With the key in `.env`, run this from the repository's root folder:
+1. With the key in `.env`, run this in the Ubuntu terminal, from the repository's root folder:
 
    ```bash
    uv run python hello_agent_world.py
@@ -271,6 +279,7 @@ Claude Code in VS Code's terminal (`claude`) works the same as the panel for eve
 | `uv sync` or a live run times out on a work laptop | 2.2, 4.4 | A company proxy | Set the proxy up before the day. It cannot be fixed in the room |
 | The VS Code corner does not say **WSL: Ubuntu** | 2.3 | The folder was opened from Windows Explorer | Close it, and open it with `code .` from the Ubuntu terminal |
 | `UnicodeDecodeError` when a lab reads a data file | 3.1 | Windows Python outside WSL | Run the lab inside Ubuntu |
+| `... is not recognized as the name of a cmdlet` | any | The command was typed in PowerShell | Open **Ubuntu** from the Start menu and type it there |
 | Claude Code asks you to log in | 4.2 | The `ANTHROPIC_` lines are missing, or VS Code was open before you added them | Check the lines in `~/.bashrc` (4.2, step 2), then quit VS Code fully and open it again (step 3). If only the panel asks: part 4.3 |
 | `/status` shows no OpenRouter base URL | 4.2 | An earlier Claude login is still in use | Type `/logout`, close `claude`, and start it again (4.2, step 5) |
 | Claude Code says "model not found" | 4.2 | One of the three model lines is missing | Add all three model lines |
