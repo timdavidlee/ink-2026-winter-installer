@@ -1046,7 +1046,57 @@ print(model.invoke("Who can cover my Tuesday shift?").content)` },
       ],
     },
     {
-      kicker: "Part 2 · What to do about it", title: "You cannot swap safely without measuring",
+      num: "8b", kicker: "Part 2 · What to do about it", title: "The same agent, by hand and with LangChain",
+      blocks: [
+        { type: "lede", scale: .72, text: "One agent with two **middlewares**. A middleware is code that runs around each model call. Here: (1) if the model fails, try a backup model; (2) stop after `MAX_STEPS` model calls." },
+        { type: "cols", widths: "1.15fr 1fr", items: [
+          [{ type: "p", scale: .8, text: "**A · By hand:** you write and own every line" },
+           { type: "code", lang: "python", scale: .58, file: "the loop, the fallback, and the step limit", mark: [8, 9, 12, 20], dim: [22, 23], text:
+`model = ChatOpenRouter(model=MODEL_ID)
+backup = ChatOpenRouter(model=SECOND_MODEL_ID)
+tools_by_name = {t.name: t for t in tools}
+
+def call_model(messages):
+    try:
+        return model.bind_tools(tools).invoke(messages)
+    except Exception:  # middleware 1: the fallback
+        return backup.bind_tools(tools).invoke(messages)
+
+def run_agent(messages):
+    for step in range(MAX_STEPS):  # middleware 2: the limit
+        ai = call_model(messages)
+        messages.append(ai)
+        if not ai.tool_calls:
+            return messages
+        for call in ai.tool_calls:
+            result = tools_by_name[call["name"]].invoke(call["args"])
+            messages.append(ToolMessage(str(result), tool_call_id=call["id"]))
+    messages.append(AIMessage("Stopped: step limit reached."))
+    return messages
+# ... not written yet: which errors should switch models,
+#     tool errors, streaming, save and resume, tests` }],
+          [{ type: "p", scale: .8, text: "**B · With LangChain:** you choose the parts" },
+           { type: "code", lang: "python", scale: .58, file: "the same agent with create_agent (langchain 1.5)", mark: [11, 12], text:
+`from langchain.agents import create_agent
+from langchain.agents.middleware import (
+    ModelCallLimitMiddleware, ModelFallbackMiddleware)
+
+backup = ChatOpenRouter(model=SECOND_MODEL_ID)
+
+agent = create_agent(
+    model=ChatOpenRouter(model=MODEL_ID),
+    tools=tools,
+    middleware=[
+        ModelFallbackMiddleware(backup),
+        ModelCallLimitMiddleware(run_limit=MAX_STEPS),
+    ],
+)
+agent.invoke({"messages": messages})` },
+           { type: "callout", scale: .7, text: "Changing the agent means changing the list: add, remove, or reorder middlewares. LangChain ships about 18, such as retries, summarizing a long chat, and asking a person before a tool runs." }],
+        ] }],
+    },
+    {
+      num: 9, kicker: "Part 2 · What to do about it", title: "You cannot swap safely without measuring",
       blocks: [{ type: "cols", widths: "0.8fr 1.4fr", items: [
         [{ type: "points", scale: .9, items: [
           "Test regularly and keep your metrics (Langfuse)",
@@ -1063,7 +1113,7 @@ print(model.invoke("Who can cover my Tuesday shift?").content)` },
 
     /* ---------------- Part 3: Choosing a framework (slides 10 to 13, 10 min) ---------------- */
     {
-      kicker: "Part 3 · Choosing a framework", title: "Buy, borrow, before build",
+      num: 10, kicker: "Part 3 · Choosing a framework", title: "Buy, borrow, before build",
       blocks: [{ type: "cols", widths: "1fr 1.5fr", items: [
         [{ type: "points", scale: .85, items: [
           "Use other people's work before building your own, and stay wary of lock-in",
@@ -1084,7 +1134,7 @@ print(model.invoke("Who can cover my Tuesday shift?").content)` },
       ] }],
     },
     {
-      kicker: "Part 3 · Choosing a framework", title: "The honest tradeoffs",
+      num: 11, kicker: "Part 3 · Choosing a framework", title: "The honest tradeoffs",
       blocks: [
         { type: "points", scale: .9, items: [
           "Flexibility costs more decisions and a slower start",
@@ -1104,7 +1154,7 @@ print(model.invoke("Who can cover my Tuesday shift?").content)` },
       ],
     },
     {
-      kicker: "Part 3 · Choosing a framework", title: "Five questions, applied to LangChain",
+      num: 12, kicker: "Part 3 · Choosing a framework", title: "Five questions, applied to LangChain",
       blocks: [
         { type: "table", scale: .7, head: ["Question", "LangChain"], rows: [
           ["1. Can I see the raw prompt?", "**Partly**\n- Messages, system prompt, tools: yes, through a `wrap_model_call` hook or a tracer\n- Final JSON request: no, it is built inside the provider package"],
@@ -1116,7 +1166,7 @@ print(model.invoke("Who can cover my Tuesday shift?").content)` },
       ],
     },
     {
-      kicker: "Part 3 · Choosing a framework", title: "What we will teach, and what comes next",
+      num: 13, kicker: "Part 3 · Choosing a framework", title: "What we will teach, and what comes next",
       blocks: [
         { type: "lede", text: "**We are teaching LangChain, with models through OpenRouter, because of flexibility.**" },
         { type: "table", head: ["Framework", "Language", "Why you would pick it"], rows: [

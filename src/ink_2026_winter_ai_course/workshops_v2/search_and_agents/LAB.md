@@ -27,7 +27,8 @@ You work with Claude Code, one small change at a time, and check each change you
 ## How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down.
-- **The edit comes in small sub-steps** (a, b, c). Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it. A step with one small change has one prompt; a step that only measures has none.
+- **You write the prompts.** Each edit is a short task in plain words, such as "tell Claude to write the body of `get_article`". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? The blockquote under each task is a prompt that works: compare it with yours.
+- **A bigger edit comes in small sub-steps** (a, b, c), one task each. Each check is about reading the code, not running it. A step with one small change has one task; a step that only measures has none.
 - **Short of time?** The solution prompt under "Short of time?" does the whole step at once. `/lab-forward` fills in a core step of `starter.py` with no Claude Code. The stretch parts are written in `stretch.py`, and their solution is in `solutions/stretch.py`.
 - **Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`.
 
@@ -95,13 +96,15 @@ The last line says `recall at 5   16 of 30   24 of 30`. A number is the article'
 
 **Predict first.** On slide 4, `e-4417` was in one toy article of five and `error` in two, so the rare word did most of the work. The question is "What does error E-4417 mean?". For the E-4417 article (`HC-101#1`) and the E-4471 article (`HC-102#1`), which word gives the largest share, and which chunk totals more?
 
-One prompt does this step:
+One task does this step:
+
+**Your turn: write the prompt.** Tell Claude to write `explain_keyword(query, chunk_id)` in `starter.py`: for each word of `tokenize(query)`, print the word, its rarity (`idf`), how often it is in the chunk (`counts`), and its share of the score (`word_score`), all from `KB.keyword_index` at `KB.position[chunk_id]`; then print the total of the shares. Print the numbers with two decimals, so your totals compare with the ones below. The layout of the line is yours.
 
 > In `starter.py`, write `explain_keyword(query, chunk_id)`. Use `index = KB.keyword_index` and `position = KB.position[chunk_id]`. For each `word` in `tokenize(query)`, set `share = index.word_score(word, position)`, `rarity = index.idf.get(word, 0.0)`, and `count = index.counts[position].get(word, 0)`, and print one line: `f"{word:<16} rarity {rarity:5.2f}   in the chunk {count}x   share {share:6.2f}"`. Add up the shares and print `f"{'total':<16} {total:.2f}"` at the end. Change nothing else.
 
 Check: read `explain_keyword`: one printed line per word with rarity, count, and share, then the total of the shares.
 
-**Nothing has to match exactly:** `explain` makes no model call and replays nothing. Keep the printed line as written, so your totals compare with the ones below.
+**Nothing has to match exactly:** `explain` makes no model call and replays nothing. Print the numbers with two decimals, so your totals compare with the ones below.
 
 Check: run
 
@@ -151,17 +154,23 @@ You see the pipeline's result per question, with `retrieved?`: were the needed a
 
 **a. The search tool:** a short ranked page of compact results, with ids and snippets.
 
+**Your turn: write the prompt.** Tell Claude to write the body of the search tool `search_kb` in `starter.py`: a short ranked page of results from the knowledge base. The model reads it, so for `--offline` it must return exactly `compact(KB.hybrid_search(query, limit))`, and the decorator and docstring stay exactly as they are.
+
 > In `starter.py`, write the body of `search_kb`: return `compact(KB.hybrid_search(query, limit))`. Keep the decorator and docstring exactly as they are. Change nothing else.
 
 Check: read `search_kb`: one line, `return compact(KB.hybrid_search(query, limit))`, under the unchanged decorator and docstring.
 
 **b. The article tool:** one full article by id, and a hint when the id is wrong.
 
+**Your turn: write the prompt.** Tell Claude to write the body of the article tool `get_article` in `starter.py`: return the full article from `KB.article(article_id)`, and a hint when the id is wrong. The model reads the hint, so it must be exactly `f"No article {article_id}. Search for its id first."`, and the decorator and docstring stay exactly as they are.
+
 > In `starter.py`, write the body of `get_article`: return `KB.article(article_id) or f"No article {article_id}. Search for its id first."`. Keep the decorator and docstring exactly as they are. Change nothing else.
 
 Check: read `get_article`: the article, or the text `No article ... Search for its id first.`, under the unchanged decorator and docstring.
 
 **c. The agent:** `create_agent` with the two tools, so the loop from 101 runs the search.
+
+**Your turn: write the prompt.** Tell Claude to write the body of `build_agent` in `starter.py` with LangChain's `create_agent`: the model, the tools in the order `search_kb`, `get_article`, `SYSTEM_PROMPT` as the system prompt, and the plumbing's `middleware` as it is. Add nothing else.
 
 > In `starter.py`, write the body of `build_agent`: return `create_agent(model, [search_kb, get_article], system_prompt=SYSTEM_PROMPT, middleware=middleware)`. Change nothing else.
 
@@ -205,11 +214,15 @@ Fill in the slide 12 table in your hand-in. For each question, under each driver
 
 **a. Cap the searches:** at most 4 `search_kb` calls per request, so the agent can't search in a circle.
 
+**Your turn: write the prompt.** Tell Claude to cap the agent at 4 `search_kb` calls per request in `starter.py`. Add the constant `MAX_SEARCHES = 4` (the tracker looks for this name), and in `build_agent` add `ToolCallLimitMiddleware(tool_name="search_kb", run_limit=MAX_SEARCHES)` after the plumbing's `middleware`. The cap counts per request, so use `run_limit`, not `thread_limit`, and leave its other settings at their defaults.
+
 > In `starter.py`, add `MAX_SEARCHES = 4` above `SYSTEM_PROMPT`. In `build_agent`, make `cap = ToolCallLimitMiddleware(tool_name="search_kb", run_limit=MAX_SEARCHES)` and pass `middleware=[*middleware, cap]`. Change nothing else.
 
 Check: read `build_agent`: the `cap` on `search_kb` with `run_limit=MAX_SEARCHES`, added after the plumbing's `middleware`.
 
 **b. Say when a search is required:** before every answer, follow-ups included.
+
+**Your turn: write the prompt.** Tell Claude to add a rule to the end of `SYSTEM_PROMPT` in `starter.py`, after `{RULES}`, in the same string: search before every answer. The model reads it, so for `--offline` the text must be exactly, with one space after `{RULES}`: "Search the knowledge base before every answer, follow-up questions included. Never answer a question about the Bank from memory."
 
 > In `starter.py`, add this text to the end of `SYSTEM_PROMPT`, after `{RULES}`, as part of the same string: ` Search the knowledge base before every answer, follow-up questions included. Never answer a question about the Bank from memory.` Change nothing else.
 
@@ -253,11 +266,15 @@ Do these in order, in `stretch.py`. Each part's solution is in `solutions/stretc
 
 **a. Fuse by rank:** score each article by its position in each list, not by the raw scores.
 
+**Your turn: write the prompt.** Tell Claude to write `fuse` in `stretch.py`, as its docstring says. Score each article by its id (`doc.metadata["article_id"]`), not by chunk: in each list, add `1 / (RRF_K + rank)`, with rank counted from 1. Keep the article's first chunk as its `Document`, sort by score, highest first, ties by article id, and return the top k as `(Document, score)`.
+
 > In `stretch.py`, write `fuse` as its docstring says: score each article (`doc.metadata["article_id"]`, not the chunk) `1 / (RRF_K + rank)` per list it is in, summed, and keep its first chunk as its `Document`; sort by score, ties by article id, and return the top k as `(Document, score)`. Change nothing else.
 
 Check: read `fuse`: a sum of `1 / (RRF_K + rank)` per article id (`doc.metadata["article_id"]`), sorted by score then article id, the top k returned.
 
 **b. Search both, filter first:** each matcher's top 50, with archived articles left out when `current` is set.
+
+**Your turn: write the prompt.** Tell Claude to write `fused_search` in `stretch.py`, as its docstring says: the query as it is to both `KB.keyword_search` and `KB.semantic_search`, each with 50 results and `current`, then `fuse` the two lists with `k`.
 
 > In `stretch.py`, write `fused_search` as its docstring says: fuse `KB.keyword_search(query, 50, current)` and `KB.semantic_search(query, 50, current)`. Change nothing else.
 

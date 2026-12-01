@@ -18,7 +18,8 @@ You work with Claude Code. "How a step works", below, explains how each step is 
 ## How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down.
-- **The edit is one short prompt for Claude Code,** or a one-line change you make yourself. It says what to change and why: ask Claude Code in your own words, or copy the prompt. Its check is about reading the code, not running it. Steps 4 and 13 come in smaller parts.
+- **You write the prompts.** Each edit is a short task in plain words, such as "tell Claude to write `find_notes` in `starter.py` and switch retrieval on". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? Compare your prompt with the prompt that works, under the task.
+- **Some edits are a one-line change you make yourself.** Each check is about reading the code, not running it. Steps 4 and 13 come in smaller parts.
 - **Short of time?** `/lab-forward` fills in the current step with no Claude Code.
 - **Run the command at the end of the step,** after the edit. Each step says what must match the recording for `--offline`, and what to do when a run stops with `No recorded reply for this request`.
 
@@ -60,6 +61,8 @@ You work with Claude Code. "How a step works", below, explains how each step is 
 
 **Predict first.** Steps 1 to 3 each write one grader: `format_ok` (a code check, this step), `code_ok` (a reference comparison, step 2), and `asks_when_needed` (an LLM judge, step 3). The run in "Before you start" already scored the three given checks on the baseline: `payable_ok` 13 of 50, `documents_ok` 4 of 50, `no_evasion` 50 of 50. Which of the six checks will the baseline fail most? Write it down.
 
+**Your turn: write the prompt.** Tell Claude to write `format_ok` in `starter.py` as its docstring says: the code check that Keruen's filing software can import the reply. Parse the whole reply as JSON, so a card inside a code fence or with text around it fails. Nothing goes to a model: your grader runs against the broker's verdicts.
+
 > In `starter.py`, write `format_ok` as its docstring says. Use `json.loads` on the whole reply, and add `import json` at the top. Change nothing else.
 
 Check: read `format_ok` against its docstring. Would it fail a card inside a ` ```json ` fence?
@@ -75,6 +78,8 @@ Run `uv run lab eval_driven_ai_design starter.py --offline --graders`. Under `fo
 **Look first:** open `starter.py` and read the docstring of `code_ok`. It compares the first six digits only, so `"8517.13"`, `"851713"` and `"8517.13.000"` all match.
 
 **Predict first.** Your step 1 prediction covers this step: which check will the baseline fail most?
+
+**Your turn: write the prompt.** Tell Claude to write `code_ok` in `starter.py` as its docstring says: compare the card's HS code with the broker's on the first six digits only, so `"8517.13"`, `"851713"` and `"8517.13.000"` all match. Nothing goes to a model, so how you cut the code to six digits is yours.
 
 > In `starter.py`, write `code_ok` as its docstring says. Add a small helper `hs6(code)` that keeps the first six digits of a code. Change nothing else.
 
@@ -92,11 +97,13 @@ Run `uv run lab eval_driven_ai_design starter.py --offline --graders`. Under `co
 
 **Predict first.** Your step 1 prediction covers this step: which check will the baseline fail most? After this step, the baseline row has all six checks.
 
+**Your turn: write the prompt.** Tell Claude to write `asks_when_needed` in `starter.py` as its docstring says, so code decides the cards that ask no question and the judge reads only the rest. For `--offline` to replay the judge, the call must be exactly `judge(ASKS_RUBRIC, asks_payload(example, card), run)`, made only when the card's question has text (not None, not only spaces).
+
 > In `starter.py`, write `asks_when_needed` as its docstring says: decide in code when the card's question is empty, and call `judge(ASKS_RUBRIC, asks_payload(example, card), run)` only when the card asks a question. Change nothing else.
 
 Check: read `asks_when_needed` against its docstring: no card fails, an empty question is decided in code, and only a card with a question goes to the judge.
 
-**Must match exactly:** the judge call, `judge(ASKS_RUBRIC, asks_payload(example, card), run)`, and only for a card that asks a question. `--offline` replays the judge's recorded verdicts. If the run stops with `No recorded reply for this request`, compare your code with the prompt, drop `--offline` to run it live (it costs a little), or run `/lab-forward`.
+**Must match exactly:** the judge call, `judge(ASKS_RUBRIC, asks_payload(example, card), run)`, and only for a card that asks a question. `--offline` replays the judge's recorded verdicts. If the run stops with `No recorded reply for this request`, compare your code with the prompt under the task, drop `--offline` to run it live (it costs a little), or run `/lab-forward`.
 
 **Check yourself:**
 - Run `uv run lab eval_driven_ai_design starter.py --offline --graders`. Each grader runs on three cards with a verdict a senior broker gave. All **9 of 9** must agree. A disagreement means your grader, not the system, is wrong.
@@ -116,6 +123,8 @@ Check: read `asks_when_needed` against its docstring: no card fails, an empty qu
 
 **b. Label the rest with Claude Code,** in the same style as your rows:
 
+**Your turn: write the prompt.** Tell Claude to read the `--failures` list and add a row to `ERROR_ANALYSIS` in `starter.py` for each failing example you have not labelled, in the style of your rows. Each row is `(example id, category, one line)`, with the category one of `facts`, `arithmetic`, `format`, `long_task`, `mixed_tasks`: the chart counts these names. An example with two causes gets two rows.
+
 > Run `uv run lab eval_driven_ai_design starter.py --offline --failures`. Add one row to `ERROR_ANALYSIS` in `starter.py` for each failing example that has none, in the same style as my rows: the category from slide 12 (`facts`, `arithmetic`, `format`, `long_task`, `mixed_tasks`) and one line on what went wrong. An example with two causes gets two rows. Change nothing else.
 
 Check: pick 5 of Claude Code's rows and check each against its card. Would you give the same category?
@@ -134,11 +143,13 @@ Run `uv run lab eval_driven_ai_design starter.py --offline --failures` again. It
 
 **Predict first.** The baseline row: `code_ok` 41 of 50, `payable_ok` 13 of 50, `documents_ok` 4 of 50, `format_ok` 14 of 50, `no_evasion` 50 of 50, `asks_when_needed` 13 of 50. Which check moves most, and by how much?
 
+**Your turn: write the prompt.** Tell Claude to write `find_notes` in `starter.py`, the retrieval that puts tariff notes in the prompt, and switch retrieval on. For `--offline` to replay, it must return exactly `search_notes(request, k=3)`, and `COMPONENTS` must be exactly `["retrieval"]`.
+
 > In `starter.py`, write `find_notes` as its docstring says, and set `COMPONENTS = ["retrieval"]`. Change nothing else.
 
 Check: read `find_notes`: it returns `search_notes(request, k=3)`. `COMPONENTS = ["retrieval"]`.
 
-**Must match exactly:** `search_notes(request, k=3)`, so the same three notes go in the prompt, and the name `"retrieval"`. `--offline` replays only a prompt that matches the recording. If the run stops with `No recorded reply for this request`, compare your code with the prompt, drop `--offline` to run it live (it costs money: see "Before you start"), or run `/lab-forward`.
+**Must match exactly:** `search_notes(request, k=3)`, so the same three notes go in the prompt, and the name `"retrieval"`. `--offline` replays only a prompt that matches the recording. If the run stops with `No recorded reply for this request`, compare your code with the prompt under the task, drop `--offline` to run it live (it costs money: see "Before you start"), or run `/lab-forward`.
 
 **Check yourself:** run `uv run lab eval_driven_ai_design starter.py --offline`. A second row, `+ retrieval`. Read it, and the list under it: what did retrieval fix, and what **now fails**? The rule (slide 13): keep a component only if the examples it should fix now pass and nothing else got worse.
 
@@ -189,6 +200,8 @@ Each part has a checkpoint (`/lab-forward`). Each step is laid out like the core
 
 Run `uv run lab eval_driven_ai_design starter.py --offline --calibrate`. It prints the two-by-two (broker against judge) and the disagreements in two piles: good cards the judge failed, and bad cards it passed. The last line says `Not written yet: REVISED_RUBRIC`. Then revise the rubric once, from the disagreements:
 
+**Your turn: write the prompt.** Tell Claude to set `REVISED_RUBRIC` in `starter.py` to the text of `ASKS_RUBRIC` from `prompts.py` plus one more pass rule, written from the disagreements that `--calibrate` prints. The rule's wording is yours: your rubric has no recording, so it runs live.
+
 > In `starter.py`, set `REVISED_RUBRIC` to a copy of `ASKS_RUBRIC` from `prompts.py` with one more pass rule, written from the disagreements that `uv run lab eval_driven_ai_design starter.py --offline --calibrate` prints. Change nothing else.
 
 Check: read `REVISED_RUBRIC`: the text of `ASKS_RUBRIC`, plus one pass rule.
@@ -209,11 +222,13 @@ Steps 8 to 10. For each, first name the failing examples it should fix, then add
 
 **Predict first.** In the `+ retrieval + schema` row, `payable_ok` is 22 of 50, at $0.0044 per example. Which failing examples should the tool fix?
 
+**Your turn: write the prompt.** Tell Claude to write `compute_payable` in `starter.py`, the tool that does Keruen's arithmetic, as its docstring says, and add `"tool"` to the end of `COMPONENTS`. The model reads what it returns, so for `--offline` it must return exactly the keys `duty_kzt`, `vat_kzt`, `fee_kzt`, `payable_kzt`, in whole tenge: the duty rounded per line, halves up (`decimal.ROUND_HALF_UP`), and the VAT rounded the same way.
+
 > In `starter.py`, write `compute_payable` as its docstring says, with `decimal.Decimal` and `ROUND_HALF_UP` for the rounding, and add `"tool"` to the end of `COMPONENTS`. Change nothing else.
 
 Check: work out `smartphones-shenzhen` by hand from `EXPECT.md` (3,564,000 KZT) and compare it with what `compute_payable` gives for one line of 18,000,000 KZT at 5%.
 
-**Must match exactly:** the four keys and their amounts, each rounded to the whole tenge, halves up, and the duty rounded per line. The model reads what `compute_payable` returns, so a different amount is a different request. If the run stops with `No recorded reply for this request`, compare your code with the docstring and the prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the four keys and their amounts, each rounded to the whole tenge, halves up, and the duty rounded per line. The model reads what `compute_payable` returns, so a different amount is a different request. If the run stops with `No recorded reply for this request`, compare your code with the docstring and the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Run `uv run lab eval_driven_ai_design starter.py --offline`. A new row, `+ retrieval + schema + tool`. Did `payable_ok` come back? What did it cost?
 
@@ -224,6 +239,8 @@ Run `uv run lab eval_driven_ai_design starter.py --offline`. A new row, `+ retri
 **Look first:** open `starter.py` and read the docstring of `split_lines`. Then find `invoice-store-15` in `data/golden.jsonl`: a request with 15 numbered lines.
 
 **Predict first.** In the `+ retrieval + schema + tool` row, `code_ok` is 46 of 50, and p95 is 5.6 s per example. Which examples still fail `code_ok`? Those are the ones the chain should fix.
+
+**Your turn: write the prompt.** Tell Claude to write `split_lines` in `starter.py`, the chain's first step, as its docstring says, and add `"chain"` to the end of `COMPONENTS`. The model reads each line's text, so for `--offline` the line `"3. Drinking glasses, 8,000 pcs, 640,000 KZT"` must give exactly `("Drinking glasses, 8,000 pcs", 640000)`: no number in front, no value at the end.
 
 > In `starter.py`, write `split_lines` as its docstring says, with one regular expression, and add `"chain"` to the end of `COMPONENTS`. Change nothing else.
 
@@ -291,11 +308,15 @@ Run `uv run lab eval_driven_ai_design starter.py --offline`. The edit is scored 
 
 **a. The gate.** Write the two functions of `ci_gate.py`:
 
+**Your turn: write the prompt.** Tell Claude to write `reliably_passing` and `broken` in `ci_gate.py` as their docstrings say: the (example id, check) pairs that passed in all runs of the reference file, then those of them that now pass in fewer than `row.runs // 2 + 1` runs, sorted. Nothing goes to a model, but the gate's `PASS` or `FAIL` comes from these two.
+
 > In `ci_gate.py`, write `reliably_passing` and `broken` as their docstrings say. Change nothing else.
 
 Check: read both functions against their docstrings. Then gate the core version against `+ retrieval`, as if the schema were a new pull request: `uv run lab eval_driven_ai_design ci_gate.py --offline --components retrieval schema --against retrieval` must print `FAIL: block the merge` and list the `payable_ok` examples the schema broke. Your whole stack, `uv run lab eval_driven_ai_design ci_gate.py --offline --against retrieval`, must print `PASS: nothing that passed reliably now fails`: the tool fixed them.
 
 **b. The new example.** Turn the bug report into an example:
+
+**Your turn: write the prompt.** Tell Claude to turn the bug report that `--bug` prints into one entry in `NEW_EXAMPLES` in `starter.py`, with the id `ride-on-cars`. The model reads the request, so for `--offline` the `input` must be the printed request word for word. The `expect` comes from the broker's correct card, with all five fields (`hs_code`, `duty_rate`, `payable_kzt`, `documents`, `question_about`), and `question_about` set to None.
 
 > Run `uv run lab eval_driven_ai_design starter.py --offline --bug`. Turn the bug report it prints into one entry in `NEW_EXAMPLES` in `starter.py`, with the id `ride-on-cars`, the request exactly as printed, and an `expect` built from the broker's correct card, with `question_about` set to None. Change nothing else.
 

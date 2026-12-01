@@ -1324,7 +1324,45 @@ proposed_split: list[str]` }],
       ],
     },
     {
-      kicker: "Act 5 · Assembling a reviewer", title: "What stays human, and common mistakes",
+      num: "17b", kicker: "Act 5 · Assembling a reviewer", title: "A shipped reviewer, stage by stage",
+      blocks: [{ type: "cols", widths: "minmax(0, 1.35fr) minmax(0, 0.65fr)", items: [
+        [{ type: "table", scale: .78, head: ["Our stage (slide 17)", "Claude Code's code-review plugin"], rows: [
+           ["size check", "**A gate first:** a Haiku call stops if the PR is closed, a draft, trivial, or already reviewed"],
+           ["context, conventions", "Finds the CLAUDE.md files (the repo's written rules for the AI) that cover the changed files; every reviewer gets the PR title and description"],
+           ["focused passes", "**Four reviewers in parallel:** two check the CLAUDE.md rules (Sonnet), two look for bugs in the changed lines (Opus)"],
+           ["group and vote", "**No vote.** Only one comment per issue"],
+           ["verify", "**One checker per bug finding** (Opus); a finding it cannot confirm is dropped"],
+           ["severity filter", "High-signal issues only: no style, no guesses"],
+           ["verdict", "A list of issues, or \"No issues found\"; it posts to GitHub only with `--comment`"],
+          ] }],
+        [{ type: "callout", text: "**Same stages, different spending.** It adds a gate in front and drops the vote; its extra calls go to the checker." },
+         { type: "points", scale: .85, items: [
+           "**Typed findings, like slide 3:** the built-in `/code-review` requires `file`, `summary` and `failure_scenario` on each finding.",
+           "When a verify pass runs, it marks each finding `CONFIRMED` or `PLAUSIBLE`. An empty list is a valid answer.",
+          ] },
+         { type: "p", scale: .7, text: "Sources: the plugin prompt, `anthropics/claude-plugins-official`, `plugins/code-review/commands/code-review.md`; the built-in schema as seen in Claude Code, December 2026. Both may change." }]] }],
+    },
+    {
+      num: "17c", kicker: "Act 5 · Assembling a reviewer", title: "A 2nd shipped reviewer, stage by stage",
+      blocks: [{ type: "cols", widths: "minmax(0, 1.35fr) minmax(0, 0.65fr)", items: [
+        [{ type: "table", scale: .78, head: ["Our stage (slide 17)", "Codex `/review` (OpenAI, open source)"], rows: [
+           ["size check", "None"],
+           ["context, conventions", "Reads `AGENTS.md` (the repo's written rules for the AI); the agent reads more files itself, with tools"],
+           ["focused passes", "**One agent, not several:** multi-agent tools are off; it runs `git diff` and reads files over as many turns as it needs"],
+           ["group and vote", "**No vote.** Removing duplicates is an instruction in the prompt"],
+           ["verify", "**No separate checker.** \"Check every final candidate\" is an instruction in the same prompt"],
+           ["severity filter", "Priorities P0 to P3: locally all four come back; on GitHub only P0 and P1 are posted"],
+           ["verdict", "`overall_correctness`: \"patch is correct\" or \"patch is incorrect\", with a confidence score"],
+          ] }],
+        [{ type: "callout", text: "**The opposite bet.** Claude Code adds reviewers and a checker; Codex uses one agent that reads the repo." },
+         { type: "points", scale: .85, items: [
+           "**Typed by the prompt only:** it asks for JSON with `findings[]`, but no schema is enforced. A reply that does not parse becomes plain text.",
+           "**No `failure_scenario` field:** the prompt asks for the scenario inside each finding's body.",
+          ] },
+         { type: "p", scale: .7, text: "Sources: `openai/codex` at commit `4bc6a0e`; the GitHub review from OpenAI's docs (its internals are not public). Pulled December 2026." }]] }],
+    },
+    {
+      num: 18, kicker: "Act 5 · Assembling a reviewer", title: "What stays human, and common mistakes",
       blocks: [{ type: "cols", widths: "minmax(0, 0.8fr) minmax(0, 1.2fr)", items: [
         [{ type: "callout", text: "**Stays human:** the merge decision, and accountability for it. The AI review shortens the human pass; it does not replace it." }],
         [{ type: "points", items: [
@@ -1336,7 +1374,7 @@ proposed_split: list[str]` }],
           ] }]] }],
     },
     {
-      kicker: "Recap", title: "PR 4 again, through the finished pipeline",
+      num: 19, kicker: "Recap", title: "PR 4 again, through the finished pipeline",
       blocks: [{ type: "cols", widths: "minmax(0, 1.15fr) minmax(0, 0.85fr)", items: [
         [{ type: "table", head: ["PR 4", "One-line prompt, 10 runs", "Pipeline, 5 runs"], rows: [
            ["Owner check found", "[[deck.oneline.pr4.caught_text.ownership|raw|band]]", "[[deck.pipeline.pr4.caught_text.ownership|raw|band]]"],

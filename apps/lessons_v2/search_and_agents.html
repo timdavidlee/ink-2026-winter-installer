@@ -242,6 +242,28 @@ h1 {
 .prompt-card .yourcheck span { font-size: .95rem; }
 .prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
 .prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
 
 /* Plain code (not a command) */
 .score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
@@ -805,6 +827,7 @@ h1 {
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
   <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
@@ -1175,6 +1198,7 @@ const V2V = (() => {
      lede     { type:"lede", text }
      cmd      { type:"cmd", cmd, expect?, note? }   terminal + "You should see"
      snippet  { type:"snippet", text, lang? }       code that is not a command; lang:"python" colors it
+     prompt   { type:"prompt", task?, who?, text, check? }  a Claude Code prompt; with task, the participant writes it and text folds under "Stuck?"
      steps    { type:"steps", items:[[block,...], ...] }  numbered sub-steps
      tip / warn / think  { type, title?, text }     callouts
      done     { type:"done", text }                 finish line banner
@@ -1542,7 +1566,8 @@ const LESSON = {
         { type: "h", text: "How a step works" },
         { type: "points", items: [
           "**Each step** has a goal, something to look at first, and a prediction to write down.",
-          "**The edit comes in small sub-steps.** Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it. A step with one small change has one prompt; a step that only measures has none.",
+          "**You write the prompts.** Each edit is a short task in plain words, such as \"tell Claude to write the body of `get_article`\". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? Open the folded prompt that works, and compare it with yours.",
+          "**A bigger edit comes in small sub-steps,** one task each. Each check is about reading the code, not running it. A step with one small change has one task; a step that only measures has none.",
           "**Short of time?** The folded solution prompt does the whole step at once. `/lab-forward` fills in a core step of `starter.py` with no Claude Code. The stretch steps are written in `stretch.py`, and their solution is in `solutions/stretch.py`.",
           "**Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`.",
         ] },
@@ -1577,9 +1602,9 @@ const LESSON = {
         { type: "p", text: "**Goal:** print each query word's share of one chunk's BM25 score, to see why keyword search tells E-4417 from E-4471 (slide 4: a word found in few documents counts for more)." },
         { type: "p", text: "**Look first:** open `starter.py` and read `explain_keyword`: a stub that raises `Not written yet`. The values it prints come from `KB.keyword_index` (see `bm25.py`): `word_score`, `idf` (the rarity), and `counts`." },
         { type: "think", title: "Predict first", text: "On slide 4, `e-4417` was in one toy article of five and `error` in two, so the rare word did most of the work. The question is \"What does error E-4417 mean?\". For the E-4417 article (`HC-101#1`) and the E-4471 article (`HC-102#1`), which word gives the largest share, and which chunk totals more?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, write `explain_keyword(query, chunk_id)`. Use `index = KB.keyword_index` and `position = KB.position[chunk_id]`. For each `word` in `tokenize(query)`, set `share = index.word_score(word, position)`, `rarity = index.idf.get(word, 0.0)`, and `count = index.counts[position].get(word, 0)`, and print one line: `f\"{word:<16} rarity {rarity:5.2f}   in the chunk {count}x   share {share:6.2f}\"`. Add up the shares and print `f\"{'total':<16} {total:.2f}\"` at the end. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to write `explain_keyword(query, chunk_id)` in `starter.py`: for each word of `tokenize(query)`, print the word, its rarity (`idf`), how often it is in the chunk (`counts`), and its share of the score (`word_score`), all from `KB.keyword_index` at `KB.position[chunk_id]`; then print the total of the shares. Print the numbers with two decimals, so your totals compare with the ones below. The layout of the line is yours.", who: "starter.py", text: "In `starter.py`, write `explain_keyword(query, chunk_id)`. Use `index = KB.keyword_index` and `position = KB.position[chunk_id]`. For each `word` in `tokenize(query)`, set `share = index.word_score(word, position)`, `rarity = index.idf.get(word, 0.0)`, and `count = index.counts[position].get(word, 0)`, and print one line: `f\"{word:<16} rarity {rarity:5.2f}   in the chunk {count}x   share {share:6.2f}\"`. Add up the shares and print `f\"{'total':<16} {total:.2f}\"` at the end. Change nothing else.",
           check: "Read `explain_keyword`: one printed line per word with rarity, count, and share, then the total of the shares." },
-        { type: "p", text: "**Nothing has to match exactly:** `explain` makes no model call and replays nothing. Keep the printed line as written, so your totals compare with the ones below." },
+        { type: "p", text: "**Nothing has to match exactly:** `explain` makes no model call and replays nothing. Print the numbers with two decimals, so your totals compare with the ones below." },
         { type: "cmd", cmd: "uv run lab search_and_agents starter.py explain \"What does error E-4417 mean?\" \"HC-101#1\" --offline", expect: "The E-4417 article totals 17.14; `e-4417` gives 11.17 of it." },
         { type: "cmd", cmd: "uv run lab search_and_agents starter.py explain \"What does error E-4417 mean?\" \"HC-102#1\" --offline", expect: "The E-4471 article totals 14.92, all from `error` and `mean`." },
         { type: "think", title: "Check it yourself", text: "Which word is rarest? Why does the code decide the race?" },
@@ -1609,17 +1634,17 @@ const LESSON = {
         { type: "steps", items: [
           [
             { type: "p", text: "**The search tool:** a short ranked page of compact results, with ids and snippets." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, write the body of `search_kb`: return `compact(KB.hybrid_search(query, limit))`. Keep the decorator and docstring exactly as they are. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write the body of the search tool `search_kb` in `starter.py`: a short ranked page of results from the knowledge base. The model reads it, so for `--offline` it must return exactly `compact(KB.hybrid_search(query, limit))`, and the decorator and docstring stay exactly as they are.", who: "starter.py", text: "In `starter.py`, write the body of `search_kb`: return `compact(KB.hybrid_search(query, limit))`. Keep the decorator and docstring exactly as they are. Change nothing else.",
               check: "Read `search_kb`: one line, `return compact(KB.hybrid_search(query, limit))`, under the unchanged decorator and docstring." },
           ],
           [
             { type: "p", text: "**The article tool:** one full article by id, and a hint when the id is wrong." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, write the body of `get_article`: return `KB.article(article_id) or f\"No article {article_id}. Search for its id first.\"`. Keep the decorator and docstring exactly as they are. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write the body of the article tool `get_article` in `starter.py`: return the full article from `KB.article(article_id)`, and a hint when the id is wrong. The model reads the hint, so it must be exactly `f\"No article {article_id}. Search for its id first.\"`, and the decorator and docstring stay exactly as they are.", who: "starter.py", text: "In `starter.py`, write the body of `get_article`: return `KB.article(article_id) or f\"No article {article_id}. Search for its id first.\"`. Keep the decorator and docstring exactly as they are. Change nothing else.",
               check: "Read `get_article`: the article, or the text `No article ... Search for its id first.`, under the unchanged decorator and docstring." },
           ],
           [
             { type: "p", text: "**The agent:** `create_agent` with the two tools, so the loop from 101 runs the search." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, write the body of `build_agent`: return `create_agent(model, [search_kb, get_article], system_prompt=SYSTEM_PROMPT, middleware=middleware)`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write the body of `build_agent` in `starter.py` with LangChain's `create_agent`: the model, the tools in the order `search_kb`, `get_article`, `SYSTEM_PROMPT` as the system prompt, and the plumbing's `middleware` as it is. Add nothing else.", who: "starter.py", text: "In `starter.py`, write the body of `build_agent`: return `create_agent(model, [search_kb, get_article], system_prompt=SYSTEM_PROMPT, middleware=middleware)`. Change nothing else.",
               check: "Read `build_agent`: the tools in the order `search_kb`, `get_article`, with `SYSTEM_PROMPT` and the plumbing's `middleware`." },
           ],
         ] },
@@ -1652,12 +1677,12 @@ const LESSON = {
         { type: "steps", items: [
           [
             { type: "p", text: "**Cap the searches:** at most 4 `search_kb` calls per request, so the agent can't search in a circle." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, add `MAX_SEARCHES = 4` above `SYSTEM_PROMPT`. In `build_agent`, make `cap = ToolCallLimitMiddleware(tool_name=\"search_kb\", run_limit=MAX_SEARCHES)` and pass `middleware=[*middleware, cap]`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to cap the agent at 4 `search_kb` calls per request in `starter.py`. Add the constant `MAX_SEARCHES = 4` (the tracker looks for this name), and in `build_agent` add `ToolCallLimitMiddleware(tool_name=\"search_kb\", run_limit=MAX_SEARCHES)` after the plumbing's `middleware`. The cap counts per request, so use `run_limit`, not `thread_limit`, and leave its other settings at their defaults.", who: "starter.py", text: "In `starter.py`, add `MAX_SEARCHES = 4` above `SYSTEM_PROMPT`. In `build_agent`, make `cap = ToolCallLimitMiddleware(tool_name=\"search_kb\", run_limit=MAX_SEARCHES)` and pass `middleware=[*middleware, cap]`. Change nothing else.",
               check: "Read `build_agent`: the `cap` on `search_kb` with `run_limit=MAX_SEARCHES`, added after the plumbing's `middleware`." },
           ],
           [
             { type: "p", text: "**Say when a search is required:** before every answer, follow-ups included." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, add this text to the end of `SYSTEM_PROMPT`, after `{RULES}`, as part of the same string: ` Search the knowledge base before every answer, follow-up questions included. Never answer a question about the Bank from memory.` Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add a rule to the end of `SYSTEM_PROMPT` in `starter.py`, after `{RULES}`, in the same string: search before every answer. The model reads it, so for `--offline` the text must be exactly, with one space after `{RULES}`: \"Search the knowledge base before every answer, follow-up questions included. Never answer a question about the Bank from memory.\"", who: "starter.py", text: "In `starter.py`, add this text to the end of `SYSTEM_PROMPT`, after `{RULES}`, as part of the same string: ` Search the knowledge base before every answer, follow-up questions included. Never answer a question about the Bank from memory.` Change nothing else.",
               check: "Read `SYSTEM_PROMPT`: the two sentences at the end, after `{RULES}`, in the same string." },
           ],
         ] },
@@ -1691,12 +1716,12 @@ const LESSON = {
         { type: "steps", items: [
           [
             { type: "p", text: "**Fuse by rank:** score each article by its position in each list, not by the raw scores." },
-            { type: "prompt", who: "stretch.py", text: "In `stretch.py`, write `fuse` as its docstring says: score each article (`doc.metadata[\"article_id\"]`, not the chunk) `1 / (RRF_K + rank)` per list it is in, summed, and keep its first chunk as its `Document`; sort by score, ties by article id, and return the top k as `(Document, score)`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write `fuse` in `stretch.py`, as its docstring says. Score each article by its id (`doc.metadata[\"article_id\"]`), not by chunk: in each list, add `1 / (RRF_K + rank)`, with rank counted from 1. Keep the article's first chunk as its `Document`, sort by score, highest first, ties by article id, and return the top k as `(Document, score)`.", who: "stretch.py", text: "In `stretch.py`, write `fuse` as its docstring says: score each article (`doc.metadata[\"article_id\"]`, not the chunk) `1 / (RRF_K + rank)` per list it is in, summed, and keep its first chunk as its `Document`; sort by score, ties by article id, and return the top k as `(Document, score)`. Change nothing else.",
               check: "Read `fuse`: a sum of `1 / (RRF_K + rank)` per article id (`doc.metadata[\"article_id\"]`), sorted by score then article id, the top k returned." },
           ],
           [
             { type: "p", text: "**Search both, filter first:** each matcher's top 50, with archived articles left out when `current` is set." },
-            { type: "prompt", who: "stretch.py", text: "In `stretch.py`, write `fused_search` as its docstring says: fuse `KB.keyword_search(query, 50, current)` and `KB.semantic_search(query, 50, current)`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write `fused_search` in `stretch.py`, as its docstring says: the query as it is to both `KB.keyword_search` and `KB.semantic_search`, each with 50 results and `current`, then `fuse` the two lists with `k`.", who: "stretch.py", text: "In `stretch.py`, write `fused_search` as its docstring says: fuse `KB.keyword_search(query, 50, current)` and `KB.semantic_search(query, 50, current)`. Change nothing else.",
               check: "Read `fused_search`: both searches with 50 and `current`, passed to `fuse` with `k`." },
           ],
         ] },
@@ -1935,6 +1960,7 @@ const LESSON = {
   const railText = (s) => label(s.n, unlabel(s.n, s.rail || s.title));
   const revealed = new Set(); /* payoffs shown this visit; marking a step done also shows them */
   let revealCount = 0;        /* numbers the reveals on the step being drawn */
+  const foldsOpen = new Set(); /* folded prompts opened this visit, by prompt text; kept when the step is drawn again */
   const notes = {};           /* numbers typed into "yours" tables, this tab only */
 
   /* --- Progress: localStorage when allowed, memory otherwise (sandboxed frames block storage). --- */
@@ -1958,15 +1984,27 @@ const LESSON = {
         </div>
         ${b.expect ? `<div class="expect">${icon("check")}<div><small>You should see</small><span>${md(b.expect)}</span></div></div>` : ""}
       </div>${b.note ? `<p class="cmd-note">${md(b.note)}</p>` : ""}`,
-    prompt: (b) => `
-      <div class="cmd prompt-card">
+    prompt: (b) => {
+      const term = `
         <div class="term">
           <div class="term-bar">${icon("message-square")}<span>Ask Claude Code${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</span><span class="spacer"></span>
             <button class="copy" data-copy="${esc(b.text)}">${icon("copy")}<span>Copy</span></button></div>
           <pre><span class="cmdtext">${esc(b.text)}</span></pre>
-        </div>
-        ${b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : ""}
-      </div>`,
+        </div>`;
+      const check = b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : "";
+      if (!b.task) return `
+      <div class="cmd prompt-card">${term}
+        ${check}
+      </div>`;
+      /* task: the participant writes the prompt; the one that works is folded under "Stuck?" */
+      return `
+      <div class="cmd prompt-card task-card">
+        <div class="yourtask">${icon("pencil")}<div><small>Your turn: write the prompt${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</small><span>${md(b.task)}</span></div></div>
+        <details class="fold" data-fold="${esc(b.text)}" ${foldsOpen.has(b.text) ? "open" : ""}><summary>${icon("message-square")}<span>Stuck? Show a prompt that works</span></summary>${term}
+        </details>
+        ${check}
+      </div>`;
+    },
     steps: (b) => `<ol class="substeps">${b.items.map((blocks) => `<li>${blocks.map(block).join("")}</li>`).join("")}</ol>`,
     tip: (b) => callout("tip", "lightbulb", b),
     link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
@@ -2125,6 +2163,13 @@ const LESSON = {
     box.classList.add("open");
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.k) notes[e.target.dataset.k] = e.target.value; });
+
+  /* --- Folded prompt: remember it is open, so marking the step done keeps it open. --- */
+  document.addEventListener("toggle", (e) => {
+    const fold = e.target.closest?.(".task-card .fold");
+    if (!fold) return;
+    fold.open ? foldsOpen.add(fold.dataset.fold) : foldsOpen.delete(fold.dataset.fold);
+  }, true);
 
   /* --- Copy: clipboard when allowed, else select the text for Ctrl+C. --- */
   document.addEventListener("click", async (e) => {

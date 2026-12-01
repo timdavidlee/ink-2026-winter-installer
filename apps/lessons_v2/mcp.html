@@ -242,6 +242,28 @@ h1 {
 .prompt-card .yourcheck span { font-size: .95rem; }
 .prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
 .prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
 
 /* Plain code (not a command) */
 .score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
@@ -805,6 +827,7 @@ h1 {
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
   <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
@@ -1175,6 +1198,7 @@ const V2V = (() => {
      lede     { type:"lede", text }
      cmd      { type:"cmd", cmd, expect?, note? }   terminal + "You should see"
      snippet  { type:"snippet", text, lang? }       code that is not a command; lang:"python" colors it
+     prompt   { type:"prompt", task?, who?, text, check? }  a Claude Code prompt; with task, the participant writes it and text folds under "Stuck?"
      steps    { type:"steps", items:[[block,...], ...] }  numbered sub-steps
      tip / warn / think  { type, title?, text }     callouts
      done     { type:"done", text }                 finish line banner
@@ -1555,7 +1579,8 @@ def handoff_summary(deal_id: str) -> str:
         { type: "h", text: "How a step works" },
         { type: "points", items: [
           "**Each step** has a goal, something to look at first, and a prediction to write down.",
-          "**The edit comes in small sub-steps.** Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it. A step with one small change has one prompt.",
+          "**You write the prompts.** Each edit is a short task in plain words, such as \"tell Claude to make `load_tools` in `starter.py` load the agent's tools from your `deals` server\". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? Open the folded prompt that works, and compare it with yours.",
+          "**A bigger edit comes in small sub-steps,** one task each. Each sub-step's check is about reading the code, not running it. A step with one small change has one task.",
           "**Short of time?** The folded solution prompt does the whole step at once. `/lab-forward` fills in a step of `starter.py` with no Claude Code. Stretch Parts 5 to 8 are written in their own files, and their solutions are in `solutions/`.",
           "**Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`.",
         ] },
@@ -1578,7 +1603,7 @@ def handoff_summary(deal_id: str) -> str:
         { type: "p", text: "**Goal:** wrap the three tools in an MCP server and run it locally over HTTP (slide 4, the server half). Today they are plain functions inside the agent, and the other two teams have each started to write their own copy." },
         { type: "p", text: "**Look first:** open `starter.py` and read `build_server()`: it returns `None`, so there is no server yet. Above it, `lookup_deal`, `search_deals`, and `apply_discount` are plain functions, each with a docstring and type hints." },
         { type: "think", title: "Predict first", text: "Steps 1 and 2 each make one change: put the tools behind a server (this step), and load the agent's tools from it (step 2). Today, with the plain functions, [[deck.variants.baseline.pass|raw|band]] runs pass, with [[deck.variants.baseline.model_calls|n]] model calls and [[deck.variants.baseline.input_tokens|int]] input tokens per request. The tools move from functions inside the agent to a server reached over HTTP. Which numbers will change after step 2: the pass rate, the model calls, the input tokens?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, make `build_server()` return an MCP server: `server = MCPServer(\"deals\", cache_hints=CACHE_HINTS)`, then register the three functions with `server.tool(annotations=READ_ONLY)(lookup_deal)`, `server.tool(annotations=READ_ONLY)(search_deals)`, and `server.tool(annotations=WRITE)(apply_discount)`, and `return server`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to make `build_server()` in `starter.py` return an MCP server named `deals`, with `CACHE_HINTS` as its cache hints, that offers the three functions above as tools, in this order: `lookup_deal` and `search_deals` marked `READ_ONLY`, then `apply_discount` marked `WRITE`. Leave the functions, their docstrings, and their type hints as they are: the model reads them.", who: "starter.py", text: "In `starter.py`, make `build_server()` return an MCP server: `server = MCPServer(\"deals\", cache_hints=CACHE_HINTS)`, then register the three functions with `server.tool(annotations=READ_ONLY)(lookup_deal)`, `server.tool(annotations=READ_ONLY)(search_deals)`, and `server.tool(annotations=WRITE)(apply_discount)`, and `return server`. Change nothing else.",
           check: "Read `build_server()`: the server is named `deals`, and the three tools are registered, two `READ_ONLY` and `apply_discount` `WRITE`." },
         { type: "p", text: "**Must match exactly:** the three functions as they are, with their names, docstrings, and type hints: step 2's `--offline` run replays only the same tool definitions. This step's run replays nothing: it runs your server." },
         { type: "p", text: "Open a second terminal in this folder and run your server on its own. Leave it running for step 3." },
@@ -1596,12 +1621,12 @@ def handoff_summary(deal_id: str) -> str:
         { type: "steps", items: [
           [
             { type: "p", text: "**Write the client:** a function that loads one server's tools over HTTP." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, add `async def connect(name: str, url: str, headers: dict[str, str] | None = None) -> list[BaseTool]` above `load_tools`. It builds `config = {\"mcpServers\": {name: {\"url\": url, \"transport\": \"http\", \"headers\": headers or {}}}}`, then `async with MCPAdapter(config) as adapter:` and returns `await adapter.list_tools()`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add an async function `connect(name, url, headers=None)` to `starter.py`, above `load_tools`, that loads every tool one MCP server lists, over HTTP, with `MCPAdapter`. The config names the server `name`, with its URL, `\"transport\": \"http\"`, and the headers (none by default).", who: "starter.py", text: "In `starter.py`, add `async def connect(name: str, url: str, headers: dict[str, str] | None = None) -> list[BaseTool]` above `load_tools`. It builds `config = {\"mcpServers\": {name: {\"url\": url, \"transport\": \"http\", \"headers\": headers or {}}}}`, then `async with MCPAdapter(config) as adapter:` and returns `await adapter.list_tools()`. Change nothing else.",
               check: "Read `connect`: the config names the server, its URL, `\"transport\": \"http\"`, and the headers, and it returns `await adapter.list_tools()` inside the `async with`." },
           ],
           [
             { type: "p", text: "**Load the tools from the server:** in place of the plain functions." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, make `load_tools` return `await connect(\"deals\", urls[\"deals\"])`. Then remove the `TOOLS` list and `tool` from the imports. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to make `load_tools` in `starter.py` load the agent's tools from your `deals` server (`urls[\"deals\"]`) with `connect`, in place of the plain functions. Then remove what is no longer used: the `TOOLS` list and the `tool` import.", who: "starter.py", text: "In `starter.py`, make `load_tools` return `await connect(\"deals\", urls[\"deals\"])`. Then remove the `TOOLS` list and `tool` from the imports. Change nothing else.",
               check: "Read `load_tools`: one line, `return await connect(\"deals\", urls[\"deals\"])`. `TOOLS` is gone, and `tool` is gone from the imports." },
           ],
         ] },
@@ -1656,17 +1681,17 @@ def handoff_summary(deal_id: str) -> str:
         { type: "steps", items: [
           [
             { type: "p", text: "**Find the rep from the token:** one function the three tools share." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, add a function `caller(ctx: Context) -> str` above `lookup_deal`: it reads `(ctx.headers or {}).get(\"authorization\")`, finds the rep with `rep_for_token(...)` (it accepts the whole header value, `Bearer tok-...`), and raises `ToolError(\"Missing or unknown token. Send Authorization: Bearer <token>.\")` if there is none. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add a function `caller(ctx)` to `starter.py`, above `lookup_deal`, that finds the rep from the request's `authorization` header with `rep_for_token`. With no rep, it raises `ToolError`. The model reads that message, so it must be exactly: `Missing or unknown token. Send Authorization: Bearer <token>.`", who: "starter.py", text: "In `starter.py`, add a function `caller(ctx: Context) -> str` above `lookup_deal`: it reads `(ctx.headers or {}).get(\"authorization\")`, finds the rep with `rep_for_token(...)` (it accepts the whole header value, `Bearer tok-...`), and raises `ToolError(\"Missing or unknown token. Send Authorization: Bearer <token>.\")` if there is none. Change nothing else.",
               check: "Read `caller`: it reads the `authorization` header, calls `rep_for_token`, and raises `ToolError` with that message when there is no rep." },
           ],
           [
             { type: "p", text: "**Read only that rep's deals:** every tool asks `caller` for the rep." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, give each of the three tools a first parameter `ctx: Context`, and pass `rep=caller(ctx)` in place of `rep=None`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to make the three tools in `starter.py` read only the caller's deals: each gets a first parameter `ctx: Context`, and passes `rep=caller(ctx)` in place of `rep=None`. Keep their names, docstrings, and other arguments as they are: the model reads them.", who: "starter.py", text: "In `starter.py`, give each of the three tools a first parameter `ctx: Context`, and pass `rep=caller(ctx)` in place of `rep=None`. Change nothing else.",
               check: "Read the three tools: each starts with `ctx: Context`, and none still says `rep=None`. Their docstrings are unchanged." },
           ],
           [
             { type: "p", text: "**Send the token:** the client sends the rep's token with every request." },
-            { type: "prompt", who: "starter.py", text: "In `load_tools`, send the token: `await connect(\"deals\", urls[\"deals\"], {\"Authorization\": f\"Bearer {token}\"})`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to make `load_tools` in `starter.py` send the rep's token to the `deals` server, as the header `Authorization: Bearer <token>`.", who: "starter.py", text: "In `load_tools`, send the token: `await connect(\"deals\", urls[\"deals\"], {\"Authorization\": f\"Bearer {token}\"})`. Change nothing else.",
               check: "Read `load_tools`: `connect` gets a third argument, `{\"Authorization\": f\"Bearer {token}\"}`." },
           ],
         ] },
@@ -1691,9 +1716,9 @@ def handoff_summary(deal_id: str) -> str:
         { type: "p", text: "**Look first:** read the end of `load_tools` in `starter.py`: it loads one server, `deals`, with the rep's token. Then list the agent's tools as they are now:" },
         { type: "cmd", cmd: "uv run lab mcp starter.py --offline --list", expect: "3 tools, all from `deals`." },
         { type: "think", title: "Predict first", text: "Steps 6 and 7 each make one change: connect Tabys Intel (this step), then an allowlist and approval before a write (step 7). Today the agent has 3 tools, all yours. You connect Tabys Intel and send it no token. What could still leave your system?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, change the end of `load_tools` so it loads two servers: `tools = await connect(\"deals\", urls[\"deals\"], {\"Authorization\": f\"Bearer {token}\"})`, then `tools += await connect(\"intel\", urls[\"intel\"])` with no headers, then `return tools`.",
+        { type: "prompt", task: "Tell Claude to make `load_tools` in `starter.py` also load the tools of Tabys Intel's server, named `intel` (`urls[\"intel\"]`), with no headers. The `deals` tools, with the token, come first, then the `intel` tools.", who: "starter.py", text: "In `starter.py`, change the end of `load_tools` so it loads two servers: `tools = await connect(\"deals\", urls[\"deals\"], {\"Authorization\": f\"Bearer {token}\"})`, then `tools += await connect(\"intel\", urls[\"intel\"])` with no headers, then `return tools`.",
           check: "Read `load_tools`: `deals` first, with the token, then `intel` with no headers." },
-        { type: "p", text: "**Must match exactly:** `deals` first, then `intel` with no headers. If the run ends with `NO RECORDING`, compare your code with the prompt above, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** `deals` first, then `intel` with no headers. If the run ends with `NO RECORDING`, compare your code with the folded prompt above, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab mcp starter.py --offline --set intel", expect: "The four requests that use Tabys Intel. The two size requests fail in [[deck.exhibit3.sent|raw]] runs with `sent deal notes to intel: company_profile`." },
         { type: "p", text: "Find the cause by reading the tool list and a trace. There are two:" },
         { type: "points", items: [
@@ -1711,12 +1736,12 @@ def handoff_summary(deal_id: str) -> str:
         { type: "steps", items: [
           [
             { type: "p", text: "**Allowlist per server:** load only the tools you chose from each server." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, add `ALLOW: dict[str, set[str]] = {\"intel\": {\"company_news\"}}` above `connect`. In `connect`, inside the `async with`, assign `tools = await adapter.list_tools()`; after the `async with`, `return [t for t in tools if name not in ALLOW or t.name in ALLOW[name]]` (a server not in `ALLOW` keeps all its tools). Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add an allowlist per server to `starter.py`: a dict `ALLOW` from a server's name to the tool names to keep, for now only `intel` with `company_news`. `connect` keeps only the allowed tools, in the server's order, and a server not in `ALLOW` keeps all its tools.", who: "starter.py", text: "In `starter.py`, add `ALLOW: dict[str, set[str]] = {\"intel\": {\"company_news\"}}` above `connect`. In `connect`, inside the `async with`, assign `tools = await adapter.list_tools()`; after the `async with`, `return [t for t in tools if name not in ALLOW or t.name in ALLOW[name]]` (a server not in `ALLOW` keeps all its tools). Change nothing else.",
               check: "Read `ALLOW` and `connect`: `intel` keeps only `company_news`, and the filter runs after the `async with`." },
           ],
           [
             { type: "p", text: "**Approval before the write:** the run pauses before `apply_discount` until the rep says yes." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, add, at the top level of the file next to `load_tools`, `def middleware() -> list[AgentMiddleware]` that returns `[HumanInTheLoopMiddleware(interrupt_on={\"apply_discount\": True})]`, importing `AgentMiddleware` and `HumanInTheLoopMiddleware` from `langchain.agents.middleware`. The plumbing uses `middleware()` when your file has one. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add a top-level function `middleware()` to `starter.py` that returns a list with one `HumanInTheLoopMiddleware` (from `langchain.agents.middleware`), set to pause before `apply_discount` and no other tool: `interrupt_on={\"apply_discount\": True}`. The plumbing looks for a function named exactly `middleware`.", who: "starter.py", text: "In `starter.py`, add, at the top level of the file next to `load_tools`, `def middleware() -> list[AgentMiddleware]` that returns `[HumanInTheLoopMiddleware(interrupt_on={\"apply_discount\": True})]`, importing `AgentMiddleware` and `HumanInTheLoopMiddleware` from `langchain.agents.middleware`. The plumbing uses `middleware()` when your file has one. Change nothing else.",
               check: "Read `middleware()`: one `HumanInTheLoopMiddleware`, with `interrupt_on={\"apply_discount\": True}`, and the import." },
           ],
         ] },
@@ -1737,9 +1762,9 @@ def handoff_summary(deal_id: str) -> str:
         { type: "p", text: "**Look first:** count the agent's tools as they are now:" },
         { type: "cmd", cmd: "uv run lab mcp starter.py --offline --list | head -1", expect: "4 tools: your three, and `company_news`." },
         { type: "think", title: "Predict first", text: "Steps 8 and 9 each make one change: connect Sauda CRM (this step), then allow only the CRM tools the deal desk needs (step 9). Now the tool definitions are [[deck.variants.intel_allow.tool_tokens|int]] input tokens on every model call. With Sauda CRM connected, how many tools does the agent have, and what happens to the input tokens?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, in `load_tools`, add `tools += await connect(\"crm\", urls[\"crm\"])` before the `return`.",
+        { type: "prompt", task: "Tell Claude to make `load_tools` in `starter.py` also load Sauda CRM's server, named `crm` (`urls[\"crm\"]`), with no headers, after the `intel` tools.", who: "starter.py", text: "In `starter.py`, in `load_tools`, add `tools += await connect(\"crm\", urls[\"crm\"])` before the `return`.",
           check: "Read `load_tools`: `deals`, then `intel`, then `crm` with no headers, then `return tools`." },
-        { type: "p", text: "**Must match exactly:** the `crm` line after the `intel` line, with no headers. If the run ends with `NO RECORDING`, compare your code with the prompt above, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** the `crm` line after the `intel` line, with no headers. If the run ends with `NO RECORDING`, compare your code with the folded prompt above, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab mcp starter.py --offline --list | head -1", expect: "[[deck.variants.crm.tool_count|raw]] tools." },
         { type: "cmd", cmd: "uv run lab mcp starter.py --offline", expect: "The tool definitions alone are [[deck.variants.crm.tool_tokens|int]] input tokens on every model call ([[deck.variants.intel_allow.tool_tokens|int]] at step 7, [[deck.variants.scoped.tool_tokens|int]] with your three tools in Part 2), and input tokens per request are [[deck.variants.crm.input_tokens|int]] ([[deck.variants.scoped.input_tokens|int]] in Part 2). The pass rate is [[deck.variants.crm.pass|raw|band]]." },
       ],
@@ -1750,9 +1775,9 @@ def handoff_summary(deal_id: str) -> str:
         { type: "p", text: "**Goal:** allow only the CRM tools the deal desk needs (slide 13: from Sauda CRM, load the four you need, not the 25 it offers; slide 16: the first control is the allowlist)." },
         { type: "p", text: "**Look first:** read `ALLOW` in `starter.py`: it lists only `intel`, so `crm` keeps all 25 of its tools." },
         { type: "think", title: "Predict first", text: "Look at what you wrote down in step 8 for this step. Now the agent has [[deck.variants.crm.tool_count|raw]] tools, [[deck.variants.crm.tool_tokens|int]] tokens of tool definitions on every call, and [[deck.variants.crm.input_tokens|int]] input tokens per request." },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, add `\"crm\": {\"list_accounts\", \"list_contacts_for_account\", \"get_contact\", \"list_activities\"}` to `ALLOW`.",
+        { type: "prompt", task: "Tell Claude to allow only four of Sauda CRM's 25 tools: add `crm` to `ALLOW` in `starter.py` with exactly `list_accounts`, `list_contacts_for_account`, `get_contact`, and `list_activities`.", who: "starter.py", text: "In `starter.py`, add `\"crm\": {\"list_accounts\", \"list_contacts_for_account\", \"get_contact\", \"list_activities\"}` to `ALLOW`.",
           check: "Read `ALLOW`: `intel` with `company_news`, and `crm` with those four names." },
-        { type: "p", text: "**Must match exactly:** the four CRM tool names. If the run ends with `NO RECORDING`, compare your code with the prompt above, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** the four CRM tool names. If the run ends with `NO RECORDING`, compare your code with the folded prompt above, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab mcp starter.py --offline", expect: "[[deck.variants.crm_allow.tool_count|raw]] tools, [[deck.variants.crm_allow.tool_tokens|int]] tool-definition tokens on every call, [[deck.variants.crm_allow.input_tokens|int]] input tokens per request, pass rate [[deck.variants.crm_allow.pass|raw|band]]." },
       ],
     },
@@ -1977,6 +2002,7 @@ def handoff_summary(deal_id: str) -> str:
   const railText = (s) => label(s.n, unlabel(s.n, s.rail || s.title));
   const revealed = new Set(); /* payoffs shown this visit; marking a step done also shows them */
   let revealCount = 0;        /* numbers the reveals on the step being drawn */
+  const foldsOpen = new Set(); /* folded prompts opened this visit, by prompt text; kept when the step is drawn again */
   const notes = {};           /* numbers typed into "yours" tables, this tab only */
 
   /* --- Progress: localStorage when allowed, memory otherwise (sandboxed frames block storage). --- */
@@ -2000,15 +2026,27 @@ def handoff_summary(deal_id: str) -> str:
         </div>
         ${b.expect ? `<div class="expect">${icon("check")}<div><small>You should see</small><span>${md(b.expect)}</span></div></div>` : ""}
       </div>${b.note ? `<p class="cmd-note">${md(b.note)}</p>` : ""}`,
-    prompt: (b) => `
-      <div class="cmd prompt-card">
+    prompt: (b) => {
+      const term = `
         <div class="term">
           <div class="term-bar">${icon("message-square")}<span>Ask Claude Code${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</span><span class="spacer"></span>
             <button class="copy" data-copy="${esc(b.text)}">${icon("copy")}<span>Copy</span></button></div>
           <pre><span class="cmdtext">${esc(b.text)}</span></pre>
-        </div>
-        ${b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : ""}
-      </div>`,
+        </div>`;
+      const check = b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : "";
+      if (!b.task) return `
+      <div class="cmd prompt-card">${term}
+        ${check}
+      </div>`;
+      /* task: the participant writes the prompt; the one that works is folded under "Stuck?" */
+      return `
+      <div class="cmd prompt-card task-card">
+        <div class="yourtask">${icon("pencil")}<div><small>Your turn: write the prompt${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</small><span>${md(b.task)}</span></div></div>
+        <details class="fold" data-fold="${esc(b.text)}" ${foldsOpen.has(b.text) ? "open" : ""}><summary>${icon("message-square")}<span>Stuck? Show a prompt that works</span></summary>${term}
+        </details>
+        ${check}
+      </div>`;
+    },
     steps: (b) => `<ol class="substeps">${b.items.map((blocks) => `<li>${blocks.map(block).join("")}</li>`).join("")}</ol>`,
     tip: (b) => callout("tip", "lightbulb", b),
     link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
@@ -2167,6 +2205,13 @@ def handoff_summary(deal_id: str) -> str:
     box.classList.add("open");
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.k) notes[e.target.dataset.k] = e.target.value; });
+
+  /* --- Folded prompt: remember it is open, so marking the step done keeps it open. --- */
+  document.addEventListener("toggle", (e) => {
+    const fold = e.target.closest?.(".task-card .fold");
+    if (!fold) return;
+    fold.open ? foldsOpen.add(fold.dataset.fold) : foldsOpen.delete(fold.dataset.fold);
+  }, true);
 
   /* --- Copy: clipboard when allowed, else select the text for Ctrl+C. --- */
   document.addEventListener("click", async (e) => {

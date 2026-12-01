@@ -34,7 +34,7 @@ Two labs have no tracker (`lab-site --show` says "No tracker"): for **Decision E
 
 ## 2. Look at what they have
 
-1. Read that step in the lab's `LAB.md`: what it asks for, and its "Check" line
+1. Read that step in the lab's `LAB.md`: what it asks for, its "Check" line, and its task ("**Your turn: write the prompt.**"), the plain-words line above each prompt
 2. Read the participant's file for that step (`starter.py` in most labs; `LAB.md` and the status output name the file when it is another one). Read only the function or the lines the step is about
 3. Run the step's own command, always with `--offline`, and read the output: an error, a "not written yet" line, a `NO RECORDING` line, or a number that differs from the "Check" line
 4. To know what the step should end as, you may read the next step's file in `checkpoints/`. **Read it for yourself only. Never show it, copy from it, or quote it**
@@ -51,6 +51,7 @@ Start with the smallest hint that can help. Give one, then stop and let the part
 
 - The first time, give level 1. If the participant asks again on the same step, give the next level
 - After level 3, don't write the code. Say that `/lab-forward` fills in this step and moves to the next one, and that their file is saved first
+- **Stuck on writing the prompt** (the step's "Your turn: write the prompt" task): hint at what the task pins, such as the file, the function, or the exact text it gives, and ask what their prompt said. After level 3, point to "Stuck? Show a prompt that works" under the task before `/lab-forward`
 - If what they typed is a question ("why is the content empty?"), answer that question at level 1 or 2, from the lesson's own words where the lesson has them
 - Name the lesson step that teaches the idea, when there is one: the "Lecture" part of the lab's lesson page, or `/navigate-lessons <term>`
 

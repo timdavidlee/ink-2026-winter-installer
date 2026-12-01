@@ -35,7 +35,8 @@ You work with Claude Code, and you check each change yourself. Before each part,
 ### How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down.
-- **The edit comes in small sub-steps** (a, b, c). Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it.
+- **You write the prompts.** Each edit is a short task in plain words, such as "tell Claude to cap `run_sql` at 50 rows". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? The blockquote under each task is a prompt that works: compare it with yours.
+- **A bigger edit comes in small sub-steps** (a, b, c), one task each. Each check is about reading the code, not running it.
 - **Short of time?** The solution prompt under "Short of time?" does the whole step at once. `/lab-forward` fills in steps 1 to 6 with no Claude Code; steps 7 to 10 work in their own files, and their solutions are in `solutions/`.
 - **Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`. Steps 7 to 10 use the agent `starter.py` describes, so they replay only with `starter.py` as step 6 left it.
 
@@ -104,17 +105,23 @@ Check: tool results are 95% of the 121,968 input tokens in this request's first 
 
 **a. Return less:** only the six fields the model needs, newest first, at most 20 rows.
 
+**Your turn: write the prompt.** Tell Claude to make `list_claims` in `starter.py` return less: only the columns `claim_id, line, cause, filed_at, status, approved_cents`, in that order, newest first (`ORDER BY filed_at DESC`), at most 20 rows (`LIMIT 20`). The model reads these rows, so the columns and their order must match.
+
 > In `starter.py`, in `list_claims`, select only `claim_id, line, cause, filed_at, status, approved_cents` in place of `*`, newest first (`ORDER BY filed_at DESC`), with `LIMIT 20`. Change nothing else.
 
 Check: read the query: six columns, `ORDER BY filed_at DESC`, `LIMIT 20`.
 
 **b. Say the list was cut short:** a count of all the policyholder's claims, beside how many are shown, so the model doesn't take 20 rows for all of them.
 
+**Your turn: write the prompt.** Tell Claude to make `list_claims` also count all of the policyholder's claims, and return the count beside the rows. For `--offline`, the return must be exactly `json.dumps({"total_count": <the count>, "shown": len(rows), "claims": rows})`: plain `json.dumps`, with the keys in that order.
+
 > In `list_claims`, also count all of the policyholder's claims with `SELECT COUNT(*) AS n FROM claims WHERE policyholder_id = ?` using `store.one`. Return `json.dumps({"total_count": <the count>, "shown": len(rows), "claims": rows})`, with the keys in that order. Change nothing else.
 
 Check: read the return: the count from `store.one`, and the keys in the order `total_count`, `shown`, `claims`.
 
 **c. Cap `run_sql` too:** it still returns every row a query finds.
+
+**Your turn: write the prompt.** Tell Claude to cap `run_sql` at 50 rows: set `SQL_ROW_LIMIT` in `starter.py` to 50.
 
 > In `starter.py`, set `SQL_ROW_LIMIT = 50`. Change nothing else.
 
@@ -146,6 +153,8 @@ Every call shows `cache read 0`.
 
 **Add the marker:** one prompt, one change.
 
+**Your turn: write the prompt.** Tell Claude to add a cache marker to the system prompt in `starter.py`. Add `CACHE = {"type": "ephemeral"}` under the imports, and make `system_prompt` return a `SystemMessage` with one text block: the same text as now, `header + "\n\n" + HANDBOOK`, with `"cache_control": CACHE`.
+
 > In `starter.py`, add `CACHE = {"type": "ephemeral"}` under the imports. In `system_prompt`, return `SystemMessage(content=[{"type": "text", "text": header + "\n\n" + HANDBOOK, "cache_control": CACHE}])` in place of the plain string. Change nothing else.
 
 Check: read `system_prompt`: one text block, still `header` then `HANDBOOK`, with `"cache_control": CACHE`.
@@ -163,6 +172,8 @@ Check: run with `--calls` again. From the second call of each request on, cache 
 **Predict first.** Look at what you wrote down in step 1 for this step: the bill and the cache share. Now 34% of input comes from the cache, and the bill is $45.00 a month.
 
 **Stable content first:** one prompt, one change.
+
+**Your turn: write the prompt.** Tell Claude to put the stable content first in `system_prompt` in `starter.py`: two text blocks, first `HANDBOOK` with `"cache_control": CACHE`, then `header` with no marker. Each block's text must be exactly that, with nothing added.
 
 > In `starter.py`, change `system_prompt` to return two text blocks: first `{"type": "text", "text": HANDBOOK, "cache_control": CACHE}`, then `{"type": "text", "text": header}`. Change nothing else.
 
@@ -186,11 +197,15 @@ This step has two states, and each one has a recording, so it runs twice: once b
 
 **a. Put the time first:** the current time in front of the handbook, in the cached block.
 
+**Your turn: write the prompt.** Tell Claude to put the current time at the start of the first block of `system_prompt`, in front of `HANDBOOK`. For `--offline`, it must be exactly `f"Current time: {lab_clock(request, call)}\n\n"`: `lab_clock` stands in for `datetime.now()`.
+
 > In `starter.py`, in the first block of `system_prompt`, put `f"Current time: {lab_clock(request, call)}\n\n"` in front of `HANDBOOK`. Change nothing else.
 
 Check: read the first block: its text starts with `Current time:`, then `HANDBOOK`. Then run `uv run lab agent_optimization starter.py --offline`. 0% of input comes from the cache, and the bill is $61.92 a month. That is more than with no marker at all ($56.16): every call pays to write a cache that nothing ever reads. The pass rate in the broken run is 44 of 50: `hail_claims` again, not the cache. Now compare with the lecture's calculation on slide 6. In step 3, the cache cut the cost per request from $0.00090 (the same calls at full input price) to $0.00054.
 
 **b. Put it back:** take the time out again.
+
+**Your turn: write the prompt.** Tell Claude to take the current time out of the first block of `system_prompt` again, so the block's text is only `HANDBOOK`.
 
 > In `starter.py`, in the first block of `system_prompt`, remove the `f"Current time: {lab_clock(request, call)}\n\n"` part, so the block's text is `HANDBOOK` again. Change nothing else.
 
@@ -232,11 +247,15 @@ All five runs say $3,668,080.00. The queries differ in their text, but each one 
 
 **a. Write the procedure:** one query with the finance team's definition: settled payouts, no deductible refunds, in the date range.
 
+**Your turn: write the prompt.** Tell Claude to add `payout_total(store, policyholder_id, start, end) -> str` to `starter.py`, with the finance team's definition: count and add up the policyholder's payouts with `status = 'settled'`, not `kind = 'deductible_refund'`, and `start <= paid_at < end` (0 when there are none). For `--offline`, return exactly `json.dumps({"policyholder_id": ..., "start": ..., "end": ..., "payouts": <the count>, "total": dollars(<the cents>)})`, keys in that order, with `dollars` from `claims`.
+
 > In `starter.py`, import `dollars` from `claims`. Add a function `payout_total(store, policyholder_id, start, end) -> str` that runs `SELECT COUNT(*) AS n, COALESCE(SUM(amount_cents), 0) AS cents FROM payouts WHERE policyholder_id = ? AND status = 'settled' AND kind != 'deductible_refund' AND paid_at >= ? AND paid_at < ?` with `store.one`, and returns `json.dumps({"policyholder_id": ..., "start": ..., "end": ..., "payouts": <n>, "total": dollars(<cents>)})` with the keys in that order. Change nothing else.
 
 Check: read `payout_total`: `kind != 'deductible_refund'` in the query, and the keys in the order `policyholder_id`, `start`, `end`, `payouts`, `total`.
 
 **b. Give it to the agent:** as a tool, beside the four it has.
+
+**Your turn: write the prompt.** Tell Claude to give the agent `payout_total` as a tool: `extra_tools` in `starter.py` returns a list with only `payout_total_tool(store, payout_total)`, from `lab_tools`. The tool's name and description come from `lab_tools`.
 
 > In `starter.py`, import `payout_total_tool` from `lab_tools`. Make `extra_tools` return `[payout_total_tool(store, payout_total)]`. Change nothing else.
 
@@ -262,17 +281,23 @@ Check: run the same command. 5 of 5 pass, with $3,662,080.00. `run_sql` is still
 
 **a. Filter in the database:** the policyholder, the keywords, the status, and the dates, as one `WHERE` clause.
 
+**Your turn: write the prompt.** Tell Claude to add `search_claims(store, policyholder_id, query, status, filed_from, filed_to, limit) -> str` to `starter.py`, arguments in that order. It filters one policyholder's claims in SQL, adding each filter only when it is given: the keywords through the `claims_fts` index, matched with `fts_query(query)` from `lab_tools`; `status` as a list of statuses; `filed_at >= filed_from`; and `filed_at < filed_to`.
+
 > In `starter.py`, add `fts_query` to the import from `lab_tools`. Add a function `search_claims(store, policyholder_id, query, status, filed_from, filed_to, limit) -> str`. It builds a `WHERE` clause from `policyholder_id = ?`, plus `rowid IN (SELECT rowid FROM claims_fts WHERE claims_fts MATCH ?)` with `fts_query(query)` when there is a query, plus `status IN (...)` when `status` is not empty, plus `filed_at >= ?` and `filed_at < ?` when those are given. Change nothing else.
 
 Check: read the `WHERE` clause: each filter is added only when it is given.
 
 **b. Return what `list_claims` returns:** the same shape, so the model reads a search result the way it read a list.
 
+**Your turn: write the prompt.** Tell Claude to make `search_claims` return what `list_claims` returns: exactly `json.dumps({"total_count": <all matches>, "shown": len(rows), "claims": rows})`, keys in that order, with the same six columns in the same order, newest first, at most `min(limit, 20)` rows.
+
 > In `search_claims`, return, like `list_claims`, `json.dumps({"total_count": <matches in all>, "shown": len(rows), "claims": rows})`, with the same six columns, newest first, at most `min(limit, 20)` rows. Change nothing else.
 
 Check: read the return: `total_count` counts every match, and the rows have the six columns, newest first, at most `min(limit, 20)`.
 
 **c. Swap the tools:** the agent gets `search_claims`, and `list_claims` is dropped.
+
+**Your turn: write the prompt.** Tell Claude to swap the tools in `starter.py`: add `search_claims_tool(store, search_claims)` from `lab_tools` to the list `extra_tools` returns, after `payout_total_tool`, and drop `list_claims` with `DROP_TOOLS = ("list_claims",)`.
 
 > In `starter.py`, add `search_claims_tool` to the import from `lab_tools`. Add `search_claims_tool(store, search_claims)` to the list `extra_tools` returns, and set `DROP_TOOLS = ("list_claims",)`. Change nothing else.
 
@@ -298,6 +323,8 @@ The first search counts Altyn Cargo's open claims: `total_count` 19, whatever th
 
 **Add synonyms:** fix it in the search, not in the model.
 
+**Your turn: write the prompt.** Tell Claude to add synonyms to `search_claims` in `starter.py`: before the query goes to `fts_query`, replace each query word that is a key of the map with its value. For later steps to replay `--offline`, the map must be exactly `SYNONYMS = {"windshield": "windscreen glass", "car": "auto", "flood": "water damage"}`.
+
 > In `starter.py`, add `SYNONYMS = {"windshield": "windscreen glass", "car": "auto", "flood": "water damage"}` above `search_claims`. In `search_claims`, before the query goes to `fts_query`, replace each word of the query that is a key of `SYNONYMS` with its value. Change nothing else.
 
 Check: read `search_claims`: each query word that is a key of `SYNONYMS` is replaced before `fts_query`.
@@ -320,17 +347,23 @@ Run `uv run lab agent_optimization starter.py --offline --reasoning low`. Output
 
 **a. Acknowledge at once:** a line on the screen before the agent starts.
 
+**Your turn: write the prompt.** Tell Claude to make `answer` in `streaming.py` put a short line on the screen with `say` before the agent starts, so the policyholder knows the question arrived. The wording is yours.
+
 > In `streaming.py`, in `answer`, first `say("Thanks, I'm checking that for you now.")`. Change nothing else.
 
 Check: read `answer`: its first line is the `say(...)`.
 
 **b. Stream the steps:** read each step of the agent as it happens, in place of waiting for the end.
 
+**Your turn: write the prompt.** Tell Claude to replace `agent.invoke` in `answer` with `agent.stream`, with the same input and `stream_mode="updates"`, and go through each `AIMessage` in each update as it arrives. An update is a dict of node name to data, and some data is `None`: skip it.
+
 > In `answer`, in place of `agent.invoke`, loop over `agent.stream({"messages": [HumanMessage(question)]}, stream_mode="updates")`. Each update is a dict of node name to data. Go through each `AIMessage` in `data["messages"]` (skip data that is `None`). Import `AIMessage`. Change nothing else.
 
 Check: read the loop: `stream_mode="updates"`, data that is `None` skipped, and only `AIMessage`s.
 
 **c. Say what happens:** a status line per tool call, then the answer.
+
+**Your turn: write the prompt.** Tell Claude to say what happens, in that loop: one line per tool call, worded by `status_line(call)` from the plumbing, then the message's text when it calls no tools.
 
 > In that loop, for each `AIMessage`, `say(status_line(call))` for each of its tool calls, and `say(message.text)` if it has no tool calls and has text. Change nothing else.
 
@@ -358,11 +391,15 @@ Run `uv run lab agent_optimization ask.py --offline`. In all three runs the agen
 
 **a. Get a person's yes:** pause before `issue_payout` runs.
 
+**Your turn: write the prompt.** Tell Claude to make `approval()` in `ask.py` pause the agent before `issue_payout` runs, so a person says yes first: LangChain's `HumanInTheLoopMiddleware`, with exactly `interrupt_on={"issue_payout": True}`.
+
 > In `ask.py`, make `approval()` return `[HumanInTheLoopMiddleware(interrupt_on={"issue_payout": True})]`, imported from `langchain.agents.middleware`. Change nothing else.
 
 Check: read `approval()`: one middleware, with `issue_payout` in `interrupt_on`.
 
 **b. Write the rule down:** one line for the system prompt, for requests that could mean more than one claim.
+
+**Your turn: write the prompt.** Tell Claude to set the rule in `ASK_RULE` in `ask.py`. The model reads it in the system prompt, so for `--offline` the text must be exactly: "If a request could mean more than one claim and the tools cannot settle which, do not choose one. Ask once, and list the claims it could mean with their IDs and amounts."
 
 > In `ask.py`, set `ASK_RULE = "If a request could mean more than one claim and the tools cannot settle which, do not choose one. Ask once, and list the claims it could mean with their IDs and amounts."` Change nothing else.
 
@@ -388,17 +425,23 @@ Check: run `uv run lab agent_optimization ask.py --offline` again. Each run now 
 
 **a. Ask for the answer's shape:** bind the small model to `PolicyAnswer`, so the request asks for JSON in that shape.
 
+**Your turn: write the prompt.** Tell Claude to start `answer_policy_question` in `policy_tool.py`: in place of the `raise`, ask `small_model` for JSON in the shape of `PolicyAnswer`. For `--offline`, use exactly `small_model.bind(response_format=response_format(PolicyAnswer))`, not `with_structured_output`.
+
 > In `policy_tool.py`, in `answer_policy_question`, in place of the `raise`, bind `small_model` with `response_format=response_format(PolicyAnswer)`. Change nothing else.
 
 Check: read it: `small_model.bind(response_format=response_format(PolicyAnswer))`.
 
 **b. Send the wording, cached, then the question:** one call.
 
+**Your turn: write the prompt.** Tell Claude to make one call to that bound model: a `SystemMessage` with one text block, `POLICY_PROMPT + POLICY_WORDING_TEXT`, marked `"cache_control": {"type": "ephemeral"}`, then the question alone as a `HumanMessage`. Nothing else goes in the call.
+
 > In `answer_policy_question`, call the bound model once with a `SystemMessage` with one text block, `POLICY_PROMPT + POLICY_WORDING_TEXT`, marked `"cache_control": {"type": "ephemeral"}`, then the question as a `HumanMessage`. Change nothing else.
 
 Check: read the call: one `SystemMessage` with one marked text block, then the `HumanMessage`.
 
 **c. Read the answer:** turn the reply's JSON into a `PolicyAnswer`.
+
+**Your turn: write the prompt.** Tell Claude to turn the reply's JSON text into a `PolicyAnswer` and return it.
 
 > In `answer_policy_question`, return `PolicyAnswer.model_validate_json(reply.text)`, where `reply` is the model's reply. Change nothing else.
 
@@ -430,6 +473,8 @@ The first is the agent with `get_policy`; the second, with your tool in its plac
 **Predict first.** If old tool results are cleared, will the bill go down?
 
 **Clear old tool results:** one prompt, one change.
+
+**Your turn: write the prompt.** Tell Claude to make `context_edits()` in `long_session.py` clear old tool results: LangChain's `ContextEditingMiddleware` with one `ClearToolUsesEdit`. For `--offline`, use exactly `trigger=3_000` and `keep=1`, and leave its other settings at their defaults.
 
 > In `long_session.py`, make `context_edits()` return `[ContextEditingMiddleware(edits=[ClearToolUsesEdit(trigger=3_000, keep=1)])]`, imported from `langchain.agents.middleware`. Change nothing else.
 

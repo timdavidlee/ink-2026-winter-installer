@@ -35,7 +35,8 @@ You work with Claude Code. Before each part, write down your prediction first, t
 ### How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down.
-- **The edit is a prompt for Claude Code.** It says what to change and why: ask Claude Code in your own words, or copy the prompt. Its check is about reading the code, not running it. Steps 3, 5, and 6 split the edit into small sub-steps (a, b); a step with one small change has one prompt.
+- **You write the prompts.** Each edit is a short task in plain words, such as "tell Claude to add the `hr_people` group to the `access` route in `ROUTES`". Write your own prompt for Claude Code from it, then read the code it wrote against the check. The check is about reading the code, not running it. Stuck? The quoted prompt under the task works: compare it with yours.
+- **A bigger edit comes in small sub-steps (a, b),** one task each: steps 3, 5, and 6 split the edit this way. A step with one small change has one task.
 - **Short of time?** In steps 3, 5, and 6, the solution prompt under "Short of time?" does the whole edit at once. `/lab-forward` fills in a step of `starter.py` (steps 1 to 4) with no Claude Code. Stretch steps 5 to 11 work in their own files, and their answers are in `solutions/`.
 - **Run the command once, at the end of the step,** never between sub-steps: a half-finished step can't be replayed `--offline`. Steps 5 and 8 also run once before the edit, to show where you start.
 
@@ -114,13 +115,13 @@ Check:
 
 **Predict first.** The baseline sends 6,338 definition tokens per step, with selection accuracy 88 of 100. Write down the definition tokens per step and the selection accuracy you expect after the edit.
 
-Paste this into Claude Code:
+**Your turn: write the prompt.** Tell Claude to switch the agent in `starter.py` from the 60-tool catalog to the edited one. For `--offline`, `CATALOG` must be exactly `"edited"`.
 
 > In `starter.py`, set `CATALOG = "edited"`. Change nothing else.
 
 Check: `CATALOG = "edited"`, and nothing else changed.
 
-**Must match exactly:** the value `"edited"`. `--offline` replays only a tool list that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the value `"edited"`. `--offline` replays only a tool list that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab tool_management starter.py --offline --confusion`. 29 tools at step 1, 3,794 definition tokens per step (77% of input), 94% of input cached, and `ticket_status` passes 5 of 5. Selection accuracy is 95 of 100 and the pass rate 100 of 100. The remaining wrong picks are one lookalike pair: `get_mfa_status` (and once `get_user`) before `reset_mfa`.
 
@@ -140,11 +141,15 @@ Check: run `uv run lab tool_management starter.py --offline --confusion`. 29 too
 
 **a. A route per category:** the tool groups each of the six form categories sees. Every route keeps `helpdesk`, so any request can still open a ticket.
 
+**Your turn: write the prompt.** Tell Claude to fill in `ROUTES` in `starter.py`: for each form category, the tool groups it sees, one route per line, `helpdesk` first. For `--offline`, the groups must be exactly: `access`: `helpdesk`, `it_accounts`; `devices`: `helpdesk`, `it_devices`; `tickets`: `helpdesk`; `leave`: `helpdesk`, `hr_time_off`; `pay`: `helpdesk`, `hr_pay`; `policy`: `helpdesk`, `knowledge`.
+
 > In `starter.py`, set `ROUTES` (one route per line) to `{"access": ["helpdesk", "it_accounts"], "devices": ["helpdesk", "it_devices"], "tickets": ["helpdesk"], "leave": ["helpdesk", "hr_time_off"], "pay": ["helpdesk", "hr_pay"], "policy": ["helpdesk", "knowledge"]}`. Change nothing else.
 
 Check: read `ROUTES`: six categories, one per line, each with `helpdesk` first.
 
 **b. Show the model only its route:** `scope_tools` reads the form's category and keeps only that route's tools.
+
+**Your turn: write the prompt.** Tell Claude to write `scope_tools` in `starter.py`: read the form's category with `ticket_of`, and show the model only the tools of that category's route, with `tools_in` and `pick(request.tools, ...)` (it keeps the tools in their order) and `request.override(tools=...)`. Remove the `# noqa: F401` comments on those three imports.
 
 > In `starter.py`, in `scope_tools`, get the ticket with `ticket = ticket_of(request)`, set `allowed = tools_in(ROUTES[ticket.category])`, and return `handler(request.override(tools=pick(request.tools, allowed)))`. Remove the three `# noqa: F401` comments on the imports. Change nothing else.
 
@@ -168,13 +173,13 @@ Check: run `uv run lab tool_management starter.py --offline --confusion`. Defini
 
 **Predict first.** Step 3: pass rate 90 of 100, 1,523 definition tokens per step. The fix shows the `access` route the two `hr_people` tools too. What will the pass rate be, and how far will the definition tokens rise?
 
-Paste:
+**Your turn: write the prompt.** Tell Claude to show the `access` route the two PeopleHub tools too: add the `hr_people` group to that route in `ROUTES` in `starter.py`, and leave the other five routes as they are.
 
 > In `starter.py`, add `"hr_people"` to the `"access"` route in `ROUTES`. Change nothing else.
 
 Check: read `ROUTES`: the `"access"` route is `["helpdesk", "it_accounts", "hr_people"]`, and the other five are as in step 3.
 
-**Must match exactly:** the groups in each route, as in step 3. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the groups in each route, as in step 3. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab tool_management starter.py --offline --confusion`. Both requests pass again: the pass rate is 100 of 100 and selection accuracy 94 of 100. Definition tokens rise a little, from 1,523 to 1,574 per step, for the two tools the access route now shows; 88% of input is cached. A route that hides a needed tool fails silently, like a wrong pick.
 
@@ -205,11 +210,15 @@ Do these in order. Parts 4 to 8 have their solutions in `solutions/`. Each part 
 
 **a. Show only the core:** the model sees the `CORE` tools and `search_tools`, nothing else.
 
+**Your turn: write the prompt.** Tell Claude to make `visible_tools` in `search.py` show the model only the `CORE` tools and `search_tools`. Choose them with `pick(request.tools, ...)`, so they keep the order of the tool list, and pass them with `request.override(tools=...)`. Remove the `# noqa: F401` comment on the `pick` import.
+
 > In `search.py`, in `visible_tools`, set `shown = pick(request.tools, [*CORE, "search_tools"])` and return `handler(request.override(tools=shown))`. Remove the `# noqa: F401` comment on the `pick` import. Change nothing else.
 
 Check: read `visible_tools`: `shown` from `pick(request.tools, [*CORE, "search_tools"])`, and `request.override(tools=shown)`. The `pick` import has no `# noqa` comment.
 
 **b. Add what the search found, at the end:** each tool `search_tools` found so far joins the list once, in the order it was found.
+
+**Your turn: write the prompt.** Tell Claude to add each tool `search_tools` has found to the end of that list in `visible_tools`. The names are in `request.state["discovered"]` (it may be missing). Add each one once, in the order it was found; skip a name that is not in `request.tools` or is already shown.
 
 > In `search.py`, in `visible_tools`, before the return, set `found = request.state.get("discovered", [])` and build `by_name = {t.name: t for t in pick(request.tools, found)}`. Then, for each name in `found`, append `by_name[name]` to `shown` if it exists and is not already in `shown`. Change nothing else.
 
@@ -235,11 +244,15 @@ Check: run `uv run lab tool_management search.py --offline --list grows --calls`
 
 **a. Run only a tool the agent may run:** a name that is not in `tools` gets a message the model can act on.
 
+**Your turn: write the prompt.** Tell Claude to write `call_tool` in `search.py`: run the tool called `name` from `tools` with `arguments`, and return its result as a string, `str(result)`. For a name that is not in `tools`, return a message instead; for `--offline` it must be exactly `f"No tool {name}. Use search_tools to find one."`.
+
 > In `search.py`, write `call_tool`. If `name` is not in `tools`, return `f"No tool {name}. Use search_tools to find one."`. Otherwise return `str(tool.invoke(arguments))`, where `tool = tools[name]`. Change nothing else.
 
 Check: read `call_tool`: the "No tool" message for an unknown name, then `str(tool.invoke(arguments))`.
 
 **b. Check the arguments first:** the provider no longer checks them against the schema, so `call_tool` does, and says what is wrong.
+
+**Your turn: write the prompt.** Tell Claude to check the arguments in `call_tool` against the tool's schema (`tool.args_schema`) before the tool runs, and run the tool with `arguments` as given. On a pydantic `ValidationError` only, return the problems instead; for `--offline` it must be exactly `f"Wrong arguments for {name}: {problems}. Call describe_tool for its schema."`. `problems` is each error as its location parts joined with `.`, then `: `, then its message, and the errors joined with `"; "`.
 
 > In `search.py`, in `call_tool`, before `tool.invoke`, validate the arguments with `tool.args_schema.model_validate(arguments)`; on a `pydantic.ValidationError` `e`, return `f"Wrong arguments for {name}: {problems}. Call describe_tool for its schema."`, where `problems` joins `f"{'.'.join(map(str, x['loc']))}: {x['msg']}"` for each `x` in `e.errors()` with `"; "`. Import `ValidationError` from `pydantic`. Change nothing else.
 
@@ -265,11 +278,13 @@ Check: run `uv run lab tool_management search.py --offline --list fixed --calls`
 
 Read the per-request table from step 6. About half the runs never search, and most need not: the core set has their tool. Only one failing run never searched: `new_phone_mfa` (4 of 5 pass) once opened a ticket instead of looking for `reset_mfa`. That is the "never searched" failure, measured at 1 run in 100 on this model. The bigger failure is a search that finds the wrong tool: `ticket_status` passes 1 of 5, because the search lists the stale `get_ticket` next to the live lookups, and the model uses it. (The `searched` line counts that run as found: a right tool was in the results, and the wrong one was picked.) Paste:
 
+**Your turn: write the prompt.** Tell Claude to set `SEARCH_HINT` in `search.py`, the line in the system prompt that says when to search. For `--offline`, the text must be exactly: "You see only some of the tools. Before you tell an employee you cannot do something, call search_tools with words for the task, and use what it finds."
+
 > In `search.py`, set `SEARCH_HINT` to `"You see only some of the tools. Before you tell an employee you cannot do something, call search_tools with words for the task, and use what it finds."`
 
 Check: read `SEARCH_HINT`: the sentence as given, word for word.
 
-**Must match exactly:** the hint, word for word: it is part of the system prompt. If the run ends with `NO RECORDING`, compare your code with the prompt, or drop `--offline` to run it live.
+**Must match exactly:** the hint, word for word: it is part of the system prompt. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, or drop `--offline` to run it live.
 
 Check: run `uv run lab tool_management search.py --offline --list fixed`. `new_phone_mfa` passes 5 of 5, and the pass rate is 95 of 100. `ticket_status` passes 0 of 5 (step 6: 1 of 5): the hint makes the model search, not search well. A rule in the system prompt can fix "never searched". It cannot fix a search that misses: that fix belongs in the catalog and the search (delete or rename the stale tool, write better descriptions), measured with no model in the loop.
 
@@ -281,13 +296,13 @@ Check: run `uv run lab tool_management search.py --offline --list fixed`. `new_p
 
 **Predict first.** Your Part 3 agent: main-agent input 6,302 tokens per request, all of it in one loop, p95 latency 5.7 s. With `ask_hr`: main-agent input tokens, total input tokens (main plus inner), and latency. Which go up?
 
-Paste:
+**Your turn: write the prompt.** Tell Claude to write `ask_hr` in `subagent.py`: send `question` to `hr_agent` unchanged, as its only message (a `HumanMessage`), and return the `.text` of the last message in the result.
 
 > In `subagent.py`, write `ask_hr`: `result = hr_agent.invoke({"messages": [HumanMessage(question)]})`, then return `result["messages"][-1].text`. Import `HumanMessage` from `langchain_core.messages`.
 
 Check: read `ask_hr`: one `hr_agent.invoke` with the question as a `HumanMessage`, and the last message's `.text` returned.
 
-**Must match exactly:** the question goes to the inner agent unchanged, and `ask_hr` returns only the last message's text. If the run ends with `NO RECORDING`, compare your code with the prompt, or drop `--offline` to run it live. The answer is in `solutions/subagent.py`.
+**Must match exactly:** the question goes to the inner agent unchanged, and `ask_hr` returns only the last message's text. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, or drop `--offline` to run it live. The answer is in `solutions/subagent.py`.
 
 Check: run `uv run lab tool_management subagent.py --offline`. Main-agent input is 6,096 tokens per request (Part 3: 6,302); all input, the inner agent included, is 7,429; p95 latency is 8.3 s (Part 3: 5.7 s), on the `inner agent` and `latency` lines. `drive_access` passes 0 of 5: the manager lookup is behind `ask_hr` now, and the main agent takes the stale manager from `get_user` instead of asking. `who_is_my_manager` passes, but its first pick is `get_user`: the main agent reads the IT directory before it asks HR. The inner agent knows only what the question string tells it: the output ends with one question the main agent sent to `ask_hr`.
 
@@ -299,13 +314,13 @@ Check: run `uv run lab tool_management subagent.py --offline`. Main-agent input 
 
 **Predict first.** Without a selector, the edited catalog takes 2.35 model calls per request, and 94% of input is cached. What does the selector add, and what does it do to the cache?
 
-Paste:
+**Your turn: write the prompt.** Tell Claude to make `selector` in `selector.py` return a list with LangChain's `LLMToolSelectorMiddleware`. For `--offline`, it takes exactly these four arguments and no others: `model=small_model`, `max_tools=6`, `always_include=["create_ticket"]`, `on_parsing_failure="all"`.
 
 > In `selector.py`, make `selector` return `[LLMToolSelectorMiddleware(model=small_model, max_tools=6, always_include=["create_ticket"], on_parsing_failure="all")]`, imported from `langchain.agents.middleware`.
 
 Check: read `selector`: one `LLMToolSelectorMiddleware` with the four arguments as given.
 
-**Must match exactly:** the four arguments. If the run ends with `NO RECORDING`, compare your code with the prompt, or drop `--offline` to run it live. The answer is in `solutions/selector.py`.
+**Must match exactly:** the four arguments. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, or drop `--offline` to run it live. The answer is in `solutions/selector.py`.
 
 Check: run `uv run lab tool_management selector.py --offline`. 4.99 model calls per request (without it: 2.35): one more per step, for the selector. 45% of input is read from the cache (without it: 94%), because the tool list changes on every step. Pass rate 100 of 100. This is exhibit 3 on lecture slide 1.
 
@@ -317,13 +332,13 @@ Check: run `uv run lab tool_management selector.py --offline`. 4.99 model calls 
 
 **Predict first.** Without it, the agent takes 2.35 model calls per request. If every conversation must start with an employee lookup, do the steps per request go up or down?
 
-Paste:
+**Your turn: write the prompt.** Tell Claude to make `first_step` in `first_step.py` force the tool `hr_get_employee` on the first model call of a request only, with `request.override(tool_choice="hr_get_employee")`. The first call is the one where no message in `request.messages` is an `AIMessage` yet.
 
 > In `first_step.py`, in `first_step`, if no message in `request.messages` is an `AIMessage` (the first model call), set `request = request.override(tool_choice="hr_get_employee")`. Then return `handler(request)`. Import `AIMessage` from `langchain_core.messages`.
 
 Check: read `first_step`: `tool_choice="hr_get_employee"` only when no message is an `AIMessage`, then `handler(request)`.
 
-**Must match exactly:** the tool name `hr_get_employee`, forced on the first model call only. If the run ends with `NO RECORDING`, compare your code with the prompt, or drop `--offline` to run it live. The answer is in `solutions/first_step.py`.
+**Must match exactly:** the tool name `hr_get_employee`, forced on the first model call only. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, or drop `--offline` to run it live. The answer is in `solutions/first_step.py`.
 
 Check: run `uv run lab tool_management first_step.py --offline`. 2.52 model calls per request (without it: 2.35), and the pass rate is 100 of 100. The lookup is forced on requests that never needed it. Selection accuracy skips the forced call and scores the first call after it: 91 of 100, against 95 without it, because the extra lookup changes what the model does next.
 
@@ -335,7 +350,7 @@ Check: run `uv run lab tool_management first_step.py --offline`. 2.52 model call
 
 **Predict first.** The agent ships with 60 tools. Of the 60 tools as shipped, how many did no recorded run call?
 
-Paste:
+**Your turn: write the prompt.** Tell Claude to write `calls_per_tool` in `usage_log.py`: count the calls to each tool, by tool name, over every tool call of every run in every results file, and return them as a `Counter`.
 
 > In `usage_log.py`, make `calls_per_tool` return a `Counter` of `call["name"]` for every call in `run["tool_calls"]`, for every run in `result["runs"]`, for every `result` in `results`.
 

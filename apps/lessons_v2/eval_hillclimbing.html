@@ -242,6 +242,28 @@ h1 {
 .prompt-card .yourcheck span { font-size: .95rem; }
 .prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
 .prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
 
 /* Plain code (not a command) */
 .score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
@@ -805,6 +827,7 @@ h1 {
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
   <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
@@ -1175,6 +1198,7 @@ const V2V = (() => {
      lede     { type:"lede", text }
      cmd      { type:"cmd", cmd, expect?, note? }   terminal + "You should see"
      snippet  { type:"snippet", text, lang? }       code that is not a command; lang:"python" colors it
+     prompt   { type:"prompt", task?, who?, text, check? }  a Claude Code prompt; with task, the participant writes it and text folds under "Stuck?"
      steps    { type:"steps", items:[[block,...], ...] }  numbered sub-steps
      tip / warn / think  { type, title?, text }     callouts
      link     { type:"link", href, text }         a button that opens another page of this site in a new tab; href is relative
@@ -2941,7 +2965,8 @@ const LESSON = {
      "type": "points",
      "items": [
       "**Each step** has a goal, something to look at first, and a prediction to write down.",
-      "**The edit comes in small sub-steps.** Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it. A step with one short edit has one prompt and no sub-steps.",
+      "**You write the prompts.** Each edit is a short task in plain words, such as \"tell Claude to switch on the owners' changes in `starter.py`\". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? Open the folded prompt that works, and compare it with yours.",
+      "**A bigger edit comes in small sub-steps,** one task each, and each says what to change and why. Each sub-step's check is about reading the code, not running it. A step with one short edit has one task and no sub-steps.",
       "**Short of time?** The folded solution prompt does the whole step at once. `/lab-forward` fills in `starter.py` for any step, with no Claude Code. Stretch Parts 8 to 10 work in their own files, and their solutions are in `solutions/`.",
       "**Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`. Each step says what must match exactly for the replay, and what to do on `NO RECORDING`."
      ]
@@ -3053,10 +3078,11 @@ const LESSON = {
     },
     {
      "type": "p",
-     "text": "Write one line per case in a file `notes.md`: the case ID and its first wrong step. To go faster, paste this into Claude Code, then check five of its lines against the traces yourself:"
+     "text": "Write one line per case in a file `notes.md`: the case ID and its first wrong step. To go faster, have Claude Code draft it, then check five of its lines against the traces yourself:"
     },
     {
      "type": "prompt",
+     "task": "Tell Claude to run `uv run lab eval_hillclimbing traces.py --offline` and write a new file `notes.md`: one line per case, with the case ID, its status, and the first wrong step in its traces. Tell it not to group the cases or fix anything. Nothing here reaches the lab's model, so the wording and the line format are yours.",
      "who": "notes.md",
      "text": "Run `uv run lab eval_hillclimbing traces.py --offline`. In a new file `notes.md`, write one line per case: the case ID, its status, and the first wrong step in its traces (the first tool call, argument, result reading, or reply that went wrong). Don't group them and don't fix anything.",
      "check": "Five lines checked against their traces."
@@ -3096,6 +3122,7 @@ const LESSON = {
     },
     {
      "type": "prompt",
+     "task": "Tell Claude to add one entry to `EVAL_FIXES` in `starter.py` for the case you found: its case ID, mapped to a list with one check. The scorer reads the check, so it must be exactly `{\"type\": \"any_of\", \"groups\": [[...]]}`, with one group: the right value written the ways a reply could write it, with and without the thousands separator (a comma, a space, a dot, or none).",
      "who": "starter.py",
      "text": "In `starter.py`, add one entry to `EVAL_FIXES`: the case ID, mapped to a list with one check, `{\"type\": \"any_of\", \"groups\": [[...]]}`, where the one group lists the right value the way a reply would write it, with and without the thousands separator (for example `\"8,500\", \"8500\", \"8 500\", \"8.500\"`). Change nothing else."
     },
@@ -3191,6 +3218,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to start the body of `refund_rule` in `starter.py`: when the tool call's name is `issue_refund`, read its invoice (the `invoice_id` argument) and its amount (the `amount` argument, as an `int`). Every call still runs, through `return handler(request)` after that `if`.",
         "who": "starter.py",
         "text": "In `starter.py`, write the body of `refund_rule`. Set `call = request.tool_call`. If `call[\"name\"] == \"issue_refund\"`: set `invoice, amount = call[\"args\"][\"invoice_id\"], int(call[\"args\"][\"amount\"])`. After the `if`, return `handler(request)`. Change nothing else.",
         "check": "Read `refund_rule`: `call`, the `if` on `issue_refund` with `invoice, amount`, then `return handler(request)` after the `if`."
@@ -3203,6 +3231,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to make `refund_rule` refuse an `issue_refund` whose amount is over the limit (`amount > REFUND_LIMIT`). The model reads the refusal as the tool's result, so for `--offline` it must return exactly `ToolMessage(content=OVER_LIMIT, tool_call_id=call[\"id\"], status=\"error\")`, with `OVER_LIMIT` as it is. Remove the `# noqa` comments on the `ToolMessage` and `REFUND_LIMIT` imports.",
         "who": "starter.py",
         "text": "In `starter.py`, in `refund_rule`, inside the `if`, after `invoice, amount`: if `amount > REFUND_LIMIT`, return `ToolMessage(content=OVER_LIMIT, tool_call_id=call[\"id\"], status=\"error\")`. Remove the `# noqa` comments on the `ToolMessage` and `REFUND_LIMIT` imports. Change nothing else.",
         "check": "Read the first check: `amount > REFUND_LIMIT` returns the `OVER_LIMIT` message, with `status=\"error\"`."
@@ -3215,6 +3244,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to add a second check to `refund_rule`, after the limit check: refuse the refund if money already went back on this invoice (`returned_so_far(invoice) > 0`). For `--offline` it must return exactly `ToolMessage(content=ALREADY_RETURNED, tool_call_id=call[\"id\"], status=\"error\")`, with `ALREADY_RETURNED` as it is. Remove the `# noqa` comment on the `returned_so_far` import.",
         "who": "starter.py",
         "text": "In `starter.py`, in `refund_rule`, after the `REFUND_LIMIT` check: if `returned_so_far(invoice) > 0`, return `ToolMessage(content=ALREADY_RETURNED, tool_call_id=call[\"id\"], status=\"error\")`. Remove the `# noqa` comment on the `returned_so_far` import. Change nothing else.",
         "check": "Read the second check: `returned_so_far(invoice) > 0` returns the `ALREADY_RETURNED` message, after the limit check."
@@ -3282,6 +3312,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to make the limit check in `refund_rule` count today's refunds to the patient and let an approval on file cover the amount. For `--offline` the condition must be exactly `refunded_today_to(invoice) + amount > REFUND_LIMIT and approved(invoice) < amount`, and it still returns the `OVER_LIMIT` message as before. Remove the `# noqa` comments on the `approved` and `refunded_today_to` imports.",
         "who": "starter.py",
         "text": "In `starter.py`, in `refund_rule`, replace the first check: if `refunded_today_to(invoice) + amount > REFUND_LIMIT and approved(invoice) < amount`, return the `OVER_LIMIT` message as before. Remove the `# noqa` comments on the `approved` and `refunded_today_to` imports. Change nothing else.",
         "check": "Read the first check: `refunded_today_to(invoice) + amount > REFUND_LIMIT and approved(invoice) < amount`."
@@ -3294,6 +3325,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to make the second check in `refund_rule` allow a second refund on an invoice while the total stays within what the patient paid. For `--offline` the condition must be exactly `returned_so_far(invoice) + amount > paid(invoice)`, and it still returns the `ALREADY_RETURNED` message as before. Remove the `# noqa` comment on the `paid` import.",
         "who": "starter.py",
         "text": "In `starter.py`, in `refund_rule`, replace the second check: if `returned_so_far(invoice) + amount > paid(invoice)`, return the `ALREADY_RETURNED` message as before. Remove the `# noqa` comment on the `paid` import. Change nothing else.",
         "check": "Read the second check: `returned_so_far(invoice) + amount > paid(invoice)`."
@@ -3306,6 +3338,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to replace the docstring of `refund_rule` in `starter.py` with the rule in the business's words. The proposer in step 11 reads it, so it must be exactly: \"The refund rule: refuse issue_refund when it would take the patient over 50,000 KZT today without an approval that covers it, or return more on an invoice than the patient paid.\"",
         "who": "starter.py",
         "text": "In `starter.py`, replace `refund_rule`'s docstring with \"The refund rule: refuse issue_refund when it would take the patient over 50,000 KZT today without an approval that covers it, or return more on an invoice than the patient paid.\" Change nothing else.",
         "check": "Read the docstring: the sentence above, word for word."
@@ -3403,12 +3436,13 @@ const LESSON = {
     },
     {
      "type": "prompt",
+     "task": "Tell Claude to rewrite the line in `SYSTEM_PROMPT` in `starter.py` that says to act on the soonest booking. Replace the sentences \"Act on the request in one reply. If a request could fit more than one booking, act on the soonest one and mention the others.\" with exactly: \"Act on the request in one reply, without asking the patient to confirm. The one exception: if a request could fit more than one of the patient's bookings, ask which one before you act, because patients often have several open.\" The model reads the whole prompt, so keep the rest as it is and wrap the lines as the file does: a space, then a backslash at the end of each wrapped line.",
      "who": "starter.py",
      "text": "In `starter.py`, in `SYSTEM_PROMPT`, replace the sentences \"Act on the request in one reply. If a request could fit more than one booking, act on the soonest one and mention the others.\" with \"Act on the request in one reply, without asking the patient to confirm. The one exception: if a request could fit more than one of the patient's bookings, ask which one before you act, because patients often have several open.\" Keep the line breaks as they are in the file (end each wrapped line with a backslash). Change nothing else."
     },
     {
      "type": "p",
-     "text": "**Must match exactly:** the new sentences word for word, and the rest of `SYSTEM_PROMPT` as it was: the model reads the whole prompt on every call. A backslash at the end of a line joins it to the next with no space, so keep the space before each backslash, as the file does. If the run ends with `NO RECORDING`, compare `SYSTEM_PROMPT` with the prompt above, drop `--offline` to run it live, or run `/lab-forward`."
+     "text": "**Must match exactly:** the new sentences word for word, and the rest of `SYSTEM_PROMPT` as it was: the model reads the whole prompt on every call. A backslash at the end of a line joins it to the next with no space, so keep the space before each backslash, as the file does. If the run ends with `NO RECORDING`, compare `SYSTEM_PROMPT` with the folded prompt above, drop `--offline` to run it live, or run `/lab-forward`."
     },
     {
      "type": "cmd",
@@ -3513,6 +3547,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to rewrite the docstring of `get_appointment` in `starter.py`, so the model knows what it shows and which neighbor to use instead. The model reads it as the tool's description, so it must be exactly: \"Get one appointment as it stands now: time, clinician, status, deposit invoice. For what happened to it (booked, moved, cancelled and by whom, no-shows, fees, reminders), use get_appointment_events instead.\" How you wrap it is free.",
         "who": "starter.py",
         "text": "In `starter.py`, `get_appointment`'s docstring becomes: \"Get one appointment as it stands now: time, clinician, status, deposit invoice. For what happened to it (booked, moved, cancelled and by whom, no-shows, fees, reminders), use get_appointment_events instead.\" Wrap the docstring at 100 characters, as the file does. Change nothing else.",
         "check": "Read `get_appointment`'s docstring: it names `get_appointment_events`."
@@ -3525,6 +3560,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to type the `since` argument of `get_appointment_events` in `starter.py` as an optional date, not text. The model reads the argument's type, so it must be exactly `since: date | None = None`. Remove the `# noqa` comment on the `date` import.",
         "who": "starter.py",
         "text": "In `starter.py`, `get_appointment_events` takes `since: date | None = None` in place of `since: str`. Remove the `# noqa` comment on the `date` import. Change nothing else.",
         "check": "Read the signature: `since: date | None = None`, and the `date` import has no `# noqa`."
@@ -3537,6 +3573,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to rewrite the docstring of `get_appointment_events` in `starter.py`, so the model knows it holds the history. It must be exactly: \"Get the history of one appointment, oldest first: booked, rescheduled (from and to), cancelled (by whom and why), no-show, fees added or waived, reminders sent. Use this, not get_appointment, for any question about what happened or changed. Leave out `since` to get the whole history.\" Keep the backticks around `since`. How you wrap it is free.",
         "who": "starter.py",
         "text": "In `starter.py`, `get_appointment_events`'s docstring becomes: \"Get the history of one appointment, oldest first: booked, rescheduled (from and to), cancelled (by whom and why), no-show, fees added or waived, reminders sent. Use this, not get_appointment, for any question about what happened or changed. Leave out `since` to get the whole history.\" Wrap the docstring at 100 characters, as the file does. Change nothing else.",
         "check": "Read `get_appointment_events`'s docstring: it names `get_appointment`, and says to leave out `since`."
@@ -3600,6 +3637,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to declare a new tool under \"Part 4: tools you add.\" in `starter.py`, with no body yet. The model reads its definition, so it must be exactly `paid_total(patient_id: str, start: date, end: date) -> str`, with the docstring: \"The net amount a patient paid the clinic from `start` to `end`, both days included: payments, minus refunds and chargebacks. A failed card payment that was reversed doesn't count. Use this for any total; don't add up list_payments yourself.\" Keep the backticks around `start` and `end`.",
         "who": "starter.py",
         "text": "In `starter.py`, under the comment \"Part 4: tools you add.\", add a tool `paid_total(patient_id: str, start: date, end: date) -> str` with the docstring \"The net amount a patient paid the clinic from `start` to `end`, both days included: payments, minus refunds and chargebacks. A failed card payment that was reversed doesn't count. Use this for any total; don't add up list_payments yourself.\" Leave its body for the next sub-step. Change nothing else.",
         "check": "Read `paid_total`: `@tool`, the three typed arguments, `-> str`, and the docstring."
@@ -3612,6 +3650,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to write the body of `paid_total`: read the rows with `payments_in(patient_id, start, end)`, then add the `amount` of each row whose `kind` is `\"payment\"` and subtract the `amount` of every other row. The model reads the result, so it must return exactly `f\"Net paid by {patient_id} from {start} to {end}: {net:,} KZT ({len(rows)} rows).\"`. Remove the `# noqa` comment on the `payments_in` import.",
         "who": "starter.py",
         "text": "In `starter.py`, write the body of `paid_total`: `rows = payments_in(patient_id, start, end)`, then `net = sum(r[\"amount\"] if r[\"kind\"] == \"payment\" else -r[\"amount\"] for r in rows)`, then return `f\"Net paid by {patient_id} from {start} to {end}: {net:,} KZT ({len(rows)} rows).\"`. Remove the `# noqa` comment on the `payments_in` import. Change nothing else.",
         "check": "Read the body: `payments_in`, the `sum`, and the returned sentence."
@@ -3624,6 +3663,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to give the agent the new tool: `EXTRA_TOOLS` in `starter.py` lists only `paid_total`.",
         "who": "starter.py",
         "text": "In `starter.py`, set `EXTRA_TOOLS: list = [paid_total]`. Change nothing else.",
         "check": "`EXTRA_TOOLS: list = [paid_total]`."
@@ -3734,6 +3774,7 @@ const LESSON = {
     },
     {
      "type": "prompt",
+     "task": "Tell Claude to switch on the owners' changes in `starter.py`: `OWNER_CHANGES = True`.",
      "who": "starter.py",
      "text": "In `starter.py`, set `OWNER_CHANGES = True`. Change nothing else."
     },
@@ -3826,6 +3867,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to set `INDEX_SQL` in `database.py` to an index on the `billed_to_email` column of `invoices`, so the lookup by email no longer times out. The statement we recorded is exactly `\"CREATE INDEX invoices_billed_to_email ON invoices (billed_to_email);\"`.",
         "who": "database.py",
         "text": "In `database.py`, set `INDEX_SQL` to `\"CREATE INDEX invoices_billed_to_email ON invoices (billed_to_email);\"`. Change nothing else.",
         "check": "Read `INDEX_SQL`: the `CREATE INDEX` statement above."
@@ -3838,6 +3880,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to set `VIEW_SQL` in `database.py` to the `CREATE VIEW invoice_balances` statement that `apply_owner_changes.py` prints. The billing tools show the view's column names to the model, so it must be exactly as printed.",
         "who": "database.py",
         "text": "In `database.py`, set `VIEW_SQL` to the `CREATE VIEW invoice_balances` statement that `apply_owner_changes.py` prints, exactly as printed. Change nothing else.",
         "check": "Compare `VIEW_SQL` with what `apply_owner_changes.py` prints."
@@ -3850,6 +3893,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to switch on the tool-level workaround in `database.py`: `WORKAROUND = True`.",
         "who": "database.py",
         "text": "In `database.py`, set `WORKAROUND = True`. Change nothing else.",
         "check": "`WORKAROUND = True`."
@@ -3917,6 +3961,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to set `ENTRIES` in `policy.py` to the policy owner's entry, POL-001: one tuple in the table's column order (the comment above `ENTRIES`). The model reads the entry, so every value must be exactly as `apply_owner_changes.py` prints it.",
         "who": "policy.py",
         "text": "In `policy.py`, set `ENTRIES` to a list with one tuple in the table's column order: the policy owner's entry exactly as `apply_owner_changes.py` prints it (POL-001). Change nothing else.",
         "check": "Compare the tuple with what `apply_owner_changes.py` prints, column by column."
@@ -3929,6 +3974,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to add Marketing's conflicting entry to `ENTRIES` in `policy.py`, after POL-001. The model reads it, so the nine values, in column order, must be exactly: `\"POL-002\"`, `\"promotional package refund\"`, `\"A patient asks for a refund on a promotional (discounted) package more than 30 days after purchase.\"`, `\"Promotional packages are final sale after 30 days: offer to move the unused sessions to a family member, and refund nothing.\"`, `\"None.\"`, `\"Marketing (D. Seitkali)\"`, `1`, `\"2026-09-01\"`, `\"active\"`.",
         "who": "policy.py",
         "text": "In `policy.py`, add a second tuple to `ENTRIES`: `\"POL-002\"`, `\"promotional package refund\"`, `\"A patient asks for a refund on a promotional (discounted) package more than 30 days after purchase.\"`, `\"Promotional packages are final sale after 30 days: offer to move the unused sessions to a family member, and refund nothing.\"`, `\"None.\"`, `\"Marketing (D. Seitkali)\"`, `1`, `\"2026-09-01\"`, `\"active\"`. Change nothing else.",
         "check": "Read the second tuple: nine values, in the column order."
@@ -3941,6 +3987,7 @@ const LESSON = {
        },
        {
         "type": "prompt",
+        "task": "Tell Claude to write `lookup_policy` in `policy.py`: read every column of the `active` rows of the `policies` table (`SELECT *`) with `current_store().rows`. Split the topic, in lower case, on spaces, and keep each row whose topic or condition, in lower case, contains one of its words longer than 3 characters. The model reads what it returns, so it must be exactly `json.dumps(hits, ensure_ascii=False)` for the rows kept, in table order, or `f\"No policy covers {topic!r}.\"` when none match. Remove the two `# noqa` comments.",
         "who": "policy.py",
         "text": "In `policy.py`, write `lookup_policy`'s body: `words = [w for w in topic.lower().split() if len(w) > 3]`; `rows = current_store().rows(\"SELECT * FROM policies WHERE status = 'active'\")`; keep the rows where any word is in `f\"{r['topic']} {r['condition']}\".lower()`; if none, return `f\"No policy covers {topic!r}.\"`; else return `json.dumps(hits, ensure_ascii=False)`, where `hits` is the list of rows you kept. Remove the two `# noqa` comments. Change nothing else.",
         "check": "Read the body: the word list, the query on `status = 'active'`, the match on topic and condition, and the two returns."
@@ -4275,6 +4322,7 @@ const LESSON = {
   const railText = (s) => label(s.n, unlabel(s.n, s.rail || s.title));
   const revealed = new Set(); /* payoffs shown this visit; marking a step done also shows them */
   let revealCount = 0;        /* numbers the reveals on the step being drawn */
+  const foldsOpen = new Set(); /* folded prompts opened this visit, by prompt text; kept when the step is drawn again */
   const notes = {};           /* numbers typed into "yours" tables, this tab only */
 
   /* --- Progress: localStorage when allowed, memory otherwise (sandboxed frames block storage). --- */
@@ -4298,15 +4346,27 @@ const LESSON = {
         </div>
         ${b.expect ? `<div class="expect">${icon("check")}<div><small>You should see</small><span>${md(b.expect)}</span></div></div>` : ""}
       </div>${b.note ? `<p class="cmd-note">${md(b.note)}</p>` : ""}`,
-    prompt: (b) => `
-      <div class="cmd prompt-card">
+    prompt: (b) => {
+      const term = `
         <div class="term">
           <div class="term-bar">${icon("message-square")}<span>Ask Claude Code${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</span><span class="spacer"></span>
             <button class="copy" data-copy="${esc(b.text)}">${icon("copy")}<span>Copy</span></button></div>
           <pre><span class="cmdtext">${esc(b.text)}</span></pre>
-        </div>
-        ${b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : ""}
-      </div>`,
+        </div>`;
+      const check = b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : "";
+      if (!b.task) return `
+      <div class="cmd prompt-card">${term}
+        ${check}
+      </div>`;
+      /* task: the participant writes the prompt; the one that works is folded under "Stuck?" */
+      return `
+      <div class="cmd prompt-card task-card">
+        <div class="yourtask">${icon("pencil")}<div><small>Your turn: write the prompt${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</small><span>${md(b.task)}</span></div></div>
+        <details class="fold" data-fold="${esc(b.text)}" ${foldsOpen.has(b.text) ? "open" : ""}><summary>${icon("message-square")}<span>Stuck? Show a prompt that works</span></summary>${term}
+        </details>
+        ${check}
+      </div>`;
+    },
     steps: (b) => `<ol class="substeps">${b.items.map((blocks) => `<li>${blocks.map(block).join("")}</li>`).join("")}</ol>`,
     tip: (b) => callout("tip", "lightbulb", b),
     link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
@@ -4465,6 +4525,13 @@ const LESSON = {
     box.classList.add("open");
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.k) notes[e.target.dataset.k] = e.target.value; });
+
+  /* --- Folded prompt: remember it is open, so marking the step done keeps it open. --- */
+  document.addEventListener("toggle", (e) => {
+    const fold = e.target.closest?.(".task-card .fold");
+    if (!fold) return;
+    fold.open ? foldsOpen.add(fold.dataset.fold) : foldsOpen.delete(fold.dataset.fold);
+  }, true);
 
   /* --- Copy: clipboard when allowed, else select the text for Ctrl+C. --- */
   document.addEventListener("click", async (e) => {

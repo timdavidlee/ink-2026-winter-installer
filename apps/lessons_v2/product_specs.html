@@ -242,6 +242,28 @@ h1 {
 .prompt-card .yourcheck span { font-size: .95rem; }
 .prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
 .prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
 
 /* Plain code (not a command) */
 .score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
@@ -804,6 +826,7 @@ h1 {
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
   <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
@@ -1173,6 +1196,7 @@ const V2V = (() => {
      lede     { type:"lede", text }
      cmd      { type:"cmd", cmd, expect?, note? }   terminal + "You should see"
      snippet  { type:"snippet", text, lang? }       code that is not a command; lang:"python" colors it
+     prompt   { type:"prompt", task?, who?, text, check? }  a Claude Code prompt; with task, the participant writes it and text folds under "Stuck?"
      steps    { type:"steps", items:[[block,...], ...] }  numbered sub-steps
      tip / warn / think  { type, title?, text }     callouts
      done     { type:"done", text }                 finish line banner
@@ -1583,14 +1607,14 @@ const LESSON = {
           [{ type: "p", text: "**Your course key already works for this lab.** Claude Code uses it through your setup from the SETUP page, and the lab's own model calls read the repository's `.env`. If you were given a different key for this lab, type `./lab key` in VS Code's terminal, paste the key, and reload the window (Command Palette: \"Reload Window\"). That is the only thing you type in a terminal." }],
           [
             { type: "p", text: "Open the Claude Code panel and say:" },
-            { type: "prompt", who: "the Claude Code panel", text: "Check my setup.", check: "Claude Code runs `./lab check` and reports **live** mode or **replay** mode. Replay mode is fine: the whole lab works in it." },
+            { type: "prompt", task: "Tell Claude to check your setup, and to tell you whether the lab runs in live mode or replay mode.", who: "the Claude Code panel", text: "Check my setup.", check: "Claude Code runs `./lab check` and reports **live** mode or **replay** mode. Replay mode is fine: the whole lab works in it." },
           ],
         ] },
         { type: "tip", title: "A week before", text: "You can run the offline part of the check yourself, from the lab folder: `./lab check --offline` prints `OK  offline check passed`." },
         { type: "h", text: "How a part works" },
         { type: "points", items: [
           "**Each part** has a goal and something to look at first. Parts 1 and 3 have a prediction to write down.",
-          "**You say one sentence per action,** shown in a box with the words to copy. Claude Code knows which command each sentence runs (the table below). The decisions and the writing are yours.",
+          "**You write the prompts.** Each action is a short task in plain words, such as \"tell Claude to run the hidden scenarios against the prototype\". Write your own sentence for Claude Code from it, then read what it ran against the check under the task. Stuck? Open the folded sentence that works, and compare it with yours. Claude Code knows which command each sentence runs (the table below). The decisions and the writing are yours.",
           "**Part 2's writing comes in small sub-steps,** one section of the spec each: Rules, Scenarios, Boundaries.",
           "**Short of time?** In Part 2, the folded checkpoint spec skips the sub-steps.",
           "**The run comes once, at the end of each part:** the hidden scenarios against the prototype, the check of your scenarios, the score of your build. Nothing has to match a recording. Only B1 and the scenario form (Part 2) must match exactly.",
@@ -1646,9 +1670,9 @@ const LESSON = {
           "The credit desk assistant calls `POST /invoices/{id}/credits`. That call is B1 in your template. Don't change it.",
         ] },
         { type: "p", text: "**Look first:** ask to see what the prototype does with the test inputs from the assumptions list (`probes.yaml`):" },
-        { type: "prompt", who: "the Claude Code panel", text: "Show me what the prototype does with the test inputs.", check: "One line per test input, P1 to P6: the request, the HTTP status, the reply, and `calls:` (what the credit called inside the service). A second call in the same test input is on the next line, starting `Then`." },
+        { type: "prompt", task: "Tell Claude to send the test inputs in `probes.yaml` to the prototype, and to show you what the prototype does with each one.", who: "the Claude Code panel", text: "Show me what the prototype does with the test inputs.", check: "One line per test input, P1 to P6: the request, the HTTP status, the reply, and `calls:` (what the credit called inside the service). A second call in the same test input is on the next line, starting `Then`." },
         { type: "p", text: "Ask about any line you don't follow. For example:" },
-        { type: "prompt", who: "the Claude Code panel", text: "Explain the call log on P5." },
+        { type: "prompt", task: "Tell Claude to explain a line of that output you don't follow, such as the call log on P5.", who: "the Claude Code panel", text: "Explain the call log on P5." },
         { type: "p", text: "Open `notes/assumptions.md`. It lists six open decisions, the agent's pick for each, and the test input that shows it. Row 1 is done for you." },
         { type: "table", head: ["#", "Open decision", "Agent's pick", "Another pick", "Test input", "Your mark"], rows: [
           ["1", "Cases ordered but not delivered", "\"Cap at the cases on the line\"", "Cap at cases delivered", "Tomatoes, 8 delivered. Credit 9", "**Rule + Scenario** (done)"],
@@ -1666,7 +1690,7 @@ const LESSON = {
         ] },
         { type: "p", text: "**Nothing has to match exactly.** The marks are your decisions: Claude Code won't mark the rows for you, so there is no solution prompt. The test inputs and the hidden scenarios run against the real prototype, the same in live and in replay mode." },
         { type: "p", text: "Run the hidden scenarios against the prototype:" },
-        { type: "prompt", who: "the Claude Code panel", text: "Run the hidden scenarios against the prototype.", check: "A scoreboard titled `Prototype`: hidden scenarios passed, the ones that failed, the rules broken, and one example line for each failure. `Rules broken` uses the lab's fixed names for its checks (R1, R2, B2), not the numbers in your spec. The example line under each says what broke." },
+        { type: "prompt", task: "Tell Claude to run the hidden scenarios against the prototype. Say \"the prototype\": without it, the lab scores a build, and you don't have one yet.", who: "the Claude Code panel", text: "Run the hidden scenarios against the prototype.", check: "A scoreboard titled `Prototype`: hidden scenarios passed, the ones that failed, the rules broken, and one example line for each failure. `Rules broken` uses the lab's fixed names for its checks (R1, R2, B2), not the numbers in your spec. The example line under each says what broke." },
         { type: "p", text: "Next to each failure, write the row it comes from. Claude Code won't tell you which row: ask yourself which test input the failure looks like." },
         { type: "yours", cols: ["Hidden scenario (H1 to H6)", "Row it comes from"], rows: ["Failure 1", "Failure 2", "Failure 3", "Failure 4"] },
         { type: "p", text: "**One row looked fine and still breaks the policy.** Write the yes/no question you'd send the credit desk lead, who doesn't read code. Describe a real invoice and what the system will do with it, then ask if that's right." },
@@ -1686,7 +1710,7 @@ const LESSON = {
           [
             { type: "p", text: "**Rules:** one sentence each, a real number, and where it comes from (a policy line or an interview answer). Ask: **what would fail this?**" },
             { type: "p", text: "For a draft, say this, or paste prompt 3 from the Reference drawer. You check every line:" },
-            { type: "prompt", who: "the Claude Code panel", text: "Draft Rules from our marks in notes/assumptions.md.", check: "Read each Rule: it names a source, and it has a real number." },
+            { type: "prompt", task: "Tell Claude to draft Rules for your spec from your marks in `notes/assumptions.md`, each Rule with its source.", who: "the Claude Code panel", text: "Draft Rules from our marks in notes/assumptions.md.", check: "Read each Rule: it names a source, and it has a real number." },
           ],
           [
             { type: "p", text: "**Scenarios:** real numbers and an exact result, in this form:" },
@@ -1700,7 +1724,7 @@ const LESSON = {
           [
             { type: "p", text: "**Boundaries:** what the build should and shouldn't touch, and what's out of scope. **Leave out** how to build it (classes, columns, files), and anything you marked fine as is." },
             { type: "p", text: "Check the sections:" },
-            { type: "prompt", who: "the Claude Code panel", text: "Does every line of my spec fit one of the three sections?" },
+            { type: "prompt", task: "Tell Claude to check that every line of your spec fits one of the three sections: Rules, Scenarios, Boundaries.", who: "the Claude Code panel", text: "Does every line of my spec fit one of the three sections?" },
           ],
         ] },
         { type: "reveal", label: "Stuck at 0:15? Skip the sub-steps: the checkpoint spec", note: "for when you are short of time", blocks: [
@@ -1709,7 +1733,7 @@ const LESSON = {
         ] },
         { type: "p", text: "**Must match exactly:** B1, as the template has it, and each scenario in the form above. The rest of the wording is yours. A scenario that is not in the form gets a line that says so: rewrite it in the form." },
         { type: "p", text: "Check your scenarios:" },
-        { type: "prompt", who: "the Claude Code panel", text: "Check that my scenarios are in the right form.", check: "One `ok` line per scenario, showing how the lab read it: the setup, the actions, and what it expects. A scenario that is not in the form gets a line that says so." },
+        { type: "prompt", task: "Tell Claude to check that the scenarios in `specs/mine.md` are in the form the lab can run.", who: "the Claude Code panel", text: "Check that my scenarios are in the right form.", check: "One `ok` line per scenario, showing how the lab read it: the setup, the actions, and what it expects. A scenario that is not in the form gets a line that says so." },
         { type: "think", title: "Check it yourself", text: "Every Rule names a source. Every Scenario has real numbers and an exact result, and gets an `ok`. B1 is the template's B1. There is a scope line under Boundaries. The page has at most 6 scenarios." },
       ],
     },
@@ -1719,7 +1743,7 @@ const LESSON = {
         { type: "p", text: "**Goal:** one agent builds your spec once, and you see how it scores, including on scenarios the build never saw (slide 30: say \"Build my spec.\", and predict your scoreboard while it runs; slide 21: keep some scenarios where the agent can't see them)." },
         { type: "p", text: "**Look first:** open `specs/mine.md` once more. B1 is the template's B1, and there are at most 6 scenarios. The build sees only this spec and a fresh copy of `service/`." },
         { type: "p", text: "Start the build:" },
-        { type: "prompt", who: "the Claude Code panel", text: "Build my spec.", check: [
+        { type: "prompt", task: "Tell Claude to run the lab's build on `specs/mine.md`. Ask for the lab's build: Claude Code must not write the code itself.", who: "the Claude Code panel", text: "Build my spec.", check: [
           "**Live mode:** a line with the model and the estimated time and cost, then each step the build takes, then the build's summary and its time and cost.",
           "**Replay mode:** a line starting `REPLAY:` that names the recorded build it used. There is no summary in replay mode.",
           "Both end with `Next: say \"Score my build.\"`",
@@ -1728,7 +1752,7 @@ const LESSON = {
         { type: "yours", cols: ["Your prediction", "Actual"], rows: ["Your scenarios passed (of how many)", "Hidden scenarios passed (of 6)", "Rules broken", "Files changed out of scope", "Spec length (lines)", "Cost"] },
         { type: "p", text: "**Nothing has to match exactly.** A live build is built from your spec. In replay mode the build is a recorded one, chosen by what your spec contains, and your own scenarios still run against it." },
         { type: "p", text: "Score it:" },
-        { type: "prompt", who: "the Claude Code panel", text: "Score my build.", check: "A block titled with your pair, the build number and the mode (live or replay): visible scenarios, hidden scenarios, rules broken, out of scope, spec length, time and cost. The last line is the same row, separated by tabs, to copy." },
+        { type: "prompt", task: "Tell Claude to score your build, and to show the scoreboard row you can copy.", who: "the Claude Code panel", text: "Score my build.", check: "A block titled with your pair, the build number and the mode (live or replay): visible scenarios, hidden scenarios, rules broken, out of scope, spec length, time and cost. The last line is the same row, separated by tabs, to copy." },
         { type: "points", items: [
           "In live mode the build ends with a summary of what it says it did. The scoreboard is what it did. Fill in the Actual column above.",
           "**Spec length** counts the lines of your spec, without blank lines and without the `<!-- ... -->` comments.",
@@ -1769,16 +1793,16 @@ const LESSON = {
         { type: "cards", items: [
           { title: "Change request: the limit goes to $750", tag: "Live mode only", blocks: [
             { type: "p", text: "The credit desk raises the approval limit from $500 to $750. Change your spec, then build and score it with the new limit:" },
-            { type: "prompt", who: "the Claude Code panel", text: "Build my spec." },
-            { type: "prompt", who: "the Claude Code panel", text: "Score my build with the $750 limit.", check: "The scoreboard's title ends with `$750 limit`. How many lines of your spec did you change? How many places did the build change? (Ask Claude Code to show the build's changes.)" },
+            { type: "prompt", task: "Tell Claude to run the lab's build on your changed `specs/mine.md`.", who: "the Claude Code panel", text: "Build my spec." },
+            { type: "prompt", task: "Tell Claude to score the new build with the $750 limit. Say \"$750\": without it, the score uses the $500 limit.", who: "the Claude Code panel", text: "Score my build with the $750 limit.", check: "The scoreboard's title ends with `$750 limit`. How many lines of your spec did you change? How many places did the build change? (Ask Claude Code to show the build's changes.)" },
             { type: "warn", title: "Not in replay mode", text: "Replay mode has no recorded build with a $750 limit, so it uses a $500 build and the score is wrong. In replay mode, change your spec and count the lines only." },
           ] },
           { title: "Talk to the credit desk assistant", tag: "Live mode only", blocks: [
-            { type: "prompt", who: "the Claude Code panel", text: "Let me talk to the credit desk assistant against my build." },
+            { type: "prompt", task: "Tell Claude you want to talk to the credit desk assistant, against your build.", who: "the Claude Code panel", text: "Let me talk to the credit desk assistant against my build." },
             { type: "p", text: "Ask it for 9 cases of tomatoes on INV-1001. Each thing you say is one turn: Claude Code passes it to the assistant and shows the tool calls and the reply." },
           ] },
           { title: "The interview, live", tag: "Early finisher", blocks: [
-            { type: "prompt", who: "the Claude Code panel", text: "Interview me about this ticket.", check: "Does it ask about missing cases this time? Compare with `notes/interview.md`." },
+            { type: "prompt", task: "Tell Claude to interview you about the ticket, one question at a time.", who: "the Claude Code panel", text: "Interview me about this ticket.", check: "Does it ask about missing cases this time? Compare with `notes/interview.md`." },
           ] },
           { title: "Too big", tag: "Early finisher", blocks: [
             { type: "p", text: "Try to spec this, in a copy of the template:" },
@@ -1989,6 +2013,7 @@ const LESSON = {
   const railText = (s) => label(s.n, unlabel(s.n, s.rail || s.title));
   const revealed = new Set(); /* payoffs shown this visit; marking a step done also shows them */
   let revealCount = 0;        /* numbers the reveals on the step being drawn */
+  const foldsOpen = new Set(); /* folded prompts opened this visit, by prompt text; kept when the step is drawn again */
   const notes = {};           /* numbers typed into "yours" tables, this tab only */
 
   /* --- Progress: localStorage when allowed, memory otherwise (sandboxed frames block storage). --- */
@@ -2012,15 +2037,27 @@ const LESSON = {
         </div>
         ${b.expect ? `<div class="expect">${icon("check")}<div><small>You should see</small><span>${md(b.expect)}</span></div></div>` : ""}
       </div>${b.note ? `<p class="cmd-note">${md(b.note)}</p>` : ""}`,
-    prompt: (b) => `
-      <div class="cmd prompt-card">
+    prompt: (b) => {
+      const term = `
         <div class="term">
           <div class="term-bar">${icon("message-square")}<span>Ask Claude Code${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</span><span class="spacer"></span>
             <button class="copy" data-copy="${esc(b.text)}">${icon("copy")}<span>Copy</span></button></div>
           <pre><span class="cmdtext">${esc(b.text)}</span></pre>
-        </div>
-        ${b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : ""}
-      </div>`,
+        </div>`;
+      const check = b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : "";
+      if (!b.task) return `
+      <div class="cmd prompt-card">${term}
+        ${check}
+      </div>`;
+      /* task: the participant writes the prompt; the one that works is folded under "Stuck?" */
+      return `
+      <div class="cmd prompt-card task-card">
+        <div class="yourtask">${icon("pencil")}<div><small>Your turn: write the prompt${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</small><span>${md(b.task)}</span></div></div>
+        <details class="fold" data-fold="${esc(b.text)}" ${foldsOpen.has(b.text) ? "open" : ""}><summary>${icon("message-square")}<span>Stuck? Show a prompt that works</span></summary>${term}
+        </details>
+        ${check}
+      </div>`;
+    },
     steps: (b) => `<ol class="substeps">${b.items.map((blocks) => `<li>${blocks.map(block).join("")}</li>`).join("")}</ol>`,
     tip: (b) => callout("tip", "lightbulb", b),
     link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
@@ -2179,6 +2216,13 @@ const LESSON = {
     box.classList.add("open");
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.k) notes[e.target.dataset.k] = e.target.value; });
+
+  /* --- Folded prompt: remember it is open, so marking the step done keeps it open. --- */
+  document.addEventListener("toggle", (e) => {
+    const fold = e.target.closest?.(".task-card .fold");
+    if (!fold) return;
+    fold.open ? foldsOpen.add(fold.dataset.fold) : foldsOpen.delete(fold.dataset.fold);
+  }, true);
 
   /* --- Copy: clipboard when allowed, else select the text for Ctrl+C. --- */
   document.addEventListener("click", async (e) => {

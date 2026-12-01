@@ -22,7 +22,8 @@ You work with Claude Code. "How a step works", under Before you start, explains 
 ### How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down.
-- **The edit is a prompt for Claude Code.** It says what to change and why: ask Claude Code in your own words, or copy the prompt. Its check is about reading the code, not running it. Part 4's edit comes in two small sub-steps (a, b).
+- **You write the prompts.** Each edit is a short task in plain words, such as "tell Claude to add a `severity` question to `DECIDE_QUESTIONS`". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? Read the prompt that works, under the task, and compare it with yours. Each check is about reading the code, not running it.
+- **A bigger edit comes in small sub-steps,** one task each. Part 4's edit comes in two (a, b).
 - **Short of time?** In Part 4, the solution prompt under "Short of time?" does the whole edit at once. `/lab-forward` fills in a step of `starter.py` with no Claude Code.
 - **Run the command at the end of the step,** after the edit, never between sub-steps. Part 4 also runs once before the edit, to show where you start. Your own code runs live. `--offline` replays only the solution's code, after `/lab-forward`.
 
@@ -77,6 +78,8 @@ Under the table: the reply step's cost and time (the same in every pipeline), ev
 
 **Predict first.** Which fact will the extraction model leave empty most often? In Part 1, both LLM-only rows got 99% of the facts right, and their line "Facts filled in that the email does not give" said `none`.
 
+**Your turn: write the prompt.** Tell Claude to fill in `EXTRACT_FIELDS` in `starter.py` with the four facts after `shipment_id` in `policy.md`, following the `shipment_id` example. The harness and the scorer read the names, so they must be exactly `weight_kg` (a number in kg), `days_late` (an integer), `claim_usd` (a number in USD), and `po_number` (text). Each field's `instructions` sentence is yours, from `policy.md`.
+
 > In `starter.py`, fill in `EXTRACT_FIELDS` for the four facts after `shipment_id` that are listed in `policy.md`: `weight_kg` and `claim_usd` as numbers with units, `days_late` as an integer, and `po_number` as text. Follow the `shipment_id` example, and give each field an `instructions` sentence taken from `policy.md`. Change nothing else.
 
 Check: read each field Claude Code wrote against `policy.md`. Is every unit right? Would `weight_kg`'s instructions handle "3.4 tonnes" (email FX-41377)? Would `po_number`'s keep an invoice number out (FX-41202)?
@@ -105,6 +108,8 @@ A third row, `Mixed: clairic + clef`, under the two LLM-only rows. Its Severity 
 
 **Predict first.** Both LLM-only rows score 100% on Severity. Will the Mixed row score higher, lower, or the same?
 
+**Your turn: write the prompt.** Tell Claude to add a `severity` question to `DECIDE_QUESTIONS` in `starter.py`, next to the `action` example. The harness looks for the name `severity`, and both pipelines must read the same words: a `score` question with `SEVERITY_QUESTION` as its instructions and `SEVERITY_LEVELS` as its criteria.
+
 > In `starter.py`, add a `severity` question to `DECIDE_QUESTIONS`: a `score` question with `SEVERITY_QUESTION` as its instructions and `SEVERITY_LEVELS` as its criteria, next to the `action` example. Change nothing else.
 
 Check: the question uses the same `SEVERITY_LEVELS` text as the LLM's prompt (`prompts.py`), so both pipelines read the same words.
@@ -122,6 +127,8 @@ Check: run `uv run lab decision_extract starter.py`. The Mixed row now has a Sev
 **Look first:** open `starter.py` and read `decide_or_hand_on`: it raises `NotImplementedError`. Above it, `CASCADE_AT` is `None`: no cascade.
 
 **Predict first.** What share of emails falls under a threshold of 0.8? Today no email is handed on: 0%. After step 2, the Mixed row's Action is 88% in the recording.
+
+**Your turn: write the prompt.** Tell Claude to turn on the cascade in `starter.py`: set `CASCADE_AT` to 0.8, and write `decide_or_hand_on` so it keeps `decision` when `decision.top_probability("action")` is at least `CASCADE_AT`, and otherwise hands the email to the LLM. The LLM's answer is always replayed from a recording, so that call must be exactly `lab.llm.facts_and_decision(email, run, thinking="off")`, with no other arguments.
 
 > In `starter.py`, set `CASCADE_AT = 0.8` and write `decide_or_hand_on`: return `decision` when `decision.top_probability("action")` is at least `CASCADE_AT`, and otherwise return `lab.llm.facts_and_decision(email, run, thinking="off")`. Change nothing else.
 
@@ -143,11 +150,15 @@ Check: run `uv run lab decision_extract starter.py`. A cascade row, `Mixed, casc
 
 **a. Write the rules into the options:** the P-account rule and the DNR code in `reship`, and the tenge rate in `carrier_claim` and `refund`.
 
+**Your turn: write the prompt.** Tell Claude to write Steppe Freight's rules from `company_rules.md` into `ACTION_CRITERIA` in `starter.py`: start from `ACTION_OPTIONS`, keep every option and its text, and only add to the descriptions. The P-account rule and the DNR code go in `reship`, and the company rate, 520 KZT per USD, goes in `carrier_claim` and `refund`. The wording is yours.
+
 > In `starter.py`, write Steppe Freight's rules from `company_rules.md` into the option text. Set `ACTION_CRITERIA` to `ACTION_OPTIONS` with the P-account rule and the DNR code added to the `reship` description, and the tenge rate (520 KZT per USD) added to the `carrier_claim` and `refund` descriptions. Change nothing else.
 
 Check: read `ACTION_CRITERIA`: `reship` names the P account and the DNR code, `carrier_claim` and `refund` name the 520 tenge-per-dollar rate (for example, divide by 520), and the other options are as in `ACTION_OPTIONS`.
 
 **b. The tenge rate for the extracted quote too:** the extraction model reads `claim_usd`'s instructions, not the options.
+
+**Your turn: write the prompt.** Tell Claude to add the company rate, 520 KZT per USD, to the `claim_usd` field's instructions in `EXTRACT_FIELDS`, so the extraction model converts a quote in tenge. The wording is yours.
 
 > In `starter.py`, add the tenge rate (520 KZT per USD) to the `claim_usd` field's instructions. Change nothing else.
 
@@ -183,7 +194,9 @@ And two sentences: which step in this pipeline needs a model that writes? And wh
 
 Each is a prompt to Claude Code and a check, like the core. Part 5 has a checkpoint; Parts 6 to 10 do not yet.
 
-- **Part 5: another maker.** Many companies now make decision models, and on OpenRouter they take the same request. Predict which is cheapest and which most accurate, then paste:
+- **Part 5: another maker.** Many companies now make decision models, and on OpenRouter they take the same request. Predict which is cheapest and which most accurate, then write the prompt.
+
+  **Your turn: write the prompt.** Tell Claude to compare two more decision models in `starter.py`: set `DECIDE_MODELS` to these OpenRouter model IDs, exactly and in this order: `typesafe/jev-1.14`, `cloudflare/clef-flash`.
 
   > In `starter.py`, set `DECIDE_MODELS = ["typesafe/jev-1.14", "cloudflare/clef-flash"]`. Change nothing else.
 

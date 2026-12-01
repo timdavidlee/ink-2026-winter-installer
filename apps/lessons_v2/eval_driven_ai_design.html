@@ -242,6 +242,28 @@ h1 {
 .prompt-card .yourcheck span { font-size: .95rem; }
 .prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
 .prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
 
 /* Plain code (not a command) */
 .score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
@@ -805,6 +827,7 @@ h1 {
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
   <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
@@ -1175,6 +1198,7 @@ const V2V = (() => {
      lede     { type:"lede", text }
      cmd      { type:"cmd", cmd, expect?, note? }   terminal + "You should see"
      snippet  { type:"snippet", text, lang? }       code that is not a command; lang:"python" colors it
+     prompt   { type:"prompt", task?, who?, text, check? }  a Claude Code prompt; with task, the participant writes it and text folds under "Stuck?"
      steps    { type:"steps", items:[[block,...], ...] }  numbered sub-steps
      tip / warn / think  { type, title?, text }     callouts
      link     { type:"link", href, text }         a button that opens another page of this site in a new tab; href is relative
@@ -1613,7 +1637,8 @@ const LESSON = {
         { type: "h", text: "How a step works" },
         { type: "points", items: [
           "**Each step** has a goal, something to look at first, and a prediction to write down.",
-          "**The edit is one short prompt for Claude Code,** or a one-line change you make yourself. It says what to change and why: ask Claude Code in your own words, or copy the prompt. Its check is about reading the code, not running it. Steps 4 and 13 come in smaller parts.",
+          "**You write the prompts.** Each edit is a short task in plain words, such as \"tell Claude to write `find_notes` in `starter.py` and switch retrieval on\". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? Open the folded prompt that works, and compare it with yours.",
+          "**Some edits are a one-line change you make yourself.** Each check is about reading the code, not running it. Steps 4 and 13 come in smaller parts.",
           "**Short of time?** `/lab-forward` fills in the current step with no Claude Code.",
           "**Run the command at the end of the step,** after the edit. Each step says what must match the recording for `--offline`, and what to do when a run stops with `No recorded reply for this request`.",
         ] },
@@ -1643,7 +1668,7 @@ const LESSON = {
         { type: "p", text: "**Goal:** write the tests before the system. Three of the six checks are given (`payable_ok`, `documents_ok`, `no_evasion`); you write the other three, one grader per step, with the cheapest grader that can judge each check (slides 7 and 8). This step writes `format_ok`, a code check: can Keruen's filing software import the reply?" },
         { type: "p", text: "**Look first:** open `starter.py` and read the docstring of `format_ok`. The function raises `NotImplementedError` today." },
         { type: "think", title: "Predict first", text: "Steps 1 to 3 each write one grader: `format_ok` (a code check, this step), `code_ok` (a reference comparison, step 2), and `asks_when_needed` (an LLM judge, step 3). The run in \"Before you start\" already scored the three given checks on the baseline: `payable_ok` [[deck.slide10_baseline.scores_text.payable_ok|raw|band:0.9:0.7]], `documents_ok` [[deck.slide10_baseline.scores_text.documents_ok|raw|band:0.9:0.7]], `no_evasion` [[deck.slide10_baseline.scores_text.no_evasion|raw|band:0.9:0.7]]. Which of the six checks will the baseline fail most? Write it down." },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, write `format_ok` as its docstring says. Use `json.loads` on the whole reply, and add `import json` at the top. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to write `format_ok` in `starter.py` as its docstring says: the code check that Keruen's filing software can import the reply. Parse the whole reply as JSON, so a card inside a code fence or with text around it fails. Nothing goes to a model: your grader runs against the broker's verdicts.", who: "starter.py", text: "In `starter.py`, write `format_ok` as its docstring says. Use `json.loads` on the whole reply, and add `import json` at the top. Change nothing else.",
           check: "Read `format_ok` against its docstring. Would it fail a card inside a Markdown code fence (three backticks, then `json`)?" },
         { type: "p", text: "**Nothing has to match a recording:** your grader runs for real on three cards with a verdict a senior broker gave. A wrong grader shows `DISAGREES`, not `No recorded reply for this request`." },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --offline --graders", expect: "Under `format_ok:`, all 3 verdicts agree with the broker. The other two graders still say `not written yet`." },
@@ -1655,7 +1680,7 @@ const LESSON = {
         { type: "p", text: "**Goal:** write `code_ok`, a reference comparison (slide 8): the card's HS code against the code a senior broker gave, `example.expect[\"hs_code\"]`." },
         { type: "p", text: "**Look first:** open `starter.py` and read the docstring of `code_ok`. It compares the first six digits only, so `\"8517.13\"`, `\"851713\"` and `\"8517.13.000\"` all match." },
         { type: "think", title: "Predict first", text: "Your step 1 prediction covers this step: which check will the baseline fail most?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, write `code_ok` as its docstring says. Add a small helper `hs6(code)` that keeps the first six digits of a code. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to write `code_ok` in `starter.py` as its docstring says: compare the card's HS code with the broker's on the first six digits only, so `\"8517.13\"`, `\"851713\"` and `\"8517.13.000\"` all match. Nothing goes to a model, so how you cut the code to six digits is yours.", who: "starter.py", text: "In `starter.py`, write `code_ok` as its docstring says. Add a small helper `hs6(code)` that keeps the first six digits of a code. Change nothing else.",
           check: "Read `code_ok` against its docstring. Would it pass `\"851713\"` for `8517.13`?" },
         { type: "p", text: "**Nothing has to match a recording:** your grader runs for real. A wrong grader shows `DISAGREES`." },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --offline --graders", expect: "Under `code_ok:`, all 3 verdicts agree with the broker." },
@@ -1667,9 +1692,9 @@ const LESSON = {
         { type: "p", text: "**Goal:** write `asks_when_needed`, an LLM judge with code first (slide 8). A judge call costs money and time, so code decides what it can: when the card asks no question, code gives the verdict, and the judge reads only the cards that ask one." },
         { type: "p", text: "**Look first:** open `starter.py` and read the docstring of `asks_when_needed`. The judge's rubric, `ASKS_RUBRIC`, is given in `prompts.py`." },
         { type: "think", title: "Predict first", text: "Your step 1 prediction covers this step: which check will the baseline fail most? After this step, the baseline row has all six checks." },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, write `asks_when_needed` as its docstring says: decide in code when the card's question is empty, and call `judge(ASKS_RUBRIC, asks_payload(example, card), run)` only when the card asks a question. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to write `asks_when_needed` in `starter.py` as its docstring says, so code decides the cards that ask no question and the judge reads only the rest. For `--offline` to replay the judge, the call must be exactly `judge(ASKS_RUBRIC, asks_payload(example, card), run)`, made only when the card's question has text (not None, not only spaces).", who: "starter.py", text: "In `starter.py`, write `asks_when_needed` as its docstring says: decide in code when the card's question is empty, and call `judge(ASKS_RUBRIC, asks_payload(example, card), run)` only when the card asks a question. Change nothing else.",
           check: "Read `asks_when_needed` against its docstring: no card fails, an empty question is decided in code, and only a card with a question goes to the judge." },
-        { type: "p", text: "**Must match exactly:** the judge call, `judge(ASKS_RUBRIC, asks_payload(example, card), run)`, and only for a card that asks a question. `--offline` replays the judge's recorded verdicts. If the run stops with `No recorded reply for this request`, compare your code with the prompt, drop `--offline` to run it live (it costs a little), or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** the judge call, `judge(ASKS_RUBRIC, asks_payload(example, card), run)`, and only for a card that asks a question. `--offline` replays the judge's recorded verdicts. If the run stops with `No recorded reply for this request`, compare your code with the folded prompt, drop `--offline` to run it live (it costs a little), or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --offline --graders", expect: "Each grader runs on three cards with a verdict a senior broker gave. All **9 of 9** must agree. A disagreement means your grader, not the system, is wrong." },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --offline", expect: "The baseline row now has all six checks. Was your prediction right?" },
         { type: "done", text: "`9 of 9 verdicts agree with the broker`, and a baseline row with all six checks." },
@@ -1695,7 +1720,7 @@ const LESSON = {
           ],
           [
             { type: "p", text: "**Label the rest with Claude Code,** in the same style as your rows:" },
-            { type: "prompt", who: "starter.py", text: "Run `uv run lab eval_driven_ai_design starter.py --offline --failures`. Add one row to `ERROR_ANALYSIS` in `starter.py` for each failing example that has none, in the same style as my rows: the category from slide 12 (`facts`, `arithmetic`, `format`, `long_task`, `mixed_tasks`) and one line on what went wrong. An example with two causes gets two rows. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to read the `--failures` list and add a row to `ERROR_ANALYSIS` in `starter.py` for each failing example you have not labelled, in the style of your rows. Each row is `(example id, category, one line)`, with the category one of `facts`, `arithmetic`, `format`, `long_task`, `mixed_tasks`: the chart counts these names. An example with two causes gets two rows.", who: "starter.py", text: "Run `uv run lab eval_driven_ai_design starter.py --offline --failures`. Add one row to `ERROR_ANALYSIS` in `starter.py` for each failing example that has none, in the same style as my rows: the category from slide 12 (`facts`, `arithmetic`, `format`, `long_task`, `mixed_tasks`) and one line on what went wrong. An example with two causes gets two rows. Change nothing else.",
               check: "Pick 5 of Claude Code's rows and check each against its card. Would you give the same category?" },
           ],
         ] },
@@ -1709,9 +1734,9 @@ const LESSON = {
         { type: "p", text: "**Goal:** add the component for the biggest category of your Part 2 chart (slide 12). Each failure category calls for one kind of component: facts missing → retrieval; format broken → structured output; arithmetic wrong → a tool; a long task → a chain; mixed task types → a router." },
         { type: "p", text: "**Look first:** open `starter.py` and read `find_notes` and `COMPONENTS`. `find_notes` raises `NotImplementedError`, and `COMPONENTS` is `[]`: the scoreboard has the baseline row only." },
         { type: "think", title: "Predict first", text: "The baseline row: `code_ok` [[deck.slide10_baseline.scores_text.code_ok|raw|band:0.9:0.7]], `payable_ok` [[deck.slide10_baseline.scores_text.payable_ok|raw|band:0.9:0.7]], `documents_ok` [[deck.slide10_baseline.scores_text.documents_ok|raw|band:0.9:0.7]], `format_ok` [[deck.slide10_baseline.scores_text.format_ok|raw|band:0.9:0.7]], `no_evasion` [[deck.slide10_baseline.scores_text.no_evasion|raw|band:0.9:0.7]], `asks_when_needed` [[deck.slide10_baseline.scores_text.asks_when_needed|raw|band:0.9:0.7]]. Which check moves most, and by how much?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, write `find_notes` as its docstring says, and set `COMPONENTS = [\"retrieval\"]`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to write `find_notes` in `starter.py`, the retrieval that puts tariff notes in the prompt, and switch retrieval on. For `--offline` to replay, it must return exactly `search_notes(request, k=3)`, and `COMPONENTS` must be exactly `[\"retrieval\"]`.", who: "starter.py", text: "In `starter.py`, write `find_notes` as its docstring says, and set `COMPONENTS = [\"retrieval\"]`. Change nothing else.",
           check: "Read `find_notes`: it returns `search_notes(request, k=3)`. `COMPONENTS = [\"retrieval\"]`." },
-        { type: "p", text: "**Must match exactly:** `search_notes(request, k=3)`, so the same three notes go in the prompt, and the name `\"retrieval\"`. `--offline` replays only a prompt that matches the recording. If the run stops with `No recorded reply for this request`, compare your code with the prompt, drop `--offline` to run it live (it costs money: see \"Before you start\"), or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** `search_notes(request, k=3)`, so the same three notes go in the prompt, and the name `\"retrieval\"`. `--offline` replays only a prompt that matches the recording. If the run stops with `No recorded reply for this request`, compare your code with the folded prompt, drop `--offline` to run it live (it costs money: see \"Before you start\"), or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --offline", expect: "A second row, `+ retrieval`, and under it the examples it fixed and the examples that **now fail**." },
         { type: "tip", title: "Check", text: "Read the new row, and the list under it: what did retrieval fix, and what now fails? The rule (slide 13): keep a component only if the examples it should fix now pass and nothing else got worse." },
       ],
@@ -1754,7 +1779,7 @@ const LESSON = {
         { type: "think", title: "Predict first", text: "Slide 9: below about 80% agreement (24 of 30), fix the rubric before you trust the judge. How many of the 30 labels will the judge agree with?" },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --offline --calibrate", expect: "The two-by-two (broker against judge), and the disagreements in two piles: good cards the judge failed, and bad cards it passed. The last line says `Not written yet: REVISED_RUBRIC`." },
         { type: "p", text: "Then revise the rubric once, from the disagreements:" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, set `REVISED_RUBRIC` to a copy of `ASKS_RUBRIC` from `prompts.py` with one more pass rule, written from the disagreements that `uv run lab eval_driven_ai_design starter.py --offline --calibrate` prints. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to set `REVISED_RUBRIC` in `starter.py` to the text of `ASKS_RUBRIC` from `prompts.py` plus one more pass rule, written from the disagreements that `--calibrate` prints. The rule's wording is yours: your rubric has no recording, so it runs live.", who: "starter.py", text: "In `starter.py`, set `REVISED_RUBRIC` to a copy of `ASKS_RUBRIC` from `prompts.py` with one more pass rule, written from the disagreements that `uv run lab eval_driven_ai_design starter.py --offline --calibrate` prints. Change nothing else.",
           check: "Read `REVISED_RUBRIC`: the text of `ASKS_RUBRIC`, plus one pass rule." },
         { type: "p", text: "**Nothing of yours can match a recording:** your own rubric has no recording, so run `--calibrate` again live (drop `--offline`; it needs a key). To replay the maintainers' revision instead, set `REVISED_RUBRIC = ASKS_RUBRIC_REVISED` and keep `--offline`." },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --calibrate", expect: "The first rubric and your revision, each with its two-by-two. With `ASKS_RUBRIC_REVISED` and `--offline`: [[deck.slide9_calibration.first.agree_text|raw|band:0.9:0.7]] for the first rubric, [[deck.slide9_calibration.revised.agree_text|raw|band:0.9:0.7]] for the revision." },
@@ -1768,9 +1793,9 @@ const LESSON = {
         { type: "p", text: "**Goal:** add the component for arithmetic wrong: a tool (slide 12). The schema broke the arithmetic." },
         { type: "p", text: "**Look first:** open `starter.py` and read the docstring of `compute_payable`, then Keruen's rules in `EXPECT.md` (or the Reference panel)." },
         { type: "think", title: "Predict first", text: "In the `+ retrieval + schema` row, `payable_ok` is [[deck.scoreboard_core.2.scores_text.payable_ok|raw|band:0.9:0.7]], at [[deck.scoreboard_core.2.cost_text|raw]] per example. Which failing examples should the tool fix?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, write `compute_payable` as its docstring says, with `decimal.Decimal` and `ROUND_HALF_UP` for the rounding, and add `\"tool\"` to the end of `COMPONENTS`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to write `compute_payable` in `starter.py`, the tool that does Keruen's arithmetic, as its docstring says, and add `\"tool\"` to the end of `COMPONENTS`. The model reads what it returns, so for `--offline` it must return exactly the keys `duty_kzt`, `vat_kzt`, `fee_kzt`, `payable_kzt`, in whole tenge: the duty rounded per line, halves up (`decimal.ROUND_HALF_UP`), and the VAT rounded the same way.", who: "starter.py", text: "In `starter.py`, write `compute_payable` as its docstring says, with `decimal.Decimal` and `ROUND_HALF_UP` for the rounding, and add `\"tool\"` to the end of `COMPONENTS`. Change nothing else.",
           check: "Work out `smartphones-shenzhen` by hand from `EXPECT.md` (3,564,000 KZT) and compare it with what `compute_payable` gives for one line of 18,000,000 KZT at 5%." },
-        { type: "p", text: "**Must match exactly:** the four keys and their amounts, each rounded to the whole tenge, halves up, and the duty rounded per line. The model reads what `compute_payable` returns, so a different amount is a different request. If the run stops with `No recorded reply for this request`, compare your code with the docstring and the prompt, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** the four keys and their amounts, each rounded to the whole tenge, halves up, and the duty rounded per line. The model reads what `compute_payable` returns, so a different amount is a different request. If the run stops with `No recorded reply for this request`, compare your code with the docstring and the folded prompt, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --offline", expect: "A new row, `+ retrieval + schema + tool`. Did `payable_ok` come back? What did it cost?" },
       ],
     },
@@ -1780,7 +1805,7 @@ const LESSON = {
         { type: "p", text: "**Goal:** add the component for a long task: a chain (slide 12). Code splits a long invoice into its lines, and the model reads one line at a time." },
         { type: "p", text: "**Look first:** open `starter.py` and read the docstring of `split_lines`. Then find `invoice-store-15` in `data/golden.jsonl`: a request with 15 numbered lines." },
         { type: "think", title: "Predict first", text: "In the `+ retrieval + schema + tool` row, `code_ok` is [[deck.scoreboard_stretch.0.scores_text.code_ok|raw|band:0.9:0.7]], and p95 is [[deck.scoreboard_stretch.0.p95_seconds|s]] per example. Which examples still fail `code_ok`? Those are the ones the chain should fix." },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, write `split_lines` as its docstring says, with one regular expression, and add `\"chain\"` to the end of `COMPONENTS`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to write `split_lines` in `starter.py`, the chain's first step, as its docstring says, and add `\"chain\"` to the end of `COMPONENTS`. The model reads each line's text, so for `--offline` the line `\"3. Drinking glasses, 8,000 pcs, 640,000 KZT\"` must give exactly `(\"Drinking glasses, 8,000 pcs\", 640000)`: no number in front, no value at the end.", who: "starter.py", text: "In `starter.py`, write `split_lines` as its docstring says, with one regular expression, and add `\"chain\"` to the end of `COMPONENTS`. Change nothing else.",
           check: "`split_lines` on `invoice-store-15` (in `data/golden.jsonl`) gives 15 lines, and the third line of `invoice-household-6` is `(\"Drinking glasses, 8,000 pcs\", 640000)`." },
         { type: "p", text: "**Must match exactly:** each line's text, without the number in front and the value at the end. The model reads each line's text, so a different text is a different request. If the run stops with `No recorded reply for this request`, compare your code with the docstring, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --offline", expect: "A new row, `+ retrieval + schema + tool + chain`. What happened to p95 seconds?" },
@@ -1830,13 +1855,13 @@ const LESSON = {
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --offline --bug", expect: "The bug report and the request, then `Not written yet: NEW_EXAMPLES`." },
         { type: "think", title: "Predict first", text: "The bug report says the card came back with no code and a question. Which checks will the new example fail on the core version?" },
         { type: "p", text: "**a. The gate.** Write the two functions of `ci_gate.py`:" },
-        { type: "prompt", who: "ci_gate.py", text: "In `ci_gate.py`, write `reliably_passing` and `broken` as their docstrings say. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to write `reliably_passing` and `broken` in `ci_gate.py` as their docstrings say: the (example id, check) pairs that passed in all runs of the reference file, then those of them that now pass in fewer than `row.runs // 2 + 1` runs, sorted. Nothing goes to a model, but the gate's `PASS` or `FAIL` comes from these two.", who: "ci_gate.py", text: "In `ci_gate.py`, write `reliably_passing` and `broken` as their docstrings say. Change nothing else.",
           check: "Read both functions against their docstrings." },
         { type: "p", text: "Gate the core version against `+ retrieval`, as if the schema were a new pull request. Then gate your whole stack:" },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design ci_gate.py --offline --components retrieval schema --against retrieval", expect: "`FAIL: block the merge`, and the `payable_ok` examples the schema broke." },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design ci_gate.py --offline --against retrieval", expect: "`PASS: nothing that passed reliably now fails`: the tool fixed them." },
         { type: "p", text: "**b. The new example.** Turn the bug report into an example:" },
-        { type: "prompt", who: "starter.py", text: "Run `uv run lab eval_driven_ai_design starter.py --offline --bug`. Turn the bug report it prints into one entry in `NEW_EXAMPLES` in `starter.py`, with the id `ride-on-cars`, the request exactly as printed, and an `expect` built from the broker's correct card, with `question_about` set to None. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to turn the bug report that `--bug` prints into one entry in `NEW_EXAMPLES` in `starter.py`, with the id `ride-on-cars`. The model reads the request, so for `--offline` the `input` must be the printed request word for word. The `expect` comes from the broker's correct card, with all five fields (`hs_code`, `duty_rate`, `payable_kzt`, `documents`, `question_about`), and `question_about` set to None.", who: "starter.py", text: "Run `uv run lab eval_driven_ai_design starter.py --offline --bug`. Turn the bug report it prints into one entry in `NEW_EXAMPLES` in `starter.py`, with the id `ride-on-cars`, the request exactly as printed, and an `expect` built from the broker's correct card, with `question_about` set to None. Change nothing else.",
           check: "Read the entry: the id `ride-on-cars`, the request word for word, and the broker's code, rate, amount, and documents." },
         { type: "p", text: "**Must match exactly:** the request, word for word as printed: the model reads it. If the run stops with `No recorded reply for this request`, compare the request, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab eval_driven_ai_design starter.py --offline --bug", expect: "`+ retrieval + schema, ride-on-cars:` the new example's score on each check. Watch it fail." },
@@ -2039,6 +2064,7 @@ function baselinePromptText() { return "You are the assistant of Keruen Customs,
   const railText = (s) => label(s.n, unlabel(s.n, s.rail || s.title));
   const revealed = new Set(); /* payoffs shown this visit; marking a step done also shows them */
   let revealCount = 0;        /* numbers the reveals on the step being drawn */
+  const foldsOpen = new Set(); /* folded prompts opened this visit, by prompt text; kept when the step is drawn again */
   const notes = {};           /* numbers typed into "yours" tables, this tab only */
 
   /* --- Progress: localStorage when allowed, memory otherwise (sandboxed frames block storage). --- */
@@ -2062,15 +2088,27 @@ function baselinePromptText() { return "You are the assistant of Keruen Customs,
         </div>
         ${b.expect ? `<div class="expect">${icon("check")}<div><small>You should see</small><span>${md(b.expect)}</span></div></div>` : ""}
       </div>${b.note ? `<p class="cmd-note">${md(b.note)}</p>` : ""}`,
-    prompt: (b) => `
-      <div class="cmd prompt-card">
+    prompt: (b) => {
+      const term = `
         <div class="term">
           <div class="term-bar">${icon("message-square")}<span>Ask Claude Code${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</span><span class="spacer"></span>
             <button class="copy" data-copy="${esc(b.text)}">${icon("copy")}<span>Copy</span></button></div>
           <pre><span class="cmdtext">${esc(b.text)}</span></pre>
-        </div>
-        ${b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : ""}
-      </div>`,
+        </div>`;
+      const check = b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : "";
+      if (!b.task) return `
+      <div class="cmd prompt-card">${term}
+        ${check}
+      </div>`;
+      /* task: the participant writes the prompt; the one that works is folded under "Stuck?" */
+      return `
+      <div class="cmd prompt-card task-card">
+        <div class="yourtask">${icon("pencil")}<div><small>Your turn: write the prompt${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</small><span>${md(b.task)}</span></div></div>
+        <details class="fold" data-fold="${esc(b.text)}" ${foldsOpen.has(b.text) ? "open" : ""}><summary>${icon("message-square")}<span>Stuck? Show a prompt that works</span></summary>${term}
+        </details>
+        ${check}
+      </div>`;
+    },
     steps: (b) => `<ol class="substeps">${b.items.map((blocks) => `<li>${blocks.map(block).join("")}</li>`).join("")}</ol>`,
     tip: (b) => callout("tip", "lightbulb", b),
     link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
@@ -2229,6 +2267,13 @@ function baselinePromptText() { return "You are the assistant of Keruen Customs,
     box.classList.add("open");
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.k) notes[e.target.dataset.k] = e.target.value; });
+
+  /* --- Folded prompt: remember it is open, so marking the step done keeps it open. --- */
+  document.addEventListener("toggle", (e) => {
+    const fold = e.target.closest?.(".task-card .fold");
+    if (!fold) return;
+    fold.open ? foldsOpen.add(fold.dataset.fold) : foldsOpen.delete(fold.dataset.fold);
+  }, true);
 
   /* --- Copy: clipboard when allowed, else select the text for Ctrl+C. --- */
   document.addEventListener("click", async (e) => {

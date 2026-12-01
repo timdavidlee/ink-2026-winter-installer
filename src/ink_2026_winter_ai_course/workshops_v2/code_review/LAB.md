@@ -29,7 +29,8 @@ Run `prs.py` again only to start over: it rebuilds `payments-service/` from scra
 ### How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down.
-- **The edit comes in small sub-steps** (a, b, c). Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it.
+- **You write the prompts.** Each edit is a short task in plain words, such as "tell Claude to set `VERIFY_PROMPT` in `starter.py`". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? Compare your prompt with the prompt that works, under the task.
+- **A bigger edit comes in small sub-steps** (a, b, c), one task each, and each says what to change and why. Each sub-step's check is about reading the code, not running it.
 - **Short of time?** The solution prompt under "Short of time?" does the whole step at once. `/lab-forward` fills in steps 1 to 7 with no Claude Code; the stretch parts' solutions are in `solutions/stretch.py`.
 - **Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`.
 
@@ -118,11 +119,15 @@ Then open `starter.py`: `ReviewContext` has no fields yet, `render_context` rais
 
 **a. Type the context:** the context card's six fields.
 
+**Your turn: write the prompt.** Tell Claude to give `ReviewContext` in `starter.py` the context card's six fields, all `str`, and keep its docstring. The model reads the fields in this order, so for `--offline` the names and order must be exactly: `who_uses_it`, `traffic`, `data`, `if_it_fails`, `rollout`, `urgency`.
+
 > In `starter.py`, give `ReviewContext` six `str` fields, in this order: `who_uses_it`, `traffic`, `data`, `if_it_fails`, `rollout`, `urgency`. Keep its docstring. Change nothing else.
 
 Check: read `ReviewContext`: six `str` fields in that order, and its docstring.
 
 **b. Render it into the prompt:** the context block the reviewer reads before the diff.
+
+**Your turn: write the prompt.** Tell Claude to write `render_context(ctx)` in `starter.py`: the context block the reviewer reads before the diff. The model reads it, so for `--offline` it must return exactly `"Context:\n"`, then one line per field in the order of `ctx.model_dump()`: the field name as it is, a colon, one space, the value. Join the lines with `"\n"`, with nothing after the last one.
 
 > In `starter.py`, write `render_context(ctx)` so it returns `"Context:\n"` followed by one line per field, `f"{name}: {value}"` for each `name, value` in `ctx.model_dump().items()`, joined with `"\n"`. Change nothing else.
 
@@ -130,9 +135,11 @@ Check: read `render_context`: `"Context:\n"`, then one `name: value` line per fi
 
 **c. Rate severity from the context:** and name the context field that justifies it.
 
+**Your turn: write the prompt.** Tell Claude to set `CONTEXT_RULE` in `starter.py`: a rule that rates severity from the context block. It goes at the end of the system prompt, so for `--offline` it must be exactly this string, leading space included: `" Rate each finding's severity from the context block: blocking only if the context says that failure matters here. In context_field, name the context field that justifies the severity, or none."`
+
 > In `starter.py`, set `CONTEXT_RULE` to this string, leading space included: `" Rate each finding's severity from the context block: blocking only if the context says that failure matters here. In context_field, name the context field that justifies the severity, or none."` Change nothing else.
 
-Check: read `CONTEXT_RULE`: it starts with a space, and the words are exactly the ones in the prompt.
+Check: read `CONTEXT_RULE`: it starts with a space, and the words are exactly the ones in the task.
 
 **Short of time?** This one prompt does a to c:
 
@@ -207,17 +214,23 @@ To vote, you need to know when two reviews report the same thing: the same file,
 
 **a. Walk the findings:** every finding of every review, in order, each remembered with its run number.
 
+**Your turn: write the prompt.** Tell Claude to start `group(reviews)` in `starter.py`: walk every finding of every review in order, and use the review's index as its run number. A group holds a list of findings and a set of run numbers; for now, each finding starts its own group. Return the groups' lists of findings, in the order the groups were made. Keep the findings in the order they arrive: a group's first finding is the one step 7 sends to the model.
+
 > In `starter.py`, write `group(reviews)`. Keep a list of groups; each group is a list of findings and a set of run numbers. Walk the reviews in order, with `run` as the review's index, and each review's findings in order. For now, start a new group for each finding. Return the groups' lists of findings, in the order the groups were made. Change nothing else.
 
 Check: read `group`: `enumerate(reviews)` gives `run`, and each group holds its findings and a set of run numbers.
 
 **b. Join the same finding:** the same file, a line close by, a similar claim, and at most one finding per run in a group.
 
+**Your turn: write the prompt.** Tell Claude to make `group` join findings that say the same thing. Put a finding `f` in the first group whose first finding `first` has the same `file`, `abs(f.line - first.line) <= NEAR`, and `similar(f, first)`, and that has no finding from this run yet; add the run to that group's set. If no group fits, start a new one. Step 7 sends the kept findings to the model, so for `--offline` the rule must be exactly this.
+
 > In `group`, put a finding `f` in the first group whose first finding `first` has the same `file`, `abs(f.line - first.line) <= NEAR`, and `similar(f, first)`, and whose run numbers do not include `run`; add `run` to that group's set. If no group fits, start a new group. Change nothing else.
 
 Check: read `group`: the first group that fits wins, and a new group starts only when none fits.
 
 **c. Vote:** keep a finding when at least `k` reviews found it.
+
+**Your turn: write the prompt.** Tell Claude to write `vote(reviews, k)` in `starter.py`: keep a finding when at least `k` reviews found it. Use `group(reviews)`, and return the first finding of each group that has at least `k` findings, in group order. The first finding is the one step 7 sends to the model.
 
 > In `starter.py`, write `vote(reviews, k)`: return the first finding of every group from `group(reviews)` that has at least `k` findings. Change nothing else.
 
@@ -261,11 +274,15 @@ uv run lab code_review starter.py batch --pr 5 --offline
 
 **a. Tell the verifier its job:** try to refute the finding, not repeat it.
 
+**Your turn: write the prompt.** Tell Claude to set `VERIFY_PROMPT` in `starter.py`: the verifier's system prompt, which tells it to try to refute the finding, not repeat it. The model reads it, so for `--offline` it must be exactly: `"You check one finding from an automated review of a payments-service pull request. You get the finding, and the whole files it concerns with the service modules they import. Try to refute it: read the code and decide whether the claim is true and the failure scenario can happen. Set real to true only if the finding holds up."`
+
 > In `starter.py`, set `VERIFY_PROMPT` to this string: `"You check one finding from an automated review of a payments-service pull request. You get the finding, and the whole files it concerns with the service modules they import. Try to refute it: read the code and decide whether the claim is true and the failure scenario can happen. Set real to true only if the finding holds up."` Change nothing else.
 
-Check: read `VERIFY_PROMPT`: the words are exactly the ones in the prompt.
+Check: read `VERIFY_PROMPT`: the words are exactly the ones in the task.
 
 **b. Make the call:** one finding and the whole files in, a typed `Verdict` out.
+
+**Your turn: write the prompt.** Tell Claude to write `verify(model, finding, files)` in `starter.py`: one call to the `model` passed in that returns the `Verdict` itself. The model reads the schema and the messages, so for `--offline` use `model.with_structured_output(Verdict, method="json_schema")` with no other arguments, and send exactly two messages: `SystemMessage(VERIFY_PROMPT)`, then `HumanMessage(f"Finding:\n{format_finding(finding)}\n\nFiles:\n{files}")`.
 
 > In `starter.py`, write `verify(model, finding, files)`: `checker = model.with_structured_output(Verdict, method="json_schema")`, then return `checker.invoke([SystemMessage(VERIFY_PROMPT), HumanMessage(f"Finding:\n{format_finding(finding)}\n\nFiles:\n{files}")])`. Change nothing else.
 
@@ -305,6 +322,8 @@ Do these in order, in `stretch.py`. Each part's solution is in `solutions/stretc
 ### Part 2: fix the repo, not the PR (PR 2, short)
 
 PR 2 adds an FX quote endpoint. `fx.get_rate` returns `None` for a pair the provider has no rate for, and the quote multiplies it. **Predict first:** of the comments the reviewer makes on PR 2, how many would a linter catch for free? Run `uv run lab code_review stretch.py lint --pr 2 --offline`, then compare with `uv run lab code_review starter.py show --pr 2 --offline`. A comment the reviewer keeps making is a rule missing from the repo. Put each one in the cheapest place that can enforce it: a linter rule (run in CI before the model), then a conventions file the reviewer loads, then the prompt. Coding agents read the same file, so the next PR arrives closer to right.
+
+**Your turn: write the prompt.** Tell Claude to fill in Part 2 in `stretch.py`: add ruff's pep8-naming rules with `LINT_EXTEND = ["N"]`, and set `CONVENTIONS` and `LINTER_RULE`. The linter output, the conventions file, and the rule all reach the model, so for `--offline` copy `CONVENTIONS` and `LINTER_RULE` from `solutions/stretch.py`, character for character. Your own conventions are a different request: drop `--offline` to run them live.
 
 Paste: *"In `stretch.py`, set `LINT_EXTEND = ["N"]` (ruff's pep8-naming rules). Set `CONVENTIONS` and `LINTER_RULE` to the values in `solutions/stretch.py`, character for character. Change nothing else."* (Read the conventions file first: it lists the team's decisions, not instructions to the reviewer.) Run `uv run lab code_review stretch.py lint --pr 2 --offline`, then `uv run lab code_review stretch.py conventions --pr 2 --offline` and `--pr 0`. The "before" row is the reviewer with the context block (Part 1). Record the other findings per review before and after, and whether the `None` bug is the first finding.
 

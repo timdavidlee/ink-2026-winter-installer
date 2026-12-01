@@ -24,6 +24,7 @@ The lab step commands (`/lab-status`, `/lab-forward`, `/lab-back`, `/lab-restore
 ## Rules for lab work
 
 - Do the step the participant asks for, in the file `LAB.md` names. Don't work ahead
+- Most steps give a task ("Your turn: write the prompt") and the participant writes the prompt from it. Do what their prompt says. If it leaves out text the step's task pins exactly (a prompt, a message, a name), say so before you fill it in: the offline replay needs that text as the step gives it
 - Don't edit a lab's `_plumbing.py`, `checkpoints/`, `recordings/`, `results/`, or `data/`: the offline runs depend on them
 - Don't copy from `checkpoints/` or `solutions/` unless the participant asks for the solution. `/lab-forward` is how a participant skips a step
 - Product Specs (`product_specs/`) has no `starter.py`: the participant opens its folder as the VS Code window, and its own `CLAUDE.md` says which `./lab` command each sentence runs. The participant marks `notes/assumptions.md` and writes `specs/mine.md`. Don't edit its `service/`, `prototype/`, `grader/`, or `labtools/`, and don't read `grader/` or `recordings/`

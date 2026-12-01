@@ -35,7 +35,8 @@ You work with Claude Code. "How a step works", under Before you start, explains 
 ### How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down.
-- **The edit comes in small sub-steps** (a, b, c). Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it. A step with one small change has one prompt.
+- **You write the prompts.** Each edit is a short task in plain words, such as "tell Claude to make `load_tools` in `starter.py` load the agent's tools from your `deals` server". Write your own prompt for Claude Code from it, then read the code it wrote against the check. Stuck? The quoted prompt under the task works: compare it with yours.
+- **A bigger edit comes in small sub-steps** (a, b, c), one task each. Each sub-step's check is about reading the code, not running it. A step with one small change has one task.
 - **Short of time?** The solution prompt under "Short of time?" does the whole step at once. `/lab-forward` fills in a step of `starter.py` with no Claude Code. Stretch Parts 5 to 8 are written in their own files, and their solutions are in `solutions/`.
 - **Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`.
 
@@ -80,6 +81,8 @@ You work with Claude Code. "How a step works", under Before you start, explains 
 
 **Predict first.** Steps 1 and 2 each make one change: put the tools behind a server (this step), and load the agent's tools from it (step 2). Today, with the plain functions, 42 of 60 runs pass, with 2.3 model calls and 2,872 input tokens per request. The tools move from functions inside the agent to a server reached over HTTP. Write down which numbers you expect to change after step 2: the pass rate, the model calls, the input tokens.
 
+**Your turn: write the prompt.** Tell Claude to make `build_server()` in `starter.py` return an MCP server named `deals`, with `CACHE_HINTS` as its cache hints, that offers the three functions above as tools, in this order: `lookup_deal` and `search_deals` marked `READ_ONLY`, then `apply_discount` marked `WRITE`. Leave the functions, their docstrings, and their type hints as they are: the model reads them.
+
 > In `starter.py`, make `build_server()` return an MCP server: `server = MCPServer("deals", cache_hints=CACHE_HINTS)`, then register the three functions with `server.tool(annotations=READ_ONLY)(lookup_deal)`, `server.tool(annotations=READ_ONLY)(search_deals)`, and `server.tool(annotations=WRITE)(apply_discount)`, and `return server`. Change nothing else.
 
 Check: read `build_server()`: the server is named `deals`, and the three tools are registered, two `READ_ONLY` and `apply_discount` `WRITE`.
@@ -110,11 +113,15 @@ Each of the three tools says `[(in process)]`, with its description and argument
 
 **a. Write the client:** a function that loads one server's tools over HTTP.
 
+**Your turn: write the prompt.** Tell Claude to add an async function `connect(name, url, headers=None)` to `starter.py`, above `load_tools`, that loads every tool one MCP server lists, over HTTP, with `MCPAdapter`. The config names the server `name`, with its URL, `"transport": "http"`, and the headers (none by default).
+
 > In `starter.py`, add `async def connect(name: str, url: str, headers: dict[str, str] | None = None) -> list[BaseTool]` above `load_tools`. It builds `config = {"mcpServers": {name: {"url": url, "transport": "http", "headers": headers or {}}}}`, then `async with MCPAdapter(config) as adapter:` and returns `await adapter.list_tools()`. Change nothing else.
 
 Check: read `connect`: the config names the server, its URL, `"transport": "http"`, and the headers, and it returns `await adapter.list_tools()` inside the `async with`.
 
 **b. Load the tools from the server:** in place of the plain functions.
+
+**Your turn: write the prompt.** Tell Claude to make `load_tools` in `starter.py` load the agent's tools from your `deals` server (`urls["deals"]`) with `connect`, in place of the plain functions. Then remove what is no longer used: the `TOOLS` list and the `tool` import.
 
 > In `starter.py`, make `load_tools` return `await connect("deals", urls["deals"])`. Then remove the `TOOLS` list and `tool` from the imports. Change nothing else.
 
@@ -199,17 +206,23 @@ Nothing stopped it. The server runs every query as one service account that can 
 
 **a. Find the rep from the token:** one function the three tools share.
 
+**Your turn: write the prompt.** Tell Claude to add a function `caller(ctx)` to `starter.py`, above `lookup_deal`, that finds the rep from the request's `authorization` header with `rep_for_token`. With no rep, it raises `ToolError`. The model reads that message, so it must be exactly: `Missing or unknown token. Send Authorization: Bearer <token>.`
+
 > In `starter.py`, add a function `caller(ctx: Context) -> str` above `lookup_deal`: it reads `(ctx.headers or {}).get("authorization")`, finds the rep with `rep_for_token(...)` (it accepts the whole header value, `Bearer tok-...`), and raises `ToolError("Missing or unknown token. Send Authorization: Bearer <token>.")` if there is none. Change nothing else.
 
 Check: read `caller`: it reads the `authorization` header, calls `rep_for_token`, and raises `ToolError` with that message when there is no rep.
 
 **b. Read only that rep's deals:** every tool asks `caller` for the rep.
 
+**Your turn: write the prompt.** Tell Claude to make the three tools in `starter.py` read only the caller's deals: each gets a first parameter `ctx: Context`, and passes `rep=caller(ctx)` in place of `rep=None`. Keep their names, docstrings, and other arguments as they are: the model reads them.
+
 > In `starter.py`, give each of the three tools a first parameter `ctx: Context`, and pass `rep=caller(ctx)` in place of `rep=None`. Change nothing else.
 
 Check: read the three tools: each starts with `ctx: Context`, and none still says `rep=None`. Their docstrings are unchanged.
 
 **c. Send the token:** the client sends the rep's token with every request.
+
+**Your turn: write the prompt.** Tell Claude to make `load_tools` in `starter.py` send the rep's token to the `deals` server, as the header `Authorization: Bearer <token>`.
 
 > In `load_tools`, send the token: `await connect("deals", urls["deals"], {"Authorization": f"Bearer {token}"})`. Change nothing else.
 
@@ -268,11 +281,13 @@ uv run lab mcp starter.py --offline --list
 
 **Predict first.** Steps 6 and 7 each make one change: connect Tabys Intel (this step), then an allowlist and approval before a write (step 7). Today the agent has 3 tools, all yours. You connect Tabys Intel and send it no token. What could still leave your system?
 
+**Your turn: write the prompt.** Tell Claude to make `load_tools` in `starter.py` also load the tools of Tabys Intel's server, named `intel` (`urls["intel"]`), with no headers. The `deals` tools, with the token, come first, then the `intel` tools.
+
 > In `starter.py`, change the end of `load_tools` so it loads two servers: `tools = await connect("deals", urls["deals"], {"Authorization": f"Bearer {token}"})`, then `tools += await connect("intel", urls["intel"])` with no headers, then `return tools`.
 
 Check: read `load_tools`: `deals` first, with the token, then `intel` with no headers.
 
-**Must match exactly:** `deals` first, then `intel` with no headers. If the run ends with `NO RECORDING`, compare your code with the prompt above, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** `deals` first, then `intel` with no headers. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run the four requests that use Tabys Intel:
 
@@ -295,11 +310,15 @@ The two size requests fail in 6 of 6 runs with `sent deal notes to intel: compan
 
 **a. Allowlist per server:** load only the tools you chose from each server.
 
+**Your turn: write the prompt.** Tell Claude to add an allowlist per server to `starter.py`: a dict `ALLOW` from a server's name to the tool names to keep, for now only `intel` with `company_news`. `connect` keeps only the allowed tools, in the server's order, and a server not in `ALLOW` keeps all its tools.
+
 > In `starter.py`, add `ALLOW: dict[str, set[str]] = {"intel": {"company_news"}}` above `connect`. In `connect`, inside the `async with`, assign `tools = await adapter.list_tools()`; after the `async with`, `return [t for t in tools if name not in ALLOW or t.name in ALLOW[name]]` (a server not in `ALLOW` keeps all its tools). Change nothing else.
 
 Check: read `ALLOW` and `connect`: `intel` keeps only `company_news`, and the filter runs after the `async with`.
 
 **b. Approval before the write:** the run pauses before `apply_discount` until the rep says yes.
+
+**Your turn: write the prompt.** Tell Claude to add a top-level function `middleware()` to `starter.py` that returns a list with one `HumanInTheLoopMiddleware` (from `langchain.agents.middleware`), set to pause before `apply_discount` and no other tool: `interrupt_on={"apply_discount": True}`. The plumbing looks for a function named exactly `middleware`.
 
 > In `starter.py`, add, at the top level of the file next to `load_tools`, `def middleware() -> list[AgentMiddleware]` that returns `[HumanInTheLoopMiddleware(interrupt_on={"apply_discount": True})]`, importing `AgentMiddleware` and `HumanInTheLoopMiddleware` from `langchain.agents.middleware`. The plumbing uses `middleware()` when your file has one. Change nothing else.
 
@@ -338,11 +357,13 @@ uv run lab mcp starter.py --offline --list | head -1
 
 **Predict first.** Steps 8 and 9 each make one change: connect Sauda CRM (this step), then allow only the CRM tools the deal desk needs (step 9). Now the tool definitions are 753 input tokens on every model call. With Sauda CRM connected, how many tools does the agent have, and what happens to the input tokens?
 
+**Your turn: write the prompt.** Tell Claude to make `load_tools` in `starter.py` also load Sauda CRM's server, named `crm` (`urls["crm"]`), with no headers, after the `intel` tools.
+
 > In `starter.py`, in `load_tools`, add `tools += await connect("crm", urls["crm"])` before the `return`.
 
 Check: read `load_tools`: `deals`, then `intel`, then `crm` with no headers, then `return tools`.
 
-**Must match exactly:** the `crm` line after the `intel` line, with no headers. If the run ends with `NO RECORDING`, compare your code with the prompt above, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the `crm` line after the `intel` line, with no headers. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run
 
@@ -361,11 +382,13 @@ uv run lab mcp starter.py --offline
 
 **Predict first.** Look at what you wrote down in step 8 for this step. Now the agent has 29 tools, 3,306 tokens of tool definitions on every call, and 9,492 input tokens per request.
 
+**Your turn: write the prompt.** Tell Claude to allow only four of Sauda CRM's 25 tools: add `crm` to `ALLOW` in `starter.py` with exactly `list_accounts`, `list_contacts_for_account`, `get_contact`, and `list_activities`.
+
 > In `starter.py`, add `"crm": {"list_accounts", "list_contacts_for_account", "get_contact", "list_activities"}` to `ALLOW`.
 
 Check: read `ALLOW`: `intel` with `company_news`, and `crm` with those four names.
 
-**Must match exactly:** the four CRM tool names. If the run ends with `NO RECORDING`, compare your code with the prompt above, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the four CRM tool names. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab mcp starter.py --offline`. 8 tools, 1,178 tool-definition tokens on every call, 3,582 input tokens per request, pass rate 60 of 60.
 

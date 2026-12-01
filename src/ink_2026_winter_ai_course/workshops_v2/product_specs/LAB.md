@@ -24,14 +24,14 @@ You get the agent's assumptions list and a throwaway prototype of that one-line 
    If VS Code or Claude Code asks whether you trust this folder, say yes. Until you do, Claude Code asks before every lab command.
 
 3. Your course key already works for this lab: Claude Code uses it through your setup from the SETUP page, and the lab's own model calls read the repository's `.env`. If the facilitator gives you a different key on the day, type `./lab key` in VS Code's terminal, paste the key, and reload the window (Command Palette: "Reload Window"). That is the only thing you type in a terminal.
-4. Open the Claude Code panel and say: **"Check my setup."** Claude Code runs `./lab check` and reports **live** mode or **replay** mode. Replay mode is fine: the whole lab works in it.
+4. Open the Claude Code panel. **Your turn: write the prompt.** Tell Claude to check your setup, and to tell you whether the lab runs in live mode or replay mode. Stuck? Say: **"Check my setup."** Claude Code runs `./lab check` and reports **live** mode or **replay** mode. Replay mode is fine: the whole lab works in it.
 
 A week before, you can run the offline part of the check yourself: `./lab check --offline` prints `OK  offline check passed`.
 
 **How a part works:**
 
 - **Each part** has a goal and something to look at first. Parts 1 and 3 have a prediction to write down.
-- **You say one sentence per action,** shown as a quote with the words to copy. Claude Code knows which command each sentence runs (the table under "What to say to Claude Code"). The decisions and the writing are yours.
+- **You write the prompts.** Each action is a short task in plain words, such as "tell Claude to run the hidden scenarios against the prototype". Write your own sentence for Claude Code from it, then read what it ran against the check under the task. Stuck? The sentence that works is the quote under the task: compare it with yours. Claude Code knows which command each sentence runs (the table under "What to say to Claude Code"). The decisions and the writing are yours.
 - **Part 2's writing comes in small sub-steps,** one section of the spec each: a. Rules, b. Scenarios, c. Boundaries.
 - **Short of time?** In Part 2, the checkpoint spec skips the sub-steps.
 - **The run comes once, at the end of each part:** the hidden scenarios against the prototype, the check of your scenarios, the score of your build. Nothing has to match a recording. Only B1 and the scenario form (Part 2) must match exactly.
@@ -101,11 +101,15 @@ The credit desk assistant calls `POST /invoices/{id}/credits`. That call is B1 i
 
 **Look first:** ask to see what the prototype does with the test inputs from the assumptions list (`probes.yaml`):
 
+**Your turn: write the prompt.** Tell Claude to send the test inputs in `probes.yaml` to the prototype, and to show you what the prototype does with each one.
+
 > Show me what the prototype does with the test inputs.
 
 Check: one line per test input, P1 to P6: the request, the HTTP status, the reply, and `calls:` (what the credit called inside the service). A second call in the same test input is on the next line, starting `Then`.
 
 Ask about any line you don't follow. For example:
+
+**Your turn: write the prompt.** Tell Claude to explain a line of that output you don't follow, such as the call log on P5.
 
 > Explain the call log on P5.
 
@@ -132,6 +136,8 @@ Open `notes/assumptions.md`. It lists six open decisions, the agent's pick for e
 **Nothing has to match exactly.** The marks are your decisions: Claude Code won't mark the rows for you, so there is no solution prompt. The test inputs and the hidden scenarios run against the real prototype, the same in live and in replay mode.
 
 Run the hidden scenarios against the prototype:
+
+**Your turn: write the prompt.** Tell Claude to run the hidden scenarios against the prototype. Say "the prototype": without it, the lab scores a build, and you don't have one yet.
 
 > Run the hidden scenarios against the prototype.
 
@@ -163,6 +169,8 @@ _____________________________________________________________________________
 
 For a draft, say this, or paste prompt 3 from `PROMPTS.md`. You check every line:
 
+**Your turn: write the prompt.** Tell Claude to draft Rules for your spec from your marks in `notes/assumptions.md`, each Rule with its source.
+
 > Draft Rules from our marks in notes/assumptions.md.
 
 Check: read each Rule: it names a source, and it has a real number.
@@ -185,6 +193,8 @@ S3. Invoice INV-1003. Credit 1 tomatoes: refused, reply says "24 hours".
 
 Check the sections:
 
+**Your turn: write the prompt.** Tell Claude to check that every line of your spec fits one of the three sections: Rules, Scenarios, Boundaries.
+
 > Does every line of my spec fit one of the three sections?
 
 **Stuck at 0:15? Skip a to c with the checkpoint spec.** `specs/checkpoint.md` is a finished spec any pair can fall back to. Say this, then delete one line you disagree with, and build:
@@ -196,6 +206,8 @@ Copy the checkpoint spec into mine.md
 **Must match exactly:** B1, as the template has it, and each scenario in the form above. The rest of the wording is yours. A scenario that is not in the form gets a line that says so: rewrite it in the form.
 
 Check your scenarios:
+
+**Your turn: write the prompt.** Tell Claude to check that the scenarios in `specs/mine.md` are in the form the lab can run.
 
 > Check that my scenarios are in the right form.
 
@@ -210,6 +222,8 @@ Check: one `ok` line per scenario, showing how the lab read it: the setup, the a
 **Look first:** open `specs/mine.md` once more. B1 is the template's B1, and there are at most 6 scenarios. The build sees only this spec and a fresh copy of `service/`.
 
 Start the build:
+
+**Your turn: write the prompt.** Tell Claude to run the lab's build on `specs/mine.md`. Ask for the lab's build: Claude Code must not write the code itself.
 
 > Build my spec.
 
@@ -233,6 +247,8 @@ Check:
 **Nothing has to match exactly.** A live build is built from your spec. In replay mode the build is a recorded one, chosen by what your spec contains, and your own scenarios still run against it.
 
 Score it:
+
+**Your turn: write the prompt.** Tell Claude to score your build, and to show the scoreboard row you can copy.
 
 > Score my build.
 
@@ -272,9 +288,9 @@ _____________________________________________________________________________
 
 ## Finished early?
 
-- **Change request:** the credit desk raises the limit to $750. Change your spec, then "Build my spec" and "Score my build with the $750 limit." How many places did the build change? (Live mode only: replay has no recorded $750 build, so in replay mode change the spec and count the lines only.)
-- **Talk to the assistant:** "Let me talk to the credit desk assistant against my build." Ask it for 9 cases of tomatoes on INV-1001. (Live mode only.)
-- **The interview, live:** "Interview me about this ticket." Does it ask about missing cases this time? Compare with `notes/interview.md`.
+- **Change request:** the credit desk raises the limit to $750. Change your spec, then tell Claude to run the lab's build on your changed `specs/mine.md`, and to score the new build with the $750 limit. Say "$750": without it, the score uses the $500 limit. (Stuck? "Build my spec" and "Score my build with the $750 limit.") How many places did the build change? (Live mode only: replay has no recorded $750 build, so in replay mode change the spec and count the lines only.)
+- **Talk to the assistant:** tell Claude you want to talk to the credit desk assistant, against your build. (Stuck? "Let me talk to the credit desk assistant against my build.") Ask it for 9 cases of tomatoes on INV-1001. (Live mode only.)
+- **The interview, live:** tell Claude to interview you about the ticket, one question at a time. (Stuck? "Interview me about this ticket.") Does it ask about missing cases this time? Compare with `notes/interview.md`.
 - **Too big:** try to spec *"Credits by case or by weight, for damage, spoilage, missing cases and substitutions, including delivery fees and pickups of returned goods."* Where does it stop fitting on a page?
 
 **Take home:** the prompt card (`PROMPTS.md`), and this method on a ticket from your own backlog.

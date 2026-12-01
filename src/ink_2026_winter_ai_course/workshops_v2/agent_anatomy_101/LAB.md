@@ -26,7 +26,8 @@ You work with Claude Code. Before each step, write down your prediction first, t
 
 5. **How a step works.**
    - Each step has a goal, something to look at first, and a prediction to write down.
-   - A bigger edit comes in small sub-steps (a, b, c). Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it.
+   - **You write the prompts.** Each edit is a short task in plain words, such as "tell Claude to edit `starter.py` and bind `lookup_order`". Write your own prompt for Claude Code from it, then read the code it wrote against the check. Stuck? The quoted prompt under the task works: compare it with yours.
+   - A bigger edit comes in small sub-steps (a, b, c), one task each.
    - **Short of time?** The solution prompt under the sub-steps does the whole step at once. `/lab-forward` fills it in with no Claude Code.
    - **Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`. Some steps also run once before the edit, to show where you start. A step whose in-between states are recorded runs after each sub-step, and says so.
 
@@ -83,9 +84,11 @@ The five test questions, and what passes each one:
 
 **Predict first.** The model can't see any orders yet. How many of the 5 tests will pass?
 
+**Your turn: write the prompt.** Tell Claude to fill in `run_turn` in `starter.py`: one call to the model with the messages, then add the reply to the messages and return them. No tools yet.
+
 > In `starter.py`, write `run_turn`: call `ai = model.invoke(messages)`, append `ai` to `messages`, and return `messages`. Change nothing else.
 
-**Must match exactly:** one `model.invoke(messages)` with no tools bound yet, and `SYSTEM_PROMPT` and `TOOLS` as they are. `--offline` replays only the requests that were recorded. If the run ends with `No recorded reply`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** one `model.invoke(messages)` with no tools bound yet, and `SYSTEM_PROMPT` and `TOOLS` as they are. `--offline` replays only the requests that were recorded. If the run ends with `No recorded reply`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab agent_anatomy_101 starter.py --offline --test`. You see `Score: 1 of 5 [poor]`: only `greeting` passes. On every order question the model says it can't look up orders. Then run it without `--test`: one `--- step 1 ---`, and `3 messages, 1 step (model calls)`.
 
@@ -99,17 +102,23 @@ Check: run `uv run lab agent_anatomy_101 starter.py --offline --test`. You see `
 
 **a. Bind the tool:** put the tool's name in `TOOLS`, and tell the model about it.
 
+**Your turn: write the prompt.** Tell Claude to edit `starter.py` and bind `lookup_order`: put it in `TOOLS`, and give the tools to the model at the top of `run_turn`. The loop will need to find a tool by its name, so ask for that too.
+
 > In `starter.py`, set `TOOLS = ["lookup_order"]`. At the top of `run_turn`, make a dict `tools_by_name` from `tools` (name to tool), and `model_with_tools = model.bind_tools(tools)`. Change nothing else.
 
 Check: read `run_turn`: `tools_by_name`, then `model_with_tools`.
 
 **b. The loop:** call the model again and again, and stop when the reply asks for no tools.
 
+**Your turn: write the prompt.** Tell Claude to turn the one model call into a loop: call the model with the tools bound, add each reply to the messages, and stop when a reply asks for no tools. Count the model calls as you go.
+
 > In `run_turn` in `starter.py`, replace the one model call with a `while True` loop. In it: call `ai = model_with_tools.invoke(messages)`, add 1 to a `step` counter that starts at 0, and append `ai` to `messages`. If `ai.tool_calls` is empty, break. After the loop, return `messages`. Change nothing else.
 
 Check: read the loop: `step = 0` before it, and `break` when there are no tool calls.
 
 **c. Run each tool call:** send every tool's result back to the model.
+
+**Your turn: write the prompt.** Tell Claude to run every tool call the model asks for, and add each result to the messages as a `ToolMessage`: the result as a plain string (`str(result)`), with the id of the call it answers.
 
 > In the loop in `run_turn`, after the `break` check: for each `call` in `ai.tool_calls`, run `result = tools_by_name[call["name"]].invoke(call["args"])` and append `ToolMessage(content=str(result), tool_call_id=call["id"])` to `messages`. Change nothing else.
 
@@ -136,9 +145,11 @@ Check: run `uv run lab agent_anatomy_101 starter.py --offline --test`. You see `
 
 **Predict first.** The score is 3 of 5. Which test will this change fix, and will it break any test that passes now?
 
+**Your turn: write the prompt.** Tell Claude to change the system prompt so the model knows today's date and uses its tools. For `--offline` to replay, the text must be exactly: "You are the support agent for Dala Market, an online store. Today is 2026-11-20. Use the tools."
+
 > In `starter.py`, set `SYSTEM_PROMPT` to "You are the support agent for Dala Market, an online store. Today is 2026-11-20. Use the tools." Change nothing else.
 
-**Must match exactly:** the prompt text, letter for letter. Any other text runs live only. If the run ends with `No recorded reply`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the prompt text, letter for letter. Any other text runs live only. If the run ends with `No recorded reply`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab agent_anatomy_101 starter.py --offline --test`. You see `Score: 4 of 5 [fair]`: `days_4417` passes, and the model says `12 days ago`. `refund_4417` still fails: the agent has no tool that knows the refund rules.
 
@@ -149,6 +160,8 @@ Check: run `uv run lab agent_anatomy_101 starter.py --offline --test`. You see `
 **Look first:** in `lab_tools.py`, read `check_refund_eligibility` in `agent_tools`.
 
 **Predict first.** The score is 4 of 5. Will `refund_4417` pass now? In the refund question, how many tools will the model ask for in its first reply?
+
+**Your turn: write the prompt.** Tell Claude to give the agent its second tool, `check_refund_eligibility`.
 
 > In `starter.py`, add `"check_refund_eligibility"` to `TOOLS`, after `"lookup_order"`. Change nothing else.
 
@@ -179,11 +192,13 @@ Step 2's finish reason is `length`, and its content stops mid-word. Read step 2'
 
 **Flag the cut-off:** one prompt, one change.
 
+**Your turn: write the prompt.** Tell Claude to print a warning when a reply was cut off by the token limit. The reply's finish reason tells you.
+
 > In `run_turn` in `starter.py`, right after `messages.append(ai)` in the loop, check `ai.response_metadata.get("finish_reason")`. If it is `"length"`, print `WARNING: this reply hit max_tokens and was cut off`. Change nothing else.
 
 Check: read the loop: the `finish_reason` check comes right after `messages.append(ai)`.
 
-**Nothing new to match:** the warning only prints, so the requests stay the same and its wording is yours. If the run ends with `No recorded reply`, compare your code with the prompt above, or run `/lab-forward`.
+**Nothing new to match:** the warning only prints, so the requests stay the same and its wording is yours. If the run ends with `No recorded reply`, compare your code with the prompt under the task, or run `/lab-forward`.
 
 Check: run the same command. You see `finish reason: length` and your `WARNING` line under step 2.
 
@@ -203,11 +218,15 @@ You see `52 messages, 25 steps` and `STOPPED BY THE CEILING`: the model never st
 
 **a. Set the budget:** 5 steps, well under the ceiling of 25.
 
+**Your turn: write the prompt.** Tell Claude to add a step budget of 5 to `starter.py`, as a constant named `MAX_STEPS`.
+
 > In `starter.py`, add `MAX_STEPS = 5` under `LOOKUP_ERROR`. Change nothing else.
 
 Check: `MAX_STEPS = 5`, under `LOOKUP_ERROR`.
 
 **b. Stop with a clear final message:** before each model call, stop once the budget is used up, and tell the customer.
+
+**Your turn: write the prompt.** Tell Claude to stop the loop once the budget is used up: check before each model call, and end the turn with a final message to the customer, not another model call.
 
 > In `run_turn` in `starter.py`, at the top of the `while` loop, before calling the model: if `step == MAX_STEPS`, append `AIMessage("I stopped after 5 steps without finishing. A person from our team will follow up.")` to `messages`, print `BUDGET: stopped after 5 steps`, and break. Do not make another model call. Change nothing else.
 
@@ -252,9 +271,11 @@ uv run lab agent_anatomy_101 starter.py --offline --broken-lookup
 
 The turn crashes with `LookupError: Error 500`. This step has two states, and each one has a recording, so it runs twice: once with the error caught, once with the error rewritten.
 
-**Must match exactly:** `result = f"Error: {e}"`, and the new `LOOKUP_ERROR` text, letter for letter: the model reads both. Any other wording runs live only. If a run ends with `No recorded reply`, compare your code with the prompt and the line below, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** `result = f"Error: {e}"`, and the new `LOOKUP_ERROR` text, letter for letter: the model reads both. Any other wording runs live only. If a run ends with `No recorded reply`, compare your code with the prompt under the task and the line below, drop `--offline` to run it live, or run `/lab-forward`.
 
 **a. Catch the error:** send it back to the model as the tool result, in place of a crash.
+
+**Your turn: write the prompt.** Tell Claude to stop a tool error from crashing the turn: catch it, and send it back to the model as the tool result. For `--offline`, the result must be `Error: ` followed by the error.
 
 > In `run_turn` in `starter.py`, wrap the tool call in `try`/`except Exception as e`. On an error, set `result = f"Error: {e}"`, so the error goes back to the model as the tool result. Change nothing else.
 
@@ -278,11 +299,13 @@ Check: run it again. The model makes one lookup, not two, and asks the customer 
 
 **Print the running total:** one prompt, one change.
 
+**Your turn: write the prompt.** Tell Claude to print, after each model call, that step's input tokens and the running total for the turn.
+
 > In `run_turn` in `starter.py`, read each reply's input tokens (`ai.usage_metadata["input_tokens"]`) and keep a running total. Right after `messages.append(ai)`, print `input tokens: N this step, M so far`. Change nothing else.
 
 Check: read the loop: a total that starts at 0 before the loop, and one `input tokens:` line right after `messages.append(ai)`.
 
-**Nothing new to match:** the line only prints, so the requests stay the same and its wording is yours. If the run ends with `No recorded reply`, compare your code with the prompt above, or run `/lab-forward`.
+**Nothing new to match:** the line only prints, so the requests stay the same and its wording is yours. If the run ends with `No recorded reply`, compare your code with the prompt under the task, or run `/lab-forward`.
 
 Check: run `uv run lab agent_anatomy_101 starter.py --runaway --offline`. Each step sends more than the one before (671, then 1,039, then 1,314), and the total so far is 671, 1,710, 3,024, and so on. Your budget stops the run at 5 steps. Explain why each step grows: the model remembers nothing between calls, so each call sends the system prompt, the tool definitions, and the whole history again. The recorded run without a budget is in `results/runaway.json`: its 25 steps sent 101,567 input tokens in all, and step 25 alone sent 7,369.
 
@@ -296,9 +319,11 @@ Check: run `uv run lab agent_anatomy_101 starter.py --runaway --offline`. Each s
 
 Work in `framework.py`. This step has three states, and each one has a recording, so it runs after each sub-step.
 
-**Must match exactly:** `system_prompt=SYSTEM_PROMPT` and the tools the plumbing gives `build_agent`. The hook only prints, so its wording is yours. If a run ends with `No recorded reply`, compare your code with the prompts below, or with `solutions/framework.py`.
+**Must match exactly:** `system_prompt=SYSTEM_PROMPT` and the tools the plumbing gives `build_agent`. The hook only prints, so its wording is yours. If a run ends with `No recorded reply`, compare your code with the prompts under the tasks below, or with `solutions/framework.py`.
 
 **a. Build it with `create_agent`:** replace the hand-written loop, and confirm the message list matches.
+
+**Your turn: write the prompt.** Tell Claude to make `build_agent` in `framework.py` return an agent built with LangChain's `create_agent`, from the model and tools it is given and `SYSTEM_PROMPT`.
 
 > In `framework.py`, make `build_agent` return `create_agent(model, tools, system_prompt=SYSTEM_PROMPT)`.
 
@@ -306,11 +331,15 @@ Check: read `build_agent`: it returns `create_agent(...)`, and no longer raises.
 
 **b. Add a `before_model` hook:** print the message count and the running token usage before each model call.
 
+**Your turn: write the prompt.** Tell Claude to add a hook in `framework.py` that runs before each model call and prints the message count and the tokens used so far.
+
 > In `framework.py`, add a `@before_model` hook that prints the number of messages in `state["messages"]` and the total tokens used so far (the sum of `usage_metadata["total_tokens"]` over the `AIMessage`s). Pass it as `middleware=[...]`.
 
 Check: read `framework.py`: a function under `@before_model`, passed to `create_agent` as `middleware=[...]`. Then run it again: one `before_model` line per model call, two in all, printed above the `Turn 1` summary.
 
 **c. Add a checkpointer:** so a second turn remembers the first. Run `uv run lab agent_anatomy_101 framework.py --offline --memory` before you change anything. The second turn asks "What was the total of that order again?", and the agent asks which order: each `invoke` starts fresh.
+
+**Your turn: write the prompt.** Tell Claude to give the agent in `framework.py` a memory between turns: an in-memory checkpointer.
 
 > In `framework.py`, pass `checkpointer=InMemorySaver()` (from `langgraph.checkpoint.memory`) to `create_agent`.
 
@@ -326,11 +355,15 @@ Check: read `build_agent`: `create_agent` gets `checkpointer=InMemorySaver()`. T
 
 **a. Write the tool:** a function the model can ask for, with a docstring that says what it returns.
 
+**Your turn: write the prompt.** Tell Claude to write a new tool in `starter.py` that lists every order of one customer (id, status, total), and to give it a docstring the model can read.
+
 > In `starter.py`, write a tool `customer_orders(customer_id: str) -> str` with the `@tool` decorator from `langchain_core.tools`. Its docstring says what it returns. It reads `Store().db` (`from ink_2026_winter_ai_course.workshops_v2.agent_anatomy_101.shop import Store`) and returns, as JSON, the `order_id`, `status`, and `total_cents` of every order with that `customer_id`. Change nothing else.
 
 Check: read `customer_orders`: `@tool`, a docstring, and the three fields as JSON.
 
 **b. Give it to the agent:** the tool itself goes in `TOOLS`, beside the two names.
+
+**Your turn: write the prompt.** Tell Claude to give the agent your new tool: the tool itself, not its name, goes at the end of `TOOLS`.
 
 > In `starter.py`, add the tool `customer_orders` itself (not its name) to the end of `TOOLS`, and change `TOOLS`'s type to `list`. Change nothing else.
 

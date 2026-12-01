@@ -27,7 +27,8 @@ You work with Claude Code. Before each part, write down your prediction first, t
 ### How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down.
-- **The edit comes in small sub-steps** (a, b, c). Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it. A step with one small change has one prompt.
+- **You write the prompts.** Each edit is a short task in plain words, after **Your turn: write the prompt**, such as "tell Claude to write `classify` in `starter.py`". Write your own prompt for Claude Code from it, then read the code it wrote against the check under it: the check is about reading the code, not running it. Stuck? The quoted prompt under the task is one that works: compare it with yours.
+- **A bigger edit comes in small sub-steps** (a, b, c), one task each. A step with one small change has one task.
 - **Short of time?** The solution prompt under "Short of time?" does the whole step at once. `/lab-forward` fills in a step of `starter.py` with no Claude Code. Stretch Parts 5 and 6 are written in `extended.py`, and their solution is in `solutions/extended.py`.
 - **Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`.
 
@@ -75,13 +76,13 @@ A **router** is one small-model call that classifies the request; then plain cod
 
 **Predict first:** the prediction above, for Part 2.
 
-Paste this into Claude Code:
+**Your turn: write the prompt.** Tell Claude to write `classify` in `starter.py`: one call to the small model that returns a `Route`. For `--offline` to replay, use structured output with `Route` and `method="json_schema"`, and send exactly two messages: `SystemMessage(ROUTER_PROMPT)`, then the question as a `HumanMessage`.
 
 > In `starter.py`, write `classify(small, question)`. Make `router = small.with_structured_output(Route, method="json_schema")` and return `router.invoke([SystemMessage(ROUTER_PROMPT), HumanMessage(question)])`. Change nothing else.
 
 Check: read `classify`: `Route` with `method="json_schema"`, then one call with `ROUTER_PROMPT` and the question.
 
-**Must match exactly:** `Route`, `method="json_schema"`, and the two messages in that order: `SystemMessage(ROUTER_PROMPT)`, then `HumanMessage(question)`. `--offline` replays only a model request that matches the recording. If the run stops with `No recorded reply for this request`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** `Route`, `method="json_schema"`, and the two messages in that order: `SystemMessage(ROUTER_PROMPT)`, then `HumanMessage(question)`. `--offline` replays only a model request that matches the recording. If the run stops with `No recorded reply for this request`, compare your code with the quoted prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab agent_flows starter.py --offline --routes`. Each request shows its intent and account number on each of its 3 runs. Find the request with no account number: what did the router do with it?
 
@@ -95,11 +96,15 @@ Check: run `uv run lab agent_flows starter.py --offline --routes`. Each request 
 
 **a. Answer an outage question from the database:** no model call.
 
+**Your turn: write the prompt.** Tell Claude to write `outage_status_reply` in `starter.py`: look up the account, then the active outage in the account's region, with no model call. The request checks read the replies, so they must be exactly `I can't find account {account_id}. Please check the number.`, `There is no outage in {region} right now.`, and `Yes: there is an outage in {region} since {started_at} ({cause}). We expect service back by {restore_eta}.`, with the account's region and the outage's fields in the braces.
+
 > In `starter.py`, write `outage_status_reply(store, account_id)`: `account = store.account(account_id)`; if it is None, return `f"I can't find account {account_id}. Please check the number."`. Then `outage = store.active_outage(account["region"])`. If it is None, return `f"There is no outage in {account['region']} right now."`. Otherwise return `f"Yes: there is an outage in {account['region']} since {outage['started_at']} ({outage['cause']}). We expect service back by {outage['restore_eta']}."` Change nothing else.
 
 Check: read `outage_status_reply`: three replies, for no account, no outage, and an outage, and no model call.
 
 **b. Answer a bill question from the database:** no model call.
+
+**Your turn: write the prompt.** Tell Claude to write `bill_amount_reply` in `starter.py`, again with no model call: the same not-found reply as `outage_status_reply`, otherwise the bill. That reply must be exactly `Your bill for November 2026 is {amount}, due {DUE_DATE}.`, with the amount from `store.bill_cents` written by `dollars`.
 
 > In `starter.py`, write `bill_amount_reply(store, account_id)`: the same not-found reply as `outage_status_reply` if `store.account(account_id)` is None; otherwise `f"Your bill for November 2026 is {dollars(store.bill_cents(account_id))}, due {DUE_DATE}."` Change nothing else.
 
@@ -107,11 +112,15 @@ Check: read `bill_amount_reply`: the not-found reply, then the bill with `dollar
 
 **c. The graph's nodes:** the router, the two code paths, and the fallback.
 
+**Your turn: write the prompt.** Tell Claude to start `build_router` in `starter.py`: a LangGraph `StateGraph(SupportState)` with four nodes. `route` stores `classify` of the last message's text under `route`. `outage_status` and `bill_amount` answer with your two reply functions, as an `AIMessage`. `fallback` is the graph `fallback(small, large, tools, store)` builds, added as it is, so the loop gets each request as the recorded loop did.
+
 > In `starter.py`, write `build_router(small, large, tools, store, fallback=build_loop)`: a LangGraph `StateGraph(SupportState)`. Node `route` sets `{"route": classify(small, state["messages"][-1].text)}`. Nodes `outage_status` and `bill_amount` each return `{"messages": [AIMessage(...)]}` with the matching reply for `state["route"].account_id`. Node `fallback` is `fallback(small, large, tools, store)`. Change nothing else.
 
 Check: read `build_router`: four nodes, `route`, `outage_status`, `bill_amount`, and `fallback`.
 
 **d. Pick the branch, and join the nodes:** a request goes to a code path only with a known intent and an account number.
+
+**Your turn: write the prompt.** Tell Claude to join the nodes in `build_router` and compile the graph: `START` to `route`, then a conditional edge that picks the branch, and each of the other three nodes to `END`. A request takes a code path only when its intent is `outage_status` or `bill_amount` and it has an account number; everything else goes to `fallback`.
 
 > In `build_router`, add `START -> route`, then `add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount", "fallback"])`, where `pick_branch` returns the intent if it is `outage_status` or `bill_amount` and `account_id` is not None, and `"fallback"` otherwise. Each of the three nodes goes to `END`. Return `graph.compile()`. Change nothing else.
 
@@ -139,7 +148,7 @@ Check: run `uv run lab agent_flows starter.py --offline`. Compare the easy rows 
 
 **Predict first:** now 93% of the router's runs pass (42 of 45), and one request fails on all 3 runs. Which words in `INTENTS` sent it there?
 
-Paste:
+**Your turn: write the prompt.** Tell Claude to replace the whole `INTENTS` assignment in `starter.py` with the Python block below. The router model reads this text, so for `--offline` it must be the block word for word.
 
 > In `starter.py`, replace the whole `INTENTS = (...)` assignment with exactly this block, and change nothing else:
 
@@ -197,11 +206,15 @@ Do these in order. Each one's solution is the start of the next step (`/lab-forw
 
 **a. No tool, or it gave up:** a draft that called no tool, or says it could not help, fails.
 
+**Your turn: write the prompt.** Tell Claude to write `check_draft` in `starter.py`: it returns a list of reasons the small model's draft fails. Add a reason when no message in the draft is a tool result (`m.type == "tool"`), and one when the reply (the last message's text, in lower case) contains any entry of `GIVE_UP`. The reason texts are yours.
+
 > In `starter.py`, write `check_draft(draft)`. `draft` is the small model's messages. Collect `tool_results = [str(m.content) for m in draft if m.type == "tool"]` and `reply = draft[-1].text`. Return a list of reasons: `"no tool was called"` if there are no tool results; `"the draft says it could not help"` if any of `GIVE_UP` is in `reply.lower()`. Change nothing else.
 
 Check: read `check_draft`: `tool_results` and `reply`, then two reasons, each added only when its test holds, and the list returned.
 
 **b. It cites a real record:** a value in the reply must come from a tool result.
+
+**Your turn: write the prompt.** Tell Claude to add the record test to `check_draft`: find every `RECORD_VALUE` match in the reply as written (not lower-cased). Add a reason when it finds none, or, when it finds some, when not one of them appears in any tool result's text (`str(m.content)`). An empty list means the draft passes.
 
 > In `check_draft`, before the return, add `values = RECORD_VALUE.findall(reply)`: `"the draft cites no record"` if it is empty, or `"the draft cites a value no tool returned"` if none of the values appears in any tool result. Return the list (empty means the draft passes). Change nothing else.
 
@@ -227,17 +240,23 @@ Check: run `uv run lab agent_flows starter.py --offline --flow cascade`. Read th
 
 **a. Keep what the chain finds:** the rewrite and the policies, in the graph's state.
 
+**Your turn: write the prompt.** Tell Claude to add a state class `ChainState` above `build_chain` in `starter.py`. It extends `MessagesState`, with a field `rewrite` (a `Rewrite`, or None) and a field `policies` (a string).
+
 > In `starter.py`, above `build_chain`, add `class ChainState(MessagesState)` with fields `rewrite: Rewrite | None` and `policies: str`. Change nothing else.
 
 Check: read `ChainState`: it extends `MessagesState`, with the fields `rewrite` and `policies`.
 
 **b. Rewrite, then retrieve:** one small-model call, then plain code.
 
+**Your turn: write the prompt.** Tell Claude to start `build_chain` in `starter.py`: a graph on `ChainState` with two nodes. `rewrite` is one small-model call with structured output (`Rewrite`, `method="json_schema"`) and exactly two messages, `SystemMessage(REWRITE_PROMPT)` then the last message's text as a `HumanMessage`. `retrieve` is plain code: `policy_text(store, topic)` for each of the rewrite's `topics`, in order, joined with `"\n"`, or exactly "No policy applies." when that is empty.
+
 > In `starter.py`, write `build_chain` as a `StateGraph(ChainState)`, starting with two nodes. `rewrite`: `small.with_structured_output(Rewrite, method="json_schema").invoke([SystemMessage(REWRITE_PROMPT), HumanMessage(question)])`, where `question = state["messages"][-1].text`, stored as `{"rewrite": ...}`. `retrieve`: `"\n".join(policy_text(store, topic) for topic in state["rewrite"].topics)`, or `"No policy applies."` if that is empty, stored as `{"policies": ...}`. Change nothing else.
 
 Check: read the two nodes: `rewrite` stores a `Rewrite`; `retrieve` stores the policies joined by newlines, or `"No policy applies."`.
 
 **c. Then the loop, with the policies:** and the three nodes in a row.
+
+**Your turn: write the prompt.** Tell Claude to add the third node, `loop`, to `build_chain`, and put the three nodes in a row from `START` to `END`. `loop` is `create_agent` on the large model with all the tools, and its system prompt must be exactly `CHAIN_PROMPT + state["policies"]`. Send it only the customer's question (the last message's text, not the rewrite's `query`), as one `HumanMessage`, and return only the messages the loop added.
 
 > In `build_chain`, add the third node. `loop`: `create_agent(large, tools, system_prompt=CHAIN_PROMPT + state["policies"])`, invoked with `{"messages": [HumanMessage(question)]}`; return `{"messages": result["messages"][1:]}`. Put the three nodes in a row from `START` to `END`, and return `graph.compile()`. Change nothing else.
 
@@ -265,11 +284,15 @@ Check: run `uv run lab agent_flows starter.py --offline --flow chain`. Read the 
 
 **a. The billing subagent, as one tool:** its own loop, prompt, and tools.
 
+**Your turn: write the prompt.** Tell Claude to write `billing_tool` in `extended.py`: a subagent on the large model with the system prompt `BILLING_PROMPT` and the tools `BILLING_TOOLS` then `lookup_policy`, in that order, wrapped as one tool. The tool must be named `investigate_billing`, take one string argument `question` with no description of its own, and have the description `INVESTIGATE_BILLING_DOC`. It sends the subagent only the question and returns only the subagent's last message's text.
+
 > In `extended.py`, write `billing_tool(large, tools)`: `create_agent(large, pick(tools, (*BILLING_TOOLS, "lookup_policy")), system_prompt=BILLING_PROMPT)`, and a function `investigate_billing(question: str) -> str` that invokes it with `{"messages": [HumanMessage(question)]}` and returns the last message's `.text`; return `StructuredTool.from_function(investigate_billing, description=INVESTIGATE_BILLING_DOC)`. Change nothing else.
 
 Check: read `billing_tool`: a subagent with the billing tools and `lookup_policy`, and a tool `investigate_billing` that returns only its last message's text.
 
 **b. The parent, without the billing tools:** it calls the subagent instead.
+
+**Your turn: write the prompt.** Tell Claude to write `build_nested` in `extended.py`: the baseline loop (the large model, `SYSTEM_PROMPT`, and the `checkpointer`), but its tools are all the tools except `BILLING_TOOLS`, in their order, with the tool from `billing_tool` last.
 
 > In `extended.py`, write `build_nested`: the tools without `BILLING_TOOLS`, plus `billing_tool(large, tools)`, in `create_agent(large, parent_tools, system_prompt=SYSTEM_PROMPT, checkpointer=checkpointer)`. Change nothing else.
 
@@ -297,17 +320,23 @@ Lecture slide E1: separate deciding from doing. The large model writes a typed `
 
 **a. Plan once:** the large model writes the whole plan.
 
+**Your turn: write the prompt.** Tell Claude to start `build_plan` in `extended.py`: a planner (the large model with structured output, `Plan` and `method="json_schema"`), a dict from each tool's name to the tool, and a `StateGraph(PlanState)` with its first node, `plan`. `plan` sends the planner exactly `plan_messages(question)`, with the last message's text as the question, and starts with no steps done and 0 replans.
+
 > In `extended.py`, in `build_plan`, make `planner = large.with_structured_output(Plan, method="json_schema")` and `tools_by_name = {t.name: t for t in tools}`, then start a `StateGraph(PlanState)` with its first node. `plan`: `question = state["messages"][-1].text`; return `{"plan": planner.invoke(plan_messages(question)), "done": [], "replans": 0}`. Change nothing else.
 
 Check: read `build_plan`: `planner`, `tools_by_name`, and the `plan` node.
 
 **b. Run the plan in code:** stop at the first surprise.
 
+**Your turn: write the prompt.** Tell Claude to add the node `execute` to `build_plan`: plain code, no model call. Keep the steps already done, then run each step of the plan in order with `run_step` and add each result to the done list. Stop at the first result `is_surprising` flags (keep that result) and mark a surprise; after a full run, it is a surprise only when the plan is not `complete`.
+
 > In `build_plan`, add the node `execute`: copy `state["done"]`; for each step of `state["plan"].steps`, append `run_step(step, tools_by_name)`, and if `is_surprising(...)` is true for it, return `{"done": done, "surprise": True}` at once; after the loop return `{"done": done, "surprise": not state["plan"].complete}`. Change nothing else.
 
 Check: read `execute`: it returns as soon as a step is surprising, and no model is called.
 
 **c. Plan again on a surprise, then reply:** and the edges.
+
+**Your turn: write the prompt.** Tell Claude to add the nodes `replan` and `reply` to `build_plan`, and the edges. Both take the question from the first message. `replan` sends the planner exactly `replan_messages(question, done)` and counts one more replan; `reply` sends the small model exactly `reply_messages(question, done)` and adds its answer to the messages. Edges: `START`, `plan`, `execute`; then `replan` on a surprise while there are fewer than `MAX_REPLANS` replans, otherwise `reply`; `replan` goes back to `execute`, and `reply` to `END`.
 
 > In `build_plan`, add two nodes. `replan`: `question = state["messages"][0].text`; return `{"plan": planner.invoke(replan_messages(question, state["done"])), "replans": state["replans"] + 1}`. `reply`: return `{"messages": [small.invoke(reply_messages(state["messages"][0].text, state["done"]))]}`. Edges: `START -> plan -> execute`; from `execute`, a conditional edge to `"replan"` if `state["surprise"]` and `state["replans"] < MAX_REPLANS`, else to `"reply"`; `replan -> execute`; `reply -> END`. Return `graph.compile()`. Change nothing else.
 
@@ -329,17 +358,23 @@ Lecture slide E4: one agent passes control to another, and the receiving agent a
 
 **a. The transfer tool:** it records who is active now.
 
+**Your turn: write the prompt.** Tell Claude to write the tool `transfer_to_billing` inside `build_handoff` in `extended.py`. It takes no argument from the model (only the `ToolRuntime`), has the description `HANDOFF_DOC`, and returns a `Command` that sets `active` to `"billing"` and adds one `ToolMessage` with the text `TRANSFERRED` for this tool call.
+
 > In `extended.py`, in `build_handoff`, define `transfer_to_billing(runtime: ToolRuntime) -> Command` that returns `Command(update={"active": "billing", "messages": [ToolMessage(TRANSFERRED, tool_call_id=runtime.tool_call_id)]})`, and wrap it: `transfer = StructuredTool.from_function(transfer_to_billing, description=HANDOFF_DOC)`. Change nothing else.
 
 Check: read `transfer_to_billing`: a `Command` that sets `active` and adds one `ToolMessage(TRANSFERRED, ...)`.
 
 **b. Switch the prompt and the tools:** on every model call, by who is active.
 
+**Your turn: write the prompt.** Tell Claude to add a `@wrap_model_call` middleware in `build_handoff` that changes every model call by who is active. Once `active` is `"billing"`, the system prompt is `BILLING_CHAT_PROMPT` and the tools are `BILLING_TOOLS` then `lookup_policy`. Before that, the tools are all the tools except `BILLING_TOOLS`, in their order, then the transfer tool.
+
 > In `build_handoff`, let `general = [t for t in tools if t.name not in BILLING_TOOLS] + [transfer]` and `billing = pick(tools, (*BILLING_TOOLS, "lookup_policy"))`. Write a `@wrap_model_call` middleware `active_agent(request, handler)`: if `request.state.get("active") == "billing"`, set `request = request.override(system_prompt=BILLING_CHAT_PROMPT, tools=billing)`, otherwise `request = request.override(tools=general)`; then `return handler(request)`. Change nothing else.
 
 Check: read `active_agent`: the billing prompt and tools once `active` is `"billing"`, the general tools before.
 
 **c. One agent, with the middleware:** and a checkpointer, so the switch lasts across turns.
+
+**Your turn: write the prompt.** Tell Claude to make `build_handoff` return one agent on the large model with `SYSTEM_PROMPT`, your middleware, the state `HandoffState`, and the `checkpointer`. Its tools are every tool either side can use: the general tools first (with the transfer tool), then `BILLING_TOOLS`.
 
 > In `build_handoff`, return `create_agent(large, [*general, *pick(tools, BILLING_TOOLS)], system_prompt=SYSTEM_PROMPT, middleware=[active_agent], state_schema=HandoffState, checkpointer=checkpointer)`. Change nothing else.
 
@@ -361,17 +396,23 @@ Lecture slide E6: a fixed pipeline where each stage is itself a loop. An investi
 
 **a. Check the case file against the records:** before anything acts on it.
 
+**Your turn: write the prompt.** Tell Claude to write `validate_case_file` in `extended.py`: plain code that checks a `CaseFile` against the database and returns a list of problems. If the account does not exist, return one problem at once. Otherwise, for each issue, add a problem when its `charge_id` is not a charge on this account, its `outage_id` is not an outage in the account's region, its `plan_id` is not a plan, or it is a `duplicate_charge` with no `charge_id`. An id that is None is not checked. The problem texts are yours.
+
 > In `extended.py`, write `validate_case_file(case, store)`. A `CaseFile` has `account_id` and `issues`; each issue has `kind`, `charge_id`, `outage_id`, `plan_id` (each id may be None), and `facts`. Return `[f"no account {case.account_id}"]` if `account = store.account(case.account_id)` is None. Otherwise, for each issue, add a problem string if its `charge_id` is set and `store.one("SELECT 1 AS x FROM charges WHERE charge_id = ? AND account_id = ?", (issue.charge_id, case.account_id))` is None; if its `outage_id` is set and `store.one("SELECT 1 AS x FROM outages WHERE outage_id = ? AND region = ?", (issue.outage_id, account["region"]))` is None; if its `plan_id` is set and `store.one("SELECT 1 AS x FROM plans WHERE plan_id = ?", (issue.plan_id,))` is None; and if `issue.kind == "duplicate_charge"` with no `charge_id`. Return the list. Change nothing else.
 
 Check: read `validate_case_file`: the account first, then four tests per issue, and the list of problems returned.
 
 **b. Two loops:** one that only reads, one that acts.
 
+**Your turn: write the prompt.** Tell Claude to start `build_stages` in `extended.py` with two agents on the large model and a node for each. The investigator has only `READ_TOOLS` and `INVESTIGATE_PROMPT`, returns a `CaseFile` through `ProviderStrategy(CaseFile)`, and gets only the question (the last message's text). The resolver has only `WRITE_TOOLS` and `RESOLVE_PROMPT`, its only message is `case_file_message(case_file)`, and its node returns only the messages the resolver added.
+
 > In `extended.py`, write `build_stages`: `investigator = create_agent(large, pick(tools, READ_TOOLS), system_prompt=INVESTIGATE_PROMPT, response_format=ProviderStrategy(CaseFile))` and `resolver = create_agent(large, pick(tools, WRITE_TOOLS), system_prompt=RESOLVE_PROMPT)`. A `StateGraph(StagesState)`: `investigate` invokes the investigator with `{"messages": [HumanMessage(question)]}` and stores `{"case_file": result["structured_response"]}`; `resolve` invokes the resolver with `{"messages": [case_file_message(state["case_file"])]}` and returns `{"messages": result["messages"][1:]}`. Change nothing else.
 
 Check: read the two agents and their nodes: the investigator has only `READ_TOOLS`, the resolver only `WRITE_TOOLS`, and the resolver gets only the case file.
 
 **c. The gate between them:** code decides whether the resolve loop runs.
+
+**Your turn: write the prompt.** Tell Claude to add the node `validate` to `build_stages`, which stores the problems from `validate_case_file`, and the edges: `START`, `investigate`, `validate`, then `resolve` if there are no problems or `stop` if there are, then `END`. `stop` makes no model call; its reply must be exactly "We could not confirm the details of your request. A person will follow up today."
 
 > In `build_stages`, add `validate`, which stores `{"problems": validate_case_file(state["case_file"], store)}`; a conditional edge goes to `"stop"` if there are problems, else `"resolve"`; `stop` returns `{"messages": [AIMessage("We could not confirm the details of your request. A person will follow up today.")]}`. `resolve` and `stop` go to `END`. Change nothing else.
 

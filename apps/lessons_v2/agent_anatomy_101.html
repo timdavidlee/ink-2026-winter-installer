@@ -242,6 +242,28 @@ h1 {
 .prompt-card .yourcheck span { font-size: .95rem; }
 .prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
 .prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
 
 /* Plain code (not a command) */
 .score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
@@ -806,6 +828,7 @@ h1 {
   <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
   <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
   <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
@@ -1175,6 +1198,7 @@ const V2V = (() => {
      lede     { type:"lede", text }
      cmd      { type:"cmd", cmd, expect?, note? }   terminal + "You should see"
      snippet  { type:"snippet", text, lang? }       code that is not a command; lang:"python" colors it
+     prompt   { type:"prompt", task?, who?, text, check? }  a Claude Code prompt; with task, the participant writes it and text folds under "Stuck?"
      steps    { type:"steps", items:[[block,...], ...] }  numbered sub-steps
      tip / warn / think  { type, title?, text }     callouts
      done     { type:"done", text }                 finish line banner
@@ -1691,7 +1715,8 @@ agent = create_agent(model, tools,
         { type: "h", text: "How a step works" },
         { type: "points", items: [
           "**Each step** has a goal, something to look at first, and a prediction to write down.",
-          "**A bigger edit comes in small sub-steps.** Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it.",
+          "**You write the prompts.** Each edit is a short task in plain words, such as \"tell Claude to edit `starter.py` and bind `lookup_order`\". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? Open the folded prompt that works, and compare it with yours.",
+          "**A bigger edit comes in small sub-steps,** one task each.",
           "**Short of time?** The folded solution prompt does the whole step at once. `/lab-forward` fills it in with no Claude Code.",
           "**Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`. Some steps also run once before the edit, to show where you start. A step whose in-between states are recorded runs after each sub-step, and says so.",
         ] },
@@ -1724,8 +1749,8 @@ agent = create_agent(model, tools,
         ] },
         { type: "p", text: "**Look first:** open `starter.py`. `SYSTEM_PROMPT` is \"You are the support agent for Dala Market, an online store.\" `TOOLS` is empty. `run_turn` only raises `NotImplementedError`." },
         { type: "think", title: "Predict first", text: "The model can't see any orders yet. How many of the 5 tests will pass?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, write `run_turn`: call `ai = model.invoke(messages)`, append `ai` to `messages`, and return `messages`. Change nothing else." },
-        { type: "p", text: "**Must match exactly:** one `model.invoke(messages)` with no tools bound yet, and `SYSTEM_PROMPT` and `TOOLS` as they are. `--offline` replays only the requests that were recorded. If the run ends with `No recorded reply`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "prompt", task: "Tell Claude to fill in `run_turn` in `starter.py`: one call to the model with the messages, then add the reply to the messages and return them. No tools yet.", who: "starter.py", text: "In `starter.py`, write `run_turn`: call `ai = model.invoke(messages)`, append `ai` to `messages`, and return `messages`. Change nothing else." },
+        { type: "p", text: "**Must match exactly:** one `model.invoke(messages)` with no tools bound yet, and `SYSTEM_PROMPT` and `TOOLS` as they are. `--offline` replays only the requests that were recorded. If the run ends with `No recorded reply`, compare your code with the folded prompt, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab agent_anatomy_101 starter.py --offline --test", expect: "{{1 of 5}}: only `greeting` passes. On every order question the model says it can't look up orders." },
         { type: "p", text: "Then run it without `--test`: one `--- step 1 ---`, and `3 messages, 1 step (model calls)`." },
       ],
@@ -1739,17 +1764,17 @@ agent = create_agent(model, tools,
         { type: "steps", items: [
           [
             { type: "p", text: "**Bind the tool:** put the tool's name in `TOOLS`, and tell the model about it." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, set `TOOLS = [\"lookup_order\"]`. At the top of `run_turn`, make a dict `tools_by_name` from `tools` (name to tool), and `model_with_tools = model.bind_tools(tools)`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to edit `starter.py` and bind `lookup_order`: put it in `TOOLS`, and give the tools to the model at the top of `run_turn`. The loop will need to find a tool by its name, so ask for that too.", who: "starter.py", text: "In `starter.py`, set `TOOLS = [\"lookup_order\"]`. At the top of `run_turn`, make a dict `tools_by_name` from `tools` (name to tool), and `model_with_tools = model.bind_tools(tools)`. Change nothing else.",
               check: "Read `run_turn`: `tools_by_name`, then `model_with_tools`." },
           ],
           [
             { type: "p", text: "**The loop:** call the model again and again, and stop when the reply asks for no tools." },
-            { type: "prompt", who: "starter.py", text: "In `run_turn` in `starter.py`, replace the one model call with a `while True` loop. In it: call `ai = model_with_tools.invoke(messages)`, add 1 to a `step` counter that starts at 0, and append `ai` to `messages`. If `ai.tool_calls` is empty, break. After the loop, return `messages`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to turn the one model call into a loop: call the model with the tools bound, add each reply to the messages, and stop when a reply asks for no tools. Count the model calls as you go.", who: "starter.py", text: "In `run_turn` in `starter.py`, replace the one model call with a `while True` loop. In it: call `ai = model_with_tools.invoke(messages)`, add 1 to a `step` counter that starts at 0, and append `ai` to `messages`. If `ai.tool_calls` is empty, break. After the loop, return `messages`. Change nothing else.",
               check: "Read the loop: `step = 0` before it, and `break` when there are no tool calls." },
           ],
           [
             { type: "p", text: "**Run each tool call:** send every tool's result back to the model." },
-            { type: "prompt", who: "starter.py", text: "In the loop in `run_turn`, after the `break` check: for each `call` in `ai.tool_calls`, run `result = tools_by_name[call[\"name\"]].invoke(call[\"args\"])` and append `ToolMessage(content=str(result), tool_call_id=call[\"id\"])` to `messages`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to run every tool call the model asks for, and add each result to the messages as a `ToolMessage`: the result as a plain string (`str(result)`), with the id of the call it answers.", who: "starter.py", text: "In the loop in `run_turn`, after the `break` check: for each `call` in `ai.tool_calls`, run `result = tools_by_name[call[\"name\"]].invoke(call[\"args\"])` and append `ToolMessage(content=str(result), tool_call_id=call[\"id\"])` to `messages`. Change nothing else.",
               check: "Read the `for` loop: one `ToolMessage` per tool call, with the call's `id`." },
           ],
         ] },
@@ -1773,8 +1798,8 @@ agent = create_agent(model, tools,
         { type: "p", text: "**Goal:** tell the agent what day it is, and to use its tools (slides 2, 15). The system prompt is sent to the model at the start of every call, so the model can't know the date unless the prompt says it." },
         { type: "p", text: "**Look first:** in `results/build-stage-2-tests.json`, read the `final` reply of `days_4417`." },
         { type: "think", title: "Predict first", text: "The score is 3 of 5. Which test will this change fix, and will it break any test that passes now?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, set `SYSTEM_PROMPT` to \"You are the support agent for Dala Market, an online store. Today is 2026-11-20. Use the tools.\" Change nothing else." },
-        { type: "p", text: "**Must match exactly:** the prompt text, letter for letter. Any other text runs live only. If the run ends with `No recorded reply`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "prompt", task: "Tell Claude to change the system prompt so the model knows today's date and uses its tools. For `--offline` to replay, the text must be exactly: \"You are the support agent for Dala Market, an online store. Today is 2026-11-20. Use the tools.\"", who: "starter.py", text: "In `starter.py`, set `SYSTEM_PROMPT` to \"You are the support agent for Dala Market, an online store. Today is 2026-11-20. Use the tools.\" Change nothing else." },
+        { type: "p", text: "**Must match exactly:** the prompt text, letter for letter. Any other text runs live only. If the run ends with `No recorded reply`, compare your code with the folded prompt, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab agent_anatomy_101 starter.py --offline --test", expect: "{{4 of 5}}: `days_4417` passes, and the model says `12 days ago`. `refund_4417` still fails: the agent has no tool that knows the refund rules." },
       ],
     },
@@ -1784,7 +1809,7 @@ agent = create_agent(model, tools,
         { type: "p", text: "**Goal:** give the agent `check_refund_eligibility` (slide 9). The loop does not change: it already runs every tool the model asks for." },
         { type: "p", text: "**Look first:** in `lab_tools.py`, read `check_refund_eligibility` in `agent_tools`." },
         { type: "think", title: "Predict first", text: "The score is 4 of 5. Will `refund_4417` pass now? In the refund question, how many tools will the model ask for in its first reply?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, add `\"check_refund_eligibility\"` to `TOOLS`, after `\"lookup_order\"`. Change nothing else." },
+        { type: "prompt", task: "Tell Claude to give the agent its second tool, `check_refund_eligibility`.", who: "starter.py", text: "In `starter.py`, add `\"check_refund_eligibility\"` to `TOOLS`, after `\"lookup_order\"`. Change nothing else." },
         { type: "p", text: "**Must match exactly:** the tool's name, `\"check_refund_eligibility\"`. The order of the names in `TOOLS` does not matter: the plumbing always gives the model the tools in the same order. If the run ends with `No recorded reply`, check the name, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab agent_anatomy_101 starter.py --offline --test", expect: "{{5 of 5}}." },
         { type: "p", text: "Then run it without `--test`, and answer these from your output:" },
@@ -1807,9 +1832,9 @@ agent = create_agent(model, tools,
         { type: "cmd", cmd: "uv run lab agent_anatomy_101 starter.py --offline --max-tokens 220", expect: "Step 2's finish reason is `length`, and its content stops mid-word." },
         { type: "p", text: "Read step 2's content and finish reason. The answer stops mid-word, and nothing in the program noticed. Reasoning tokens count toward the same limit, so they use up part of it." },
         { type: "p", text: "**Flag the cut-off:** one prompt, one change." },
-        { type: "prompt", who: "starter.py", text: "In `run_turn` in `starter.py`, right after `messages.append(ai)` in the loop, check `ai.response_metadata.get(\"finish_reason\")`. If it is `\"length\"`, print `WARNING: this reply hit max_tokens and was cut off`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to print a warning when a reply was cut off by the token limit. The reply's finish reason tells you.", who: "starter.py", text: "In `run_turn` in `starter.py`, right after `messages.append(ai)` in the loop, check `ai.response_metadata.get(\"finish_reason\")`. If it is `\"length\"`, print `WARNING: this reply hit max_tokens and was cut off`. Change nothing else.",
           check: "Read the loop: the `finish_reason` check comes right after `messages.append(ai)`." },
-        { type: "p", text: "**Nothing new to match:** the warning only prints, so the requests stay the same and its wording is yours. If the run ends with `No recorded reply`, compare your code with the prompt above, or run `/lab-forward`." },
+        { type: "p", text: "**Nothing new to match:** the warning only prints, so the requests stay the same and its wording is yours. If the run ends with `No recorded reply`, compare your code with the folded prompt above, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab agent_anatomy_101 starter.py --offline --max-tokens 220", expect: "`finish reason: length` and your `WARNING` line under step 2." },
       ],
     },
@@ -1824,12 +1849,12 @@ agent = create_agent(model, tools,
         { type: "steps", items: [
           [
             { type: "p", text: "**Set the budget:** 5 steps, well under the ceiling of 25." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, add `MAX_STEPS = 5` under `LOOKUP_ERROR`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add a step budget of 5 to `starter.py`, as a constant named `MAX_STEPS`.", who: "starter.py", text: "In `starter.py`, add `MAX_STEPS = 5` under `LOOKUP_ERROR`. Change nothing else.",
               check: "`MAX_STEPS = 5`, under `LOOKUP_ERROR`." },
           ],
           [
             { type: "p", text: "**Stop with a clear final message:** before each model call, stop once the budget is used up, and tell the customer." },
-            { type: "prompt", who: "starter.py", text: "In `run_turn` in `starter.py`, at the top of the `while` loop, before calling the model: if `step == MAX_STEPS`, append `AIMessage(\"I stopped after 5 steps without finishing. A person from our team will follow up.\")` to `messages`, print `BUDGET: stopped after 5 steps`, and break. Do not make another model call. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to stop the loop once the budget is used up: check before each model call, and end the turn with a final message to the customer, not another model call.", who: "starter.py", text: "In `run_turn` in `starter.py`, at the top of the `while` loop, before calling the model: if `step == MAX_STEPS`, append `AIMessage(\"I stopped after 5 steps without finishing. A person from our team will follow up.\")` to `messages`, print `BUDGET: stopped after 5 steps`, and break. Do not make another model call. Change nothing else.",
               check: "Read the loop: the `MAX_STEPS` check comes before `model_with_tools.invoke`, and ends with `break`." },
           ],
         ] },
@@ -1852,11 +1877,11 @@ agent = create_agent(model, tools,
         { type: "think", title: "Predict first", text: "The tool throws an exception. What does the agent do?" },
         { type: "cmd", cmd: "uv run lab agent_anatomy_101 starter.py --offline --broken-lookup", expect: "The turn crashes with `LookupError: Error 500`." },
         { type: "p", text: "This step has two states, and each one has a recording, so it runs twice: once with the error caught, once with the error rewritten." },
-        { type: "p", text: "**Must match exactly:** `result = f\"Error: {e}\"`, and the new `LOOKUP_ERROR` text, letter for letter: the model reads both. Any other wording runs live only. If a run ends with `No recorded reply`, compare your code with the prompt and the line below, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** `result = f\"Error: {e}\"`, and the new `LOOKUP_ERROR` text, letter for letter: the model reads both. Any other wording runs live only. If a run ends with `No recorded reply`, compare your code with the folded prompt and the line below, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "steps", items: [
           [
             { type: "p", text: "**Catch the error:** send it back to the model as the tool result, in place of a crash." },
-            { type: "prompt", who: "starter.py", text: "In `run_turn` in `starter.py`, wrap the tool call in `try`/`except Exception as e`. On an error, set `result = f\"Error: {e}\"`, so the error goes back to the model as the tool result. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to stop a tool error from crashing the turn: catch it, and send it back to the model as the tool result. For `--offline`, the result must be `Error: ` followed by the error.", who: "starter.py", text: "In `run_turn` in `starter.py`, wrap the tool call in `try`/`except Exception as e`. On an error, set `result = f\"Error: {e}\"`, so the error goes back to the model as the tool result. Change nothing else.",
               check: "Read the `for` loop: `try`/`except` around the tool call, and `result = f\"Error: {e}\"`." },
             { type: "cmd", cmd: "uv run lab agent_anatomy_101 starter.py --offline --broken-lookup", expect: "No crash: the model reads `Error: Error 500`, tries the lookup again, then tells the customer the system is down. That is wrong: the order does not exist." },
           ],
@@ -1875,9 +1900,9 @@ agent = create_agent(model, tools,
         { type: "p", text: "**Look first:** in `run_turn` in `starter.py`, nothing reads `ai.usage_metadata`. The plumbing's `usage:` line shows one reply's tokens at a time, and nothing adds them up." },
         { type: "think", title: "Predict first", text: "In the runaway run, step 1 sends [[runaway.steps.0.input_tokens|int]] input tokens. Will step 5 send about as many input tokens as step 1, or more?" },
         { type: "p", text: "**Print the running total:** one prompt, one change." },
-        { type: "prompt", who: "starter.py", text: "In `run_turn` in `starter.py`, read each reply's input tokens (`ai.usage_metadata[\"input_tokens\"]`) and keep a running total. Right after `messages.append(ai)`, print `input tokens: N this step, M so far`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to print, after each model call, that step's input tokens and the running total for the turn.", who: "starter.py", text: "In `run_turn` in `starter.py`, read each reply's input tokens (`ai.usage_metadata[\"input_tokens\"]`) and keep a running total. Right after `messages.append(ai)`, print `input tokens: N this step, M so far`. Change nothing else.",
           check: "Read the loop: a total that starts at 0 before the loop, and one `input tokens:` line right after `messages.append(ai)`." },
-        { type: "p", text: "**Nothing new to match:** the line only prints, so the requests stay the same and its wording is yours. If the run ends with `No recorded reply`, compare your code with the prompt above, or run `/lab-forward`." },
+        { type: "p", text: "**Nothing new to match:** the line only prints, so the requests stay the same and its wording is yours. If the run ends with `No recorded reply`, compare your code with the folded prompt above, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab agent_anatomy_101 starter.py --runaway --offline", expect: "Each step sends more than the one before ([[runaway.steps.0.input_tokens|int]], then [[runaway.steps.1.input_tokens|int]], then [[runaway.steps.2.input_tokens|int]]), and the total so far is 671, 1,710, 3,024, and so on. Your budget stops the run at 5 steps." },
         { type: "p", text: "Explain why each step grows: the model remembers nothing between calls, so each call sends the system prompt, the tool definitions, and the whole history again. The recorded run without a budget is in `results/runaway.json`: its [[runaway.model_calls]] steps sent [[runaway.totals.input_tokens|int]] input tokens in all, and step [[runaway.model_calls]] alone sent [[runaway.steps.-1.input_tokens|int]]." },
       ],
@@ -1889,24 +1914,24 @@ agent = create_agent(model, tools,
         { type: "p", text: "**Look first:** open `framework.py`. `build_agent` only raises `NotImplementedError`, under three TODOs, one for each sub-step below. The plumbing gives it the same model and tools as `starter.py`." },
         { type: "think", title: "Predict first", text: "Your loop's refund turn held 6 messages and made 2 model calls. Will `create_agent` send the model the same requests as your loop?" },
         { type: "p", text: "Work in `framework.py`. This step has three states, and each one has a recording, so it runs after each sub-step." },
-        { type: "p", text: "**Must match exactly:** `system_prompt=SYSTEM_PROMPT` and the tools the plumbing gives `build_agent`. The hook only prints, so its wording is yours. If a run ends with `No recorded reply`, compare your code with the prompts below, or with `solutions/framework.py`." },
+        { type: "p", text: "**Must match exactly:** `system_prompt=SYSTEM_PROMPT` and the tools the plumbing gives `build_agent`. The hook only prints, so its wording is yours. If a run ends with `No recorded reply`, compare your code with the folded prompts below, or with `solutions/framework.py`." },
         { type: "steps", items: [
           [
             { type: "p", text: "**Build it with `create_agent`:** replace the hand-written loop, and confirm the message list matches." },
-            { type: "prompt", who: "framework.py", text: "In `framework.py`, make `build_agent` return `create_agent(model, tools, system_prompt=SYSTEM_PROMPT)`.",
+            { type: "prompt", task: "Tell Claude to make `build_agent` in `framework.py` return an agent built with LangChain's `create_agent`, from the model and tools it is given and `SYSTEM_PROMPT`.", who: "framework.py", text: "In `framework.py`, make `build_agent` return `create_agent(model, tools, system_prompt=SYSTEM_PROMPT)`.",
               check: "Read `build_agent`: it returns `create_agent(...)`, and no longer raises." },
             { type: "cmd", cmd: "uv run lab agent_anatomy_101 framework.py --offline", expect: "`the same, apart from the system prompt`. It replays from your loop's recording: the requests are the same, byte for byte." },
           ],
           [
             { type: "p", text: "**Add a `before_model` hook:** print the message count and the running token usage before each model call." },
-            { type: "prompt", who: "framework.py", text: "In `framework.py`, add a `@before_model` hook that prints the number of messages in `state[\"messages\"]` and the total tokens used so far (the sum of `usage_metadata[\"total_tokens\"]` over the `AIMessage`s). Pass it as `middleware=[...]`.",
+            { type: "prompt", task: "Tell Claude to add a hook in `framework.py` that runs before each model call and prints the message count and the tokens used so far.", who: "framework.py", text: "In `framework.py`, add a `@before_model` hook that prints the number of messages in `state[\"messages\"]` and the total tokens used so far (the sum of `usage_metadata[\"total_tokens\"]` over the `AIMessage`s). Pass it as `middleware=[...]`.",
               check: "Read `framework.py`: a function under `@before_model`, passed to `create_agent` as `middleware=[...]`." },
             { type: "cmd", cmd: "uv run lab agent_anatomy_101 framework.py --offline", expect: "One `before_model` line per model call, two in all, printed above the `Turn 1` summary." },
           ],
           [
             { type: "p", text: "**Add a checkpointer:** so a second turn remembers the first. Run `--memory` before you change anything:" },
             { type: "cmd", cmd: "uv run lab agent_anatomy_101 framework.py --offline --memory", expect: "The second turn asks \"What was the total of that order again?\", and the agent asks which order: each `invoke` starts fresh." },
-            { type: "prompt", who: "framework.py", text: "In `framework.py`, pass `checkpointer=InMemorySaver()` (from `langgraph.checkpoint.memory`) to `create_agent`.",
+            { type: "prompt", task: "Tell Claude to give the agent in `framework.py` a memory between turns: an in-memory checkpointer.", who: "framework.py", text: "In `framework.py`, pass `checkpointer=InMemorySaver()` (from `langgraph.checkpoint.memory`) to `create_agent`.",
               check: "Read `build_agent`: `create_agent` gets `checkpointer=InMemorySaver()`." },
             { type: "cmd", cmd: "uv run lab agent_anatomy_101 framework.py --offline --memory", expect: "The second turn answers $95.90, and the conversation holds 7 messages. The plumbing passes the same `thread_id` on both turns." },
           ],
@@ -1922,12 +1947,12 @@ agent = create_agent(model, tools,
         { type: "steps", items: [
           [
             { type: "p", text: "**Write the tool:** a function the model can ask for, with a docstring that says what it returns." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, write a tool `customer_orders(customer_id: str) -> str` with the `@tool` decorator from `langchain_core.tools`. Its docstring says what it returns. It reads `Store().db` (`from ink_2026_winter_ai_course.workshops_v2.agent_anatomy_101.shop import Store`) and returns, as JSON, the `order_id`, `status`, and `total_cents` of every order with that `customer_id`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write a new tool in `starter.py` that lists every order of one customer (id, status, total), and to give it a docstring the model can read.", who: "starter.py", text: "In `starter.py`, write a tool `customer_orders(customer_id: str) -> str` with the `@tool` decorator from `langchain_core.tools`. Its docstring says what it returns. It reads `Store().db` (`from ink_2026_winter_ai_course.workshops_v2.agent_anatomy_101.shop import Store`) and returns, as JSON, the `order_id`, `status`, and `total_cents` of every order with that `customer_id`. Change nothing else.",
               check: "Read `customer_orders`: `@tool`, a docstring, and the three fields as JSON." },
           ],
           [
             { type: "p", text: "**Give it to the agent:** the tool itself goes in `TOOLS`, beside the two names." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, add the tool `customer_orders` itself (not its name) to the end of `TOOLS`, and change `TOOLS`'s type to `list`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to give the agent your new tool: the tool itself, not its name, goes at the end of `TOOLS`.", who: "starter.py", text: "In `starter.py`, add the tool `customer_orders` itself (not its name) to the end of `TOOLS`, and change `TOOLS`'s type to `list`. Change nothing else.",
               check: "Read `TOOLS`: the two names, then `customer_orders`, and the type `list`." },
           ],
         ] },
@@ -2119,6 +2144,7 @@ agent = create_agent(model, tools,
   const railText = (s) => label(s.n, unlabel(s.n, s.rail || s.title));
   const revealed = new Set(); /* payoffs shown this visit; marking a step done also shows them */
   let revealCount = 0;        /* numbers the reveals on the step being drawn */
+  const foldsOpen = new Set(); /* folded prompts opened this visit, by prompt text; kept when the step is drawn again */
   const notes = {};           /* numbers typed into "yours" tables, this tab only */
 
   /* --- Progress: localStorage when allowed, memory otherwise (sandboxed frames block storage). --- */
@@ -2142,15 +2168,27 @@ agent = create_agent(model, tools,
         </div>
         ${b.expect ? `<div class="expect">${icon("check")}<div><small>You should see</small><span>${md(b.expect)}</span></div></div>` : ""}
       </div>${b.note ? `<p class="cmd-note">${md(b.note)}</p>` : ""}`,
-    prompt: (b) => `
-      <div class="cmd prompt-card">
+    prompt: (b) => {
+      const term = `
         <div class="term">
           <div class="term-bar">${icon("message-square")}<span>Ask Claude Code${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</span><span class="spacer"></span>
             <button class="copy" data-copy="${esc(b.text)}">${icon("copy")}<span>Copy</span></button></div>
           <pre><span class="cmdtext">${esc(b.text)}</span></pre>
-        </div>
-        ${b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : ""}
-      </div>`,
+        </div>`;
+      const check = b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : "";
+      if (!b.task) return `
+      <div class="cmd prompt-card">${term}
+        ${check}
+      </div>`;
+      /* task: the participant writes the prompt; the one that works is folded under "Stuck?" */
+      return `
+      <div class="cmd prompt-card task-card">
+        <div class="yourtask">${icon("pencil")}<div><small>Your turn: write the prompt${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</small><span>${md(b.task)}</span></div></div>
+        <details class="fold" data-fold="${esc(b.text)}" ${foldsOpen.has(b.text) ? "open" : ""}><summary>${icon("message-square")}<span>Stuck? Show a prompt that works</span></summary>${term}
+        </details>
+        ${check}
+      </div>`;
+    },
     steps: (b) => `<ol class="substeps">${b.items.map((blocks) => `<li>${blocks.map(block).join("")}</li>`).join("")}</ol>`,
     tip: (b) => callout("tip", "lightbulb", b),
     link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
@@ -2309,6 +2347,13 @@ agent = create_agent(model, tools,
     box.classList.add("open");
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.k) notes[e.target.dataset.k] = e.target.value; });
+
+  /* --- Folded prompt: remember it is open, so marking the step done keeps it open. --- */
+  document.addEventListener("toggle", (e) => {
+    const fold = e.target.closest?.(".task-card .fold");
+    if (!fold) return;
+    fold.open ? foldsOpen.add(fold.dataset.fold) : foldsOpen.delete(fold.dataset.fold);
+  }, true);
 
   /* --- Copy: clipboard when allowed, else select the text for Ctrl+C. --- */
   document.addEventListener("click", async (e) => {

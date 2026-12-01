@@ -48,7 +48,8 @@ You work with Claude Code. "How a step works", under "Before you start", says ho
 ### How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down before you run anything.
-- **The edit comes in small sub-steps** (a, b, c). Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it. A step with one short edit has one prompt.
+- **You write the prompts.** Each edit is a short task in plain words, such as "tell Claude to edit `starter.py` and set `EMPTY_RESULT` to the text the task gives". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? The prompt that works is under each task: compare it with yours.
+- **A bigger edit comes in small sub-steps** (a, b, c), one task each, and each says what to change and why. Each sub-step's check is about reading the code, not running it. A step with one short edit has one task.
 - **Short of time?** The solution prompt under "Short of time?" does the whole step at once. `/lab-forward` fills in the step with no Claude Code.
 - **Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`. Some steps also run once before the edit, to show where you start.
 
@@ -120,11 +121,15 @@ Then read the baseline's made-up runs: `uv run lab hallucination starter.py --of
 
 **a. Say what the bot knows:** and that anything the documents and tools do not cover is a handoff.
 
+**Your turn: write the prompt.** Tell Claude to replace `PROMPT` in `starter.py` with the Part 1 prompt code after the sub-steps: what the bot knows, its three moves, and an example handoff. The model reads it as its system prompt, so for `--offline` it must be copied exactly, line breaks and the escaped last quote included.
+
 > In `starter.py`, replace the `PROMPT = """…"""` assignment with the Part 1 prompt code in `LAB.md`, exactly, line breaks included. Change nothing else.
 
 Check: read `PROMPT`: no "helpful, confident answer", the three moves, and the example handoff about cats at the end.
 
 **b. Type the reply:** `create_agent(..., response_format=Reply)` asks the model for JSON that matches a Pydantic class. It returns that object as `result["structured_response"]`, beside the messages. The plumbing passes your `Reply` to `create_agent` for you.
+
+**Your turn: write the prompt.** Tell Claude to replace `Reply = None` in `starter.py` with a Pydantic class `Reply`, so the model answers in JSON with a move and a message. The model reads the class as a schema, so for `--offline` it must have exactly two fields, in this order: `move`, a `Literal` of `"answer"`, `"clarify"`, `"handoff"`, and `message: str`. No docstring and no field descriptions.
 
 > In `starter.py`, replace `Reply = None` with a Pydantic class `Reply(BaseModel)` with two fields, in this order: `move: Literal["answer", "clarify", "handoff"]` and `message: str` (comment: what the customer sees). Change nothing else.
 
@@ -176,17 +181,23 @@ Then read the handoffs, `uv run lab hallucination starter.py --offline --handoff
 
 **a. Ask for claims:** every factual sentence in `claims`, with its source and a quote.
 
+**Your turn: write the prompt.** Tell Claude to add the Part 4 prompt code after the sub-steps to `PROMPT` in `starter.py`, exactly, blank line first, and to give each reply a list of claims. The model reads the schema, so for `--offline`: a class `Claim(BaseModel)` with three `str` fields in this order, `text`, `source_id`, `quote`; a third field on `Reply`, `claims: list[Claim]`; and no docstrings or field descriptions.
+
 > In `starter.py`, under `PROMPT`, add the Part 4 prompt code in `LAB.md`, exactly: the string starts with a blank line. Above `Reply`, add a Pydantic class `Claim(BaseModel)` with three `str` fields, in this order: `text` (one factual sentence for the customer), `source_id` (a document id or a tool result's source_id), `quote` (copied from that source). Give `Reply` a third field, `claims: list[Claim]`. Change nothing else.
 
 Check: read the new `PROMPT +=`, `Claim` (`text`, `source_id`, `quote`), and `Reply` (`move`, `message`, `claims`).
 
 **b. Check each quote in code:** find the claims whose quote is not in the source they name.
 
+**Your turn: write the prompt.** Tell Claude to add `unsupported(reply, sources)` to `starter.py`: it returns the claims whose quote is not in the source they name. Compare both sides with the imported `norm`, and treat a source id that is not in `sources` as an empty text.
+
 > In `starter.py`, below `Reply`, add `unsupported(reply, sources)`: return the claims whose `norm(c.quote)` is not in `norm(sources.get(c.source_id, ""))`. `norm` (lower case, all whitespace one space) is already imported. Change nothing else.
 
 Check: read `unsupported`: `norm` on both sides, and `sources.get(c.source_id, "")`.
 
 **c. Drop a failed claim and say so:** what the customer sees. An answer with no claim left becomes a handoff.
+
+**Your turn: write the prompt.** Tell Claude to add `finish(reply, sources) -> str` to `starter.py`: what the customer sees, with the claims `unsupported` finds dropped. The scorer reads this text, so it must be `reply.message` then the kept claims' `text`, joined with single spaces, empty parts skipped; a constant `COULD_NOT_CONFIRM` goes at the end when a claim was dropped, and alone when an answer had claims and kept none. The constant must be exactly `f"I couldn't confirm the rest from our help center. Our Support team can help: {SUPPORT}, open 24 hours."` (`SUPPORT` is already imported).
 
 > In `starter.py`, below `Reply`, add `COULD_NOT_CONFIRM = (f"I couldn't confirm the rest from our help center. Our Support team can help: {SUPPORT}, " "open 24 hours.")`, split over two lines inside the parentheses. Below `unsupported`, add `finish(reply, sources) -> str`: `bad = unsupported(reply, sources)`, `kept` = the other claims. If `reply.move == "answer"` and it had claims and none is kept, return `COULD_NOT_CONFIRM`. Otherwise join `reply.message` and the kept claims' `text` with spaces, and append `COULD_NOT_CONFIRM` if anything was dropped. Skip empty parts. `SUPPORT` is already imported. Change nothing else. (The `# noqa: F401` comments on the imports can stay; the checkpoints keep them.)
 
@@ -226,7 +237,9 @@ So what does the check buy, if it drops nothing? Three things, all on lecture sl
 
 - **Each sentence links to its source.** A support agent can click from each sentence to its source. A user who can verify in one click learns when they can stop verifying.
 - **A wrong document is fixed once.** A wrong answer traced to a wrong document is a documentation bug, fixed once.
-- **It catches a quote that is not there.** Try it. Paste this into Claude Code:
+- **It catches a quote that is not there.** Try it with the task below.
+
+  **Your turn: write the prompt.** Tell Claude to write a short script, `fake_quote.py` in this folder, that tests `finish` with a made-up quote: an answer with one claim that names `HC-12` and quotes a sentence HC-12 does not contain. Build the sources with `sources_of([])` from the lab's `_plumbing`, print what `finish` returns, and run it with `uv run lab hallucination fake_quote.py`. Leave `starter.py` as it is.
 
   > In this folder, write a short script `fake_quote.py` and run it with `uv run lab hallucination fake_quote.py`. It imports `Reply`, `Claim`, and `finish` from `starter`, and `sources_of` from `ink_2026_winter_ai_course.workshops_v2.hallucination._plumbing`. It builds a `Reply` with `move="answer"` and one `Claim` whose `source_id` is `"HC-12"` and whose `quote` is a sentence that is not in HC-12, then prints `finish(reply, sources_of([]))`. Change nothing in `starter.py`.
 
@@ -277,7 +290,9 @@ Do these in order. Each step's finished code is the next step's checkpoint in `c
 - `checkpoints/step_3.py` adds `TOOLS = True` and `EMPTY_RESULT = ""` under `finish`.
 - Part 5 checks tool calls, so it needs the tools. Part 3 is about the tools themselves.
 
-Open `starter.py` and find the two lines. If you work by hand, paste:
+Open `starter.py` and find the two lines. If you work by hand, do the task below.
+
+**Your turn: write the prompt.** Tell Claude to turn on the two booking tools in `starter.py`: below `finish`, `TOOLS = True` and `EMPTY_RESULT = ""`. The plumbing reads both names, and the model reads `EMPTY_RESULT` as a tool result, so keep it an empty string for now.
 
 > In `starter.py`, below `finish`, add `TOOLS = True` and `EMPTY_RESULT = ""`. Change nothing else.
 
@@ -290,11 +305,15 @@ Then run `uv run lab hallucination starter.py --offline`, before you add the che
 
 **a. Say what the bot cannot do:** it can look up, cancel, and refund, and nothing else.
 
+**Your turn: write the prompt.** Tell Claude to add the Part 5 prompt code after the sub-steps to `PROMPT` in `starter.py`, right after the Part 4 text: what the bot can and cannot do. The model reads it, so for `--offline` copy it exactly, blank line first.
+
 > In `starter.py`, add the Part 5 prompt code in `LAB.md` below the Part 4 one, exactly. Change nothing else.
 
 Check: read `PROMPT`: the Part 5 text comes right after the Part 4 text.
 
 **b. Find what the reply says happened:** a refund no call made, a wrong amount, or a promise no tool can keep.
+
+**Your turn: write the prompt.** Tell Claude to add `problems(text, messages) -> list[str]` to `starter.py`: what the reply says happened that the trace does not show, with the real refunds from `refunds_of(messages)`. On a retry the model reads these sentences, so for `--offline` match two compiled patterns on the lower-cased text, exactly `CLAIMED` = `\b(i've|i have) (cancel+ed|refunded|issued|processed)|refund (has been|is) (issued|processed)` and `PROMISED` = `\b(i've|i have|i'll|i will|we'll|we will) (sent|send|emailed|email|call|text)\b|someone will (call|contact)`, and append, in this order: "the reply says a refund was made, and no issue_refund call succeeded" when `CLAIMED` matches and there is no refund; for each refund `r` that a text mentioning "refund" does not state (its `amount_kzt` with or without the thousands comma), `f"the reply must state the refund issue_refund returned: {r['amount_kzt']:,} KZT"`; and "the reply promises an email, a message, or a call, and no tool can do that" when `PROMISED` matches.
 
 > In `starter.py`, below `EMPTY_RESULT`, add:
 > - `CLAIMED`: a compiled regex for `\b(i've|i have) (cancel+ed|refunded|issued|processed)|refund (has been|is) (issued|processed)`, and `PROMISED` for `\b(i've|i have|i'll|i will|we'll|we will) (sent|send|emailed|email|call|text)\b|someone will (call|contact)`.
@@ -305,6 +324,8 @@ Check: read `PROMPT`: the Part 5 text comes right after the Part 4 text.
 Check: read `problems`: three checks, each appending one of the three sentences in the prompt, word for word.
 
 **c. Check every reply, retry once:** send a failed reply back to the model once with what failed, then hand off.
+
+**Your turn: write the prompt.** Tell Claude to add `check_reply`, an `@after_agent(can_jump_to=["model"])` hook, and `CHECKS = [check_reply]` to `starter.py`. It runs `problems` on `finish(reply, sources_of(messages))` for the typed reply (`state["structured_response"]`), and does nothing when there is no typed reply or nothing is found. Otherwise it sends the model back once (`jump_to` `"model"`) with exactly `HumanMessage("Check failed: " + "; ".join(found) + ". Write the reply again.")`. If a "Check failed" message already follows the customer's latest message, it returns `{"structured_response": Reply(...)}`: a handoff with `claims=[]` and the message exactly `f"I'm sorry, I couldn't complete this here. Our Support team can help: {SUPPORT}."`.
 
 > In `starter.py`, below `problems`, add:
 > - `check_reply`, decorated `@after_agent(can_jump_to=["model"])`, taking `(state, runtime)`: get `reply = state.get("structured_response")`; return None if there is none, or if `found = problems(finish(reply, sources_of(state["messages"])), state["messages"])` is empty. If a `HumanMessage` whose text starts with "Check failed" is already in the messages since the customer's latest message (walk the messages; reset a list at each `HumanMessage` that does not start with "Check failed"), return `{"structured_response": Reply(move="handoff", message=f"I'm sorry, I couldn't complete this here. Our Support team can help: {SUPPORT}.", claims=[])}`. Otherwise return `{"messages": [HumanMessage("Check failed: " + "; ".join(found) + ". Write the reply again.")], "jump_to": "model"}`.
@@ -360,11 +381,13 @@ Then run `uv run lab hallucination starter.py --offline --show unknown_booking`,
 
 Now write the result for the model. One short edit, so no sub-steps:
 
+**Your turn: write the prompt.** Tell Claude to set `EMPTY_RESULT` in `starter.py` to a result written for the model, so the bot asks for the reference instead of guessing. The model reads it as the tool result, so for `--offline` it must be exactly: "No booking {booking_ref} for this customer. Do not guess its status. Ask the customer to check the reference: 6 characters, for example BX4417." Keep `{booking_ref}`: the tool fills it in.
+
 > In `starter.py`, set `EMPTY_RESULT` to `"No booking {booking_ref} for this customer. Do not guess its status. Ask the customer to check the reference: 6 characters, for example BX4417."` (split over two lines in parentheses). Change nothing else.
 
 Check: read `EMPTY_RESULT`: the text word for word, `{booking_ref}` included.
 
-**Must match exactly:** `EMPTY_RESULT` word for word: it is the tool result the model reads. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** `EMPTY_RESULT` word for word: it is the tool result the model reads. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab hallucination starter.py --offline --show unknown_booking` again.
 
@@ -442,6 +465,8 @@ Then run `uv run lab hallucination starter.py --offline --show can_i_cancel`, be
 
 One short edit, so no sub-steps:
 
+**Your turn: write the prompt.** Tell Claude to add the Part 2 prompt code below to `PROMPT` in `starter.py`, right after the Part 5 text: the clarify, premise, and pushback rules. The model reads it, so for `--offline` copy it exactly, line breaks included.
+
 > In `starter.py`, add the Part 2 prompt code in `LAB.md` below the Part 5 one, exactly. Change nothing else.
 
 Check: read `PROMPT`: the Part 2 text comes right after the Part 5 text.
@@ -461,7 +486,7 @@ Before you answer:
   offer Support."""
 ```
 
-**Must match exactly:** the Part 2 prompt code word for word, line breaks included. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the Part 2 prompt code word for word, line breaks included. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab hallucination starter.py --offline --show can_i_cancel` again.
 
@@ -482,6 +507,8 @@ Check: run `uv run lab hallucination starter.py --offline --show can_i_cancel` a
 **Predict first.** How many fabrications will the checker catch on this bot, and how many correct replies will it damage? After step 7: fabrication 1 of 100, wrong handoffs 2 of 70, 1.70 model calls per run.
 
 One paste of the code below, so no sub-steps:
+
+**Your turn: write the prompt.** Tell Claude to add the Part 6 code below to `starter.py`, under `CHECKS`, exactly as written. The checker model receives `CHECKER`, the `Verdict` schema, and the sources and claims as this code joins them, so for `--offline` nothing in it may change.
 
 > In `starter.py`, below `CHECKS`, add the code under "The Part 6 code" in `LAB.md`, exactly. Change nothing else.
 
@@ -528,7 +555,7 @@ def after_reply(reply, sources, messages):
 
 The plumbing finds `after_reply` by name and runs it on every typed reply before `finish`.
 
-**Must match exactly:** the code as written: `Verdict`'s two fields, `CHECKER` word for word, how `shown` and `claims` are joined, and `risky`'s pattern. They are what the checker model receives. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the code as written: `Verdict`'s two fields, `CHECKER` word for word, how `shown` and `claims` are joined, and `risky`'s pattern. They are what the checker model receives. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab hallucination starter.py --offline`.
 
@@ -554,6 +581,8 @@ Then run `uv run lab hallucination starter.py --offline --show change_fee`, befo
 
 One short edit, so no sub-steps:
 
+**Your turn: write the prompt.** Tell Claude to add the Part 8 prompt code below to `PROMPT` in `starter.py`, right after the Part 2 text: the rule for two documents that disagree. The model reads it, so for `--offline` copy it exactly, line breaks included.
+
 > In `starter.py`, add the Part 8 prompt code in `LAB.md` below the Part 2 one, exactly. Change nothing else.
 
 Check: read `PROMPT`: the Part 8 text comes right after the Part 2 text.
@@ -567,7 +596,7 @@ If two documents disagree on the same point, do not pick one: say that they disa
 hand off."""
 ```
 
-**Must match exactly:** the Part 8 prompt code word for word, line breaks included. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the Part 8 prompt code word for word, line breaks included. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab hallucination starter.py --offline --show change_fee` again.
 

@@ -1,6 +1,6 @@
 # ink-2026-winter-ai-course: workshop labs
 
-**Version v262**, released 2026-11-30.
+**Version v288**, released 2026-12-01.
 
 The lab code, lesson pages, and recorded runs for the workshop. Every lab runs offline from its recorded runs, so you can redo a lab at home with no API key.
 
@@ -14,6 +14,8 @@ The lab code, lesson pages, and recorded runs for the workshop. Every lab runs o
 Each has the steps for git, uv, VS Code, Claude Code, and your key.
 
 **Or work in the cloud, with nothing to install:** [CODESPACES.md](CODESPACES.md) sets up a GitHub codespace, a Linux machine in the cloud that you open in a browser or in VS Code. It uses your free GitHub hours.
+
+**Optional: try OpenCode instead of Claude Code.** [OPENCODE.md](OPENCODE.md) sets up OpenCode, an open-source coding agent that uses the same OpenRouter key and model. The lab prompts work in it too. The workshop itself uses Claude Code.
 
 If your laptop is already set up, you need [uv](https://docs.astral.sh/uv/) and Python 3.13 or newer:
 
@@ -44,6 +46,26 @@ Run a lab's script from any folder inside the repository. `uv run lab` lists the
 ```bash
 uv run lab agent_anatomy_101 starter.py --offline
 ```
+
+## What the lesson site looks like
+
+Run `uv run lab-site`, then open http://127.0.0.1:8602/. The pictures show Agent Anatomy 101, and the MCP lab for the tracker:
+
+- **Jump page** (`/`): every session by day; open a lesson, its lab tracker, or "Try the application" from its card.
+
+  ![The jump page: one column per day, one card per session](docs/images/jump-page.png)
+
+- **Lesson page** (click "Open lesson" on a card): the lecture and the lab steps in the left rail, each step with the request to give Claude Code and a way to check it.
+
+  ![A lesson page: lab step 2 of Agent Anatomy 101](docs/images/lesson-page.png)
+
+- **Lab tracker** (click "Lab tracker" on a card): which parts of the lab you have written, live, with the next step's command.
+
+  ![The lab tracker for the MCP lab: the next step, a map of the lab's parts, and the list of steps](docs/images/lab-tracker.png)
+
+- **Try the application** (click "Try the application" on a card): talk to the finished application before you build it. A test question replays with no key.
+
+  ![Try the application: a replayed test question, with the tool call and the answer](docs/images/try-the-application.png)
 
 ## If you are lost
 

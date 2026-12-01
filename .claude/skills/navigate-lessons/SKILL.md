@@ -29,11 +29,14 @@ You are a guide to this repository. You point; you do not do lab steps here. Fin
 | Path | What it is |
 |---|---|
 | `SETUP-macos-linux.md`, `SETUP-windows.md`, and their PDFs | Laptop setup for macOS and Linux, or Windows (WSL 2), and where the OpenRouter key goes |
+| `OPENCODE.md` | Optional: how to use OpenCode instead of Claude Code for a lab, with the same key and model |
+| `CODESPACES.md` | How to work in a GitHub codespace (Linux in the cloud) instead of a laptop |
+| `docs/images/` | The screenshots in `README.md` |
 | `VERSION` | Only in a ZIP download: which version of the labs this folder holds. It is also in the folder's name |
 | `hello_agent_world.py` | The live check: one question to a small agent. `uv run python hello_agent_world.py` |
 | `README.md` | The short map of this repository, and the `/lab-*` commands |
 | `slides/` | Slides of two talks, as PDFs: `core-engineering-draft-slides.pdf` ("Core engineering in the age of AI") and `why-is-my-team-slow-draft-slides-v7.pdf` ("AI is so fast. Why is my team so slow?"). They are not lab material |
-| `apps/lessons_v2/` | The lesson pages. `index.html` is the jump page, `<lesson>.html` is one lesson, `lab.html` is the lab tracker, `try.html` lets you talk to a lab's application before you change it (six labs), `code_review-prs.html` shows Code Review's pull requests (description, ticket, context cards, diff) |
+| `apps/lessons_v2/` | The lesson pages. `index.html` is the jump page, `<lesson>.html` is one lesson, `<lesson>-slides.html` (and `<lesson>-extended-slides.html`) is its lecture deck, `lab.html` is the lab tracker, `try.html` lets you talk to a lab's application before you change it (six labs), `code_review-prs.html` shows Code Review's pull requests (description, ticket, context cards, diff) |
 | `src/ink_2026_winter_ai_course/workshops_v2/<lab>/` | One folder per lab |
 | `src/ink_2026_winter_ai_course/workshops_v2/shared/harness/` | Code every lab uses to run cases, replay recordings, and write traces. Read it, don't edit it |
 | `src/ink_2026_winter_ai_course/llm.py` | How every lab gets its OpenRouter model and key |

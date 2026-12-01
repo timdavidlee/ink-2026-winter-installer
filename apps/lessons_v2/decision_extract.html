@@ -242,6 +242,28 @@ h1 {
 .prompt-card .yourcheck span { font-size: .95rem; }
 .prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
 .prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
 
 /* Plain code (not a command) */
 .score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
@@ -804,6 +826,7 @@ h1 {
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
   <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
@@ -1173,6 +1196,7 @@ const V2V = (() => {
      lede     { type:"lede", text }
      cmd      { type:"cmd", cmd, expect?, note? }   terminal + "You should see"
      snippet  { type:"snippet", text, lang? }       code that is not a command; lang:"python" colors it
+     prompt   { type:"prompt", task?, who?, text, check? }  a Claude Code prompt; with task, the participant writes it and text folds under "Stuck?"
      steps    { type:"steps", items:[[block,...], ...] }  numbered sub-steps
      tip / warn / think  { type, title?, text }     callouts
      link     { type:"link", href, text }         a button that opens another page of this site in a new tab; href is relative
@@ -1645,7 +1669,8 @@ llm_only = facts_and_decision | write_reply` },
         { type: "h", text: "How a step works" },
         { type: "points", items: [
           "**Each step** has a goal, something to look at first, and a prediction to write down.",
-          "**The edit is a prompt for Claude Code.** It says what to change and why: ask Claude Code in your own words, or copy the prompt. Its check is about reading the code, not running it. Part 4's edit comes in two small sub-steps.",
+          "**You write the prompts.** Each edit is a short task in plain words, such as \"tell Claude to add a `severity` question to `DECIDE_QUESTIONS`\". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? Open the folded prompt that works, and compare it with yours. Each check is about reading the code, not running it.",
+          "**A bigger edit comes in small sub-steps,** one task each. Part 4's edit comes in two.",
           "**Short of time?** In Part 4, the folded solution prompt does the whole edit at once. `/lab-forward` fills in a step of `starter.py` with no Claude Code.",
           "**Run the command at the end of the step,** after the edit, never between sub-steps. Part 4 also runs once before the edit, to show where you start. Your own code runs live. `--offline` replays only the solution's code, after `/lab-forward`.",
         ] },
@@ -1693,7 +1718,7 @@ llm_only = facts_and_decision | write_reply` },
     # TODO Step 1: weight_kg, days_late, claim_usd, po_number
 }` },
         { type: "think", title: "Predict first", text: "Which fact will the extraction model leave empty most often? In Part 1, both LLM-only rows got [[llm_off.summary.fields|pct|band]] of the facts right, and their line \"Facts filled in that the email does not give\" said `none`." },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, fill in `EXTRACT_FIELDS` for the four facts after `shipment_id` that are listed in `policy.md`: `weight_kg` and `claim_usd` as numbers with units, `days_late` as an integer, and `po_number` as text. Follow the `shipment_id` example, and give each field an `instructions` sentence taken from `policy.md`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to fill in `EXTRACT_FIELDS` in `starter.py` with the four facts after `shipment_id` in `policy.md`, following the `shipment_id` example. The harness and the scorer read the names, so they must be exactly `weight_kg` (a number in kg), `days_late` (an integer), `claim_usd` (a number in USD), and `po_number` (text). Each field's `instructions` sentence is yours, from `policy.md`.", who: "starter.py", text: "In `starter.py`, fill in `EXTRACT_FIELDS` for the four facts after `shipment_id` that are listed in `policy.md`: `weight_kg` and `claim_usd` as numbers with units, `days_late` as an integer, and `po_number` as text. Follow the `shipment_id` example, and give each field an `instructions` sentence taken from `policy.md`. Change nothing else.",
           check: "Read each field Claude Code wrote against `policy.md`. Is every unit right? Would `weight_kg`'s instructions handle \"3.4 tonnes\" (email FX-41377)? Would `po_number`'s keep an invoice number out (FX-41202)?" },
         { type: "p", text: "**Nothing has to match exactly:** your own fields have no recording, so both commands run live, on your key. With no key, run `/lab-forward`: it writes the solution's fields, and `--offline` then replays them." },
         { type: "cmd", cmd: "uv run lab decision_extract starter.py --only FX-40817 FX-41202 FX-41377", expect: "`po_number` should be empty for FX-40817 and FX-41202, and `weight_kg` 3400 for FX-41377." },
@@ -1712,7 +1737,7 @@ llm_only = facts_and_decision | write_reply` },
     # TODO Step 2: severity
 }` },
         { type: "think", title: "Predict first", text: "Both LLM-only rows score [[llm_off.summary.severity|pct|band]] on Severity. Will the Mixed row score higher, lower, or the same?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, add a `severity` question to `DECIDE_QUESTIONS`: a `score` question with `SEVERITY_QUESTION` as its instructions and `SEVERITY_LEVELS` as its criteria, next to the `action` example. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to add a `severity` question to `DECIDE_QUESTIONS` in `starter.py`, next to the `action` example. The harness looks for the name `severity`, and both pipelines must read the same words: a `score` question with `SEVERITY_QUESTION` as its instructions and `SEVERITY_LEVELS` as its criteria.", who: "starter.py", text: "In `starter.py`, add a `severity` question to `DECIDE_QUESTIONS`: a `score` question with `SEVERITY_QUESTION` as its instructions and `SEVERITY_LEVELS` as its criteria, next to the `action` example. Change nothing else.",
           check: "The question uses the same `SEVERITY_LEVELS` text as the LLM's prompt (`prompts.py`), so both pipelines read the same words." },
         { type: "p", text: "**Nothing has to match exactly:** the command runs live, on your key. `--offline` replays only the solution's code: with no key, run `/lab-forward`, then add `--offline`." },
         { type: "cmd", cmd: "uv run lab decision_extract starter.py", expect: "The Mixed row now has a Severity score. Read the Severity column against the LLM-only rows." },
@@ -1724,7 +1749,7 @@ llm_only = facts_and_decision | write_reply` },
         { type: "p", text: "**Goal:** a decision model gives a probability for its answer. A **cascade** keeps the answer when the model is sure, and hands the email to the LLM when it is not (slide 7: above a threshold, act automatically; below it, send the case to the LLM)." },
         { type: "p", text: "**Look first:** open `starter.py` and read `decide_or_hand_on`: it raises `NotImplementedError`. Above it, `CASCADE_AT` is `None`: no cascade." },
         { type: "think", title: "Predict first", text: "What share of emails falls under a threshold of 0.8? Today no email is handed on: 0%. After step 2, the Mixed row's Action is [[mixed.summary.action|pct|band]] in the recording." },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, set `CASCADE_AT = 0.8` and write `decide_or_hand_on`: return `decision` when `decision.top_probability(\"action\")` is at least `CASCADE_AT`, and otherwise return `lab.llm.facts_and_decision(email, run, thinking=\"off\")`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to turn on the cascade in `starter.py`: set `CASCADE_AT` to 0.8, and write `decide_or_hand_on` so it keeps `decision` when `decision.top_probability(\"action\")` is at least `CASCADE_AT`, and otherwise hands the email to the LLM. The LLM's answer is always replayed from a recording, so that call must be exactly `lab.llm.facts_and_decision(email, run, thinking=\"off\")`, with no other arguments.", who: "starter.py", text: "In `starter.py`, set `CASCADE_AT = 0.8` and write `decide_or_hand_on`: return `decision` when `decision.top_probability(\"action\")` is at least `CASCADE_AT`, and otherwise return `lab.llm.facts_and_decision(email, run, thinking=\"off\")`. Change nothing else.",
           check: "Read `decide_or_hand_on`: it returns `decision` when `decision.top_probability(\"action\")` is at least `CASCADE_AT`, and the LLM's answer otherwise. `CASCADE_AT = 0.8`." },
         { type: "p", text: "**Nothing has to match exactly:** the command runs live, on your key. `--offline` replays only the solution's code: with no key, run `/lab-forward`, then add `--offline`." },
         { type: "cmd", cmd: "uv run lab decision_extract starter.py", expect: "A cascade row, `Mixed, cascade at 0.8`, and under the table the share of runs handed on to the LLM." },
@@ -1747,12 +1772,12 @@ llm_only = facts_and_decision | write_reply` },
         { type: "steps", items: [
           [
             { type: "p", text: "**Write the rules into the options:** the P-account rule and the DNR code in `reship`, and the tenge rate in `carrier_claim` and `refund`." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, write Steppe Freight's rules from `company_rules.md` into the option text. Set `ACTION_CRITERIA` to `ACTION_OPTIONS` with the P-account rule and the DNR code added to the `reship` description, and the tenge rate (520 KZT per USD) added to the `carrier_claim` and `refund` descriptions. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write Steppe Freight's rules from `company_rules.md` into `ACTION_CRITERIA` in `starter.py`: start from `ACTION_OPTIONS`, keep every option and its text, and only add to the descriptions. The P-account rule and the DNR code go in `reship`, and the company rate, 520 KZT per USD, goes in `carrier_claim` and `refund`. The wording is yours.", who: "starter.py", text: "In `starter.py`, write Steppe Freight's rules from `company_rules.md` into the option text. Set `ACTION_CRITERIA` to `ACTION_OPTIONS` with the P-account rule and the DNR code added to the `reship` description, and the tenge rate (520 KZT per USD) added to the `carrier_claim` and `refund` descriptions. Change nothing else.",
               check: "Read `ACTION_CRITERIA`: `reship` names the P account and the DNR code, `carrier_claim` and `refund` name the 520 tenge-per-dollar rate (for example, divide by 520), and the other options are as in `ACTION_OPTIONS`." },
           ],
           [
             { type: "p", text: "**The tenge rate for the extracted quote too:** the extraction model reads `claim_usd`'s instructions, not the options." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, add the tenge rate (520 KZT per USD) to the `claim_usd` field's instructions. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add the company rate, 520 KZT per USD, to the `claim_usd` field's instructions in `EXTRACT_FIELDS`, so the extraction model converts a quote in tenge. The wording is yours.", who: "starter.py", text: "In `starter.py`, add the tenge rate (520 KZT per USD) to the `claim_usd` field's instructions. Change nothing else.",
               check: "Read `claim_usd` in `EXTRACT_FIELDS`: its instructions name the 520 tenge-per-dollar rate (for example, divide by 520)." },
           ],
         ] },
@@ -1792,7 +1817,7 @@ llm_only = facts_and_decision | write_reply` },
         { type: "p", text: "Do the stretch parts in order. Each is a prompt to Claude Code and a check, like the core. Part 5 has a checkpoint (`/lab-forward`); Parts 6 to 10 do not yet." },
         { type: "p", text: "Many companies now make decision models, and on OpenRouter they take the same request." },
         { type: "think", title: "Predict first", text: "Which maker is cheapest, and which most accurate?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, set `DECIDE_MODELS = [\"typesafe/jev-1.14\", \"cloudflare/clef-flash\"]`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to compare two more decision models in `starter.py`: set `DECIDE_MODELS` to these OpenRouter model IDs, exactly and in this order: `typesafe/jev-1.14`, `cloudflare/clef-flash`.", who: "starter.py", text: "In `starter.py`, set `DECIDE_MODELS = [\"typesafe/jev-1.14\", \"cloudflare/clef-flash\"]`. Change nothing else.",
           check: "`git diff starter.py` shows only the model list changed. Which maker reads your company rules best?" },
       ],
     },
@@ -1991,6 +2016,7 @@ llm_only = facts_and_decision | write_reply` },
   const railText = (s) => label(s.n, unlabel(s.n, s.rail || s.title));
   const revealed = new Set(); /* payoffs shown this visit; marking a step done also shows them */
   let revealCount = 0;        /* numbers the reveals on the step being drawn */
+  const foldsOpen = new Set(); /* folded prompts opened this visit, by prompt text; kept when the step is drawn again */
   const notes = {};           /* numbers typed into "yours" tables, this tab only */
 
   /* --- Progress: localStorage when allowed, memory otherwise (sandboxed frames block storage). --- */
@@ -2014,15 +2040,27 @@ llm_only = facts_and_decision | write_reply` },
         </div>
         ${b.expect ? `<div class="expect">${icon("check")}<div><small>You should see</small><span>${md(b.expect)}</span></div></div>` : ""}
       </div>${b.note ? `<p class="cmd-note">${md(b.note)}</p>` : ""}`,
-    prompt: (b) => `
-      <div class="cmd prompt-card">
+    prompt: (b) => {
+      const term = `
         <div class="term">
           <div class="term-bar">${icon("message-square")}<span>Ask Claude Code${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</span><span class="spacer"></span>
             <button class="copy" data-copy="${esc(b.text)}">${icon("copy")}<span>Copy</span></button></div>
           <pre><span class="cmdtext">${esc(b.text)}</span></pre>
-        </div>
-        ${b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : ""}
-      </div>`,
+        </div>`;
+      const check = b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : "";
+      if (!b.task) return `
+      <div class="cmd prompt-card">${term}
+        ${check}
+      </div>`;
+      /* task: the participant writes the prompt; the one that works is folded under "Stuck?" */
+      return `
+      <div class="cmd prompt-card task-card">
+        <div class="yourtask">${icon("pencil")}<div><small>Your turn: write the prompt${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</small><span>${md(b.task)}</span></div></div>
+        <details class="fold" data-fold="${esc(b.text)}" ${foldsOpen.has(b.text) ? "open" : ""}><summary>${icon("message-square")}<span>Stuck? Show a prompt that works</span></summary>${term}
+        </details>
+        ${check}
+      </div>`;
+    },
     steps: (b) => `<ol class="substeps">${b.items.map((blocks) => `<li>${blocks.map(block).join("")}</li>`).join("")}</ol>`,
     tip: (b) => callout("tip", "lightbulb", b),
     link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
@@ -2181,6 +2219,13 @@ llm_only = facts_and_decision | write_reply` },
     box.classList.add("open");
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.k) notes[e.target.dataset.k] = e.target.value; });
+
+  /* --- Folded prompt: remember it is open, so marking the step done keeps it open. --- */
+  document.addEventListener("toggle", (e) => {
+    const fold = e.target.closest?.(".task-card .fold");
+    if (!fold) return;
+    fold.open ? foldsOpen.add(fold.dataset.fold) : foldsOpen.delete(fold.dataset.fold);
+  }, true);
 
   /* --- Copy: clipboard when allowed, else select the text for Ctrl+C. --- */
   document.addEventListener("click", async (e) => {

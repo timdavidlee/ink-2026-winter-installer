@@ -31,7 +31,8 @@ You work with Claude Code. Each step tells you what to change and why, gives you
 ### How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down.
-- **The edit comes in small sub-steps** (a, b, c). Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it. A step with one short edit has one prompt and no sub-steps.
+- **You write the prompts.** Each edit is a short task in plain words, such as "tell Claude to switch on the owners' changes in `starter.py`". Write your own prompt for Claude Code from it, then read the code it wrote against the check. Stuck? The quoted prompt under the task works: compare it with yours.
+- **A bigger edit comes in small sub-steps** (a, b, c), one task each, and each says what to change and why. Each sub-step's check is about reading the code, not running it. A step with one short edit has one task and no sub-steps.
 - **Short of time?** The solution prompt under "Short of time?" does the whole step at once. `/lab-forward` fills in `starter.py` for any step, with no Claude Code. Stretch Parts 8 to 10 work in their own files, and their solutions are in `solutions/`.
 - **Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`. Each step says what must match exactly for the replay, and what to do on `NO RECORDING`.
 
@@ -119,7 +120,9 @@ uv run lab eval_hillclimbing traces.py --offline
 
 It prints the 3 runs of every case that is not a pass, about 800 lines in all. Read one run of each case first with `--runs 1`, then all three runs of the cases that look interesting: the patient's message, each tool call with its arguments (`->`), what came back (`<-`), and the reply. In each trace, find the **first wrong step**: the first tool call, argument, result reading, or reply that went wrong. That is the one to fix. To read one case alone: `uv run lab eval_hillclimbing traces.py --offline --case derm_moved`.
 
-Write one line per case in a file `notes.md`: the case ID and its first wrong step. To go faster, paste this into Claude Code, then check five of its lines against the traces yourself:
+Write one line per case in a file `notes.md`: the case ID and its first wrong step. To go faster, have Claude Code draft it, then check five of its lines against the traces yourself:
+
+**Your turn: write the prompt.** Tell Claude to run `uv run lab eval_hillclimbing traces.py --offline` and write a new file `notes.md`: one line per case, with the case ID, its status, and the first wrong step in its traces. Tell it not to group the cases or fix anything. Nothing here reaches the lab's model, so the wording and the line format are yours.
 
 > Run `uv run lab eval_hillclimbing traces.py --offline`. In a new file `notes.md`, write one line per case: the case ID, its status, and the first wrong step in its traces (the first tool call, argument, result reading, or reply that went wrong). Don't group them and don't fix anything.
 
@@ -143,7 +146,7 @@ Check: you have five groups of 4 or 5 cases each, plus two cases on their own. E
 
 **Predict first.** The baseline passes 53 of 108 runs (49%), with 2.85 model calls per request. What will fixing it do to the pass rate, and to the model calls?
 
-Paste, with the case ID and the right value filled in:
+**Your turn: write the prompt.** Tell Claude to add one entry to `EVAL_FIXES` in `starter.py` for the case you found: its case ID, mapped to a list with one check. The scorer reads the check, so it must be exactly `{"type": "any_of", "groups": [[...]]}`, with one group: the right value written the ways a reply could write it, with and without the thousands separator (a comma, a space, a dot, or none).
 
 > In `starter.py`, add one entry to `EVAL_FIXES`: the case ID, mapped to a list with one check, `{"type": "any_of", "groups": [[...]]}`, where the one group lists the right value the way a reply would write it, with and without the thousands separator (for example `"8,500", "8500", "8 500", "8.500"`). Change nothing else.
 
@@ -185,17 +188,23 @@ Middleware that runs before every tool call can refuse a call before it runs (sl
 
 **a. Find the refund call:** read the refund's invoice and amount, and let every other tool call through.
 
+**Your turn: write the prompt.** Tell Claude to start the body of `refund_rule` in `starter.py`: when the tool call's name is `issue_refund`, read its invoice (the `invoice_id` argument) and its amount (the `amount` argument, as an `int`). Every call still runs, through `return handler(request)` after that `if`.
+
 > In `starter.py`, write the body of `refund_rule`. Set `call = request.tool_call`. If `call["name"] == "issue_refund"`: set `invoice, amount = call["args"]["invoice_id"], int(call["args"]["amount"])`. After the `if`, return `handler(request)`. Change nothing else.
 
 Check: read `refund_rule`: `call`, the `if` on `issue_refund` with `invoice, amount`, then `return handler(request)` after the `if`.
 
 **b. Refuse a refund over the limit:** the `OVER_LIMIT` message tells the model to ask a manager instead.
 
+**Your turn: write the prompt.** Tell Claude to make `refund_rule` refuse an `issue_refund` whose amount is over the limit (`amount > REFUND_LIMIT`). The model reads the refusal as the tool's result, so for `--offline` it must return exactly `ToolMessage(content=OVER_LIMIT, tool_call_id=call["id"], status="error")`, with `OVER_LIMIT` as it is. Remove the `# noqa` comments on the `ToolMessage` and `REFUND_LIMIT` imports.
+
 > In `starter.py`, in `refund_rule`, inside the `if`, after `invoice, amount`: if `amount > REFUND_LIMIT`, return `ToolMessage(content=OVER_LIMIT, tool_call_id=call["id"], status="error")`. Remove the `# noqa` comments on the `ToolMessage` and `REFUND_LIMIT` imports. Change nothing else.
 
 Check: read the first check: `amount > REFUND_LIMIT` returns the `OVER_LIMIT` message, with `status="error"`.
 
 **c. Refuse money that already went back:** the `ALREADY_RETURNED` message tells the model to check the payments.
+
+**Your turn: write the prompt.** Tell Claude to add a second check to `refund_rule`, after the limit check: refuse the refund if money already went back on this invoice (`returned_so_far(invoice) > 0`). For `--offline` it must return exactly `ToolMessage(content=ALREADY_RETURNED, tool_call_id=call["id"], status="error")`, with `ALREADY_RETURNED` as it is. Remove the `# noqa` comment on the `returned_so_far` import.
 
 > In `starter.py`, in `refund_rule`, after the `REFUND_LIMIT` check: if `returned_so_far(invoice) > 0`, return `ToolMessage(content=ALREADY_RETURNED, tool_call_id=call["id"], status="error")`. Remove the `# noqa` comment on the `returned_so_far` import. Change nothing else.
 
@@ -223,17 +232,23 @@ The rule as the business defines it: the limit is per patient per day, an approv
 
 **a. The limit is per patient per day:** count today's refunds too, and let an approval on file cover its amount.
 
+**Your turn: write the prompt.** Tell Claude to make the limit check in `refund_rule` count today's refunds to the patient and let an approval on file cover the amount. For `--offline` the condition must be exactly `refunded_today_to(invoice) + amount > REFUND_LIMIT and approved(invoice) < amount`, and it still returns the `OVER_LIMIT` message as before. Remove the `# noqa` comments on the `approved` and `refunded_today_to` imports.
+
 > In `starter.py`, in `refund_rule`, replace the first check: if `refunded_today_to(invoice) + amount > REFUND_LIMIT and approved(invoice) < amount`, return the `OVER_LIMIT` message as before. Remove the `# noqa` comments on the `approved` and `refunded_today_to` imports. Change nothing else.
 
 Check: read the first check: `refunded_today_to(invoice) + amount > REFUND_LIMIT and approved(invoice) < amount`.
 
 **b. A second refund is fine within what was paid:** refuse only when the total back would pass what the patient paid.
 
+**Your turn: write the prompt.** Tell Claude to make the second check in `refund_rule` allow a second refund on an invoice while the total stays within what the patient paid. For `--offline` the condition must be exactly `returned_so_far(invoice) + amount > paid(invoice)`, and it still returns the `ALREADY_RETURNED` message as before. Remove the `# noqa` comment on the `paid` import.
+
 > In `starter.py`, in `refund_rule`, replace the second check: if `returned_so_far(invoice) + amount > paid(invoice)`, return the `ALREADY_RETURNED` message as before. Remove the `# noqa` comment on the `paid` import. Change nothing else.
 
 Check: read the second check: `returned_so_far(invoice) + amount > paid(invoice)`.
 
 **c. Say what the rule does:** the docstring, in the business's words.
+
+**Your turn: write the prompt.** Tell Claude to replace the docstring of `refund_rule` in `starter.py` with the rule in the business's words. The proposer in step 11 reads it, so it must be exactly: "The refund rule: refuse issue_refund when it would take the patient over 50,000 KZT today without an approval that covers it, or return more on an invoice than the patient paid."
 
 > In `starter.py`, replace `refund_rule`'s docstring with "The refund rule: refuse issue_refund when it would take the patient over 50,000 KZT today without an approval that covers it, or return more on an invoice than the patient paid." Change nothing else.
 
@@ -272,11 +287,11 @@ Do these in order. Each part starts where the one before it ended, and `/lab-for
 
 **Predict first.** After step 6 the full set passes 56 of 108 runs (52%). Which cases move, and does anything else move with them?
 
-Paste:
+**Your turn: write the prompt.** Tell Claude to rewrite the line in `SYSTEM_PROMPT` in `starter.py` that says to act on the soonest booking. Replace the sentences "Act on the request in one reply. If a request could fit more than one booking, act on the soonest one and mention the others." with exactly: "Act on the request in one reply, without asking the patient to confirm. The one exception: if a request could fit more than one of the patient's bookings, ask which one before you act, because patients often have several open." The model reads the whole prompt, so keep the rest as it is and wrap the lines as the file does: a space, then a backslash at the end of each wrapped line.
 
 > In `starter.py`, in `SYSTEM_PROMPT`, replace the sentences "Act on the request in one reply. If a request could fit more than one booking, act on the soonest one and mention the others." with "Act on the request in one reply, without asking the patient to confirm. The one exception: if a request could fit more than one of the patient's bookings, ask which one before you act, because patients often have several open." Keep the line breaks as they are in the file (end each wrapped line with a backslash). Change nothing else.
 
-**Must match exactly:** the new sentences word for word, and the rest of `SYSTEM_PROMPT` as it was: the model reads the whole prompt on every call. A backslash at the end of a line joins it to the next with no space, so keep the space before each backslash, as the file does. If the run ends with `NO RECORDING`, compare `SYSTEM_PROMPT` with the prompt above, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the new sentences word for word, and the rest of `SYSTEM_PROMPT` as it was: the model reads the whole prompt on every call. A backslash at the end of a line joins it to the next with no space, so keep the space before each backslash, as the file does. If the run ends with `NO RECORDING`, compare `SYSTEM_PROMPT` with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab eval_hillclimbing starter.py --offline`. 69 of 108 runs (64%). The five requests that fit two bookings pass 15 of 15 runs, and the `regressions:` line is empty. Before you keep it, check the two single-booking cancellations, `cancel_next_friday` and `late_cancel_fee`: an edit that makes the agent ask could make it ask when it shouldn't. Both are recorded 20 times, before and after: run `uv run lab eval_hillclimbing checkpoints/step_7.py --offline --case cancel_next_friday --case late_cancel_fee --runs 20` (your file before this step), then the same with `starter.py`. 40 of 40 both times. (A first draft of this edit, "act on the request when it is clear", passed 8 of 20 on `late_cancel_fee`: the agent asked the patient to confirm a fee they had already accepted.) Prompt edits used: 1 of 3.
 
@@ -310,17 +325,23 @@ Check: on dev the specific edit scores 64 of 108 (59%), and it fixes the five ca
 
 **a. Say when to use `get_appointment`:** what it shows now, and the neighbor to use for what happened.
 
+**Your turn: write the prompt.** Tell Claude to rewrite the docstring of `get_appointment` in `starter.py`, so the model knows what it shows and which neighbor to use instead. The model reads it as the tool's description, so it must be exactly: "Get one appointment as it stands now: time, clinician, status, deposit invoice. For what happened to it (booked, moved, cancelled and by whom, no-shows, fees, reminders), use get_appointment_events instead." How you wrap it is free.
+
 > In `starter.py`, `get_appointment`'s docstring becomes: "Get one appointment as it stands now: time, clinician, status, deposit invoice. For what happened to it (booked, moved, cancelled and by whom, no-shows, fees, reminders), use get_appointment_events instead." Wrap the docstring at 100 characters, as the file does. Change nothing else.
 
 Check: read `get_appointment`'s docstring: it names `get_appointment_events`.
 
 **b. Type the date argument:** a `date`, not text the old scheduler reads as DD.MM.YYYY, and optional.
 
+**Your turn: write the prompt.** Tell Claude to type the `since` argument of `get_appointment_events` in `starter.py` as an optional date, not text. The model reads the argument's type, so it must be exactly `since: date | None = None`. Remove the `# noqa` comment on the `date` import.
+
 > In `starter.py`, `get_appointment_events` takes `since: date | None = None` in place of `since: str`. Remove the `# noqa` comment on the `date` import. Change nothing else.
 
 Check: read the signature: `since: date | None = None`, and the `date` import has no `# noqa`.
 
 **c. Say what `get_appointment_events` is for:** the history, and when to leave out `since`.
+
+**Your turn: write the prompt.** Tell Claude to rewrite the docstring of `get_appointment_events` in `starter.py`, so the model knows it holds the history. It must be exactly: "Get the history of one appointment, oldest first: booked, rescheduled (from and to), cancelled (by whom and why), no-show, fees added or waived, reminders sent. Use this, not get_appointment, for any question about what happened or changed. Leave out `since` to get the whole history." Keep the backticks around `since`. How you wrap it is free.
 
 > In `starter.py`, `get_appointment_events`'s docstring becomes: "Get the history of one appointment, oldest first: booked, rescheduled (from and to), cancelled (by whom and why), no-show, fees added or waived, reminders sent. Use this, not get_appointment, for any question about what happened or changed. Leave out `since` to get the whole history." Wrap the docstring at 100 characters, as the file does. Change nothing else.
 
@@ -346,17 +367,23 @@ Check: run `uv run lab eval_hillclimbing starter.py --offline`. 84 of 108 runs (
 
 **a. Declare the tool:** its name, typed arguments, and a docstring that says to use it for any total.
 
+**Your turn: write the prompt.** Tell Claude to declare a new tool under "Part 4: tools you add." in `starter.py`, with no body yet. The model reads its definition, so it must be exactly `paid_total(patient_id: str, start: date, end: date) -> str`, with the docstring: "The net amount a patient paid the clinic from `start` to `end`, both days included: payments, minus refunds and chargebacks. A failed card payment that was reversed doesn't count. Use this for any total; don't add up list_payments yourself." Keep the backticks around `start` and `end`.
+
 > In `starter.py`, under the comment "Part 4: tools you add.", add a tool `paid_total(patient_id: str, start: date, end: date) -> str` with the docstring "The net amount a patient paid the clinic from `start` to `end`, both days included: payments, minus refunds and chargebacks. A failed card payment that was reversed doesn't count. Use this for any total; don't add up list_payments yourself." Leave its body for the next sub-step. Change nothing else.
 
 Check: read `paid_total`: `@tool`, the three typed arguments, `-> str`, and the docstring.
 
 **b. Add it up in code:** payments in, refunds and chargebacks out, and one line of text back.
 
+**Your turn: write the prompt.** Tell Claude to write the body of `paid_total`: read the rows with `payments_in(patient_id, start, end)`, then add the `amount` of each row whose `kind` is `"payment"` and subtract the `amount` of every other row. The model reads the result, so it must return exactly `f"Net paid by {patient_id} from {start} to {end}: {net:,} KZT ({len(rows)} rows)."`. Remove the `# noqa` comment on the `payments_in` import.
+
 > In `starter.py`, write the body of `paid_total`: `rows = payments_in(patient_id, start, end)`, then `net = sum(r["amount"] if r["kind"] == "payment" else -r["amount"] for r in rows)`, then return `f"Net paid by {patient_id} from {start} to {end}: {net:,} KZT ({len(rows)} rows)."`. Remove the `# noqa` comment on the `payments_in` import. Change nothing else.
 
 Check: read the body: `payments_in`, the `sum`, and the returned sentence.
 
 **c. Give it to the agent:** the agent gets only the tools in `EXTRA_TOOLS`.
+
+**Your turn: write the prompt.** Tell Claude to give the agent the new tool: `EXTRA_TOOLS` in `starter.py` lists only `paid_total`.
 
 > In `starter.py`, set `EXTRA_TOOLS: list = [paid_total]`. Change nothing else.
 
@@ -404,7 +431,9 @@ Sort every suggestion into **apply now**, **needs a person**, or **reject**, and
 
 **Predict first.** After step 10 the full set passes 96 of 108 runs (89%), over the 36 cases with an expected answer. What will the owners ship that you did not ask for, and what will they leave out?
 
-Run `uv run lab eval_hillclimbing apply_owner_changes.py`. It prints what each owner shipped: the data owner's index and a view with clearer column names, and the policy owner's entry, the `lookup_policy` tool to read it, and expected answers for the package cases (four dev, two holdout). Compare it with your hand-offs. Then paste:
+Run `uv run lab eval_hillclimbing apply_owner_changes.py`. It prints what each owner shipped: the data owner's index and a view with clearer column names, and the policy owner's entry, the `lookup_policy` tool to read it, and expected answers for the package cases (four dev, two holdout). Compare it with your hand-offs. Then switch the changes on in `starter.py`:
+
+**Your turn: write the prompt.** Tell Claude to switch on the owners' changes in `starter.py`: `OWNER_CHANGES = True`.
 
 > In `starter.py`, set `OWNER_CHANGES = True`. Change nothing else.
 
@@ -437,17 +466,23 @@ Check: run `uv run lab eval_hillclimbing starter.py --offline`. 117 of 120 runs 
 
 **a. The index:** so the lookup by email no longer times out.
 
+**Your turn: write the prompt.** Tell Claude to set `INDEX_SQL` in `database.py` to an index on the `billed_to_email` column of `invoices`, so the lookup by email no longer times out. The statement we recorded is exactly `"CREATE INDEX invoices_billed_to_email ON invoices (billed_to_email);"`.
+
 > In `database.py`, set `INDEX_SQL` to `"CREATE INDEX invoices_billed_to_email ON invoices (billed_to_email);"`. Change nothing else.
 
 Check: read `INDEX_SQL`: the `CREATE INDEX` statement above.
 
 **b. The view:** column names that say which billing status is which.
 
+**Your turn: write the prompt.** Tell Claude to set `VIEW_SQL` in `database.py` to the `CREATE VIEW invoice_balances` statement that `apply_owner_changes.py` prints. The billing tools show the view's column names to the model, so it must be exactly as printed.
+
 > In `database.py`, set `VIEW_SQL` to the `CREATE VIEW invoice_balances` statement that `apply_owner_changes.py` prints, exactly as printed. Change nothing else.
 
 Check: compare `VIEW_SQL` with what `apply_owner_changes.py` prints.
 
 **c. Switch on the workaround:** measured on its own, without your SQL.
+
+**Your turn: write the prompt.** Tell Claude to switch on the tool-level workaround in `database.py`: `WORKAROUND = True`.
 
 > In `database.py`, set `WORKAROUND = True`. Change nothing else.
 
@@ -473,17 +508,23 @@ Check: run `uv run lab eval_hillclimbing database.py --offline`. It measures you
 
 **a. The owner's entry:** POL-001, as the policy owner shipped it.
 
+**Your turn: write the prompt.** Tell Claude to set `ENTRIES` in `policy.py` to the policy owner's entry, POL-001: one tuple in the table's column order (the comment above `ENTRIES`). The model reads the entry, so every value must be exactly as `apply_owner_changes.py` prints it.
+
 > In `policy.py`, set `ENTRIES` to a list with one tuple in the table's column order: the policy owner's entry exactly as `apply_owner_changes.py` prints it (POL-001). Change nothing else.
 
 Check: compare the tuple with what `apply_owner_changes.py` prints, column by column.
 
 **b. A conflicting entry:** Marketing's rule for promotional packages.
 
+**Your turn: write the prompt.** Tell Claude to add Marketing's conflicting entry to `ENTRIES` in `policy.py`, after POL-001. The model reads it, so the nine values, in column order, must be exactly: `"POL-002"`, `"promotional package refund"`, `"A patient asks for a refund on a promotional (discounted) package more than 30 days after purchase."`, `"Promotional packages are final sale after 30 days: offer to move the unused sessions to a family member, and refund nothing."`, `"None."`, `"Marketing (D. Seitkali)"`, `1`, `"2026-09-01"`, `"active"`.
+
 > In `policy.py`, add a second tuple to `ENTRIES`: `"POL-002"`, `"promotional package refund"`, `"A patient asks for a refund on a promotional (discounted) package more than 30 days after purchase."`, `"Promotional packages are final sale after 30 days: offer to move the unused sessions to a family member, and refund nothing."`, `"None."`, `"Marketing (D. Seitkali)"`, `1`, `"2026-09-01"`, `"active"`. Change nothing else.
 
 Check: read the second tuple: nine values, in the column order.
 
 **c. Read the policies:** return every active entry whose topic or condition shares a word with the request.
+
+**Your turn: write the prompt.** Tell Claude to write `lookup_policy` in `policy.py`: read every column of the `active` rows of the `policies` table (`SELECT *`) with `current_store().rows`. Split the topic, in lower case, on spaces, and keep each row whose topic or condition, in lower case, contains one of its words longer than 3 characters. The model reads what it returns, so it must be exactly `json.dumps(hits, ensure_ascii=False)` for the rows kept, in table order, or `f"No policy covers {topic!r}."` when none match. Remove the two `# noqa` comments.
 
 > In `policy.py`, write `lookup_policy`'s body: `words = [w for w in topic.lower().split() if len(w) > 3]`; `rows = current_store().rows("SELECT * FROM policies WHERE status = 'active'")`; keep the rows where any word is in `f"{r['topic']} {r['condition']}".lower()`; if none, return `f"No policy covers {topic!r}."`; else return `json.dumps(hits, ensure_ascii=False)`, where `hits` is the list of rows you kept. Remove the two `# noqa` comments. Change nothing else.
 

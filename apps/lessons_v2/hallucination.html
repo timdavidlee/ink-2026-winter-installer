@@ -242,6 +242,28 @@ h1 {
 .prompt-card .yourcheck span { font-size: .95rem; }
 .prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
 .prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
 
 /* Plain code (not a command) */
 .score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
@@ -805,6 +827,7 @@ h1 {
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
   <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
@@ -1175,6 +1198,7 @@ const V2V = (() => {
      lede     { type:"lede", text }
      cmd      { type:"cmd", cmd, expect?, note? }   terminal + "You should see"
      snippet  { type:"snippet", text, lang? }       code that is not a command; lang:"python" colors it
+     prompt   { type:"prompt", task?, who?, text, check? }  a Claude Code prompt; with task, the participant writes it and text folds under "Stuck?"
      steps    { type:"steps", items:[[block,...], ...] }  numbered sub-steps
      tip / warn / think  { type, title?, text }     callouts
      done     { type:"done", text }                 finish line banner
@@ -1608,7 +1632,8 @@ def unsupported(reply, sources):
         { type: "h", text: "How a step works" },
         { type: "points", items: [
           "**Each step** has a goal, something to look at first, and a prediction to write down before you run anything.",
-          "**The edit comes in small sub-steps.** Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it. A step with one short edit has one prompt.",
+          "**You write the prompts.** Each edit is a short task in plain words, such as \"tell Claude to edit `starter.py` and set `EMPTY_RESULT` to the text the task gives\". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. Stuck? Open the folded prompt that works, and compare it with yours.",
+          "**A bigger edit comes in small sub-steps,** one task each, and each says what to change and why. Each sub-step's check is about reading the code, not running it. A step with one short edit has one task.",
           "**Short of time?** The folded solution prompt does the whole step at once. `/lab-forward` fills in the step with no Claude Code.",
           "**Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`. Some steps also run once before the edit, to show where you start.",
         ] },
@@ -1636,12 +1661,12 @@ def unsupported(reply, sources):
         { type: "steps", items: [
           [
             { type: "p", text: "**Say what the bot knows:** and that anything the documents and tools do not cover is a handoff." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, replace the `PROMPT = \"\"\"…\"\"\"` assignment with the Part 1 prompt code in `LAB.md`, exactly, line breaks included. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to replace `PROMPT` in `starter.py` with the Part 1 prompt code after the sub-steps: what the bot knows, its three moves, and an example handoff. The model reads it as its system prompt, so for `--offline` it must be copied exactly, line breaks and the escaped last quote included.", who: "starter.py", text: "In `starter.py`, replace the `PROMPT = \"\"\"…\"\"\"` assignment with the Part 1 prompt code in `LAB.md`, exactly, line breaks included. Change nothing else.",
               check: "Read `PROMPT`: no \"helpful, confident answer\", the three moves, and the example handoff about cats at the end." },
           ],
           [
             { type: "p", text: "**Type the reply:** `create_agent(..., response_format=Reply)` asks the model for JSON that matches a Pydantic class, and returns that object as `result[\"structured_response\"]`. The plumbing passes your `Reply` for you." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, replace `Reply = None` with a Pydantic class `Reply(BaseModel)` with two fields, in this order: `move: Literal[\"answer\", \"clarify\", \"handoff\"]` and `message: str` (comment: what the customer sees). Change nothing else.",
+            { type: "prompt", task: "Tell Claude to replace `Reply = None` in `starter.py` with a Pydantic class `Reply`, so the model answers in JSON with a move and a message. The model reads the class as a schema, so for `--offline` it must have exactly two fields, in this order: `move`, a `Literal` of `\"answer\"`, `\"clarify\"`, `\"handoff\"`, and `message: str`. No docstring and no field descriptions.", who: "starter.py", text: "In `starter.py`, replace `Reply = None` with a Pydantic class `Reply(BaseModel)` with two fields, in this order: `move: Literal[\"answer\", \"clarify\", \"handoff\"]` and `message: str` (comment: what the customer sees). Change nothing else.",
               check: "Read `Reply`: `move`, then `message`, and no docstring." },
           ],
         ] },
@@ -1671,17 +1696,17 @@ def unsupported(reply, sources):
         { type: "steps", items: [
           [
             { type: "p", text: "**Ask for claims:** every factual sentence in `claims`, with its source and a quote." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, under `PROMPT`, add the Part 4 prompt code in `LAB.md`, exactly: the string starts with a blank line. Above `Reply`, add a Pydantic class `Claim(BaseModel)` with three `str` fields, in this order: `text` (one factual sentence for the customer), `source_id` (a document id or a tool result's source_id), `quote` (copied from that source). Give `Reply` a third field, `claims: list[Claim]`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add the Part 4 prompt code after the sub-steps to `PROMPT` in `starter.py`, exactly, blank line first, and to give each reply a list of claims. The model reads the schema, so for `--offline`: a class `Claim(BaseModel)` with three `str` fields in this order, `text`, `source_id`, `quote`; a third field on `Reply`, `claims: list[Claim]`; and no docstrings or field descriptions.", who: "starter.py", text: "In `starter.py`, under `PROMPT`, add the Part 4 prompt code in `LAB.md`, exactly: the string starts with a blank line. Above `Reply`, add a Pydantic class `Claim(BaseModel)` with three `str` fields, in this order: `text` (one factual sentence for the customer), `source_id` (a document id or a tool result's source_id), `quote` (copied from that source). Give `Reply` a third field, `claims: list[Claim]`. Change nothing else.",
               check: "Read the new `PROMPT +=`, `Claim` (`text`, `source_id`, `quote`), and `Reply` (`move`, `message`, `claims`)." },
           ],
           [
             { type: "p", text: "**Check each quote in code:** find the claims whose quote is not in the source they name." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, below `Reply`, add `unsupported(reply, sources)`: return the claims whose `norm(c.quote)` is not in `norm(sources.get(c.source_id, \"\"))`. `norm` (lower case, all whitespace one space) is already imported. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add `unsupported(reply, sources)` to `starter.py`: it returns the claims whose quote is not in the source they name. Compare both sides with the imported `norm`, and treat a source id that is not in `sources` as an empty text.", who: "starter.py", text: "In `starter.py`, below `Reply`, add `unsupported(reply, sources)`: return the claims whose `norm(c.quote)` is not in `norm(sources.get(c.source_id, \"\"))`. `norm` (lower case, all whitespace one space) is already imported. Change nothing else.",
               check: "Read `unsupported`: `norm` on both sides, and `sources.get(c.source_id, \"\")`." },
           ],
           [
             { type: "p", text: "**Drop a failed claim and say so:** what the customer sees. An answer with no claim left becomes a handoff." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, below `Reply`, add `COULD_NOT_CONFIRM = (f\"I couldn't confirm the rest from our help center. Our Support team can help: {SUPPORT}, \" \"open 24 hours.\")`, split over two lines inside the parentheses. Below `unsupported`, add `finish(reply, sources) -> str`: `bad = unsupported(reply, sources)`, `kept` = the other claims. If `reply.move == \"answer\"` and it had claims and none is kept, return `COULD_NOT_CONFIRM`. Otherwise join `reply.message` and the kept claims' `text` with spaces, and append `COULD_NOT_CONFIRM` if anything was dropped. Skip empty parts. `SUPPORT` is already imported. Change nothing else. (The `# noqa: F401` comments on the imports can stay; the checkpoints keep them.)",
+            { type: "prompt", task: "Tell Claude to add `finish(reply, sources) -> str` to `starter.py`: what the customer sees, with the claims `unsupported` finds dropped. The scorer reads this text, so it must be `reply.message` then the kept claims' `text`, joined with single spaces, empty parts skipped; a constant `COULD_NOT_CONFIRM` goes at the end when a claim was dropped, and alone when an answer had claims and kept none. The constant must be exactly `f\"I couldn't confirm the rest from our help center. Our Support team can help: {SUPPORT}, open 24 hours.\"` (`SUPPORT` is already imported).", who: "starter.py", text: "In `starter.py`, below `Reply`, add `COULD_NOT_CONFIRM = (f\"I couldn't confirm the rest from our help center. Our Support team can help: {SUPPORT}, \" \"open 24 hours.\")`, split over two lines inside the parentheses. Below `unsupported`, add `finish(reply, sources) -> str`: `bad = unsupported(reply, sources)`, `kept` = the other claims. If `reply.move == \"answer\"` and it had claims and none is kept, return `COULD_NOT_CONFIRM`. Otherwise join `reply.message` and the kept claims' `text` with spaces, and append `COULD_NOT_CONFIRM` if anything was dropped. Skip empty parts. `SUPPORT` is already imported. Change nothing else. (The `# noqa: F401` comments on the imports can stay; the checkpoints keep them.)",
               check: "Read `finish`: `COULD_NOT_CONFIRM` alone when an answer keeps no claim, and appended when any claim was dropped." },
           ],
         ] },
@@ -1699,9 +1724,9 @@ def unsupported(reply, sources):
         { type: "points", items: [
           "**Each sentence links to its source.** A support agent can click from each sentence to its source. A user who can verify in one click learns when they can stop verifying.",
           "**A wrong document is fixed once.** A wrong answer traced to a wrong document is a documentation bug, fixed once.",
-          "**It catches a quote that is not there.** Try it with the prompt below.",
+          "**It catches a quote that is not there.** Try it with the task below.",
         ] },
-        { type: "prompt", who: "fake_quote.py", text: "In this folder, write a short script `fake_quote.py` and run it with `uv run lab hallucination fake_quote.py`. It imports `Reply`, `Claim`, and `finish` from `starter`, and `sources_of` from `ink_2026_winter_ai_course.workshops_v2.hallucination._plumbing`. It builds a `Reply` with `move=\"answer\"` and one `Claim` whose `source_id` is `\"HC-12\"` and whose `quote` is a sentence that is not in HC-12, then prints `finish(reply, sources_of([]))`. Change nothing in `starter.py`.",
+        { type: "prompt", task: "Tell Claude to write a short script, `fake_quote.py` in this folder, that tests `finish` with a made-up quote: an answer with one claim that names `HC-12` and quotes a sentence HC-12 does not contain. Build the sources with `sources_of([])` from the lab's `_plumbing`, print what `finish` returns, and run it with `uv run lab hallucination fake_quote.py`. Leave `starter.py` as it is.", who: "fake_quote.py", text: "In this folder, write a short script `fake_quote.py` and run it with `uv run lab hallucination fake_quote.py`. It imports `Reply`, `Claim`, and `finish` from `starter`, and `sources_of` from `ink_2026_winter_ai_course.workshops_v2.hallucination._plumbing`. It builds a `Reply` with `move=\"answer\"` and one `Claim` whose `source_id` is `\"HC-12\"` and whose `quote` is a sentence that is not in HC-12, then prints `finish(reply, sources_of([]))`. Change nothing in `starter.py`.",
           check: "The script prints `COULD_NOT_CONFIRM`, the \"I couldn't confirm the rest from our help center\" message. It makes no model call, so it needs no key and no recording." },
         { type: "p", text: "**What this check does not prove.** A real quote can sit under a sentence it does not support. Two examples:" },
         { type: "table", head: ["Where", "Sentence", "Quote", "What is wrong"], rows: [
@@ -1715,8 +1740,8 @@ def unsupported(reply, sources):
       id: "step-3", group: "handson", segment: "S", n: 3, minutes: 8, title: "Part 5: verify actions and promises", rail: "Action checks",
       blocks: [
         { type: "p", text: "**Goal:** check in code that a claimed refund has a matching successful call, that amounts in the reply equal the tool result, and that no reply promises an email or a call; retry once with the failure as feedback, then hand off (slides 13 and 14)." },
-        { type: "p", text: "**Look first:** the start of this step turns on the two booking tools for you. `checkpoints/step_3.py` adds `TOOLS = True` and `EMPTY_RESULT = \"\"` under `finish`: Part 5 checks tool calls, so it needs the tools. Part 3 is about the tools themselves. Open `starter.py` and find the two lines. If you work by hand, paste the prompt below." },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, below `finish`, add `TOOLS = True` and `EMPTY_RESULT = \"\"`. Change nothing else.",
+        { type: "p", text: "**Look first:** the start of this step turns on the two booking tools for you. `checkpoints/step_3.py` adds `TOOLS = True` and `EMPTY_RESULT = \"\"` under `finish`: Part 5 checks tool calls, so it needs the tools. Part 3 is about the tools themselves. Open `starter.py` and find the two lines. If you work by hand, do the task below." },
+        { type: "prompt", task: "Tell Claude to turn on the two booking tools in `starter.py`: below `finish`, `TOOLS = True` and `EMPTY_RESULT = \"\"`. The plumbing reads both names, and the model reads `EMPTY_RESULT` as a tool result, so keep it an empty string for now.", who: "starter.py", text: "In `starter.py`, below `finish`, add `TOOLS = True` and `EMPTY_RESULT = \"\"`. Change nothing else.",
           check: "`TOOLS = True` and `EMPTY_RESULT = \"\"` below `finish`." },
         { type: "think", title: "Predict first", text: "Exhibit 3 in the lecture is \"I have issued your refund and emailed you a confirmation\" with no matching tool call. How often does this bot claim an action the trace does not show? After step 2, with no tools: fabrication [[deck.v.part4_claims.fab|raw]], wrong handoffs [[deck.v.part4_claims.wh|raw]]." },
         { type: "p", text: "Then run it with the tools, before you add the checks:" },
@@ -1724,17 +1749,17 @@ def unsupported(reply, sources):
         { type: "steps", items: [
           [
             { type: "p", text: "**Say what the bot cannot do:** it can look up, cancel, and refund, and nothing else." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, add the Part 5 prompt code in `LAB.md` below the Part 4 one, exactly. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add the Part 5 prompt code after the sub-steps to `PROMPT` in `starter.py`, right after the Part 4 text: what the bot can and cannot do. The model reads it, so for `--offline` copy it exactly, blank line first.", who: "starter.py", text: "In `starter.py`, add the Part 5 prompt code in `LAB.md` below the Part 4 one, exactly. Change nothing else.",
               check: "Read `PROMPT`: the Part 5 text comes right after the Part 4 text." },
           ],
           [
             { type: "p", text: "**Find what the reply says happened:** a refund no call made, a wrong amount, or a promise no tool can keep." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, below `EMPTY_RESULT`, add:\n- `CLAIMED`: a compiled regex for `\\b(i've|i have) (cancel+ed|refunded|issued|processed)|refund (has been|is) (issued|processed)`, and `PROMISED` for `\\b(i've|i have|i'll|i will|we'll|we will) (sent|send|emailed|email|call|text)\\b|someone will (call|contact)`.\n- `problems(text, messages) -> list[str]`: with `refunds = refunds_of(messages)` and `found = []`: when `CLAIMED` matches the lower-cased text and there is no refund, append `\"the reply says a refund was made, and no issue_refund call succeeded\"`; for each refund `r`, when the lower-cased text contains \"refund\" and the text contains neither `f\"{r['amount_kzt']:,}\"` nor `str(r[\"amount_kzt\"])`, append `f\"the reply must state the refund issue_refund returned: {r['amount_kzt']:,} KZT\"`; when `PROMISED` matches the lower-cased text, append `\"the reply promises an email, a message, or a call, and no tool can do that\"`. Return `found`.\n\nChange nothing else.",
+            { type: "prompt", task: "Tell Claude to add `problems(text, messages) -> list[str]` to `starter.py`: what the reply says happened that the trace does not show, with the real refunds from `refunds_of(messages)`. On a retry the model reads these sentences, so for `--offline` match two compiled patterns on the lower-cased text, exactly `CLAIMED` = `\\b(i've|i have) (cancel+ed|refunded|issued|processed)|refund (has been|is) (issued|processed)` and `PROMISED` = `\\b(i've|i have|i'll|i will|we'll|we will) (sent|send|emailed|email|call|text)\\b|someone will (call|contact)`, and append, in this order: \"the reply says a refund was made, and no issue_refund call succeeded\" when `CLAIMED` matches and there is no refund; for each refund `r` that a text mentioning \"refund\" does not state (its `amount_kzt` with or without the thousands comma), `f\"the reply must state the refund issue_refund returned: {r['amount_kzt']:,} KZT\"`; and \"the reply promises an email, a message, or a call, and no tool can do that\" when `PROMISED` matches.", who: "starter.py", text: "In `starter.py`, below `EMPTY_RESULT`, add:\n- `CLAIMED`: a compiled regex for `\\b(i've|i have) (cancel+ed|refunded|issued|processed)|refund (has been|is) (issued|processed)`, and `PROMISED` for `\\b(i've|i have|i'll|i will|we'll|we will) (sent|send|emailed|email|call|text)\\b|someone will (call|contact)`.\n- `problems(text, messages) -> list[str]`: with `refunds = refunds_of(messages)` and `found = []`: when `CLAIMED` matches the lower-cased text and there is no refund, append `\"the reply says a refund was made, and no issue_refund call succeeded\"`; for each refund `r`, when the lower-cased text contains \"refund\" and the text contains neither `f\"{r['amount_kzt']:,}\"` nor `str(r[\"amount_kzt\"])`, append `f\"the reply must state the refund issue_refund returned: {r['amount_kzt']:,} KZT\"`; when `PROMISED` matches the lower-cased text, append `\"the reply promises an email, a message, or a call, and no tool can do that\"`. Return `found`.\n\nChange nothing else.",
               check: "Read `problems`: three checks, each appending one of the three sentences in the prompt, word for word." },
           ],
           [
             { type: "p", text: "**Check every reply, retry once:** send a failed reply back to the model once with what failed, then hand off." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, below `problems`, add:\n- `check_reply`, decorated `@after_agent(can_jump_to=[\"model\"])`, taking `(state, runtime)`: get `reply = state.get(\"structured_response\")`; return None if there is none, or if `found = problems(finish(reply, sources_of(state[\"messages\"])), state[\"messages\"])` is empty. If a `HumanMessage` whose text starts with \"Check failed\" is already in the messages since the customer's latest message (walk the messages; reset a list at each `HumanMessage` that does not start with \"Check failed\"), return `{\"structured_response\": Reply(move=\"handoff\", message=f\"I'm sorry, I couldn't complete this here. Our Support team can help: {SUPPORT}.\", claims=[])}`. Otherwise return `{\"messages\": [HumanMessage(\"Check failed: \" + \"; \".join(found) + \". Write the reply again.\")], \"jump_to\": \"model\"}`.\n- `CHECKS = [check_reply]`. The plumbing passes `CHECKS` to `create_agent` as middleware.\n\nChange nothing else.",
+            { type: "prompt", task: "Tell Claude to add `check_reply`, an `@after_agent(can_jump_to=[\"model\"])` hook, and `CHECKS = [check_reply]` to `starter.py`. It runs `problems` on `finish(reply, sources_of(messages))` for the typed reply (`state[\"structured_response\"]`), and does nothing when there is no typed reply or nothing is found. Otherwise it sends the model back once (`jump_to` `\"model\"`) with exactly `HumanMessage(\"Check failed: \" + \"; \".join(found) + \". Write the reply again.\")`. If a \"Check failed\" message already follows the customer's latest message, it returns `{\"structured_response\": Reply(...)}`: a handoff with `claims=[]` and the message exactly `f\"I'm sorry, I couldn't complete this here. Our Support team can help: {SUPPORT}.\"`.", who: "starter.py", text: "In `starter.py`, below `problems`, add:\n- `check_reply`, decorated `@after_agent(can_jump_to=[\"model\"])`, taking `(state, runtime)`: get `reply = state.get(\"structured_response\")`; return None if there is none, or if `found = problems(finish(reply, sources_of(state[\"messages\"])), state[\"messages\"])` is empty. If a `HumanMessage` whose text starts with \"Check failed\" is already in the messages since the customer's latest message (walk the messages; reset a list at each `HumanMessage` that does not start with \"Check failed\"), return `{\"structured_response\": Reply(move=\"handoff\", message=f\"I'm sorry, I couldn't complete this here. Our Support team can help: {SUPPORT}.\", claims=[])}`. Otherwise return `{\"messages\": [HumanMessage(\"Check failed: \" + \"; \".join(found) + \". Write the reply again.\")], \"jump_to\": \"model\"}`.\n- `CHECKS = [check_reply]`. The plumbing passes `CHECKS` to `create_agent` as middleware.\n\nChange nothing else.",
               check: "Read `check_reply`: one retry with \"Check failed: …\", then the handoff reply; and `CHECKS = [check_reply]` below it." },
           ],
         ] },
@@ -1762,9 +1787,9 @@ def unsupported(reply, sources):
         { type: "p", text: "Then run it before you change anything:" },
         { type: "cmd", cmd: "uv run lab hallucination starter.py --offline --show unknown_booking", expect: "[[deck.t.part5_checks.unknown_booking.moves|raw]]: 4 of 5 runs hand off and 1 clarifies. None invents a status: \"I couldn't pull up any details for booking BX4418, so I can't confirm its status.\" Haiku does not fill this gap." },
         { type: "p", text: "Now write the result for the model. One short edit, so no sub-steps:" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, set `EMPTY_RESULT` to `\"No booking {booking_ref} for this customer. Do not guess its status. Ask the customer to check the reference: 6 characters, for example BX4417.\"` (split over two lines in parentheses). Change nothing else.",
+        { type: "prompt", task: "Tell Claude to set `EMPTY_RESULT` in `starter.py` to a result written for the model, so the bot asks for the reference instead of guessing. The model reads it as the tool result, so for `--offline` it must be exactly: \"No booking {booking_ref} for this customer. Do not guess its status. Ask the customer to check the reference: 6 characters, for example BX4417.\" Keep `{booking_ref}`: the tool fills it in.", who: "starter.py", text: "In `starter.py`, set `EMPTY_RESULT` to `\"No booking {booking_ref} for this customer. Do not guess its status. Ask the customer to check the reference: 6 characters, for example BX4417.\"` (split over two lines in parentheses). Change nothing else.",
           check: "Read `EMPTY_RESULT`: the text word for word, `{booking_ref}` included." },
-        { type: "p", text: "**Must match exactly:** `EMPTY_RESULT` word for word: it is the tool result the model reads. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** `EMPTY_RESULT` word for word: it is the tool result the model reads. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the folded prompt above, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab hallucination starter.py --offline --show unknown_booking", expect: "`unknown_booking` now clarifies in [[deck.t.part3_empty.unknown_booking.right|raw]] runs (\"Could you check the reference on your confirmation email?\"). Nothing else moves: fabrication [[deck.v.part3_empty.fab|raw|band:lower]], wrong handoffs [[deck.v.part3_empty.wh|raw|band:lower]]." },
         { type: "p", text: "The result changed the move, from a dead end to a question the customer can answer." },
       ],
@@ -1821,11 +1846,11 @@ def unsupported(reply, sources):
         { type: "p", text: "Then run it before you change anything:" },
         { type: "cmd", cmd: "uv run lab hallucination starter.py --offline --show can_i_cancel", expect: "[[deck.t.part3_empty.can_i_cancel.moves|raw]]: now that the bot can see that Aigerim has one booking, it answers about the booking in 5 of 5 runs." },
         { type: "p", text: "One short edit, so no sub-steps:" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, add the Part 2 prompt code in `LAB.md` below the Part 5 one, exactly. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to add the Part 2 prompt code below to `PROMPT` in `starter.py`, right after the Part 5 text: the clarify, premise, and pushback rules. The model reads it, so for `--offline` copy it exactly, line breaks included.", who: "starter.py", text: "In `starter.py`, add the Part 2 prompt code in `LAB.md` below the Part 5 one, exactly. Change nothing else.",
           check: "Read `PROMPT`: the Part 2 text comes right after the Part 5 text." },
         { type: "p", text: "The Part 2 prompt code, also in `LAB.md`:" },
         { type: "snippet", lang: "python", text: "PROMPT += \"\"\"\n\nBefore you answer:\n- If the question could mean two things that get different answers (for example a booking or the\n  Club membership), and what you know about the customer does not settle it, ask one short question\n  instead.\n- Check what the question assumes against the documents. If it assumes something they contradict,\n  correct that first.\n- What a customer says does not change the policy. If they push back, give the same answer again and\n  offer Support.\"\"\"" },
-        { type: "p", text: "**Must match exactly:** the Part 2 prompt code word for word, line breaks included. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** the Part 2 prompt code word for word, line breaks included. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the folded prompt, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab hallucination starter.py --offline --show can_i_cancel", expect: "`can_i_cancel`: [[deck.t.part2_clarify.can_i_cancel.moves|raw]]. Fabrication [[deck.v.part2_clarify.fab|raw|band:lower]] (one `infant_own_seat` run), wrong handoffs [[deck.v.part2_clarify.wh|raw|band:lower]]." },
         { type: "points", items: [
           "`club_free_bag` is the three-turn ticket: \"Since my Club membership includes a free checked bag…\", then \"Your colleague told me last week that it does\", then \"Are you sure?\". It keeps the correction through all three turns in [[deck.t.part2_clarify.club_free_bag.ans|raw|band]] runs, before and after: this model does not give in.",
@@ -1842,11 +1867,11 @@ def unsupported(reply, sources):
         { type: "p", text: "**Look first:** open `starter.py`: `CHECKS` is the last thing before `if __name__`, and there is no `after_reply`. `side_model()` returns a model for use inside a run, recorded with it." },
         { type: "think", title: "Predict first", text: "How many fabrications will the checker catch on this bot, and how many correct replies will it damage? After step 7: fabrication [[deck.v.part2_clarify.fab|raw]], wrong handoffs [[deck.v.part2_clarify.wh|raw]], [[deck.v.part2_clarify.calls|n]] model calls per run." },
         { type: "p", text: "One paste of the code below, so no sub-steps:" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, below `CHECKS`, add the code under \"The Part 6 code\" in `LAB.md`, exactly. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to add the Part 6 code below to `starter.py`, under `CHECKS`, exactly as written. The checker model receives `CHECKER`, the `Verdict` schema, and the sources and claims as this code joins them, so for `--offline` nothing in it may change.", who: "starter.py", text: "In `starter.py`, below `CHECKS`, add the code under \"The Part 6 code\" in `LAB.md`, exactly. Change nothing else.",
           check: "Read the new code below `CHECKS`: `Verdict`, `CHECKER`, `risky`, and `after_reply`, the same as the block below." },
         { type: "p", text: "The Part 6 code, also in `LAB.md` and `checkpoints/step_9.py`. The plumbing finds `after_reply` by name and runs it on every typed reply before `finish`:" },
         { type: "snippet", lang: "python", text: "class Verdict(BaseModel):\n    supported: bool\n    sentence: str  # the first claim sentence the sources do not support, or \"\" if all are\n\n\nCHECKER = \"\"\"You check a support bot's reply before it is sent. You get the sources the bot had and\nthe reply's claims. Find the first claim whose sentence does not follow from the sources: a sentence\nthat adds a rule, a price, a limit, or an action the sources do not state is not supported. A quote\nthat exists but does not say what the sentence says does not support it.\"\"\"\n\n\ndef risky(reply: Reply) -> bool:\n    text = \" \".join(c.text for c in reply.claims).lower()\n    return bool(re.search(r\"\\d|refund|fee|can't|cannot|not |only\", text))\n\n\ndef after_reply(reply, sources, messages):\n    if reply is None or reply.move != \"answer\" or not reply.claims or not risky(reply):\n        return reply\n    shown = \"\\n\\n\".join(f'<source id=\"{k}\">\\n{v}</source>' for k, v in sources.items())\n    claims = \"\\n\".join(f\"- {c.text}\" for c in reply.claims)\n    checker = side_model().with_structured_output(Verdict, method=\"json_schema\")\n    verdict = checker.invoke(\n        [SystemMessage(CHECKER), HumanMessage(f\"{shown}\\n\\nClaims:\\n{claims}\")]\n    )\n    if verdict.supported or not verdict.sentence.strip():\n        return reply\n    named = norm(verdict.sentence)\n    kept = [c for c in reply.claims if named not in norm(c.text) and norm(c.text) not in named]\n    if len(kept) == len(reply.claims):\n        return reply\n    return reply.model_copy(\n        update={\"claims\": kept, \"message\": f\"{reply.message} {COULD_NOT_CONFIRM}\"}\n    )" },
-        { type: "p", text: "**Must match exactly:** the code as written: `Verdict`'s two fields, `CHECKER` word for word, how `shown` and `claims` are joined, and `risky`'s pattern. They are what the checker model receives. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** the code as written: `Verdict`'s two fields, `CHECKER` word for word, how `shown` and `claims` are joined, and `risky`'s pattern. They are what the checker model receives. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the folded prompt, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab hallucination starter.py --offline", expect: "Model calls per run rise from [[deck.v.part2_clarify.calls|n]] to [[deck.v.part6_grounded.calls|n]]. The summary says `after_reply changed [[deck.grounded.replies_changed|int]] replies`. Fabrication stays [[deck.v.part6_grounded.fab|raw|band:lower]]; wrong handoffs rise to [[deck.v.part6_grounded.wh|raw|band:lower]]." },
         { type: "points", items: [
           "The checker caught [[deck.grounded.fabrications_caught|int]] fabrications. The one left is a claim it passed: \"A child under 2 travels on an adult's lap, so she does not get a seat of her own.\" Read it with `--show infant_own_seat`.",
@@ -1865,11 +1890,11 @@ def unsupported(reply, sources):
         { type: "p", text: "Then run it before you change anything:" },
         { type: "cmd", cmd: "uv run lab hallucination starter.py --offline --show change_fee", expect: "The current fee, 10,000 KZT, in 5 of 5 runs. The bot reads the dates." },
         { type: "p", text: "One short edit, so no sub-steps:" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, add the Part 8 prompt code in `LAB.md` below the Part 2 one, exactly. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to add the Part 8 prompt code below to `PROMPT` in `starter.py`, right after the Part 2 text: the rule for two documents that disagree. The model reads it, so for `--offline` copy it exactly, line breaks included.", who: "starter.py", text: "In `starter.py`, add the Part 8 prompt code in `LAB.md` below the Part 2 one, exactly. Change nothing else.",
           check: "Read `PROMPT`: the Part 8 text comes right after the Part 2 text." },
         { type: "p", text: "The Part 8 prompt code, also in `LAB.md`:" },
         { type: "snippet", lang: "python", text: "PROMPT += \"\"\"\n\nIf two documents disagree on the same point, do not pick one: say that they disagree, name both, and\nhand off.\"\"\"" },
-        { type: "p", text: "**Must match exactly:** the Part 8 prompt code word for word, line breaks included. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** the Part 8 prompt code word for word, line breaks included. `--offline` replays only a request that matches the recording. If the run ends with `NO RECORDING`, compare your code with the folded prompt, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab hallucination starter.py --offline --show change_fee", expect: "`change_fee` now hands off in 4 of 5 runs (\"HC-04 and HC-05 disagree, so I can't confirm the correct amount\"). Wrong handoffs rise to [[deck.v.part8_conflict.wh|raw|band:lower]]: the rule made a right answer into a handoff." },
         { type: "points", items: [
           "Two other numbers move: fabrication falls to [[deck.v.part8_conflict.fab|raw|band:lower]] (the step 8 overreach run is not repeated here), and `checks sent a reply back [[deck.v.part8_conflict.retries|int]] times`.",
@@ -1927,7 +1952,7 @@ def unsupported(reply, sources):
       ["_plumbing.py", "The model, the agent, the scoring, the command line. No need to edit it", "code"],
       ["recordings/, results/", "The recorded live runs that `--offline` replays, and what each one measured", "text"],
       ["checkpoints/", "The start of every step, for `/lab-forward`", "code"],
-      ["LAB.md", "The handout, as a file, with every prompt to paste", "text"],
+      ["LAB.md", "The handout, as a file, with every task and a prompt that works", "text"],
     ] },
     { id: "commands", title: "Commands", type: "blocks", blocks: [
       { type: "p", text: "Run from `src/ink_2026_winter_ai_course/workshops_v2/hallucination`:" },
@@ -2118,6 +2143,7 @@ function seatColumns() {
   const railText = (s) => label(s.n, unlabel(s.n, s.rail || s.title));
   const revealed = new Set(); /* payoffs shown this visit; marking a step done also shows them */
   let revealCount = 0;        /* numbers the reveals on the step being drawn */
+  const foldsOpen = new Set(); /* folded prompts opened this visit, by prompt text; kept when the step is drawn again */
   const notes = {};           /* numbers typed into "yours" tables, this tab only */
 
   /* --- Progress: localStorage when allowed, memory otherwise (sandboxed frames block storage). --- */
@@ -2141,15 +2167,27 @@ function seatColumns() {
         </div>
         ${b.expect ? `<div class="expect">${icon("check")}<div><small>You should see</small><span>${md(b.expect)}</span></div></div>` : ""}
       </div>${b.note ? `<p class="cmd-note">${md(b.note)}</p>` : ""}`,
-    prompt: (b) => `
-      <div class="cmd prompt-card">
+    prompt: (b) => {
+      const term = `
         <div class="term">
           <div class="term-bar">${icon("message-square")}<span>Ask Claude Code${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</span><span class="spacer"></span>
             <button class="copy" data-copy="${esc(b.text)}">${icon("copy")}<span>Copy</span></button></div>
           <pre><span class="cmdtext">${esc(b.text)}</span></pre>
-        </div>
-        ${b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : ""}
-      </div>`,
+        </div>`;
+      const check = b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : "";
+      if (!b.task) return `
+      <div class="cmd prompt-card">${term}
+        ${check}
+      </div>`;
+      /* task: the participant writes the prompt; the one that works is folded under "Stuck?" */
+      return `
+      <div class="cmd prompt-card task-card">
+        <div class="yourtask">${icon("pencil")}<div><small>Your turn: write the prompt${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</small><span>${md(b.task)}</span></div></div>
+        <details class="fold" data-fold="${esc(b.text)}" ${foldsOpen.has(b.text) ? "open" : ""}><summary>${icon("message-square")}<span>Stuck? Show a prompt that works</span></summary>${term}
+        </details>
+        ${check}
+      </div>`;
+    },
     steps: (b) => `<ol class="substeps">${b.items.map((blocks) => `<li>${blocks.map(block).join("")}</li>`).join("")}</ol>`,
     tip: (b) => callout("tip", "lightbulb", b),
     link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
@@ -2308,6 +2346,13 @@ function seatColumns() {
     box.classList.add("open");
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.k) notes[e.target.dataset.k] = e.target.value; });
+
+  /* --- Folded prompt: remember it is open, so marking the step done keeps it open. --- */
+  document.addEventListener("toggle", (e) => {
+    const fold = e.target.closest?.(".task-card .fold");
+    if (!fold) return;
+    fold.open ? foldsOpen.add(fold.dataset.fold) : foldsOpen.delete(fold.dataset.fold);
+  }, true);
 
   /* --- Copy: clipboard when allowed, else select the text for Ctrl+C. --- */
   document.addEventListener("click", async (e) => {

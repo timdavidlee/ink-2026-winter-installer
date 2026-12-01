@@ -242,6 +242,28 @@ h1 {
 .prompt-card .yourcheck span { font-size: .95rem; }
 .prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
 .prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
 
 /* Plain code (not a command) */
 .score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
@@ -805,6 +827,7 @@ h1 {
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
   <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
@@ -1175,6 +1198,7 @@ const V2V = (() => {
      lede     { type:"lede", text }
      cmd      { type:"cmd", cmd, expect?, note? }   terminal + "You should see"
      snippet  { type:"snippet", text, lang? }       code that is not a command; lang:"python" colors it
+     prompt   { type:"prompt", task?, who?, text, check? }  a Claude Code prompt; with task, the participant writes it and text folds under "Stuck?"
      steps    { type:"steps", items:[[block,...], ...] }  numbered sub-steps
      tip / warn / think  { type, title?, text }     callouts
      done     { type:"done", text }                 finish line banner
@@ -1593,7 +1617,8 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         { type: "h", text: "How a step works" },
         { type: "points", items: [
           "**Each step** has a goal, something to look at first, and a prediction to write down.",
-          "**The edit comes in small sub-steps.** Each says what to change and why: ask Claude Code in your own words, or copy the short prompt under it. Each sub-step's check is about reading the code, not running it. A step with one small change has one prompt.",
+          "**You write the prompts.** Each edit is a short task in plain words, such as \"tell Claude to write `classify` in `starter.py`\". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task: the check is about reading the code, not running it. Stuck? Open the folded prompt that works, and compare it with yours.",
+          "**A bigger edit comes in small sub-steps,** one task each. A step with one small change has one task.",
           "**Short of time?** The folded solution prompt does the whole step at once. `/lab-forward` fills in a step of `starter.py` with no Claude Code. Stretch Parts 5 and 6 are written in `extended.py`, and their solution is in `solutions/extended.py`.",
           "**Run the command once, at the end of the step.** A half-finished step can't be replayed `--offline`.",
         ] },
@@ -1614,9 +1639,9 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         { type: "p", text: "**Goal:** write the router call (slide 6: one small model call classifies the request, then ordinary code does the work). The model is used only for the part code is bad at: reading messy input. Here the router picks one of four intents (`outage_status`, `bill_amount`, `plan_change`, `other`) and copies the account number." },
         { type: "p", text: "**Look first:** read `INTENTS` and `Route` in `starter.py`: that text is all the router model knows about the four intents. `classify`, below them, is still a stub." },
         { type: "think", title: "Predict first", text: "Steps 1 to 3 each make one change: the router call (this step), the code paths and the graph (step 2), and a fix for a misrouted request (step 3). Today the easy requests go through the loop: [[summary.flows.loop.easy.model_calls|n]] model calls, [[summary.flows.loop.easy.tokens|int]] tokens, and [[summary.flows.loop.easy.cost|usd]] each. For the easy requests, how many model calls, how many tokens, and what cost per request will the router take, against the baseline's numbers? Write it down. This step's run shows only the routes; step 2's run shows the cost." },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, write `classify(small, question)`. Make `router = small.with_structured_output(Route, method=\"json_schema\")` and return `router.invoke([SystemMessage(ROUTER_PROMPT), HumanMessage(question)])`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to write `classify` in `starter.py`: one call to the small model that returns a `Route`. For `--offline` to replay, use structured output with `Route` and `method=\"json_schema\"`, and send exactly two messages: `SystemMessage(ROUTER_PROMPT)`, then the question as a `HumanMessage`.", who: "starter.py", text: "In `starter.py`, write `classify(small, question)`. Make `router = small.with_structured_output(Route, method=\"json_schema\")` and return `router.invoke([SystemMessage(ROUTER_PROMPT), HumanMessage(question)])`. Change nothing else.",
           check: "Read `classify`: `Route` with `method=\"json_schema\"`, then one call with `ROUTER_PROMPT` and the question." },
-        { type: "p", text: "**Must match exactly:** `Route`, `method=\"json_schema\"`, and the two messages in that order: `SystemMessage(ROUTER_PROMPT)`, then `HumanMessage(question)`. `--offline` replays only a model request that matches the recording. If the run stops with `No recorded reply for this request`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** `Route`, `method=\"json_schema\"`, and the two messages in that order: `SystemMessage(ROUTER_PROMPT)`, then `HumanMessage(question)`. `--offline` replays only a model request that matches the recording. If the run stops with `No recorded reply for this request`, compare your code with the folded prompt under the task, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab agent_flows starter.py --offline --routes", expect: "Each request's intent and account number, on each of its 3 runs. Find the request with no account number: what did the router do with it?" },
       ],
     },
@@ -1629,22 +1654,22 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         { type: "steps", items: [
           [
             { type: "p", text: "**Answer an outage question from the database:** no model call." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, write `outage_status_reply(store, account_id)`: `account = store.account(account_id)`; if it is None, return `f\"I can't find account {account_id}. Please check the number.\"`. Then `outage = store.active_outage(account[\"region\"])`. If it is None, return `f\"There is no outage in {account['region']} right now.\"`. Otherwise return `f\"Yes: there is an outage in {account['region']} since {outage['started_at']} ({outage['cause']}). We expect service back by {outage['restore_eta']}.\"` Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write `outage_status_reply` in `starter.py`: look up the account, then the active outage in the account's region, with no model call. The request checks read the replies, so they must be exactly `I can't find account {account_id}. Please check the number.`, `There is no outage in {region} right now.`, and `Yes: there is an outage in {region} since {started_at} ({cause}). We expect service back by {restore_eta}.`, with the account's region and the outage's fields in the braces.", who: "starter.py", text: "In `starter.py`, write `outage_status_reply(store, account_id)`: `account = store.account(account_id)`; if it is None, return `f\"I can't find account {account_id}. Please check the number.\"`. Then `outage = store.active_outage(account[\"region\"])`. If it is None, return `f\"There is no outage in {account['region']} right now.\"`. Otherwise return `f\"Yes: there is an outage in {account['region']} since {outage['started_at']} ({outage['cause']}). We expect service back by {outage['restore_eta']}.\"` Change nothing else.",
               check: "Read `outage_status_reply`: three replies, for no account, no outage, and an outage, and no model call." },
           ],
           [
             { type: "p", text: "**Answer a bill question from the database:** no model call." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, write `bill_amount_reply(store, account_id)`: the same not-found reply as `outage_status_reply` if `store.account(account_id)` is None; otherwise `f\"Your bill for November 2026 is {dollars(store.bill_cents(account_id))}, due {DUE_DATE}.\"` Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write `bill_amount_reply` in `starter.py`, again with no model call: the same not-found reply as `outage_status_reply`, otherwise the bill. That reply must be exactly `Your bill for November 2026 is {amount}, due {DUE_DATE}.`, with the amount from `store.bill_cents` written by `dollars`.", who: "starter.py", text: "In `starter.py`, write `bill_amount_reply(store, account_id)`: the same not-found reply as `outage_status_reply` if `store.account(account_id)` is None; otherwise `f\"Your bill for November 2026 is {dollars(store.bill_cents(account_id))}, due {DUE_DATE}.\"` Change nothing else.",
               check: "Read `bill_amount_reply`: the not-found reply, then the bill with `dollars(...)` and `DUE_DATE`." },
           ],
           [
             { type: "p", text: "**The graph's nodes:** the router, the two code paths, and the fallback." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, write `build_router(small, large, tools, store, fallback=build_loop)`: a LangGraph `StateGraph(SupportState)`. Node `route` sets `{\"route\": classify(small, state[\"messages\"][-1].text)}`. Nodes `outage_status` and `bill_amount` each return `{\"messages\": [AIMessage(...)]}` with the matching reply for `state[\"route\"].account_id`. Node `fallback` is `fallback(small, large, tools, store)`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to start `build_router` in `starter.py`: a LangGraph `StateGraph(SupportState)` with four nodes. `route` stores `classify` of the last message's text under `route`. `outage_status` and `bill_amount` answer with your two reply functions, as an `AIMessage`. `fallback` is the graph `fallback(small, large, tools, store)` builds, added as it is, so the loop gets each request as the recorded loop did.", who: "starter.py", text: "In `starter.py`, write `build_router(small, large, tools, store, fallback=build_loop)`: a LangGraph `StateGraph(SupportState)`. Node `route` sets `{\"route\": classify(small, state[\"messages\"][-1].text)}`. Nodes `outage_status` and `bill_amount` each return `{\"messages\": [AIMessage(...)]}` with the matching reply for `state[\"route\"].account_id`. Node `fallback` is `fallback(small, large, tools, store)`. Change nothing else.",
               check: "Read `build_router`: four nodes, `route`, `outage_status`, `bill_amount`, and `fallback`." },
           ],
           [
             { type: "p", text: "**Pick the branch, and join the nodes:** a request goes to a code path only with a known intent and an account number." },
-            { type: "prompt", who: "starter.py", text: "In `build_router`, add `START -> route`, then `add_conditional_edges(\"route\", pick_branch, [\"outage_status\", \"bill_amount\", \"fallback\"])`, where `pick_branch` returns the intent if it is `outage_status` or `bill_amount` and `account_id` is not None, and `\"fallback\"` otherwise. Each of the three nodes goes to `END`. Return `graph.compile()`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to join the nodes in `build_router` and compile the graph: `START` to `route`, then a conditional edge that picks the branch, and each of the other three nodes to `END`. A request takes a code path only when its intent is `outage_status` or `bill_amount` and it has an account number; everything else goes to `fallback`.", who: "starter.py", text: "In `build_router`, add `START -> route`, then `add_conditional_edges(\"route\", pick_branch, [\"outage_status\", \"bill_amount\", \"fallback\"])`, where `pick_branch` returns the intent if it is `outage_status` or `bill_amount` and `account_id` is not None, and `\"fallback\"` otherwise. Each of the three nodes goes to `END`. Return `graph.compile()`. Change nothing else.",
               check: "Read the edges: `START` to `route`, the conditional edge with the three branch names, and each of `outage_status`, `bill_amount`, and `fallback` to `END`. `pick_branch` sends a request with no account number to `\"fallback\"`." },
           ],
         ] },
@@ -1662,7 +1687,7 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         { type: "p", text: "**Goal:** find the request the router sends the wrong way, and fix the intent text the router reads (slide 7: a wrong route is a silent failure: nothing crashes). Log the route and measure misroutes." },
         { type: "p", text: "**Look first:** in the table from step 2, one request fails on every run, and its branch column says which way it went. Read the failed run's reason under `Failed runs`. Then read `INTENTS` in `starter.py` again." },
         { type: "think", title: "Predict first", text: "Now [[summary.flows.router.all.pass_rate|pct|band]] of the router's runs pass, and one request fails on all 3 runs. Which words in `INTENTS` sent it there?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, replace the whole `INTENTS = (...)` assignment with exactly the block below, and change nothing else.",
+        { type: "prompt", task: "Tell Claude to replace the whole `INTENTS` assignment in `starter.py` with the Python block below. The router model reads this text, so for `--offline` it must be the block word for word.", who: "starter.py", text: "In `starter.py`, replace the whole `INTENTS = (...)` assignment with exactly the block below, and change nothing else.",
           check: "Read `INTENTS`: the block below, word for word, and nothing else changed." },
         { type: "snippet", lang: "python", text: "INTENTS = (\n    \"outage_status: the customer only asks whether the network is down, or when \"\n    \"service will be back. bill_amount: the customer only asks how much they owe, or when it \"\n    \"is due. plan_change: the customer only wants to change their plan. other: anything \"\n    \"else, including refunds, credits, questions about why a charge or a bill changed, and \"\n    \"requests with more than one part.\"\n)" },
         { type: "p", text: "**Must match exactly:** the `INTENTS` text, word for word: the router model reads it in the `Route` schema, so any other wording is a request the recording doesn't have. If the run stops with `No recorded reply for this request`, compare `INTENTS` with the block above, or run `/lab-forward`." },
@@ -1679,12 +1704,12 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         { type: "steps", items: [
           [
             { type: "p", text: "**No tool, or it gave up:** a draft that called no tool, or says it could not help, fails." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, write `check_draft(draft)`. `draft` is the small model's messages. Collect `tool_results = [str(m.content) for m in draft if m.type == \"tool\"]` and `reply = draft[-1].text`. Return a list of reasons: `\"no tool was called\"` if there are no tool results; `\"the draft says it could not help\"` if any of `GIVE_UP` is in `reply.lower()`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write `check_draft` in `starter.py`: it returns a list of reasons the small model's draft fails. Add a reason when no message in the draft is a tool result (`m.type == \"tool\"`), and one when the reply (the last message's text, in lower case) contains any entry of `GIVE_UP`. The reason texts are yours.", who: "starter.py", text: "In `starter.py`, write `check_draft(draft)`. `draft` is the small model's messages. Collect `tool_results = [str(m.content) for m in draft if m.type == \"tool\"]` and `reply = draft[-1].text`. Return a list of reasons: `\"no tool was called\"` if there are no tool results; `\"the draft says it could not help\"` if any of `GIVE_UP` is in `reply.lower()`. Change nothing else.",
               check: "Read `check_draft`: `tool_results` and `reply`, then two reasons, each added only when its test holds, and the list returned." },
           ],
           [
             { type: "p", text: "**It cites a real record:** a value in the reply must come from a tool result." },
-            { type: "prompt", who: "starter.py", text: "In `check_draft`, before the return, add `values = RECORD_VALUE.findall(reply)`: `\"the draft cites no record\"` if it is empty, or `\"the draft cites a value no tool returned\"` if none of the values appears in any tool result. Return the list (empty means the draft passes). Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add the record test to `check_draft`: find every `RECORD_VALUE` match in the reply as written (not lower-cased). Add a reason when it finds none, or, when it finds some, when not one of them appears in any tool result's text (`str(m.content)`). An empty list means the draft passes.", who: "starter.py", text: "In `check_draft`, before the return, add `values = RECORD_VALUE.findall(reply)`: `\"the draft cites no record\"` if it is empty, or `\"the draft cites a value no tool returned\"` if none of the values appears in any tool result. Return the list (empty means the draft passes). Change nothing else.",
               check: "Read the new part: `RECORD_VALUE.findall(reply)`, then at most one of the two reasons. An empty list means the draft passes." },
           ],
         ] },
@@ -1706,17 +1731,17 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         { type: "steps", items: [
           [
             { type: "p", text: "**Keep what the chain finds:** the rewrite and the policies, in the graph's state." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, above `build_chain`, add `class ChainState(MessagesState)` with fields `rewrite: Rewrite | None` and `policies: str`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add a state class `ChainState` above `build_chain` in `starter.py`. It extends `MessagesState`, with a field `rewrite` (a `Rewrite`, or None) and a field `policies` (a string).", who: "starter.py", text: "In `starter.py`, above `build_chain`, add `class ChainState(MessagesState)` with fields `rewrite: Rewrite | None` and `policies: str`. Change nothing else.",
               check: "Read `ChainState`: it extends `MessagesState`, with the fields `rewrite` and `policies`." },
           ],
           [
             { type: "p", text: "**Rewrite, then retrieve:** one small-model call, then plain code." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, write `build_chain` as a `StateGraph(ChainState)`, starting with two nodes. `rewrite`: `small.with_structured_output(Rewrite, method=\"json_schema\").invoke([SystemMessage(REWRITE_PROMPT), HumanMessage(question)])`, where `question = state[\"messages\"][-1].text`, stored as `{\"rewrite\": ...}`. `retrieve`: `\"\\n\".join(policy_text(store, topic) for topic in state[\"rewrite\"].topics)`, or `\"No policy applies.\"` if that is empty, stored as `{\"policies\": ...}`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to start `build_chain` in `starter.py`: a graph on `ChainState` with two nodes. `rewrite` is one small-model call with structured output (`Rewrite`, `method=\"json_schema\"`) and exactly two messages, `SystemMessage(REWRITE_PROMPT)` then the last message's text as a `HumanMessage`. `retrieve` is plain code: `policy_text(store, topic)` for each of the rewrite's `topics`, in order, joined with `\"\\n\"`, or exactly \"No policy applies.\" when that is empty.", who: "starter.py", text: "In `starter.py`, write `build_chain` as a `StateGraph(ChainState)`, starting with two nodes. `rewrite`: `small.with_structured_output(Rewrite, method=\"json_schema\").invoke([SystemMessage(REWRITE_PROMPT), HumanMessage(question)])`, where `question = state[\"messages\"][-1].text`, stored as `{\"rewrite\": ...}`. `retrieve`: `\"\\n\".join(policy_text(store, topic) for topic in state[\"rewrite\"].topics)`, or `\"No policy applies.\"` if that is empty, stored as `{\"policies\": ...}`. Change nothing else.",
               check: "Read the two nodes: `rewrite` stores a `Rewrite`; `retrieve` stores the policies joined by newlines, or `\"No policy applies.\"`." },
           ],
           [
             { type: "p", text: "**Then the loop, with the policies:** and the three nodes in a row." },
-            { type: "prompt", who: "starter.py", text: "In `build_chain`, add the third node. `loop`: `create_agent(large, tools, system_prompt=CHAIN_PROMPT + state[\"policies\"])`, invoked with `{\"messages\": [HumanMessage(question)]}`; return `{\"messages\": result[\"messages\"][1:]}`. Put the three nodes in a row from `START` to `END`, and return `graph.compile()`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add the third node, `loop`, to `build_chain`, and put the three nodes in a row from `START` to `END`. `loop` is `create_agent` on the large model with all the tools, and its system prompt must be exactly `CHAIN_PROMPT + state[\"policies\"]`. Send it only the customer's question (the last message's text, not the rewrite's `query`), as one `HumanMessage`, and return only the messages the loop added.", who: "starter.py", text: "In `build_chain`, add the third node. `loop`: `create_agent(large, tools, system_prompt=CHAIN_PROMPT + state[\"policies\"])`, invoked with `{\"messages\": [HumanMessage(question)]}`; return `{\"messages\": result[\"messages\"][1:]}`. Put the three nodes in a row from `START` to `END`, and return `graph.compile()`. Change nothing else.",
               check: "Read the edges: `START`, `rewrite`, `retrieve`, `loop`, `END`, in that order. The loop's system prompt is `CHAIN_PROMPT + state[\"policies\"]`." },
           ],
         ] },
@@ -1738,12 +1763,12 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         { type: "steps", items: [
           [
             { type: "p", text: "**The billing subagent, as one tool:** its own loop, prompt, and tools." },
-            { type: "prompt", who: "extended.py", text: "In `extended.py`, write `billing_tool(large, tools)`: `create_agent(large, pick(tools, (*BILLING_TOOLS, \"lookup_policy\")), system_prompt=BILLING_PROMPT)`, and a function `investigate_billing(question: str) -> str` that invokes it with `{\"messages\": [HumanMessage(question)]}` and returns the last message's `.text`; return `StructuredTool.from_function(investigate_billing, description=INVESTIGATE_BILLING_DOC)`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write `billing_tool` in `extended.py`: a subagent on the large model with the system prompt `BILLING_PROMPT` and the tools `BILLING_TOOLS` then `lookup_policy`, in that order, wrapped as one tool. The tool must be named `investigate_billing`, take one string argument `question` with no description of its own, and have the description `INVESTIGATE_BILLING_DOC`. It sends the subagent only the question and returns only the subagent's last message's text.", who: "extended.py", text: "In `extended.py`, write `billing_tool(large, tools)`: `create_agent(large, pick(tools, (*BILLING_TOOLS, \"lookup_policy\")), system_prompt=BILLING_PROMPT)`, and a function `investigate_billing(question: str) -> str` that invokes it with `{\"messages\": [HumanMessage(question)]}` and returns the last message's `.text`; return `StructuredTool.from_function(investigate_billing, description=INVESTIGATE_BILLING_DOC)`. Change nothing else.",
               check: "Read `billing_tool`: a subagent with the billing tools and `lookup_policy`, and a tool `investigate_billing` that returns only its last message's text." },
           ],
           [
             { type: "p", text: "**The parent, without the billing tools:** it calls the subagent instead." },
-            { type: "prompt", who: "extended.py", text: "In `extended.py`, write `build_nested`: the tools without `BILLING_TOOLS`, plus `billing_tool(large, tools)`, in `create_agent(large, parent_tools, system_prompt=SYSTEM_PROMPT, checkpointer=checkpointer)`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write `build_nested` in `extended.py`: the baseline loop (the large model, `SYSTEM_PROMPT`, and the `checkpointer`), but its tools are all the tools except `BILLING_TOOLS`, in their order, with the tool from `billing_tool` last.", who: "extended.py", text: "In `extended.py`, write `build_nested`: the tools without `BILLING_TOOLS`, plus `billing_tool(large, tools)`, in `create_agent(large, parent_tools, system_prompt=SYSTEM_PROMPT, checkpointer=checkpointer)`. Change nothing else.",
               check: "Read `build_nested`: no billing tool in `parent_tools`, and `investigate_billing` last." },
           ],
         ] },
@@ -1765,17 +1790,17 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         { type: "steps", items: [
           [
             { type: "p", text: "**Plan once:** the large model writes the whole plan." },
-            { type: "prompt", who: "extended.py", text: "In `extended.py`, in `build_plan`, make `planner = large.with_structured_output(Plan, method=\"json_schema\")` and `tools_by_name = {t.name: t for t in tools}`, then start a `StateGraph(PlanState)` with its first node. `plan`: `question = state[\"messages\"][-1].text`; return `{\"plan\": planner.invoke(plan_messages(question)), \"done\": [], \"replans\": 0}`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to start `build_plan` in `extended.py`: a planner (the large model with structured output, `Plan` and `method=\"json_schema\"`), a dict from each tool's name to the tool, and a `StateGraph(PlanState)` with its first node, `plan`. `plan` sends the planner exactly `plan_messages(question)`, with the last message's text as the question, and starts with no steps done and 0 replans.", who: "extended.py", text: "In `extended.py`, in `build_plan`, make `planner = large.with_structured_output(Plan, method=\"json_schema\")` and `tools_by_name = {t.name: t for t in tools}`, then start a `StateGraph(PlanState)` with its first node. `plan`: `question = state[\"messages\"][-1].text`; return `{\"plan\": planner.invoke(plan_messages(question)), \"done\": [], \"replans\": 0}`. Change nothing else.",
               check: "Read `build_plan`: `planner`, `tools_by_name`, and the `plan` node." },
           ],
           [
             { type: "p", text: "**Run the plan in code:** stop at the first surprise." },
-            { type: "prompt", who: "extended.py", text: "In `build_plan`, add the node `execute`: copy `state[\"done\"]`; for each step of `state[\"plan\"].steps`, append `run_step(step, tools_by_name)`, and if `is_surprising(...)` is true for it, return `{\"done\": done, \"surprise\": True}` at once; after the loop return `{\"done\": done, \"surprise\": not state[\"plan\"].complete}`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add the node `execute` to `build_plan`: plain code, no model call. Keep the steps already done, then run each step of the plan in order with `run_step` and add each result to the done list. Stop at the first result `is_surprising` flags (keep that result) and mark a surprise; after a full run, it is a surprise only when the plan is not `complete`.", who: "extended.py", text: "In `build_plan`, add the node `execute`: copy `state[\"done\"]`; for each step of `state[\"plan\"].steps`, append `run_step(step, tools_by_name)`, and if `is_surprising(...)` is true for it, return `{\"done\": done, \"surprise\": True}` at once; after the loop return `{\"done\": done, \"surprise\": not state[\"plan\"].complete}`. Change nothing else.",
               check: "Read `execute`: it returns as soon as a step is surprising, and no model is called." },
           ],
           [
             { type: "p", text: "**Plan again on a surprise, then reply:** and the edges." },
-            { type: "prompt", who: "extended.py", text: "In `build_plan`, add two nodes. `replan`: `question = state[\"messages\"][0].text`; return `{\"plan\": planner.invoke(replan_messages(question, state[\"done\"])), \"replans\": state[\"replans\"] + 1}`. `reply`: return `{\"messages\": [small.invoke(reply_messages(state[\"messages\"][0].text, state[\"done\"]))]}`. Edges: `START -> plan -> execute`; from `execute`, a conditional edge to `\"replan\"` if `state[\"surprise\"]` and `state[\"replans\"] < MAX_REPLANS`, else to `\"reply\"`; `replan -> execute`; `reply -> END`. Return `graph.compile()`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add the nodes `replan` and `reply` to `build_plan`, and the edges. Both take the question from the first message. `replan` sends the planner exactly `replan_messages(question, done)` and counts one more replan; `reply` sends the small model exactly `reply_messages(question, done)` and adds its answer to the messages. Edges: `START`, `plan`, `execute`; then `replan` on a surprise while there are fewer than `MAX_REPLANS` replans, otherwise `reply`; `replan` goes back to `execute`, and `reply` to `END`.", who: "extended.py", text: "In `build_plan`, add two nodes. `replan`: `question = state[\"messages\"][0].text`; return `{\"plan\": planner.invoke(replan_messages(question, state[\"done\"])), \"replans\": state[\"replans\"] + 1}`. `reply`: return `{\"messages\": [small.invoke(reply_messages(state[\"messages\"][0].text, state[\"done\"]))]}`. Edges: `START -> plan -> execute`; from `execute`, a conditional edge to `\"replan\"` if `state[\"surprise\"]` and `state[\"replans\"] < MAX_REPLANS`, else to `\"reply\"`; `replan -> execute`; `reply -> END`. Return `graph.compile()`. Change nothing else.",
               check: "Read the edges: `execute` goes to `replan` or `reply`, `replan` goes back to `execute`, and `reply` to `END`." },
           ],
         ] },
@@ -1797,17 +1822,17 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         { type: "steps", items: [
           [
             { type: "p", text: "**The transfer tool:** it records who is active now." },
-            { type: "prompt", who: "extended.py", text: "In `extended.py`, in `build_handoff`, define `transfer_to_billing(runtime: ToolRuntime) -> Command` that returns `Command(update={\"active\": \"billing\", \"messages\": [ToolMessage(TRANSFERRED, tool_call_id=runtime.tool_call_id)]})`, and wrap it: `transfer = StructuredTool.from_function(transfer_to_billing, description=HANDOFF_DOC)`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write the tool `transfer_to_billing` inside `build_handoff` in `extended.py`. It takes no argument from the model (only the `ToolRuntime`), has the description `HANDOFF_DOC`, and returns a `Command` that sets `active` to `\"billing\"` and adds one `ToolMessage` with the text `TRANSFERRED` for this tool call.", who: "extended.py", text: "In `extended.py`, in `build_handoff`, define `transfer_to_billing(runtime: ToolRuntime) -> Command` that returns `Command(update={\"active\": \"billing\", \"messages\": [ToolMessage(TRANSFERRED, tool_call_id=runtime.tool_call_id)]})`, and wrap it: `transfer = StructuredTool.from_function(transfer_to_billing, description=HANDOFF_DOC)`. Change nothing else.",
               check: "Read `transfer_to_billing`: a `Command` that sets `active` and adds one `ToolMessage(TRANSFERRED, ...)`." },
           ],
           [
             { type: "p", text: "**Switch the prompt and the tools:** on every model call, by who is active." },
-            { type: "prompt", who: "extended.py", text: "In `build_handoff`, let `general = [t for t in tools if t.name not in BILLING_TOOLS] + [transfer]` and `billing = pick(tools, (*BILLING_TOOLS, \"lookup_policy\"))`. Write a `@wrap_model_call` middleware `active_agent(request, handler)`: if `request.state.get(\"active\") == \"billing\"`, set `request = request.override(system_prompt=BILLING_CHAT_PROMPT, tools=billing)`, otherwise `request = request.override(tools=general)`; then `return handler(request)`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add a `@wrap_model_call` middleware in `build_handoff` that changes every model call by who is active. Once `active` is `\"billing\"`, the system prompt is `BILLING_CHAT_PROMPT` and the tools are `BILLING_TOOLS` then `lookup_policy`. Before that, the tools are all the tools except `BILLING_TOOLS`, in their order, then the transfer tool.", who: "extended.py", text: "In `build_handoff`, let `general = [t for t in tools if t.name not in BILLING_TOOLS] + [transfer]` and `billing = pick(tools, (*BILLING_TOOLS, \"lookup_policy\"))`. Write a `@wrap_model_call` middleware `active_agent(request, handler)`: if `request.state.get(\"active\") == \"billing\"`, set `request = request.override(system_prompt=BILLING_CHAT_PROMPT, tools=billing)`, otherwise `request = request.override(tools=general)`; then `return handler(request)`. Change nothing else.",
               check: "Read `active_agent`: the billing prompt and tools once `active` is `\"billing\"`, the general tools before." },
           ],
           [
             { type: "p", text: "**One agent, with the middleware:** and a checkpointer, so the switch lasts across turns." },
-            { type: "prompt", who: "extended.py", text: "In `build_handoff`, return `create_agent(large, [*general, *pick(tools, BILLING_TOOLS)], system_prompt=SYSTEM_PROMPT, middleware=[active_agent], state_schema=HandoffState, checkpointer=checkpointer)`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to make `build_handoff` return one agent on the large model with `SYSTEM_PROMPT`, your middleware, the state `HandoffState`, and the `checkpointer`. Its tools are every tool either side can use: the general tools first (with the transfer tool), then `BILLING_TOOLS`.", who: "extended.py", text: "In `build_handoff`, return `create_agent(large, [*general, *pick(tools, BILLING_TOOLS)], system_prompt=SYSTEM_PROMPT, middleware=[active_agent], state_schema=HandoffState, checkpointer=checkpointer)`. Change nothing else.",
               check: "Read the return: `middleware=[active_agent]`, `state_schema=HandoffState`, and the `checkpointer`." },
           ],
         ] },
@@ -1828,17 +1853,17 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         { type: "steps", items: [
           [
             { type: "p", text: "**Check the case file against the records:** before anything acts on it." },
-            { type: "prompt", who: "extended.py", text: "In `extended.py`, write `validate_case_file(case, store)`. A `CaseFile` has `account_id` and `issues`; each issue has `kind`, `charge_id`, `outage_id`, `plan_id` (each id may be None), and `facts`. Return `[f\"no account {case.account_id}\"]` if `account = store.account(case.account_id)` is None. Otherwise, for each issue, add a problem string if its `charge_id` is set and `store.one(\"SELECT 1 AS x FROM charges WHERE charge_id = ? AND account_id = ?\", (issue.charge_id, case.account_id))` is None; if its `outage_id` is set and `store.one(\"SELECT 1 AS x FROM outages WHERE outage_id = ? AND region = ?\", (issue.outage_id, account[\"region\"]))` is None; if its `plan_id` is set and `store.one(\"SELECT 1 AS x FROM plans WHERE plan_id = ?\", (issue.plan_id,))` is None; and if `issue.kind == \"duplicate_charge\"` with no `charge_id`. Return the list. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write `validate_case_file` in `extended.py`: plain code that checks a `CaseFile` against the database and returns a list of problems. If the account does not exist, return one problem at once. Otherwise, for each issue, add a problem when its `charge_id` is not a charge on this account, its `outage_id` is not an outage in the account's region, its `plan_id` is not a plan, or it is a `duplicate_charge` with no `charge_id`. An id that is None is not checked. The problem texts are yours.", who: "extended.py", text: "In `extended.py`, write `validate_case_file(case, store)`. A `CaseFile` has `account_id` and `issues`; each issue has `kind`, `charge_id`, `outage_id`, `plan_id` (each id may be None), and `facts`. Return `[f\"no account {case.account_id}\"]` if `account = store.account(case.account_id)` is None. Otherwise, for each issue, add a problem string if its `charge_id` is set and `store.one(\"SELECT 1 AS x FROM charges WHERE charge_id = ? AND account_id = ?\", (issue.charge_id, case.account_id))` is None; if its `outage_id` is set and `store.one(\"SELECT 1 AS x FROM outages WHERE outage_id = ? AND region = ?\", (issue.outage_id, account[\"region\"]))` is None; if its `plan_id` is set and `store.one(\"SELECT 1 AS x FROM plans WHERE plan_id = ?\", (issue.plan_id,))` is None; and if `issue.kind == \"duplicate_charge\"` with no `charge_id`. Return the list. Change nothing else.",
               check: "Read `validate_case_file`: the account first, then four tests per issue, and the list of problems returned." },
           ],
           [
             { type: "p", text: "**Two loops:** one that only reads, one that acts." },
-            { type: "prompt", who: "extended.py", text: "In `extended.py`, write `build_stages`: `investigator = create_agent(large, pick(tools, READ_TOOLS), system_prompt=INVESTIGATE_PROMPT, response_format=ProviderStrategy(CaseFile))` and `resolver = create_agent(large, pick(tools, WRITE_TOOLS), system_prompt=RESOLVE_PROMPT)`. A `StateGraph(StagesState)`: `investigate` invokes the investigator with `{\"messages\": [HumanMessage(question)]}` and stores `{\"case_file\": result[\"structured_response\"]}`; `resolve` invokes the resolver with `{\"messages\": [case_file_message(state[\"case_file\"])]}` and returns `{\"messages\": result[\"messages\"][1:]}`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to start `build_stages` in `extended.py` with two agents on the large model and a node for each. The investigator has only `READ_TOOLS` and `INVESTIGATE_PROMPT`, returns a `CaseFile` through `ProviderStrategy(CaseFile)`, and gets only the question (the last message's text). The resolver has only `WRITE_TOOLS` and `RESOLVE_PROMPT`, its only message is `case_file_message(case_file)`, and its node returns only the messages the resolver added.", who: "extended.py", text: "In `extended.py`, write `build_stages`: `investigator = create_agent(large, pick(tools, READ_TOOLS), system_prompt=INVESTIGATE_PROMPT, response_format=ProviderStrategy(CaseFile))` and `resolver = create_agent(large, pick(tools, WRITE_TOOLS), system_prompt=RESOLVE_PROMPT)`. A `StateGraph(StagesState)`: `investigate` invokes the investigator with `{\"messages\": [HumanMessage(question)]}` and stores `{\"case_file\": result[\"structured_response\"]}`; `resolve` invokes the resolver with `{\"messages\": [case_file_message(state[\"case_file\"])]}` and returns `{\"messages\": result[\"messages\"][1:]}`. Change nothing else.",
               check: "Read the two agents and their nodes: the investigator has only `READ_TOOLS`, the resolver only `WRITE_TOOLS`, and the resolver gets only the case file." },
           ],
           [
             { type: "p", text: "**The gate between them:** code decides whether the resolve loop runs." },
-            { type: "prompt", who: "extended.py", text: "In `build_stages`, add `validate`, which stores `{\"problems\": validate_case_file(state[\"case_file\"], store)}`; a conditional edge goes to `\"stop\"` if there are problems, else `\"resolve\"`; `stop` returns `{\"messages\": [AIMessage(\"We could not confirm the details of your request. A person will follow up today.\")]}`. `resolve` and `stop` go to `END`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add the node `validate` to `build_stages`, which stores the problems from `validate_case_file`, and the edges: `START`, `investigate`, `validate`, then `resolve` if there are no problems or `stop` if there are, then `END`. `stop` makes no model call; its reply must be exactly \"We could not confirm the details of your request. A person will follow up today.\"", who: "extended.py", text: "In `build_stages`, add `validate`, which stores `{\"problems\": validate_case_file(state[\"case_file\"], store)}`; a conditional edge goes to `\"stop\"` if there are problems, else `\"resolve\"`; `stop` returns `{\"messages\": [AIMessage(\"We could not confirm the details of your request. A person will follow up today.\")]}`. `resolve` and `stop` go to `END`. Change nothing else.",
               check: "Read the edges: `investigate`, then `validate`, then `resolve` or `stop`, then `END`." },
           ],
         ] },
@@ -2033,6 +2058,7 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
   const railText = (s) => label(s.n, unlabel(s.n, s.rail || s.title));
   const revealed = new Set(); /* payoffs shown this visit; marking a step done also shows them */
   let revealCount = 0;        /* numbers the reveals on the step being drawn */
+  const foldsOpen = new Set(); /* folded prompts opened this visit, by prompt text; kept when the step is drawn again */
   const notes = {};           /* numbers typed into "yours" tables, this tab only */
 
   /* --- Progress: localStorage when allowed, memory otherwise (sandboxed frames block storage). --- */
@@ -2056,15 +2082,27 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
         </div>
         ${b.expect ? `<div class="expect">${icon("check")}<div><small>You should see</small><span>${md(b.expect)}</span></div></div>` : ""}
       </div>${b.note ? `<p class="cmd-note">${md(b.note)}</p>` : ""}`,
-    prompt: (b) => `
-      <div class="cmd prompt-card">
+    prompt: (b) => {
+      const term = `
         <div class="term">
           <div class="term-bar">${icon("message-square")}<span>Ask Claude Code${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</span><span class="spacer"></span>
             <button class="copy" data-copy="${esc(b.text)}">${icon("copy")}<span>Copy</span></button></div>
           <pre><span class="cmdtext">${esc(b.text)}</span></pre>
-        </div>
-        ${b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : ""}
-      </div>`,
+        </div>`;
+      const check = b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : "";
+      if (!b.task) return `
+      <div class="cmd prompt-card">${term}
+        ${check}
+      </div>`;
+      /* task: the participant writes the prompt; the one that works is folded under "Stuck?" */
+      return `
+      <div class="cmd prompt-card task-card">
+        <div class="yourtask">${icon("pencil")}<div><small>Your turn: write the prompt${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</small><span>${md(b.task)}</span></div></div>
+        <details class="fold" data-fold="${esc(b.text)}" ${foldsOpen.has(b.text) ? "open" : ""}><summary>${icon("message-square")}<span>Stuck? Show a prompt that works</span></summary>${term}
+        </details>
+        ${check}
+      </div>`;
+    },
     steps: (b) => `<ol class="substeps">${b.items.map((blocks) => `<li>${blocks.map(block).join("")}</li>`).join("")}</ol>`,
     tip: (b) => callout("tip", "lightbulb", b),
     link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
@@ -2223,6 +2261,13 @@ graph.add_conditional_edges("route", pick_branch, ["outage_status", "bill_amount
     box.classList.add("open");
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.k) notes[e.target.dataset.k] = e.target.value; });
+
+  /* --- Folded prompt: remember it is open, so marking the step done keeps it open. --- */
+  document.addEventListener("toggle", (e) => {
+    const fold = e.target.closest?.(".task-card .fold");
+    if (!fold) return;
+    fold.open ? foldsOpen.add(fold.dataset.fold) : foldsOpen.delete(fold.dataset.fold);
+  }, true);
 
   /* --- Copy: clipboard when allowed, else select the text for Ctrl+C. --- */
   document.addEventListener("click", async (e) => {

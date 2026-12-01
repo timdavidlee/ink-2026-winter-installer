@@ -242,6 +242,28 @@ h1 {
 .prompt-card .yourcheck span { font-size: .95rem; }
 .prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
 .prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
 
 /* Plain code (not a command) */
 .score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
@@ -805,6 +827,7 @@ h1 {
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
   <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
@@ -1175,6 +1198,7 @@ const V2V = (() => {
      lede     { type:"lede", text }
      cmd      { type:"cmd", cmd, expect?, note? }   terminal + "You should see"
      snippet  { type:"snippet", text, lang? }       code that is not a command; lang:"python" colors it
+     prompt   { type:"prompt", task?, who?, text, check? }  a Claude Code prompt; with task, the participant writes it and text folds under "Stuck?"
      steps    { type:"steps", items:[[block,...], ...] }  numbered sub-steps
      tip / warn / think  { type, title?, text }     callouts
      done     { type:"done", text }                 finish line banner
@@ -1494,7 +1518,8 @@ def scope_tools(request, handler):
         { type: "h", text: "How a step works" },
         { type: "points", items: [
           "**Each step** has a goal, something to look at first, and a prediction to write down.",
-          "**The edit is a prompt for Claude Code.** It says what to change and why: ask Claude Code in your own words, or copy the prompt. Its check is about reading the code, not running it. Steps 3, 5, and 6 split the edit into small sub-steps; a step with one small change has one prompt.",
+          "**You write the prompts.** Each edit is a short task in plain words, such as \"tell Claude to add the `hr_people` group to the `access` route in `ROUTES`\". Write your own prompt for Claude Code from it, then read the code it wrote against the check under the task. The check is about reading the code, not running it. Stuck? Open the folded prompt that works, and compare it with yours.",
+          "**A bigger edit comes in small sub-steps,** one task each: steps 3, 5, and 6 split the edit this way. A step with one small change has one task.",
           "**Short of time?** In steps 3, 5, and 6, the folded solution prompt does the whole edit at once. `/lab-forward` fills in a step of `starter.py` (steps 1 to 4) with no Claude Code. Stretch steps 5 to 11 work in their own files, and their answers are in `solutions/`.",
           "**Run the command once, at the end of the step,** never between sub-steps: a half-finished step can't be replayed `--offline`. Steps 5 and 8 also run once before the edit, to show where you start.",
         ] },
@@ -1532,9 +1557,9 @@ def scope_tools(request, handler):
         { type: "p", text: "**Goal:** before any mechanism, edit the list (slide 4: edit the catalog). The edit is done for you; you switch the agent to it." },
         { type: "p", text: "**Look first:** read `PART2.diff`. It makes four changes: it allowlists PeopleHub (the MCP client keeps 8 of the 26 tools the server offers), prefixes those with `hr_`, merges the three ticket lookups into one `helpdesk_search_tickets` with a tie-breaker description, and deletes the 11 helpdesk and IT tools no baseline run called. The allowlist and the prefix are client settings: the server does not change." },
         { type: "think", title: "Predict first", text: "The baseline sends [[deck.variants.baseline.definition_tokens_per_step|int]] definition tokens per step, with selection accuracy [[deck.variants.baseline.selection|raw]]. Write down the definition tokens per step and the selection accuracy you expect after the edit." },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, set `CATALOG = \"edited\"`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to switch the agent in `starter.py` from the 60-tool catalog to the edited one. For `--offline`, `CATALOG` must be exactly `\"edited\"`.", who: "starter.py", text: "In `starter.py`, set `CATALOG = \"edited\"`. Change nothing else.",
           check: "`CATALOG = \"edited\"`, and nothing else changed." },
-        { type: "p", text: "**Must match exactly:** the value `\"edited\"`. `--offline` replays only a tool list that matches the recording. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** the value `\"edited\"`. `--offline` replays only a tool list that matches the recording. If the run ends with `NO RECORDING`, compare your code with the folded prompt, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab tool_management starter.py --offline --confusion", expect: "29 tools at step 1, [[deck.variants.edited.definition_tokens_per_step|int]] definition tokens per step ([[deck.variants.edited.definition_share|pct]] of input), [[deck.variants.edited.cached_share|pct]] of input cached, and `ticket_status` passes [[deck.variants.edited.per_case.ticket_status|raw|band]]. Selection accuracy [[deck.variants.edited.selection|raw|band]], pass rate [[deck.variants.edited.pass|raw|band]]." },
         { type: "p", text: "The remaining wrong picks are one lookalike pair: `get_mfa_status` (and once `get_user`) before `reset_mfa`." },
       ],
@@ -1553,12 +1578,12 @@ def scope_tools(request, handler):
         { type: "steps", items: [
           [
             { type: "p", text: "**A route per category:** the tool groups each of the six form categories sees. Every route keeps `helpdesk`, so any request can still open a ticket." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, set `ROUTES` (one route per line) to `{\"access\": [\"helpdesk\", \"it_accounts\"], \"devices\": [\"helpdesk\", \"it_devices\"], \"tickets\": [\"helpdesk\"], \"leave\": [\"helpdesk\", \"hr_time_off\"], \"pay\": [\"helpdesk\", \"hr_pay\"], \"policy\": [\"helpdesk\", \"knowledge\"]}`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to fill in `ROUTES` in `starter.py`: for each form category, the tool groups it sees, one route per line, `helpdesk` first. For `--offline`, the groups must be exactly: `access`: `helpdesk`, `it_accounts`; `devices`: `helpdesk`, `it_devices`; `tickets`: `helpdesk`; `leave`: `helpdesk`, `hr_time_off`; `pay`: `helpdesk`, `hr_pay`; `policy`: `helpdesk`, `knowledge`.", who: "starter.py", text: "In `starter.py`, set `ROUTES` (one route per line) to `{\"access\": [\"helpdesk\", \"it_accounts\"], \"devices\": [\"helpdesk\", \"it_devices\"], \"tickets\": [\"helpdesk\"], \"leave\": [\"helpdesk\", \"hr_time_off\"], \"pay\": [\"helpdesk\", \"hr_pay\"], \"policy\": [\"helpdesk\", \"knowledge\"]}`. Change nothing else.",
               check: "Read `ROUTES`: six categories, one per line, each with `helpdesk` first." },
           ],
           [
             { type: "p", text: "**Show the model only its route:** `scope_tools` reads the form's category and keeps only that route's tools." },
-            { type: "prompt", who: "starter.py", text: "In `starter.py`, in `scope_tools`, get the ticket with `ticket = ticket_of(request)`, set `allowed = tools_in(ROUTES[ticket.category])`, and return `handler(request.override(tools=pick(request.tools, allowed)))`. Remove the three `# noqa: F401` comments on the imports. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write `scope_tools` in `starter.py`: read the form's category with `ticket_of`, and show the model only the tools of that category's route, with `tools_in` and `pick(request.tools, ...)` (it keeps the tools in their order) and `request.override(tools=...)`. Remove the `# noqa: F401` comments on those three imports.", who: "starter.py", text: "In `starter.py`, in `scope_tools`, get the ticket with `ticket = ticket_of(request)`, set `allowed = tools_in(ROUTES[ticket.category])`, and return `handler(request.override(tools=pick(request.tools, allowed)))`. Remove the three `# noqa: F401` comments on the imports. Change nothing else.",
               check: "Read `scope_tools`: three lines, `ticket_of`, `tools_in(ROUTES[ticket.category])`, and `request.override(tools=pick(...))`. The three imports have no `# noqa` comment." },
           ],
         ] },
@@ -1578,9 +1603,9 @@ def scope_tools(request, handler):
         { type: "p", text: "**Look first:** read the per-request table from step 3. Two `access` requests that passed before now fail: `who_is_my_manager` ([[deck.variants.routes_first.per_case.who_is_my_manager|raw]]) and `drive_access` ([[deck.variants.routes_first.per_case.drive_access|raw]]). Both come from Dana Akhmetova (E-1042), who changed teams on 1 September. The confusion table shows why: the model now calls `get_user` for her manager, because PeopleHub's tools are hidden, and the IT directory still names her old manager, Marat Nurlanov. HR has the new one, Arman Seitkali, which is what the check looks for." },
         { type: "watch", cmd: "routes_first.json · who_is_my_manager, run 1", trace: [["you", "Who is my manager now? I need to know who approves my access requests."], ["model", "get_user(employee_id=\"E-1042\")", true], ["model", "[[deck.manager_broken.reply|raw]]"]] },
         { type: "think", title: "Predict first", text: "Step 3: pass rate [[deck.variants.routes_first.pass|raw]], [[deck.variants.routes_first.definition_tokens_per_step|int]] definition tokens per step. The fix shows the `access` route the two `hr_people` tools too. What will the pass rate be, and how far will the definition tokens rise?" },
-        { type: "prompt", who: "starter.py", text: "In `starter.py`, add `\"hr_people\"` to the `\"access\"` route in `ROUTES`. Change nothing else.",
+        { type: "prompt", task: "Tell Claude to show the `access` route the two PeopleHub tools too: add the `hr_people` group to that route in `ROUTES` in `starter.py`, and leave the other five routes as they are.", who: "starter.py", text: "In `starter.py`, add `\"hr_people\"` to the `\"access\"` route in `ROUTES`. Change nothing else.",
           check: "Read `ROUTES`: the `\"access\"` route is `[\"helpdesk\", \"it_accounts\", \"hr_people\"]`, and the other five are as in step 3." },
-        { type: "p", text: "**Must match exactly:** the groups in each route, as in step 3. If the run ends with `NO RECORDING`, compare your code with the prompt, drop `--offline` to run it live, or run `/lab-forward`." },
+        { type: "p", text: "**Must match exactly:** the groups in each route, as in step 3. If the run ends with `NO RECORDING`, compare your code with the folded prompt, drop `--offline` to run it live, or run `/lab-forward`." },
         { type: "cmd", cmd: "uv run lab tool_management starter.py --offline --confusion", expect: "Both requests pass again: pass rate [[deck.variants.routes_fixed.pass|raw|band]], selection accuracy [[deck.variants.routes_fixed.selection|raw|band]]. Definition tokens rise a little, from [[deck.variants.routes_first.definition_tokens_per_step|int]] to [[deck.variants.routes_fixed.definition_tokens_per_step|int]] per step, for the two tools the access route now shows; [[deck.variants.routes_fixed.cached_share|pct]] of input is cached." },
         { type: "p", text: "A route that hides a needed tool fails silently, like a wrong pick." },
       ],
@@ -1595,12 +1620,12 @@ def scope_tools(request, handler):
         { type: "steps", items: [
           [
             { type: "p", text: "**Show only the core:** the model sees the `CORE` tools and `search_tools`, nothing else." },
-            { type: "prompt", who: "search.py", text: "In `search.py`, in `visible_tools`, set `shown = pick(request.tools, [*CORE, \"search_tools\"])` and return `handler(request.override(tools=shown))`. Remove the `# noqa: F401` comment on the `pick` import. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to make `visible_tools` in `search.py` show the model only the `CORE` tools and `search_tools`. Choose them with `pick(request.tools, ...)`, so they keep the order of the tool list, and pass them with `request.override(tools=...)`. Remove the `# noqa: F401` comment on the `pick` import.", who: "search.py", text: "In `search.py`, in `visible_tools`, set `shown = pick(request.tools, [*CORE, \"search_tools\"])` and return `handler(request.override(tools=shown))`. Remove the `# noqa: F401` comment on the `pick` import. Change nothing else.",
               check: "Read `visible_tools`: `shown` from `pick(request.tools, [*CORE, \"search_tools\"])`, and `request.override(tools=shown)`. The `pick` import has no `# noqa` comment." },
           ],
           [
             { type: "p", text: "**Add what the search found, at the end:** each tool `search_tools` found so far joins the list once, in the order it was found." },
-            { type: "prompt", who: "search.py", text: "In `search.py`, in `visible_tools`, before the return, set `found = request.state.get(\"discovered\", [])` and build `by_name = {t.name: t for t in pick(request.tools, found)}`. Then, for each name in `found`, append `by_name[name]` to `shown` if it exists and is not already in `shown`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to add each tool `search_tools` has found to the end of that list in `visible_tools`. The names are in `request.state[\"discovered\"]` (it may be missing). Add each one once, in the order it was found; skip a name that is not in `request.tools` or is already shown.", who: "search.py", text: "In `search.py`, in `visible_tools`, before the return, set `found = request.state.get(\"discovered\", [])` and build `by_name = {t.name: t for t in pick(request.tools, found)}`. Then, for each name in `found`, append `by_name[name]` to `shown` if it exists and is not already in `shown`. Change nothing else.",
               check: "Read `visible_tools`: `found` from `request.state`, `by_name`, and a loop over `found` that appends each tool once, after the core tools." },
           ],
         ] },
@@ -1622,12 +1647,12 @@ def scope_tools(request, handler):
         { type: "steps", items: [
           [
             { type: "p", text: "**Run only a tool the agent may run:** a name that is not in `tools` gets a message the model can act on." },
-            { type: "prompt", who: "search.py", text: "In `search.py`, write `call_tool`. If `name` is not in `tools`, return `f\"No tool {name}. Use search_tools to find one.\"`. Otherwise return `str(tool.invoke(arguments))`, where `tool = tools[name]`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to write `call_tool` in `search.py`: run the tool called `name` from `tools` with `arguments`, and return its result as a string, `str(result)`. For a name that is not in `tools`, return a message instead; for `--offline` it must be exactly `f\"No tool {name}. Use search_tools to find one.\"`.", who: "search.py", text: "In `search.py`, write `call_tool`. If `name` is not in `tools`, return `f\"No tool {name}. Use search_tools to find one.\"`. Otherwise return `str(tool.invoke(arguments))`, where `tool = tools[name]`. Change nothing else.",
               check: "Read `call_tool`: the \"No tool\" message for an unknown name, then `str(tool.invoke(arguments))`." },
           ],
           [
             { type: "p", text: "**Check the arguments first:** the provider no longer checks them against the schema, so `call_tool` does, and says what is wrong." },
-            { type: "prompt", who: "search.py", text: "In `search.py`, in `call_tool`, before `tool.invoke`, validate the arguments with `tool.args_schema.model_validate(arguments)`; on a `pydantic.ValidationError` `e`, return `f\"Wrong arguments for {name}: {problems}. Call describe_tool for its schema.\"`, where `problems` joins `f\"{'.'.join(map(str, x['loc']))}: {x['msg']}\"` for each `x` in `e.errors()` with `\"; \"`. Import `ValidationError` from `pydantic`. Change nothing else.",
+            { type: "prompt", task: "Tell Claude to check the arguments in `call_tool` against the tool's schema (`tool.args_schema`) before the tool runs, and run the tool with `arguments` as given. On a pydantic `ValidationError` only, return the problems instead; for `--offline` it must be exactly `f\"Wrong arguments for {name}: {problems}. Call describe_tool for its schema.\"`. `problems` is each error as its location parts joined with `.`, then `: `, then its message, and the errors joined with `\"; \"`.", who: "search.py", text: "In `search.py`, in `call_tool`, before `tool.invoke`, validate the arguments with `tool.args_schema.model_validate(arguments)`; on a `pydantic.ValidationError` `e`, return `f\"Wrong arguments for {name}: {problems}. Call describe_tool for its schema.\"`, where `problems` joins `f\"{'.'.join(map(str, x['loc']))}: {x['msg']}\"` for each `x` in `e.errors()` with `\"; \"`. Import `ValidationError` from `pydantic`. Change nothing else.",
               check: "Read `call_tool`: `model_validate` inside a `try`, the \"Wrong arguments\" message on `ValidationError`, and `tool.invoke` only after the check." },
           ],
         ] },
@@ -1647,9 +1672,9 @@ def scope_tools(request, handler):
         { type: "p", text: "**Look first:** open `search.py` and read `SEARCH_HINT`. It is empty: nothing in the handbook says that more tools are available, or when to search." },
         { type: "think", title: "Predict first", text: "Step 6: pass rate [[deck.variants.search_fixed.pass|raw]], and [[deck.variants.search_fixed.searched_share|pct]] of runs searched. Search adds two new ways to fail: the model never searches, or it searches and the search misses. Which one shows here? Write it down, then read the table." },
         { type: "p", text: "Read the per-request table from step 6. About half the runs never search, and most need not: the core set has their tool. Only one failing run never searched: `new_phone_mfa` ([[deck.variants.search_fixed.per_case.new_phone_mfa|raw]] pass) once opened a ticket instead of looking for `reset_mfa`. That is the \"never searched\" failure, measured at 1 run in 100 on this model. The bigger failure is a search that finds the wrong tool: `ticket_status` passes [[deck.variants.search_fixed.per_case.ticket_status|raw]], because the search lists the stale `get_ticket` next to the live lookups, and the model uses it. (The `searched` line counts that run as found: a right tool was in the results, and the wrong one was picked.)" },
-        { type: "prompt", who: "search.py", text: "In `search.py`, set `SEARCH_HINT` to `\"You see only some of the tools. Before you tell an employee you cannot do something, call search_tools with words for the task, and use what it finds.\"`",
+        { type: "prompt", task: "Tell Claude to set `SEARCH_HINT` in `search.py`, the line in the system prompt that says when to search. For `--offline`, the text must be exactly: \"You see only some of the tools. Before you tell an employee you cannot do something, call search_tools with words for the task, and use what it finds.\"", who: "search.py", text: "In `search.py`, set `SEARCH_HINT` to `\"You see only some of the tools. Before you tell an employee you cannot do something, call search_tools with words for the task, and use what it finds.\"`",
           check: "Read `SEARCH_HINT`: the sentence as given, word for word." },
-        { type: "p", text: "**Must match exactly:** the hint, word for word: it is part of the system prompt. If the run ends with `NO RECORDING`, compare your code with the prompt, or drop `--offline` to run it live." },
+        { type: "p", text: "**Must match exactly:** the hint, word for word: it is part of the system prompt. If the run ends with `NO RECORDING`, compare your code with the folded prompt, or drop `--offline` to run it live." },
         { type: "cmd", cmd: "uv run lab tool_management search.py --offline --list fixed", expect: "`new_phone_mfa` passes [[deck.variants.search_hint.per_case.new_phone_mfa|raw|band]], and the pass rate is [[deck.variants.search_hint.pass|raw|band]]. `ticket_status` passes [[deck.variants.search_hint.per_case.ticket_status|raw|band]] (step 6: [[deck.variants.search_fixed.per_case.ticket_status|raw]])." },
         { type: "p", text: "The hint makes the model search, not search well. A rule in the system prompt can fix \"never searched\". It cannot fix a search that misses: that fix belongs in the catalog and the search (delete or rename the stale tool, write better descriptions), measured with no model in the loop." },
       ],
@@ -1661,9 +1686,9 @@ def scope_tools(request, handler):
         { type: "p", text: "**Look first:** open `subagent.py` and read `ask_hr`: it returns `\"ask_hr is not written yet.\"`. `hr_agent` is the inner agent, with the HR tools. Then run it before you write anything:" },
         { type: "cmd", cmd: "uv run lab tool_management subagent.py --offline", expect: "Before your change, every question to `ask_hr` gets \"not written yet\": pass rate [[deck.variants.subagent_stub.pass|raw|band]]." },
         { type: "think", title: "Predict first", text: "Your Part 3 agent: main-agent input [[deck.variants.routes_fixed.input_tokens|int]] tokens per request, all of it in one loop, p95 latency [[deck.variants.routes_fixed.p95_latency_s|s]]. With `ask_hr`: main-agent input tokens, total input tokens (main plus inner), and latency. Which go up?" },
-        { type: "prompt", who: "subagent.py", text: "In `subagent.py`, write `ask_hr`: `result = hr_agent.invoke({\"messages\": [HumanMessage(question)]})`, then return `result[\"messages\"][-1].text`. Import `HumanMessage` from `langchain_core.messages`.",
+        { type: "prompt", task: "Tell Claude to write `ask_hr` in `subagent.py`: send `question` to `hr_agent` unchanged, as its only message (a `HumanMessage`), and return the `.text` of the last message in the result.", who: "subagent.py", text: "In `subagent.py`, write `ask_hr`: `result = hr_agent.invoke({\"messages\": [HumanMessage(question)]})`, then return `result[\"messages\"][-1].text`. Import `HumanMessage` from `langchain_core.messages`.",
           check: "Read `ask_hr`: one `hr_agent.invoke` with the question as a `HumanMessage`, and the last message's `.text` returned." },
-        { type: "p", text: "**Must match exactly:** the question goes to the inner agent unchanged, and `ask_hr` returns only the last message's text. If the run ends with `NO RECORDING`, compare your code with the prompt, or drop `--offline` to run it live. The answer is in `solutions/subagent.py`." },
+        { type: "p", text: "**Must match exactly:** the question goes to the inner agent unchanged, and `ask_hr` returns only the last message's text. If the run ends with `NO RECORDING`, compare your code with the folded prompt, or drop `--offline` to run it live. The answer is in `solutions/subagent.py`." },
         { type: "cmd", cmd: "uv run lab tool_management subagent.py --offline", expect: "Main-agent input [[deck.variants.subagent.input_tokens|int]] tokens per request (Part 3: [[deck.variants.routes_fixed.input_tokens|int]]); all input, inner agent included, [[deck.variants.subagent.total_input_tokens|int]]; p95 latency [[deck.variants.subagent.p95_latency_s|s]] (Part 3: [[deck.variants.routes_fixed.p95_latency_s|s]]), on the `inner agent` and `latency` lines." },
         { type: "points", items: [
           "`drive_access` passes [[deck.variants.subagent.per_case.drive_access|raw]]: the manager lookup is behind `ask_hr` now, and the main agent takes the stale manager from `get_user` instead of asking.",
@@ -1678,9 +1703,9 @@ def scope_tools(request, handler):
         { type: "p", text: "**Goal:** try the built-in tool-selection middleware, and measure the model calls it adds and its effect on the cache (slide 5). LangChain's `LLMToolSelectorMiddleware` asks a small model to pick the tools the agent's model may see, before each model call. Here it works on the 29 tools of the edited catalog, with no routes." },
         { type: "p", text: "**Look first:** open `selector.py` and read `selector`: it returns `[]`, no middleware. `small_model` is Haiku: the selector forces a tool call, which Sonnet 5.5 rejects." },
         { type: "think", title: "Predict first", text: "Without a selector, the edited catalog takes [[deck.variants.edited.model_calls|n]] model calls per request, and [[deck.variants.edited.cached_share|pct]] of input is cached. What does the selector add, and what does it do to the cache?" },
-        { type: "prompt", who: "selector.py", text: "In `selector.py`, make `selector` return `[LLMToolSelectorMiddleware(model=small_model, max_tools=6, always_include=[\"create_ticket\"], on_parsing_failure=\"all\")]`, imported from `langchain.agents.middleware`.",
+        { type: "prompt", task: "Tell Claude to make `selector` in `selector.py` return a list with LangChain's `LLMToolSelectorMiddleware`. For `--offline`, it takes exactly these four arguments and no others: `model=small_model`, `max_tools=6`, `always_include=[\"create_ticket\"]`, `on_parsing_failure=\"all\"`.", who: "selector.py", text: "In `selector.py`, make `selector` return `[LLMToolSelectorMiddleware(model=small_model, max_tools=6, always_include=[\"create_ticket\"], on_parsing_failure=\"all\")]`, imported from `langchain.agents.middleware`.",
           check: "Read `selector`: one `LLMToolSelectorMiddleware` with the four arguments as given." },
-        { type: "p", text: "**Must match exactly:** the four arguments. If the run ends with `NO RECORDING`, compare your code with the prompt, or drop `--offline` to run it live. The answer is in `solutions/selector.py`." },
+        { type: "p", text: "**Must match exactly:** the four arguments. If the run ends with `NO RECORDING`, compare your code with the folded prompt, or drop `--offline` to run it live. The answer is in `solutions/selector.py`." },
         { type: "cmd", cmd: "uv run lab tool_management selector.py --offline", expect: "[[deck.variants.selector.model_calls|n]] model calls per request (without it: [[deck.variants.edited.model_calls|n]]): one more per step, for the selector. [[deck.variants.selector.cached_share|pct]] of input cached (without it: [[deck.variants.edited.cached_share|pct]]). Pass rate [[deck.variants.selector.pass|raw|band]]." },
         { type: "p", text: "The cache falls because the tool list changes on every step. This is exhibit 3 on lecture slide 1." },
       ],
@@ -1691,9 +1716,9 @@ def scope_tools(request, handler):
         { type: "p", text: "**Goal:** use `tool_choice` to make every conversation start with an employee lookup, and measure the effect on steps per request (slide 5: the bluntest lever, force one tool on the first step). Haiku 5.5 accepts a tool name; Sonnet 5.5 accepts only `auto` and `none`." },
         { type: "p", text: "**Look first:** open `first_step.py` and read `first_step`: it returns `handler(request)`, unchanged." },
         { type: "think", title: "Predict first", text: "Without it, the agent takes [[deck.variants.edited.model_calls|n]] model calls per request. If every conversation must start with an employee lookup, do the steps per request go up or down?" },
-        { type: "prompt", who: "first_step.py", text: "In `first_step.py`, in `first_step`, if no message in `request.messages` is an `AIMessage` (the first model call), set `request = request.override(tool_choice=\"hr_get_employee\")`. Then return `handler(request)`. Import `AIMessage` from `langchain_core.messages`.",
+        { type: "prompt", task: "Tell Claude to make `first_step` in `first_step.py` force the tool `hr_get_employee` on the first model call of a request only, with `request.override(tool_choice=\"hr_get_employee\")`. The first call is the one where no message in `request.messages` is an `AIMessage` yet.", who: "first_step.py", text: "In `first_step.py`, in `first_step`, if no message in `request.messages` is an `AIMessage` (the first model call), set `request = request.override(tool_choice=\"hr_get_employee\")`. Then return `handler(request)`. Import `AIMessage` from `langchain_core.messages`.",
           check: "Read `first_step`: `tool_choice=\"hr_get_employee\"` only when no message is an `AIMessage`, then `handler(request)`." },
-        { type: "p", text: "**Must match exactly:** the tool name `hr_get_employee`, forced on the first model call only. If the run ends with `NO RECORDING`, compare your code with the prompt, or drop `--offline` to run it live. The answer is in `solutions/first_step.py`." },
+        { type: "p", text: "**Must match exactly:** the tool name `hr_get_employee`, forced on the first model call only. If the run ends with `NO RECORDING`, compare your code with the folded prompt, or drop `--offline` to run it live. The answer is in `solutions/first_step.py`." },
         { type: "cmd", cmd: "uv run lab tool_management first_step.py --offline", expect: "[[deck.variants.first_step.model_calls|n]] model calls per request (without it: [[deck.variants.edited.model_calls|n]]), pass rate [[deck.variants.first_step.pass|raw|band]]. Selection accuracy [[deck.variants.first_step.selection|raw|band]], against [[deck.variants.edited.selection|raw]] without it." },
         { type: "p", text: "The lookup is forced on requests that never needed it. Selection accuracy skips the forced call and scores the first call after it: it falls because the extra lookup changes what the model does next." },
       ],
@@ -1704,7 +1729,7 @@ def scope_tools(request, handler):
         { type: "p", text: "**Goal:** count calls per tool from the traces of every run, and list what you would delete (slide 10: a usage log from traces; zero calls for a month is a deletion candidate)." },
         { type: "p", text: "**Look first:** open `usage_log.py` and read `calls_per_tool`: it returns an empty `Counter()`. Each results file holds `runs`, and each run its `tool_calls`." },
         { type: "think", title: "Predict first", text: "The agent ships with 60 tools. Of the 60 tools as shipped, how many did no recorded run call?" },
-        { type: "prompt", who: "usage_log.py", text: "In `usage_log.py`, make `calls_per_tool` return a `Counter` of `call[\"name\"]` for every call in `run[\"tool_calls\"]`, for every run in `result[\"runs\"]`, for every `result` in `results`.",
+        { type: "prompt", task: "Tell Claude to write `calls_per_tool` in `usage_log.py`: count the calls to each tool, by tool name, over every tool call of every run in every results file, and return them as a `Counter`.", who: "usage_log.py", text: "In `usage_log.py`, make `calls_per_tool` return a `Counter` of `call[\"name\"]` for every call in `run[\"tool_calls\"]`, for every run in `result[\"runs\"]`, for every `result` in `results`.",
           check: "Read `calls_per_tool`: one `Counter` over the three loops, counting `call[\"name\"]`." },
         { type: "p", text: "**Nothing has to match:** this step reads the results files the lab ships, with no model and no `--offline`. The answer is in `solutions/usage_log.py`." },
         { type: "cmd", cmd: "uv run lab tool_management usage_log.py", expect: "[[deck.usage.never]] of the 60 as-shipped tools were never called in any recorded run. Deleting them saves [[deck.usage.saved_per_step|int]] definition tokens on every model call of the 60-tool agent." },
@@ -1880,6 +1905,7 @@ def scope_tools(request, handler):
   const railText = (s) => label(s.n, unlabel(s.n, s.rail || s.title));
   const revealed = new Set(); /* payoffs shown this visit; marking a step done also shows them */
   let revealCount = 0;        /* numbers the reveals on the step being drawn */
+  const foldsOpen = new Set(); /* folded prompts opened this visit, by prompt text; kept when the step is drawn again */
   const notes = {};           /* numbers typed into "yours" tables, this tab only */
 
   /* --- Progress: localStorage when allowed, memory otherwise (sandboxed frames block storage). --- */
@@ -1903,15 +1929,27 @@ def scope_tools(request, handler):
         </div>
         ${b.expect ? `<div class="expect">${icon("check")}<div><small>You should see</small><span>${md(b.expect)}</span></div></div>` : ""}
       </div>${b.note ? `<p class="cmd-note">${md(b.note)}</p>` : ""}`,
-    prompt: (b) => `
-      <div class="cmd prompt-card">
+    prompt: (b) => {
+      const term = `
         <div class="term">
           <div class="term-bar">${icon("message-square")}<span>Ask Claude Code${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</span><span class="spacer"></span>
             <button class="copy" data-copy="${esc(b.text)}">${icon("copy")}<span>Copy</span></button></div>
           <pre><span class="cmdtext">${esc(b.text)}</span></pre>
-        </div>
-        ${b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : ""}
-      </div>`,
+        </div>`;
+      const check = b.check ? `<div class="yourcheck">${icon("eye")}<div><small>Check it yourself</small>${Array.isArray(b.check) ? `<ul>${b.check.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : `<span>${md(b.check)}</span>`}</div></div>` : "";
+      if (!b.task) return `
+      <div class="cmd prompt-card">${term}
+        ${check}
+      </div>`;
+      /* task: the participant writes the prompt; the one that works is folded under "Stuck?" */
+      return `
+      <div class="cmd prompt-card task-card">
+        <div class="yourtask">${icon("pencil")}<div><small>Your turn: write the prompt${b.who ? ` · <span class="who">${esc(b.who)}</span>` : ""}</small><span>${md(b.task)}</span></div></div>
+        <details class="fold" data-fold="${esc(b.text)}" ${foldsOpen.has(b.text) ? "open" : ""}><summary>${icon("message-square")}<span>Stuck? Show a prompt that works</span></summary>${term}
+        </details>
+        ${check}
+      </div>`;
+    },
     steps: (b) => `<ol class="substeps">${b.items.map((blocks) => `<li>${blocks.map(block).join("")}</li>`).join("")}</ol>`,
     tip: (b) => callout("tip", "lightbulb", b),
     link: (b) => `<p><a class="golink" href="${esc(/^[\w./#-]+$/.test(b.href) ? b.href : "#")}" target="_blank" rel="noopener"><span>${md(b.text)}</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></svg></a></p>`,
@@ -2070,6 +2108,13 @@ def scope_tools(request, handler):
     box.classList.add("open");
   });
   document.addEventListener("input", (e) => { if (e.target.dataset.k) notes[e.target.dataset.k] = e.target.value; });
+
+  /* --- Folded prompt: remember it is open, so marking the step done keeps it open. --- */
+  document.addEventListener("toggle", (e) => {
+    const fold = e.target.closest?.(".task-card .fold");
+    if (!fold) return;
+    fold.open ? foldsOpen.add(fold.dataset.fold) : foldsOpen.delete(fold.dataset.fold);
+  }, true);
 
   /* --- Copy: clipboard when allowed, else select the text for Ctrl+C. --- */
   document.addEventListener("click", async (e) => {
