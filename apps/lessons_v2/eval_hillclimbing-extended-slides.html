@@ -815,10 +815,10 @@ const V2V = (() => {
    Everything on the slides and in the notes lives in this one object.
    A slide: { title, kicker?, num?, layout?: "title", opener?: true, marker?: four-box id for the corner,
               tags?: [toggle id, ...], blocks: [...], notes: { say, ask, predict, fallback } }
-   opener: true marks the topic slide before slide 1 (the topic, a one-line definition, why it
+   opener: true marks the topic slide before slide 1 (and the agent primer's two slides before it) (the topic, a one-line definition, why it
    matters). It draws as a title slide, has no number, and is not counted, so slide 1 stays 1.
    Notes fields take a string or a list of strings. A slide's number is its place in this list,
-   so hiding slides never renumbers the rest. num ("E1", 12) shows the outline's number instead;
+   not counting the opener, so hiding slides never renumbers the rest. num ("E1", 12) shows the outline's number instead;
    once any slide sets num, the footer shows labels alone. The URL hash stays the place (#15).
    Never repeat the number or the deck title in kicker or title: the footer shows them, and the
    renderer drops a leading copy ("Slide E1 · …").
@@ -850,6 +850,75 @@ const DECK = {
  "meta": "The 45-minute cut, all 20 slides. Medeu Family Clinic's patient-services agent: read the failures, fix each at its layer, and know what the loop can't see",
  "toggles": [],
  "slides": [
+/* stamp:visuals.primer_deck.js begin */
+/* Agent primer: two slides before the topic slide, for a room that has not taken Agent Anatomy 101.
+   Source of truth: visuals/visuals.primer_deck.js. stamp.py copies it into each Saturday deck's slide
+   list; the lesson pages' Start step is visuals/visuals.primer_lesson.js. Both slides are openers
+   (no number, not counted), so slide 1 stays 1. Wording from 101's
+   opener and slides 2, 8, 9, 10, 11, 13, 16, and 17. */
+{
+  opener: true, kicker: "Before we start · Agent primer", title: "What is an AI agent?",
+  blocks: [
+    { type: "lede", text: "An **agent** is a large language model (LLM) that calls tools in a loop: it asks for a tool, reads the result, and repeats until it can answer." },
+    { type: "cols", widths: "1fr 1fr", items: [
+      [
+        { type: "p", text: "**From Agent Anatomy 101, in two slides**" },
+        { type: "points", items: [
+          "**The model only asks for a tool.** Your code runs it and sends the result back to the model.",
+          "**The loop ends when the model asks for no more tools.** That last reply is the answer. The model decides; the loop obeys.",
+          "**Each step is one model call, and it sends the whole history again:** the system prompt, the tool definitions, the question, and every tool call and result so far.",
+          "**Nothing in the loop stops a runaway.** You add the guardrails, such as a limit on model calls.",
+        ] },
+      ],
+      [
+        { type: "diagram", svg: `<svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The agent loop: a question goes to the model; the model either asks for a tool, which your code runs and sends the result back to the model, or gives the final answer">
+  <defs><marker id="primer-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+  <g font-family="var(--sans)">
+    <rect x="2" y="40" width="168" height="80" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2"/><text x="86" y="89" font-size="24" font-weight="600" fill="var(--ink)" text-anchor="middle">Question</text>
+    <path d="M172 80H258" stroke="var(--ink-2)" stroke-width="3" fill="none" marker-end="url(#primer-ah)"/>
+    <rect x="260" y="40" width="220" height="80" rx="14" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/><text x="370" y="76" font-size="26" font-weight="700" fill="var(--ink)" text-anchor="middle">Model</text><text x="370" y="104" font-size="20" font-weight="400" fill="var(--ink-2)" text-anchor="middle">the LLM</text>
+    <path d="M482 80H618" stroke="var(--ink-2)" stroke-width="3" fill="none" marker-end="url(#primer-ah)"/><text x="550" y="66" font-size="19" font-weight="400" fill="var(--muted)" text-anchor="middle">no tool call</text>
+    <rect x="620" y="40" width="178" height="80" rx="14" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/><text x="709" y="89" font-size="24" font-weight="600" fill="var(--ink)" text-anchor="middle">Answer</text>
+    <path d="M340 122V248" stroke="var(--ink-2)" stroke-width="3" fill="none" marker-end="url(#primer-ah)"/><text x="328" y="192" font-size="20" font-weight="400" fill="var(--muted)" text-anchor="end">tool call</text>
+    <path d="M420 248V122" stroke="var(--ink-2)" stroke-width="3" fill="none" marker-end="url(#primer-ah)"/><text x="432" y="192" font-size="20" font-weight="400" fill="var(--muted)" text-anchor="start">result</text>
+    <rect x="260" y="250" width="220" height="90" rx="14" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2"/><text x="370" y="288" font-size="26" font-weight="700" fill="var(--ink)" text-anchor="middle">Tool</text><text x="370" y="316" font-size="20" font-weight="400" fill="var(--ink-2)" text-anchor="middle">a function</text>
+    <text x="400" y="392" font-size="22" font-weight="400" fill="var(--ink-2)" text-anchor="middle">Repeat until the model asks for no more tools.</text>
+    <text x="400" y="424" font-size="20" font-weight="400" fill="var(--muted)" text-anchor="middle">The model only asks. Your code runs the tool.</text>
+  </g>
+</svg>` },
+      ],
+    ] },
+  ],
+},
+{
+  opener: true, kicker: "Before we start · Agent primer", title: "Agent Terminology",
+  blocks: [
+    { type: "cols", widths: "minmax(0, 1.4fr) minmax(0, 1fr)", items: [
+      [
+        { type: "fourbox", scale: .8 },
+        { type: "code", lang: "python", file: "the four parts in LangChain", scale: .85, text:
+`from langchain.agents import create_agent
+
+agent = create_agent(model=model, tools=tools,
+                     system_prompt=SYSTEM_PROMPT)
+result = agent.invoke({"messages": [question]})` },
+        { type: "p", scale: .8, text: "The full lesson is **Agent Anatomy 101**, lecture and lab, on the course's jump page." },
+      ],
+      [
+        { type: "table", scale: .88, head: ["Word", "What it means"], rows: [
+          ["System prompt", "The instructions sent first, on every model call."],
+          ["Model call", "One request to the LLM. One agent turn makes several."],
+          ["Tool call · tool result", "The model's request to run a function, with arguments · the function's output, sent back to the model."],
+          ["Tokens", "The pieces of text the model reads (input) and writes (output). You pay per token."],
+          ["Finish reason", "Why one reply stopped: `stop`, `tool_calls`, or `length` (cut off at `max_tokens`, with no error)."],
+          ["Reasoning", "Tokens the model writes to think before it answers. Billed as output."],
+          ["Middleware", "Your code that runs around each model call or tool call, to log, change, or block it."],
+        ] },
+      ],
+    ] },
+  ],
+},
+/* stamp:visuals.primer_deck.js end */
   {
    "opener": true,
    "kicker": "Today's topic",

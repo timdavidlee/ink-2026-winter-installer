@@ -35,7 +35,7 @@ You are a guide to this repository. You point; you do not do lab steps here. Fin
 | `VERSION` | Only in a ZIP download: which version of the labs this folder holds. It is also in the folder's name |
 | `hello_agent_world.py` | The live check: one question to a small agent. `uv run python hello_agent_world.py` |
 | `README.md` | The short map of this repository, and the `/lab-*` commands |
-| `slides/` | Slides of two talks, as PDFs: `core-engineering-draft-slides.pdf` ("Core engineering in the age of AI") and `why-is-my-team-slow-draft-slides-v7.pdf` ("AI is so fast. Why is my team so slow?"). They are not lab material |
+| `slides/` | Slides of two talks, as PDFs: `core-engineering-draft-slides-vNNN.pdf` ("Core engineering in the age of AI") and `why-is-my-team-slow-draft-slides-vNNN.pdf` ("AI is so fast. Why is my team so slow?"), where `vNNN` is the release they came with. They are not lab material |
 | `apps/lessons_v2/` | The lesson pages. `index.html` is the jump page, `<lesson>.html` is one lesson, `<lesson>-slides.html` (and `<lesson>-extended-slides.html`) is its lecture deck, `lab.html` is the lab tracker, `try.html` lets you talk to a lab's application before you change it (six labs), `code_review-prs.html` shows Code Review's pull requests (description, ticket, context cards, diff) |
 | `src/ink_2026_winter_ai_course/workshops_v2/<lab>/` | One folder per lab |
 | `src/ink_2026_winter_ai_course/workshops_v2/shared/harness/` | Code every lab uses to run cases, replay recordings, and write traces. Read it, don't edit it |
