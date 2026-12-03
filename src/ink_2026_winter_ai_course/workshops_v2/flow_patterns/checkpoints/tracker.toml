@@ -1,0 +1,131 @@
+# What the lab tracker (lab.html, served by `uv run lab-site`) draws for this lab.
+# Each [[node]] is one box. A node with `functions` is yours to write: it is "not started" while
+# every function is still the stub, "written" once none is.
+# `step` is the steps.toml step that writes it; `col` and `row` place it on the grid.
+title = "Flow Patterns"
+lesson = "agent_flow_and_optimization_overview.html"
+
+# Arrows: [from, to, label]. An empty label draws no text.
+edges = [
+  ["request", "find_claim", "claim status"],
+  ["request", "route", ""],
+  ["route", "router", ""],
+  ["router", "find_claim", "claim_status"],
+  ["router", "loop", "unknown"],
+  ["request", "fan_out", "search"],
+  ["fan_out", "rank", ""],
+  ["request", "check", "cascade"],
+  ["check", "loop", "fails"],
+]
+
+[[lane]]
+label = "Step 1: fallback"
+row = 0
+rows = 1
+
+[[lane]]
+label = "Step 2: router"
+row = 1
+rows = 1
+
+[[lane]]
+label = "Step 3: fan out and rank"
+row = 2
+rows = 1
+
+[[lane]]
+label = "Stretch: cascade"
+row = 3
+rows = 1
+
+[[node]]
+id = "request"
+label = "Back-office request"
+col = 0
+row = 1
+
+[[node]]
+id = "find_claim"
+label = "Find the claim"
+step = 1
+file = "starter.py"
+functions = ["find_claim"]
+col = 2
+row = 0
+
+[[node]]
+id = "route"
+label = "Router call"
+step = 2
+file = "starter.py"
+functions = ["route"]
+col = 1
+row = 1
+
+[[node]]
+id = "router"
+label = "Pick the path"
+step = 2
+file = "starter.py"
+functions = ["router"]
+col = 2
+row = 1
+
+[[node]]
+id = "loop"
+label = "Agent loop"
+col = 3
+row = 1
+
+[[node]]
+id = "fan_out"
+label = "Three searches in parallel"
+step = 3
+file = "starter.py"
+functions = ["fan_out"]
+col = 1
+row = 2
+
+[[node]]
+id = "rank"
+label = "Rank call"
+step = 3
+file = "starter.py"
+functions = ["rank"]
+col = 2
+row = 2
+
+[[node]]
+id = "check"
+label = "Check the small model's answer"
+step = 5
+file = "starter.py"
+functions = ["check_answer"]
+col = 2
+row = 3
+
+# Patterns you can run, and the nodes each needs written first.
+[[flow]]
+name = "loop"
+run = "uv run lab flow_patterns starter.py --offline"
+needs = []
+
+[[flow]]
+name = "fallback"
+run = "uv run lab flow_patterns starter.py --offline --part fallback"
+needs = ["find_claim"]
+
+[[flow]]
+name = "router"
+run = "uv run lab flow_patterns starter.py --offline --part router"
+needs = ["find_claim", "route", "router"]
+
+[[flow]]
+name = "fan_out"
+run = "uv run lab flow_patterns starter.py --offline --part fan_out"
+needs = ["fan_out", "rank"]
+
+[[flow]]
+name = "cascade"
+run = "uv run lab flow_patterns starter.py --offline --part cascade"
+needs = ["check"]

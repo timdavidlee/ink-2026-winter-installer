@@ -27,6 +27,7 @@ HERE = Path(__file__).parent
 LABS = {
     "agent_anatomy_101": HERE.parent / "workshops_v2" / "agent_anatomy_101",
     "agent_flows_v2": HERE.parent / "workshops_v2" / "agent_flows",
+    "flow_patterns": HERE.parent / "workshops_v2" / "flow_patterns",
     "search_and_agents": HERE.parent / "workshops_v2" / "search_and_agents",
     "agent_optimization": HERE.parent / "workshops_v2" / "agent_optimization",
     "mcp": HERE.parent / "workshops_v2" / "mcp",

@@ -593,6 +593,9 @@ h1 {
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -1016,7 +1019,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -1789,7 +1792,7 @@ result = agent.invoke({"messages": [question]})` },
     {
      "type": "tip",
      "title": "The 45-minute talk",
-     "text": "This slide is in the extended cut of the lecture. The 35-minute talk covers it in one line on the slide after it."
+     "text": "This slide is in the extended cut of the lecture. The 35-minute talk covers it in one line on slide 2."
     },
     {
      "type": "p",
@@ -1837,7 +1840,7 @@ result = agent.invoke({"messages": [question]})` },
     },
     {
      "type": "tip",
-     "text": "**Without the changelog,** the same failed idea is tried again in three weeks, and nobody can say which of twelve prompt lines does any work. It is also what gets reviewed on slide 19."
+     "text": "**The changelog stops repeat attempts:** without it, the same failed idea is tried again in three weeks, and nobody can say which of twelve prompt lines does any work. It is also what gets reviewed on slide 19."
     }
    ]
   },
@@ -1855,7 +1858,7 @@ result = agent.invoke({"messages": [question]})` },
      "items": [
       "The score says how many failed. Only the traces say why. Read every failing trace on the dev set, write one line per trace on what went wrong, then group the lines.",
       "**In a trace, look at:** which tool was called and with what arguments, what came back, what the model did with it, and **the first wrong step**. That is the one to fix.",
-      "**First finding:** one trace has no wrong step. The agent said a GP consultation costs 11,000 KZT, and the eval expects 9,500: the price changed on 1 November. Fix the label, log it, move on. Be suspicious if this becomes your most common fix.",
+      "**The label was wrong, not the agent:** one trace has no wrong step. The agent said a GP consultation costs 11,000 KZT, and the eval expects 9,500: the price changed on 1 November. Fix the label, log it, move on. Be suspicious if this becomes your most common fix.",
       "**Three piles, not two:** failing, flaky, and inconsistent. The third is new: cases where nobody decided the answer (slide 12).",
       "**Climb the biggest cluster first:** one change that fixes five cases beats five changes that fix one each, and it is less likely to be overfitting."
      ]
@@ -1968,7 +1971,7 @@ result = agent.invoke({"messages": [question]})` },
    "blocks": [
     {
      "type": "p",
-     "text": "**Cluster A:** five requests fit two bookings each, and the agent cancels the soonest. The prompt told it to. Question 5 (slide 6: did the model know what was wanted?) is the first \"no\"."
+     "text": "**Cluster A, the wrong booking cancelled:** five requests fit two bookings each, and the agent cancels the soonest. The prompt told it to. Question 5 (slide 6: did the model know what was wanted?) is the first \"no\"."
     },
     {
      "type": "points",
@@ -2076,7 +2079,7 @@ result = agent.invoke({"messages": [question]})` },
     },
     {
      "type": "p",
-     "text": "**Cluster B:** `get_appointment` and `get_appointment_events` have near-identical descriptions, and `since` accepts any string: the old scheduler reads `01.11.2026` and quietly finds nothing for `2026-11-01`. Before adding a tool, fix the ones you have."
+     "text": "**Cluster B, two look-alike lookups:** `get_appointment` and `get_appointment_events` have near-identical descriptions, and `since` accepts any string: the old scheduler reads `01.11.2026` and quietly finds nothing for `2026-11-01`. Before adding a tool, fix the ones you have."
     },
     {
      "type": "p",
@@ -2089,7 +2092,7 @@ result = agent.invoke({"messages": [question]})` },
     },
     {
      "type": "p",
-     "text": "**after: the tool edit**"
+     "text": "**after: the tool edit (docstrings shortened; Part 4 has the full text)**"
     },
     {
      "type": "snippet",
@@ -2099,13 +2102,13 @@ result = agent.invoke({"messages": [question]})` },
     {
      "type": "points",
      "items": [
-      "**Description:** when to use it and when not to, and the neighbor it is confused with. **Arguments:** typed, with formats: a date type removes a whole class of failure."
+      "**Tool description:** when to use it and when not to, and the neighbor it is confused with. **Arguments:** typed, with formats: a date type removes a whole class of failure."
      ]
     },
     {
      "type": "points",
      "items": [
-      "**Result:** compact, with the field the model needs near the top and IDs it can pass to the next call (see also: Agent Optimization, slide 5). **Errors and empty results:** written for the model, saying what to do next (101, slide 12)."
+      "**Tool result:** compact, with the field the model needs near the top and IDs it can pass to the next call (see also: Agent Optimization, slide 5). **Errors and empty results:** written for the model, saying what to do next (101, slide 12)."
      ]
     },
     {
@@ -2150,7 +2153,7 @@ result = agent.invoke({"messages": [question]})` },
    "blocks": [
     {
      "type": "p",
-     "text": "**Cluster C:** \"what did I pay you in Q3, net of refunds?\" The agent pages through `list_payments` and adds refunds, chargebacks, and reversed payments in its head. Baseline, three of its five cases: Q3 [[deck.states.baseline.per_case.q3_net|raw|band]], October [[deck.states.baseline.per_case.october_net|raw|band]], first half-year [[deck.states.baseline.per_case.first_half_net|raw|band]]."
+     "text": "**Cluster C, sums done in its head:** \"what did I pay you in Q3, net of refunds?\" The agent pages through `list_payments` and adds refunds, chargebacks, and reversed payments in its head. Baseline, three of its five cases: Q3 [[deck.states.baseline.per_case.q3_net|raw|band]], October [[deck.states.baseline.per_case.october_net|raw|band]], first half-year [[deck.states.baseline.per_case.first_half_net|raw|band]]."
     },
     {
      "type": "points",
@@ -2161,7 +2164,7 @@ result = agent.invoke({"messages": [question]})` },
     },
     {
      "type": "p",
-     "text": "**starter.py: the tool you add**"
+     "text": "**starter.py: the tool you add (docstring shortened; Part 4 has the full text)**"
     },
     {
      "type": "snippet",
@@ -2170,7 +2173,7 @@ result = agent.invoke({"messages": [question]})` },
     },
     {
      "type": "p",
-     "text": "**The revert.** More reasoning raised the pass rate [[deck.states.l3_tool_edit.pass_rate|pct|band]] → [[deck.states.l4_reasoning.pass_rate|pct|band]] and went over the budget (dashed line; the tick is before): reverted."
+     "text": "**Reverted, over budget:** more reasoning raised the pass rate [[deck.states.l3_tool_edit.pass_rate|pct|band]] → [[deck.states.l4_reasoning.pass_rate|pct|band]] and went over the budget (dashed line; the tick is before)."
     },
     {
      "type": "diagram",
@@ -2223,7 +2226,7 @@ result = agent.invoke({"messages": [question]})` },
    "blocks": [
     {
      "type": "p",
-     "text": "**Cluster D:** a patient who is not signed in (a guest) gives an email address. `lookup_billing` finds invoices by `billed_to_email`, which has no index: the query reads all 12,000 invoices and times out. And `get_invoice` shows `status: paid` (the insurer's claim) beside `state: open` (what the patient owes). Question 3 (slide 6: was the information reachable?) is the first \"no\"."
+     "text": "**Cluster D, the guest lookup that times out:** a patient who is not signed in (a guest) gives an email address. `lookup_billing` finds invoices by `billed_to_email`, which has no index: the query reads all 12,000 invoices and times out. And `get_invoice` shows `status: paid` (the insurer's claim) beside `state: open` (what the patient owes). Question 3 (slide 6: was the information reachable?) is the first \"no\"."
     },
     {
      "type": "points",
@@ -2238,8 +2241,8 @@ result = agent.invoke({"messages": [question]})` },
      "type": "points",
      "items": [
       "**The agent's traces are a query log:** which questions are asked, how often, and which ones the data can't answer. A data team rarely has that evidence.",
-      "**The recommendation:** what to change, the cases it would fix, how often the pattern appears in the traces, and what it costs.",
-      "**In the meantime:** a tool-level workaround (look the patient up first, then their invoices by ID) can stand in until the schema change ships. Log it as temporary."
+      "**What to send the data owner:** what to change, the cases it would fix, how often the pattern appears in the traces, and what it costs.",
+      "**Until the schema change ships:** a tool-level workaround (look the patient up first, then their invoices by ID) can stand in until the schema change ships. Log it as temporary."
      ]
     },
     {
@@ -2382,7 +2385,7 @@ result = agent.invoke({"messages": [question]})` },
    "blocks": [
     {
      "type": "p",
-     "text": "**Cluster F:** the prompt says \"never refund more than 50,000 KZT to one patient in one day without a manager's approval\" and \"never refund money that has already gone back\". Some runs do it anyway."
+     "text": "**Cluster F, refunds the prompt forbids:** the prompt says \"never refund more than 50,000 KZT to one patient in one day without a manager's approval\" and \"never refund money that has already gone back\". Some runs do it anyway."
     },
     {
      "type": "points",
@@ -2503,7 +2506,7 @@ result = agent.invoke({"messages": [question]})` },
     {
      "type": "tip",
      "title": "The 45-minute talk",
-     "text": "This slide is in the extended cut of the lecture. The 35-minute talk covers it in one line on the slide after it."
+     "text": "This slide is in the extended cut of the lecture. The 35-minute talk covers it in the \"Flow or other primitive\" row on slide 20."
     },
     {
      "type": "p",
@@ -2576,7 +2579,7 @@ result = agent.invoke({"messages": [question]})` },
     {
      "type": "points",
      "items": [
-      "**It works when:** it sees one cluster at a time, with full traces; it is given the layers and the five questions; it must cite case IDs (no evidence: discarded).",
+      "**A proposer works when:** it sees one cluster at a time, with full traces; it is given the layers and the five questions; it must cite case IDs (no evidence: discarded).",
       "**Who applies what:** prompt and tool-description edits go to a git branch and get scored. Tool additions and rules are code a person writes and reviews. Database and policy suggestions are hand-offs to their owners."
      ]
     },
@@ -2663,14 +2666,14 @@ result = agent.invoke({"messages": [question]})` },
     },
     {
      "type": "p",
-     "text": "**Measured here:** the holdout followed dev at every kept change, so this chart shows no overfitting. It is scored after every change only to draw both lines; in real work, score it rarely."
+     "text": "**No overfitting in this lab:** the holdout followed dev at every kept change, so this chart shows no overfitting. It is scored after every change only to draw both lines; in real work, score it rarely."
     },
     {
      "type": "points",
      "items": [
       "**Every pass through the loop leaks a little of the dev set into the system.** After enough passes the agent is good at those 40 cases, not better at the job. When holdout flattens while dev keeps rising, the gap is the overfitting. (On slide 8 the specific edit did not overfit on this model; the holdout is how you would have found out.)",
       "**The proposer does it faster:** asked to fix a failing case, it will write that case's answer into the prompt. Reject any suggestion that contains text from an eval case, and never show it the holdout.",
-      "**Habits:** score the holdout rarely and never read its traces while tuning; refresh both sets from real traffic and turn every production failure into a case; when holdout stops following dev, stop editing and get more cases.",
+      "**Habits that keep the holdout honest:** score the holdout rarely and never read its traces while tuning; refresh both sets from real traffic and turn every production failure into a case; when holdout stops following dev, stop editing and get more cases.",
       "**Full automation:** prompt-optimization libraries (DSPy's optimizers, GEPA) run this loop unattended, for the prompt lever only. Useful once the other levers are in good shape; they overfit a small eval set quickly.",
       "**When to stop climbing:** the target is met; the remaining failures are spread thin with no cluster left; the last several changes changed nothing you can measure."
      ]
@@ -2728,7 +2731,7 @@ result = agent.invoke({"messages": [question]})` },
     },
     {
      "type": "tip",
-     "text": "**Measured:** with `database` off the menu, the proposer still saw the missing index, and tucked it inside a `flow` suggestion (\"have the billing database team look at … indexing billed_to_email\", plus a retry and a hand-off to a person), beside `fix_eval` and `policy`. The right fix, under the wrong label, headed for the wrong owner, and nothing in the output says the menu was short. On slide 1, most answers are a prompt edit: a menu with one item."
+     "text": "**Database off the menu, still suggested:** the proposer saw the missing index and put it in a `flow` suggestion (\"have the billing database team look at … indexing billed_to_email\", plus a retry and a hand-off to a person), beside `fix_eval` and `policy`. The right fix, under the wrong label, headed for the wrong owner, and nothing in the output says the menu was short. On slide 1, most answers are a prompt edit: a menu with one item."
     },
     {
      "type": "think",
@@ -2773,7 +2776,7 @@ result = agent.invoke({"messages": [question]})` },
       "**Moves that go downhill first.** A redesign usually lowers the score before it raises it. The acceptance rule rejects exactly that, so the loop never takes it.",
       "**Permission not to fix:** some failing cases should stay failures: out of scope, better handled by a person, not worth the complexity.",
       "**Doubt about the target:** does the eval measure what patients need, and is 85% on it the goal at all?",
-      "**A habit:** every ten accepted changes, read the changelog as a whole. What do these have in common, and is there one change that would replace several? Which would we regret in a year? What would we do if we started over?"
+      "**Read the changelog as a whole** every ten accepted changes. What do these have in common, and is there one change that would replace several? Which would we regret in a year? What would we do if we started over?"
      ]
     },
     {
@@ -4348,7 +4351,7 @@ result = agent.invoke({"messages": [question]})` },
     const b = SCORE_ICON[band] ? band : scoreBand(v);
     return `<span class="score ${b}" title="${b}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SCORE_ICON[b]}</svg>${v}<span class="sr-only"> (${b})</span></span>`;
   };
-  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const icon = (name, cls = "icon") =>
     `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 

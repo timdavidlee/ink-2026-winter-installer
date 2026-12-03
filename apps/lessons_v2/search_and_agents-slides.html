@@ -77,6 +77,9 @@
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -639,7 +642,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -989,7 +992,7 @@ const DECK = {
           ["A question with no answer: weak or no matches is a useful signal", "A long chatty question, where filler words add noise"],
          ] }],
         [{ type: "stats", items: [["[[deck.recall.at5.keyword]] of 30", "keyword recall at 5 on the labeled questions"]] },
-         { type: "p", scale: .9, text: "**Exhibit 1, resolved:** the E-4417 article contains the string \"E-4417\", and keyword search ranks it first." },
+         { type: "p", scale: .9, text: "**Keyword search solves exhibit 1:** the E-4417 article contains the string \"E-4417\", and keyword search ranks it first." },
          { type: "callout", scale: .8, text: "**In an agent:** a search tool the model calls directly. A model writes short keyword queries well, and tries another word when the first search fails. That covers much of the synonym gap; it is why coding agents get far with plain text search." }],
       ] }],
     },
@@ -1070,7 +1073,7 @@ pipeline = create_agent(
         [{ type: "points", scale: .85, items: [
           "**A fixed order, controlled by code** (a chain: a fixed sequence of steps): 1) take the message as the query, 2) retrieve the top 5 chunks, 3) put them in the prompt with \"answer from these and cite them\", 4) one model call.",
           "**Wins on:** \"Can I open an account in euros?\": one fact, one call. Predictable cost and latency. Each stage tested on its own; answers cite sources.",
-          "**The right design** for high-volume, single-turn, single-fact questions with a response-time target. Many production systems should stop here.",
+          "**When it is the right design:** high-volume, single-turn, single-fact questions with a response-time target. Many production systems should stop here.",
          ] },
          { type: "stats", items: [["[[deck.drivers.pipeline.calls|n]]", "model calls per question"], ["[[deck.drivers.pipeline.pass]]", "runs passed, 32 questions × 3"]] }],
       ] }],
@@ -1085,10 +1088,10 @@ pipeline = create_agent(
          ] }],
         [{ type: "p", scale: .9, text: "**Every failure has the same root: the model has no say in the search.**" },
          { type: "points", scale: .85, items: [
-          "**The follow-up.** \"And to my son's bank account in Germany?\" is sent as the query; the subject was a turn back.",
-          "**The two-part question.** Exhibit 3 needs two articles on two topics; one query finds one.",
-          "**The miss.** If the top 5 are wrong there is no second attempt.",
-          "**Also:** it searches on every message, including \"thanks\".",
+          "**A follow-up loses its subject:** \"And to my son's bank account in Germany?\" is sent as the query; the subject was a turn back.",
+          "**One query for a two-part question:** Exhibit 3 needs two articles on two topics; one query finds one.",
+          "**A bad top 5 is final:** if the top 5 are wrong there is no second attempt.",
+          "**It searches on every message,** including \"thanks\".",
          ] },
          { type: "callout", scale: .8, text: "**The patches are real techniques:** rewrite the query from the conversation with a small model; split the question; add a \"does this need a search?\" check. Each adds a model decision about retrieval at a fixed place and cost." }],
       ] }],

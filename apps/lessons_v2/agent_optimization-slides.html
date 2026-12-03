@@ -77,6 +77,9 @@
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -639,7 +642,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -841,7 +844,7 @@ const DECK = {
     {
       opener: true, kicker: "Today's topic", title: "Agent optimization",
       blocks: [
-        { type: "lede", text: "**Optimizing** an agent means making it cost less, answer sooner, and give the right answer more often, without breaking something else." },
+        { type: "lede", text: "**Optimizing an agent** means making it cost less, answer sooner, and give the right answer more often, without breaking something else." },
         { type: "cols", widths: "1fr 1fr", items: [
           [
             { type: "p", text: "**Why it matters**" },
@@ -891,7 +894,7 @@ const DECK = {
       ],
     },
     {
-      kicker: "Act 1 · The demo meets the contract", title: "The week after the sale",
+      kicker: "Act 1 · The demo meets the contract", title: "The week after the sale: three production problems",
       blocks: [
         { type: "exhibits", items: [
           { title: "A bill over budget",
@@ -952,7 +955,7 @@ const DECK = {
 
     /* ---------------- Act 2: Budget ---------------- */
     {
-      kicker: "Act 2 · Budget", title: "Context management: what deserves a place",
+      kicker: "Act 2 · Budget", title: "Context management: the cheapest context is the one a tool never returned",
       blocks: [
         { type: "table", scale: .9, head: ["Move, in order of effort", "What it does"], rows: [
           ["**1. Shrink at the source**", "Tools return the fields the model needs. Cap lists and say when something was cut"],
@@ -1033,9 +1036,9 @@ const DECK = {
            { type: "points", scale: .8, items: [
             "**Price:** an output token costs 5× an input token on Haiku 5.5, and caching does nothing for it.",
             "**Speed:** a step takes about the time to the first token, plus output tokens ÷ tokens per second.",
-            "**It comes back:** what the model writes at step N is input at every later step.",
+            "**Output becomes input:** what the model writes at step N is input at every later step.",
           ] }],
-          [{ type: "p", scale: .8, text: "**Three moves**" },
+          [{ type: "p", scale: .8, text: "**Three ways to cut output**" },
            { type: "points", scale: .8, items: [
             "**1. Set reasoning effort per job.** Reasoning is billed as output (101, slide 8).",
             "**2. Ask for the shape you need:** a typed object or two sentences. Let a template in code write the fixed parts around it.",
@@ -1061,14 +1064,14 @@ const DECK = {
     reply = small_model.bind(
         response_format=response_format(PolicyAnswer)
     ).invoke([SystemMessage(content=[{
-        "type": "text", "text": POLICY_PROMPT + WORDING,
+        "type": "text", "text": POLICY_PROMPT + POLICY_WORDING_TEXT,
         "cache_control": {"type": "ephemeral"}}]),
         HumanMessage(question)])
     return PolicyAnswer.model_validate_json(reply.text)` }],
           [{ type: "points", items: [
             "**A small model** is a cheaper, faster model, or the same one with no reasoning and few output tokens, for one narrow job with a clear input and output.",
             "The large model stops doing cheap work; the source text stays out of its context; the fixed prompt caches well.",
-            "**Three rules:** typed input and output; one job per tool; its own small test set with known answers, so a prompt change is a tested change.",
+            "**Three rules for a small-model tool:** typed input and output; one job per tool; its own small test set with known answers, so a prompt change is a tested change.",
           ] }],
         ] },
         { type: "callout", text: "One model call inside a tool. Try this before putting a whole agent inside a tool. (See also: Agent Flows, E3.)" },
@@ -1102,7 +1105,7 @@ const DECK = {
   <g font-family="var(--sans)" font-size="18" fill="var(--muted)"><text x="200" y="266" text-anchor="middle">0 s</text><text x="435" y="266" text-anchor="middle">2 s</text><text x="670" y="266" text-anchor="middle">4 s</text><text x="905" y="266" text-anchor="middle">6 s</text><text x="1140" y="266" text-anchor="middle">8 s</text></g>
 </svg>` },
         { type: "table", head: ["", "Actual latency", "Perceived latency"], rows: [
-          ["**What**", "Total wall-clock time", "Time until the user sees progress"],
+          ["**Measures**", "Total wall-clock time", "Time until the user sees progress"],
           ["**Who it matters to**", "The SLA, the timeout, any system downstream", "The person in the chat"],
           ["**Fixes**", "Fewer steps, fewer output tokens (slide 8), tool calls in parallel, small models (slide 9)", "Acknowledge at once; real step-level progress; stream the answer"],
         ] },
@@ -1115,8 +1118,8 @@ const DECK = {
       blocks: [
         { type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
           [{ type: "points", scale: .9, items: [
-            "**The demo tool** `list_claims(policyholder_id)` returned a few rows. Altyn Cargo has **9,000**.",
-            "**Either** the context overflows, **or** the tool cuts the list and the agent answers from the part it saw.",
+            "**Built for a few rows:** `list_claims(policyholder_id)`, the demo tool. Altyn Cargo has **9,000**.",
+            "**Two bad outcomes:** the context overflows, or the tool cuts the list and the agent answers from the part it saw.",
             "**Build retrieval, simplest first:** exact lookup and filters, then keyword search with an index, then embedding search (by meaning), then a mix when measurement says so.",
             "**The tool contract matters as much as the index:** `search_claims(query, filters, limit)` returns a short ranked page of compact rows with IDs, and a total count.",
           ] }],
@@ -1229,7 +1232,7 @@ const DECK = {
 
     /* ---------------- Recap and lab handoff ---------------- */
     {
-      kicker: "Recap", title: "An order of operations",
+      kicker: "Recap", title: "An order of operations for optimizing an agent",
       blocks: [
         { type: "table", head: ["Tier", "Do", "Mainly improves", "Watch for"], rows: [
           ["**1. Low-effort changes**", "Measure. Shrink tool outputs. Lay out the prompt for caching. Stream and show progress.", "cost, perceived latency", "silent cache misses, fields the model needed, now cut"],
@@ -1240,7 +1243,7 @@ const DECK = {
       ],
     },
     {
-      kicker: "Recap and lab handoff", title: "Three exhibits, three causes",
+      kicker: "Recap and lab handoff", title: "Three exhibits, three causes: a bill, a wrong total, a blank screen",
       blocks: [
         { type: "exhibits", resolved: true, items: [
           { title: "A bill over budget",

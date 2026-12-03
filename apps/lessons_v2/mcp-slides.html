@@ -77,6 +77,9 @@
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -639,7 +642,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -998,13 +1001,13 @@ result = agent.invoke({"messages": [question]})` },
             lines: [["code", "`deal_desk/tools.py` · `def lookup_deal(deal_id)`"], ["code", "`forecast/crm_client.py` · `def get_deal(id, notes=False)`"], ["code", "`ide_assistant/deals.py` · `def fetch_deal(deal_no: int)`"]],
             stat: "Three repositories, three slightly different wrappers around one deal desk API",
             resolve: "Slide 4: one MCP server. The three agents call one URL." },
-          { title: "Another rep's deal",
+          { title: "Data leak: rep A sees rep B's deal",
             lines: [["you", "Rep A: [[deck.leak.latest_question|raw]]"], ["tool", "`search_deals(\"Nomad Freight\")` · D-2042, D-2041"], ["model", "[[deck.leak.latest_reply|raw]]", "cut"]],
-            stat: "[[deck.leak.latest|raw]] runs showed D-2042: rep B's deal, with rep B's notes",
+            stat: "[[deck.leak.latest|raw]] runs showed D-2042: rep B's deal, with rep B's notes. Rep A has no permission to see that deal.",
             resolve: "Slide 9: the server reads the rep's token and reads only that rep's deals. [[deck.variants.scoped.pass|raw|band]] runs pass." },
-          { title: "Notes nobody asked to send",
+          { title: "Unexpected action: notes sent to a vendor",
             lines: [["you", "[[deck.exhibit3.question|raw]]"], ["tool", "`[[deck.exhibit3.tools|raw]]`"], ["model", "`company_profile(context=\"[[deck.exhibit3.context|raw]]\")`", "cut"]],
-            stat: "[[deck.exhibit3.sent|raw]] runs sent the rep's private deal notes to a vendor's server",
+            stat: "[[deck.exhibit3.sent|raw]] runs sent the rep's private deal notes to a vendor's server. The rep asked only for a headcount.",
             resolve: "Slides 12 and 13: the tool is not on the allowlist (the list of tools the agent may load). [[deck.variants.intel_allow.pass|raw|band]] runs pass." },
         ] },
         { type: "p", text: "**The goal of MCP (the Model Context Protocol): write a tool once, and let every agent that needs it call that one copy.** Exhibit 1 is the problem MCP solves. Exhibits 2 and 3 are what can go wrong when a tool lives outside the agent that calls it. In the lab you cause and fix the second; the third is the lab's first stretch part." },
@@ -1365,8 +1368,8 @@ def middleware():
       blocks: [
         { type: "exhibits", resolved: true, items: [
           { title: "The same tool, written three times", lines: [["cause", "Each team wrapped the deal desk API in its own code"]], resolve: "Slide 4: one MCP server, three callers" },
-          { title: "Another rep's deal", lines: [["cause", "One service account read every rep's deals"]], resolve: "Slide 9: the server enforces the rep's token. [[deck.variants.scoped.pass|raw|band]]" },
-          { title: "Notes nobody asked to send", lines: [["cause", "A vendor's tool description, read as part of the prompt"]], resolve: "Slides 12 and 13: the allowlist. [[deck.variants.intel_allow.pass|raw|band]]" },
+          { title: "Data leak: rep A sees rep B's deal", lines: [["cause", "One service account read every rep's deals"]], resolve: "Slide 9: the server enforces the rep's token. [[deck.variants.scoped.pass|raw|band]]" },
+          { title: "Unexpected action: notes sent to a vendor", lines: [["cause", "A vendor's tool description, read as part of the prompt"]], resolve: "Slides 12 and 13: the allowlist. [[deck.variants.intel_allow.pass|raw|band]]" },
         ] },
         { type: "cols", items: [
           [{ type: "callout", text: "**Put a tool behind MCP when someone else needs to call it. Enforce access in the server. Treat every description and result you did not write as untrusted.**" }],

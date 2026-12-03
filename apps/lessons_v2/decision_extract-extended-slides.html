@@ -77,6 +77,9 @@
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -639,7 +642,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -1162,8 +1165,8 @@ result = agent.invoke({"messages": [question]})` },
         ] },
         { type: "points", scale: 0.68, items: [
           "**Public trade terms were not the blind spot.** EXW, CPT, DDP, and the CMR convention's scope: the decision models knew them, and on CPT they beat Haiku with thinking off.",
-          "**Two things were:** your company's own rules and codes, which no model can know, and arithmetic inside a rule (a currency unit, a day count).",
-          "**The fixes:** write the rule into the option text, and convert or count in code before the decision call. A cascade helps only where the model is unsure and the LLM knows better.",
+          "**The real blind spots:** your company's own rules and codes, which no model can know, and arithmetic inside a rule (a currency unit, a day count).",
+          "**Fixing both blind spots:** write the rule into the option text, and convert or count in code before the decision call. A cascade helps only where the model is unsure and the LLM knows better.",
         ] },
         { type: "p", scale: 0.6, text: "Probe, 28 November 2026: 30 short cases, 3 runs each, on 6 decision models and Haiku 5.5. CMR articles read from the convention's consolidated text; P accounts and code H3 are invented for the scenario." },
       ],
@@ -1343,7 +1346,7 @@ llm_only = facts_and_decision | write_reply` },
             { label: "Mixed, company rules, Jev decides", cells: { cost: "@maker-typesafe-jev-1-14-rules.summary.cost_per_1000", wait: "@maker-typesafe-jev-1-14-rules.summary.median_s", fields: "@maker-typesafe-jev-1-14-rules.summary.fields", action: "@maker-typesafe-jev-1-14-rules.summary.action", stable: "@maker-typesafe-jev-1-14-rules.summary.stable" } },
           ] },
         { type: "points", scale: 0.68, items: [
-          "**Planted:** no PO number · \"3.4 tonnes\" · two dates, not a day count · exactly 500 USD · a long thread · **company rules:** a P account, a tenge quote, code DNR",
+          "**Traps planted in the test emails:** no PO number · \"3.4 tonnes\" · two dates, not a day count · exactly 500 USD · a long thread · **company rules:** a P account, a tenge quote, code DNR",
           "**Before the rules, every row gives the P account a refund,** Clef at 0.96: the cascade never fires. **With the rules,** the LLM gets every action right and Jev nearly all; Clef still misses the tenge quote, and sends an ordinary damage claim to reship. Measure again after every rule.",
           "Not in the rows: the reply step, the same everywhere (about $0.05 per 1,000 emails and 1 s, measured in the lab).",
         ] },

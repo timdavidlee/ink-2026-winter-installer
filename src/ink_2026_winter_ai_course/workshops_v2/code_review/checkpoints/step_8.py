@@ -5,7 +5,7 @@
     uv run lab code_review starter.py show --pr 4 --offline              # Part 0: one recorded review
     uv run lab code_review starter.py context --pr 1 --card a --offline  # Part 1: context card A
     uv run lab code_review starter.py context --pr 1 --card b --offline  # Part 1: context card B
-    uv run lab code_review starter.py context --pr 0 --offline           # Part 1: the clean PR again
+    uv run lab code_review starter.py context --pr 0 --offline           # Part 1: score the context block on clean PR 0
     uv run lab code_review starter.py pool --pr 5 --offline              # Part 5: 30 recorded reviews
     uv run lab code_review starter.py vote --pr 5 --offline              # Part 5: any run, or 3 of 5
     uv run lab code_review starter.py batch --pr 5 --offline             # Part 5: a batch of 5, verified

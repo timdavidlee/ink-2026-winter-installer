@@ -77,6 +77,9 @@
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -639,7 +642,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -1077,7 +1080,7 @@ def scope_tools(request, handler):
     {
       kicker: "Act 3 · Load on demand", title: "Do not break the cache while you do it",
       blocks: [
-        { type: "lede", scale: 0.85, text: "**One fact first:** the provider caches an exact prefix of the request, and the tool definitions sit at its front. A cache read costs a tenth of the input price on Haiku 5.5. From the first token that differs, everything is billed at full price again." },
+        { type: "lede", scale: 0.85, text: "**How the prompt cache works:** the provider caches an exact prefix of the request, and the tool definitions sit at its front. A cache read costs a tenth of the input price on Haiku 5.5. From the first token that differs, everything is billed at full price again." },
         { type: "diagram", height: 3.6, caption: "One request, in the order the provider reads it. Adding a tool, even at the end of the list, changes every token after it.", svg:
 `<svg viewBox="0 0 1200 130" role="img" aria-label="The request prefix: tool definitions, then the system prompt, then the messages">
   <g stroke-width="3">

@@ -593,6 +593,9 @@ h1 {
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -1016,7 +1019,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -1232,9 +1235,9 @@ const LESSON = {
   groups: { start: "Start", lecture: "Lecture · 39 min", handson: "Hands-on · 25 min core", finish: "Finish" },
   segments: [
     { id: "1", title: "The problem and the yardstick" },
-    { id: "2", title: "Give it what it is missing" },
+    { id: "2", title: "Give the reviewer what is missing" },
     { id: "3", title: "Spend more calls" },
-    { id: "4", title: "Make it stop" },
+    { id: "4", title: "Make the review stop" },
     { id: "5", title: "Assembling a reviewer" },
     { id: "R", title: "Recap" },
     { id: "P0", title: "Part 0: the baseline (recorded)" },
@@ -1290,9 +1293,9 @@ const LESSON = {
     },
     /* ---------------- Lecture: Act 1 ---------------- */
     {
-      id: "s1", group: "lecture", segment: "1", n: 1, minutes: 3, title: "Live: \"review this PR\"", rail: "Review this PR",
+      id: "s1", group: "lecture", segment: "1", n: 1, minutes: 3, title: "Live: \"review this PR\" on PR 4, a refunds endpoint", rail: "Live: review PR 4",
       blocks: [
-        { type: "p", text: "**PR 4** adds a refunds endpoint for merchants. Three problems are planted in it: **no owner check** (ownership: any merchant can refund another merchant's payment), **no timeout** on the call to the acquirer (the bank that moves the money), and **not retry-safe** (no idempotency key: a retried request refunds the card holder twice)." },
+        { type: "p", text: "**PR 4 adds a refunds endpoint for merchants.** Three problems are planted in it: **no owner check** (ownership: any merchant can refund another merchant's payment), **no timeout** on the call to the acquirer (the bank that moves the money), and **not retry-safe** (no idempotency key: a retried request refunds the card holder twice)." },
         { type: "link", href: "code_review-prs.html#pr-4", text: "Open PR 4: description, ticket, and diff" },
         { type: "think", title: "Predict first", text: "A one-line prompt, \"Review this PR.\", and the diff. How many of the three will it find?" },
         { type: "table", head: ["\"Review this PR.\" on PR 4, 10 recorded runs", ""], rows: [
@@ -1305,25 +1308,26 @@ const LESSON = {
       ],
     },
     {
-      id: "s2", group: "lecture", segment: "1", n: 2, minutes: 1, title: "A reviewer fails in two ways", rail: "Two failures",
+      id: "s2", group: "lecture", segment: "1", n: 2, minutes: 1, title: "A reviewer fails in two ways", rail: "Two reviewer failures",
       blocks: [
         { type: "table", head: ["", "Reported", "Not reported"], rows: [["**A real problem**", "a hit", "**a miss**"], ["**Not a real problem**", "**noise**", "quiet (correct)"]] },
         { type: "p", text: "**PR 0 has nothing wrong:** it adds one currency and a test. The one-line prompt writes **[[deck.oneline.pr0.findings_per_run|n]]** comments per review on it. The next step's reviewer still commented on PR 0 in [[deck.baseline.0.runs_with_comments]] of 30 runs. **A reviewer that cannot return \"nothing to report\" is noisy by construction.** Once most comments are noise, authors stop reading." },
       ],
     },
     {
-      id: "s3", group: "lecture", segment: "1", n: 3, minutes: 1, title: "The baseline: one call, typed findings", rail: "Typed findings",
+      id: "s3", group: "lecture", segment: "1", n: 3, minutes: 1, title: "The baseline reviewer: one call, typed findings", rail: "Typed findings",
       blocks: [
         { type: "snippet", lang: "python", text: "class Finding(BaseModel):\n    file: str\n    line: int\n    severity: Literal[\"blocking\", \"should_fix\", \"nit\"]\n    claim: str             # what is wrong\n    failure_scenario: str  # concrete input or state that goes wrong\n\nclass Review(BaseModel):\n    findings: list[Finding]   # may be empty\n    verdict: Literal[\"approve\", \"request_changes\"]\n\nreviewer = model.with_structured_output(Review, method=\"json_schema\")\nreview = reviewer.invoke([SystemMessage(REVIEW_PROMPT), HumanMessage(diff)])" },
         { type: "points", items: [
           "**Stop returning prose.** A finding is an object you can count, filter, dedupe and score. An empty list is a valid answer, and the prompt says so.",
           "**Only `blocking` stops a merge.** Everything else is shown as one short summary, not as separate comments.",
           "A finding with no concrete failure scenario is usually not a finding. On PR 0 the baseline reviewer writes [[deck.baseline.0.findings_per_run|n]] comments per review.",
+          "`method=\"json_schema\"` works on Haiku and Sonnet; the default method forces a tool call, which Sonnet rejects.",
         ] },
       ],
     },
     {
-      id: "s4", group: "lecture", segment: "1", n: 4, minutes: 1, title: "The yardstick: you cannot improve a reviewer you cannot score", rail: "The yardstick",
+      id: "s4", group: "lecture", segment: "1", n: 4, minutes: 1, title: "The yardstick: you cannot improve a reviewer you cannot score", rail: "A yardstick for reviewers",
       blocks: [
         { type: "p", text: "Every PR has planted problems and an answer key: a file, a line range, and the words a finding must use. **Three labels per finding:** keyed hit (matches the answer key), valid but unplanted, and noise (a person decides; the recorded numbers use a Sonnet judge, once)." },
         { type: "table", head: ["PR", "Planted problems caught (30 runs)", "Comments", "Valid", "Noise"], rows: [
@@ -1335,6 +1339,7 @@ const LESSON = {
           ["5 · refund window", "UTC [[deck.baseline.5.caught_text.utc|raw|band]]", "[[deck.baseline.5.findings_per_run|n]]", "[[deck.baseline.5.valid_per_run|n]]", "[[deck.baseline.5.noise_per_run|n]]"],
           ["6 · partial refunds", "float money [[deck.baseline.6.caught_text.float_money|raw]]", "[[deck.baseline.6.findings_per_run|n]]", "[[deck.baseline.6.valid_per_run|n]]", "[[deck.baseline.6.noise_per_run|n]]"],
         ] },
+        { type: "p", text: "**We measure:** planted problems caught, noise, model calls, tokens, and noise on PR 0." },
         { type: "tip", title: "The plan", text: "**The plan, cheapest first:** 1. Give it what it is missing. 2. Spend more calls. 3. Make it stop." },
       ],
     },
@@ -1344,14 +1349,14 @@ const LESSON = {
       id: "s5", group: "lecture", segment: "2", n: 5, minutes: 1, title: "PR 1: the same diff, two right answers", rail: "PR 1: context cards",
       blocks: [
         { type: "diagram", svg: `<svg role="img" aria-label="Progress: step 1 of 3, Give it what it is missing." viewBox="0 0 1000 36" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="16"><rect x="2" y="3" width="316" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="160" y="24" text-anchor="middle" fill="var(--ink)" font-weight="700">1. Give it what it is missing</text><rect x="342" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="500" y="24" text-anchor="middle" fill="var(--muted)">2. Spend more calls</text><rect x="682" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="840" y="24" text-anchor="middle" fill="var(--muted)">3. Make it stop</text></svg>` },
-        { type: "p", text: "**PR 1** adds a CSV export of a merchant's payments. It loads every payment into memory and runs one refunds query per payment." },
+        { type: "p", text: "**PR 1 exports a merchant's payments to CSV.** It loads every payment into memory and runs one refunds query per payment." },
         { type: "p", text: "A **context card** is a short file about the change: who uses it, its traffic, and what breaks if it fails. PR 1 has two:" },
         { type: "table", head: ["Context card A", "Context card B"], rows: [
           ["Internal finance tool, 3 users, about one export a week", "\"Download CSV\" on every merchant's dashboard, about 3,000 exports a day"],
           ["At most 2,000 payments a month", "The largest merchants have 4 million payments"],
           ["If it fails: run it again later", "If it fails: checkout slows, on the same workers"],
         ] },
-        { type: "think", title: "Ask the room", text: "Approve or block? The answer is \"which context card?\". The baseline, with no context card, blocks in [[deck.baseline.1.verdicts.request_changes]] of 30 runs and approves in [[deck.baseline.1.verdicts.approve]]." },
+        { type: "think", title: "Ask the room", text: "Approve or block? The answer is \"which context card?\". The baseline, with no context card, blocks in [[deck.baseline.1.verdicts.request_changes]] of 30 runs and approves in [[deck.baseline.1.verdicts.approve]]. It rates the scale problem `should_fix` in [[deck.baseline.1.severity.scale.should_fix]] of 30, with no basis either way." },
       ],
     },
     {
@@ -1369,7 +1374,7 @@ const LESSON = {
       ],
     },
     {
-      id: "s7", group: "lecture", segment: "2", n: 7, minutes: 1, title: "PR 2: the comments change from run to run", rail: "PR 2: two runs",
+      id: "s7", group: "lecture", segment: "2", n: 7, minutes: 1, title: "PR 2: the comments change from run to run", rail: "PR 2: comments change per run",
       blocks: [
         { type: "p", text: "PR 2 adds an FX quote for the checkout page. `fx.get_rate` returns `None` for a pair the provider has no rate for, and the quote multiplies it." },
         { type: "table", head: ["Run 1", "Run 2 (the same request)"], rows: [
@@ -1487,13 +1492,13 @@ const LESSON = {
           ["Cache plan (10 runs)", "[[deck.plan.pr3.caught_text.cache_plan|raw|band]]", "[[deck.impl.pr3.caught_text.cache_plan|raw|band]]"],
           ["Unannounced retry change", "– (pass A sees no diff)", "[[deck.impl.pr3.caught_text.retry_change|raw|band]]"],
         ] },
-        { type: "p", text: "**The cheapest moment for pass A is before the code exists.** It needs a description worth reading; an empty one is itself a finding. Cost: one extra call." },
+        { type: "p", text: "**The cheapest moment for pass A is before the code exists.** It needs a description worth reading; an empty one is itself a finding. Cost: one extra call. Pass A also writes [[deck.plan.pr3.noise_per_run|n]] noise comments per review: a plan reviewer guesses." },
       ],
     },
 
     /* ---------------- Lecture: Act 3 ---------------- */
     {
-      id: "s11", group: "lecture", segment: "3", n: 11, minutes: 1, title: "PR 4 again: the reviewer so far still misses retry safety half the time", rail: "PR 4 again",
+      id: "s11", group: "lecture", segment: "3", n: 11, minutes: 1, title: "PR 4 again: a single reviewer still misses retry safety half the time", rail: "PR 4 again",
       blocks: [
         { type: "diagram", svg: `<svg role="img" aria-label="Progress: step 2 of 3, Spend more calls." viewBox="0 0 1000 36" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="16"><rect x="2" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="160" y="24" text-anchor="middle" fill="var(--muted)">1. Give it what it is missing</text><rect x="342" y="3" width="316" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="500" y="24" text-anchor="middle" fill="var(--ink)" font-weight="700">2. Spend more calls</text><rect x="682" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="840" y="24" text-anchor="middle" fill="var(--muted)">3. Make it stop</text></svg>` },
         { type: "table", head: ["PR 4", "Owner check", "Timeout", "Retry-safe", "Model calls"], rows: [
@@ -1546,7 +1551,7 @@ const LESSON = {
       ],
     },
     {
-      id: "s13", group: "lecture", segment: "3", n: 13, minutes: 1, title: "PR 5: right some of the time", rail: "PR 5: the pool",
+      id: "s13", group: "lecture", segment: "3", n: 13, minutes: 1, title: "PR 5: one review is one sample", rail: "PR 5: the pool",
       blocks: [
         { type: "think", title: "Predict first", text: "The same prompt, the same diff, 30 runs. In how many is the bug found?" },
         { type: "p", text: "PR 5 refuses refunds 30 days after capture. It compares `clock.now()`, naive **Almaty time (UTC+5)**, with `captured_at`, stored as naive UTC (no time zone attached): the window closes 5 hours early. `clock.py` is not in the diff." },
@@ -1606,18 +1611,18 @@ const LESSON = {
       id: "s15", group: "lecture", segment: "4", n: 15, minutes: 2, title: "PR 6: the review that never ends", rail: "PR 6: rounds",
       blocks: [
         { type: "diagram", svg: `<svg role="img" aria-label="Progress: step 3 of 3, Make it stop." viewBox="0 0 1000 36" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="16"><rect x="2" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="160" y="24" text-anchor="middle" fill="var(--muted)">1. Give it what it is missing</text><rect x="342" y="3" width="316" height="30" rx="15" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/><text x="500" y="24" text-anchor="middle" fill="var(--muted)">2. Spend more calls</text><rect x="682" y="3" width="316" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="840" y="24" text-anchor="middle" fill="var(--ink)" font-weight="700">3. Make it stop</text></svg>` },
-        { type: "p", text: "PR 6 mixes a rename, a dependency bump, and partial refunds: [[deck.pr6.diff_lines|int]] lines of diff, [[deck.pr6.changed_lines|int]] changed, [[deck.pr6.files]] files. The money bug: a line-item refund is summed in `float` and truncated." },
+        { type: "p", text: "PR 6 mixes a rename, a dependency bump, and partial refunds: [[deck.pr6.diff_lines|int]] lines of diff, [[deck.pr6.changed_lines|int]] changed, [[deck.pr6.files]] files. The money bug: a line-item refund is summed in `float` and truncated, so 19.99 refunds 1998 minor units (tiyin, 1/100 of a tenge) instead of 1999." },
         { type: "table", head: ["Round", "Findings"], rows: [
           ["1: the first review", "[[deck.pr6.round1_findings]], [[deck.pr6.round1_blocking]] blocking"],
           ["The author pushes fixes", "a second branch, 4 files"],
           ["2: a fresh review of the whole PR (10 runs)", "[[deck.pr6.fresh_findings_per_review|n]] per review, [[deck.pr6.fresh_new_per_review|n]] of them new"],
         ] },
         { type: "diagram", caption: "Findings per review. The author fixed round 1's findings; a fresh round 2 still writes a mostly new list.", svg: `${(() => { if (typeof V2V === "undefined") return ""; const g = (k) => +V2V.get("deck.pr6." + k); const r1 = g("round1_findings"), b = g("round1_blocking"), f = g("fresh_findings_per_review"), n = g("fresh_new_per_review"), u = 150 / Math.max(r1, f); return `<svg role="img" aria-label="Two bars: findings in round 1 with the blocking ones marked, and findings in a fresh round 2 with the new ones marked." viewBox="0 0 450 84" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="13"><g fill="var(--ink)"><text x="0" y="24" font-weight="700">Round 1</text><text x="0" y="64" font-weight="700">Round 2, fresh</text></g><rect x="120" y="6" width="${r1 * u}" height="26" rx="4" fill="var(--rule-strong)"/><rect x="120" y="6" width="${b * u}" height="26" rx="4" fill="var(--bad)"/><rect x="120" y="46" width="${f * u}" height="26" rx="4" fill="var(--rule-strong)"/><rect x="120" y="46" width="${n * u}" height="26" rx="4" fill="var(--warn)"/><text x="${128 + r1 * u}" y="24" fill="var(--ink)">${r1} findings, <tspan fill="var(--bad)" font-weight="700">${b} blocking</tspan></text><text x="${128 + f * u}" y="64" fill="var(--ink)">${f} per review, <tspan fill="var(--warn)" font-weight="700">${n} new</tspan></text></svg>`; })()}` },
-        { type: "p", text: "**Two causes:** the PR is not reviewable as one unit, and a reviewer that starts fresh each round always finds something new." },
+        { type: "p", text: "**Why the review never ends:** the PR is not reviewable as one unit, and a reviewer that starts fresh each round always finds something new." },
       ],
     },
     {
-      id: "s16", group: "lecture", segment: "4", n: 16, minutes: 2, title: "Technique: scoped re-review, and two more verdicts", rail: "Make it stop",
+      id: "s16", group: "lecture", segment: "4", n: 16, minutes: 2, title: "Technique: scoped re-review and split verdicts", rail: "Scoped re-review",
       blocks: [
         { type: "diagram", svg: `<svg role="img" aria-label="PR 6 as one unit, then split_first, then three PRs: the rename, the dependency bump, and partial refunds, where the money bug is easy to see." viewBox="0 0 1000 70" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="15">
   <defs><marker id="cr-a16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
@@ -1654,7 +1659,7 @@ const LESSON = {
 
     /* ---------------- Lecture: Act 5 ---------------- */
     {
-      id: "s17", group: "lecture", segment: "5", n: 17, minutes: 3, title: "A possible pipeline, with what each stage costs", rail: "A possible pipeline",
+      id: "s17", group: "lecture", segment: "5", n: 17, minutes: 3, title: "A possible review pipeline, with what each stage costs", rail: "A possible pipeline",
       blocks: [
         { type: "parts", items: [
           { name: "tests, linter", tag: "0 calls · PR 2" }, { name: "context, conventions", tag: "0 calls · PRs 1, 2" }, { name: "size check", tag: "0 calls · PR 6" },
@@ -1676,7 +1681,7 @@ const LESSON = {
           ["**First step**", "A cheap Haiku call stops if the PR is closed, a draft, trivial, or already reviewed", "Nothing: it starts reviewing"],
           ["**Repo rules**", "The CLAUDE.md files (the repo's written rules for the AI) that cover the changed files", "`AGENTS.md` (the same kind of rules file)"],
           ["**Reading**", "Each reviewer gets the diff, the PR title, and the description", "It runs `git diff` and opens files itself, over as many turns as it needs"],
-          ["**Reviewers**", "**Four in parallel:** two check the CLAUDE.md rules (Sonnet), two look for bugs in the changed lines (Opus)", "**One;** multi-agent tools are off"],
+          ["**Reviewers**", "**Four in parallel:** two check the CLAUDE.md rules (Sonnet), two look for bugs in the changed lines (Opus)", "**One reviewer:** multi-agent tools are off"],
           ["**Checking**", "**A separate checker per bug finding** (Opus); a finding it cannot confirm is dropped", "**An instruction in the same prompt:** \"check every final candidate\". Removing duplicates is a prompt instruction too"],
           ["**Reported**", "High-signal issues only, one comment per issue; no style, no guesses. It posts to GitHub only with `--comment`", "Priorities P0 to P3: locally all four come back; on GitHub only P0 and P1 are posted"],
           ["**Output**", "A list of issues, or \"No issues found\". The built-in `/code-review` enforces a schema: `file`, `summary` and `failure_scenario` are required; a verify pass marks each `CONFIRMED` or `PLAUSIBLE`", "JSON `findings[]` plus `overall_correctness` (\"patch is correct\" or \"patch is incorrect\") with a confidence score. Asked for in the prompt, not enforced: a reply that does not parse becomes plain text, and there is no `failure_scenario` field"],
@@ -1689,7 +1694,7 @@ const LESSON = {
       ],
     },
     {
-      id: "s18", group: "lecture", segment: "5", n: 18, minutes: 2, title: "What stays human, and common mistakes", rail: "Stays human",
+      id: "s18", group: "lecture", segment: "5", n: 18, minutes: 2, title: "What stays human, and common mistakes", rail: "What stays human",
       blocks: [
         { type: "tip", title: "Stays human", text: "**Stays human:** the merge decision, and accountability for it. The AI review shortens the human pass; it does not replace it." },
         { type: "points", items: [
@@ -1702,7 +1707,7 @@ const LESSON = {
       ],
     },
     {
-      id: "s19", group: "lecture", segment: "R", n: 19, minutes: 2, title: "PR 4 again, through the finished pipeline", rail: "Recap",
+      id: "s19", group: "lecture", segment: "R", n: 19, minutes: 2, title: "PR 4, full review pipeline: less noise, no more found", rail: "Recap",
       blocks: [
         { type: "table", head: ["PR 4", "One-line prompt, 10 runs", "Pipeline, 5 runs"], rows: [
           ["Owner check found", "[[deck.oneline.pr4.caught_text.ownership|raw|band]]", "[[deck.pipeline.pr4.caught_text.ownership|raw|band]]"],
@@ -1712,8 +1717,9 @@ const LESSON = {
           ["Noise per review", "[[deck.oneline.pr4.noise_per_run|n]]", "[[deck.pipeline.pr4.noise_per_run|n]]"],
           ["Noise on PR 0", "[[deck.oneline.pr0.noise_per_run|n]]", "[[deck.pipeline.pr0.noise_per_run|n]]"],
           ["Model calls per review", "1", "[[deck.pipeline.pr4.calls_per_review|n]]"],
+          ["Input tokens per review", "[[deck.oneline.pr4.input_tokens_per_review|int]]", "[[deck.pipeline.pr4.input_tokens_per_review|int]]"],
         ] },
-        { type: "p", text: "**Measured:** the pipeline cut the noise and silenced PR 0, but it did not find more than the one-liner: the vote and the verifier dropped some true findings. Calls are the price." },
+        { type: "p", text: "**Less noise, no more found:** the pipeline cut the noise and silenced PR 0, but it did not find more than the one-liner: the vote and the verifier dropped some true findings. Calls are the price." },
         { type: "points", items: [
           "**1. Give it what it is missing:** context, conventions, the plan. Free or one call.",
           "**2. Spend more calls:** focused passes, repeat and vote, verify. Count the true findings each one removes.",
@@ -1802,7 +1808,7 @@ const LESSON = {
       ],
     },
     {
-      id: "step-3", group: "handson", segment: "P1", n: 3, minutes: 2, title: "The clean PR again", rail: "PR 0 again",
+      id: "step-3", group: "handson", segment: "P1", n: 3, minutes: 2, title: "Score the context block on clean PR 0", rail: "Context on PR 0",
       blocks: [
         { type: "p", text: "**Goal:** score the context block on the clean PR too (slide 4: the noise count on PR 0). A context block is more text for the reviewer to react to." },
         { type: "p", text: "**Look first:** your step 1 numbers for PR 0, which has nothing wrong: [[deck.baseline.0.runs_with_comments]] of 30 baseline reviews commented, [[deck.baseline.0.noise_per_run]] noise per review." },
@@ -1813,7 +1819,7 @@ const LESSON = {
       ],
     },
     {
-      id: "step-4", group: "handson", segment: "P5", n: 4, minutes: 2, title: "One review is one sample", rail: "The pool",
+      id: "step-4", group: "handson", segment: "P5", n: 4, minutes: 2, title: "One review is one sample", rail: "A pool of 30 reviews",
       blocks: [
         { type: "p", text: "**Goal:** see that one review is one sample (slide 13)." },
         { type: "p", text: "PR 5 refuses refunds more than 30 days after capture. It compares `clock.now()` (naive Almaty time) with `captured_at` (naive UTC, no time zone attached): the refund window closes 5 hours early. The diff does not show `clock.py`." },
@@ -1826,7 +1832,7 @@ const LESSON = {
       ],
     },
     {
-      id: "step-5", group: "handson", segment: "P5", n: 5, minutes: 5, title: "Group and vote", rail: "Group and vote",
+      id: "step-5", group: "handson", segment: "P5", n: 5, minutes: 5, title: "Group the findings and vote", rail: "Group the findings and vote",
       blocks: [
         { type: "p", text: "**Goal:** run N reviews and group matching findings, then vote (slide 14). Keeping anything any run found cuts misses and adds noise. Keeping what k of N found does the reverse." },
         { type: "p", text: "To vote, you need to know when two reviews report the same thing: the same file, a line close by, and a similar claim. `similar(a, b)` says whether two claims share at least 20% of their words." },
@@ -1858,7 +1864,7 @@ const LESSON = {
       ],
     },
     {
-      id: "step-6", group: "handson", segment: "P5", n: 6, minutes: 2, title: "One live batch of five", rail: "A batch of five",
+      id: "step-6", group: "handson", segment: "P5", n: 6, minutes: 2, title: "One live batch of five reviews", rail: "A batch of five reviews",
       blocks: [
         { type: "p", text: "**Goal:** make one live batch of five, and vote on it with your `vote` (slide 14)." },
         { type: "p", text: "**Look first:** the plumbing runs five reviews in one call: `reviewer.batch([messages] * 5, config={\"max_concurrency\": 5})`. Then it calls your `vote` with `k` = 1 (any run) and `k` = 3 (3 of 5)." },
@@ -1869,7 +1875,7 @@ const LESSON = {
       ],
     },
     {
-      id: "step-7", group: "handson", segment: "P5", n: 7, minutes: 5, title: "Verify", rail: "Verify",
+      id: "step-7", group: "handson", segment: "P5", n: 7, minutes: 5, title: "Verify each finding", rail: "Verify findings",
       blocks: [
         { type: "p", text: "**Goal:** a separate call takes each finding \"any run\" kept and tries to refute it (slide 14). Give the verifier more than the finder had, or it repeats the same mistake: here, the whole changed files and the service modules they import, `clock.py` included. This is the evaluator from Agent Flows in one line: one call produces, another checks." },
         { type: "p", text: "**Look first:** open `starter.py`: `VERIFY_PROMPT` is `\"\"` and `verify` raises `NotImplementedError`. In `_plumbing.py`, read `Verdict`: `real` (true if the finding holds up against the code) and `reason`." },
@@ -1948,7 +1954,7 @@ const LESSON = {
       ],
     },
     {
-      id: "step-11", group: "handson", segment: "S", n: 11, title: "Part 6: split verdicts and a scoped re-review (PR 6)", rail: "Make it stop",
+      id: "step-11", group: "handson", segment: "S", n: 11, title: "Part 6: split verdicts and a scoped re-review (PR 6)", rail: "Split and re-review",
       blocks: [
         { type: "p", text: "PR 6 mixes a rename, a dependency bump, and partial refunds, in 814 diff lines. Round one draws a long list; the author pushes fixes (the branch `pr-6-partial-refunds-fixes`); a fresh round two draws a new list." },
         { type: "think", title: "Predict first", text: "How many of round two's findings are new?" },
@@ -2100,7 +2106,7 @@ const LESSON = {
     const b = SCORE_ICON[band] ? band : scoreBand(v);
     return `<span class="score ${b}" title="${b}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SCORE_ICON[b]}</svg>${v}<span class="sr-only"> (${b})</span></span>`;
   };
-  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const icon = (name, cls = "icon") =>
     `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 

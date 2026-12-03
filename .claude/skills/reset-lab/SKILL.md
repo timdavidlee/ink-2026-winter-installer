@@ -14,7 +14,7 @@ Put one lab back to the start of step 1. Nothing the participant wrote is lost: 
 
 ## 1. Which lab
 
-- With a name, use it. The names are the lab folders in `src/ink_2026_winter_ai_course/workshops_v2/`: `agent_anatomy_101`, `agent_flows`, `agent_optimization`, `code_review`, `decision_extract`, `eval_driven_ai_design`, `eval_hillclimbing`, `hallucination`, `mcp`, `product_specs`, `search_and_agents`, `tool_management`
+- With a name, use it. The names are the lab folders in `src/ink_2026_winter_ai_course/workshops_v2/`: `agent_anatomy_101`, `agent_flows`, `agent_optimization`, `code_review`, `decision_extract`, `eval_driven_ai_design`, `eval_hillclimbing`, `flow_patterns`, `hallucination`, `mcp`, `product_specs`, `search_and_agents`, `tool_management`
 - **Agent Flows is the one exception:** its folder is `agent_flows`, and its name for `--lab` is `agent_flows_v2`. Accept either word from the participant
 - With no name, use the lab folder that Claude Code is running in. If it is not in a lab folder, ask which lab, and list the names
 

@@ -58,7 +58,7 @@ You are a guide to this repository. You point; you do not do lab steps here. Fin
 | `checkpoints/` | The file as it should be at the start of each step. `/lab-forward` copies from here |
 | `solutions/` | Finished versions, to read after the step is done |
 
-The same word names a lab's folder, its lesson page, and its tracker: `agent_optimization/`, `agent_optimization.html`, `lab.html?lab=agent_optimization`. One exception: the Agent Flows lab is named `agent_flows_v2` for `--lab` and for the tracker.
+The same word names a lab's folder, its lesson page, and its tracker: `agent_optimization/`, `agent_optimization.html`, `lab.html?lab=agent_optimization`. One exception: the Agent Flows lab is named `agent_flows_v2` for `--lab` and for the tracker. Flow Patterns' lesson page is the Friday talk's, `agent_flow_and_optimization_overview.html`.
 
 ## The sessions
 
@@ -69,6 +69,7 @@ Read `apps/lessons_v2/index.html` for the current list: the `DAYS` data holds ea
 | Agent Anatomy 101 | `agent_anatomy_101` | An LLM calling tools in a loop: trace it, build it by hand, break it |
 | Using AI for Code Reviews | `code_review` | A review bot, scored on pull requests with known problems |
 | Agent Optimization | `agent_optimization` | Cost, latency, and pass rate; tool output size and prompt caching |
+| Agent Flow and Optimization Overview | `flow_patterns` | A 45-minute talk, then a short lab: fallback, router, fan out and rank, and cascade, against the agent loop |
 | Hallucination | `hallucination` | Why a support bot makes things up, and the cheapest fix first |
 | MCP | `mcp` | Tools behind an MCP server, access control, and a server you should not trust |
 | Eval Hillclimbing | `eval_hillclimbing` | Raise an agent's score with small, measured changes |
@@ -81,7 +82,7 @@ Read `apps/lessons_v2/index.html` for the current list: the `DAYS` data holds ea
 
 - **Agent Anatomy 101 comes first.** Every other session assumes only 101, so after it the order is free
 - Friday and Saturday sessions are taught in the room. The Self-Study sessions are for the participant's own time
-- "Course Intro" (10 minutes, before slot 1, not counted as a session) and "Why Choose Flexible Agent Frameworks" are lectures with no lab and no lesson page
+- "Course Intro" (10 minutes, before slot 1, not counted as a session) and "Why Choose Flexible Agent Frameworks" are lectures with no lab and no lesson page. Friday's "Agent Flow and Optimization Overview" (a 45-minute talk) has a lesson page with the whole talk and the short Flow Patterns lab (`workshops_v2/flow_patterns/`). The Agent Optimization lab is Self-Study
 - **One lab is built differently.** Product Specs has no `starter.py` and no tracker: the participant opens its folder as its own VS Code window, marks `notes/assumptions.md`, writes `specs/mine.md`, and asks Claude Code to run the `./lab` helpers. Its `LAB.md` is the guide
 
 ## Where a term is explained

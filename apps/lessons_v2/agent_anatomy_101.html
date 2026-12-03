@@ -593,6 +593,9 @@ h1 {
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -1016,7 +1019,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -1233,7 +1236,7 @@ const LESSON = {
     { id: "4", title: "Changing the anatomy at runtime" },
     { id: "R", title: "Recap" },
     { id: "P1", title: "Core, Part 1: build the agent one part at a time" },
-    { id: "P2", title: "Core, Part 2: break it on purpose" },
+    { id: "P2", title: "Core, Part 2: break the agent on purpose" },
     { id: "S", title: "Stretch" },
   ],
   stuck: "Stuck? In Claude Code, /lab-forward fills in the current step. Or ask a helper.",
@@ -1306,7 +1309,7 @@ const LESSON = {
       ],
     },
     {
-      id: "s3", group: "lecture", segment: "1", n: 3, minutes: 1.5, title: "The loop in 15 lines", rail: "The loop in 15 lines",
+      id: "s3", group: "lecture", segment: "1", n: 3, minutes: 1.5, title: "The agent loop in 15 lines", rail: "The agent loop in 15 lines",
       blocks: [
         { type: "p", text: "**The loop is small enough to write by hand.** Frameworks wrap it; they do not change it." },
         { type: "snippet", lang: "python", text:
@@ -1335,7 +1338,7 @@ while True:
 
     /* ---------------- Lecture: Act 2 ---------------- */
     {
-      id: "s4", group: "lecture", segment: "2", n: 4, minutes: 1.5, title: "Live: one turn", rail: "Live: one turn",
+      id: "s4", group: "lecture", segment: "2", n: 4, minutes: 1.5, title: "Live: one agent turn is a growing list of messages", rail: "Live: one agent turn",
       blocks: [
         { type: "p", text: "**A turn is a growing list of messages.** The agent answers \"[[refund.question|raw]]\". This is `result[\"messages\"]` from the recorded run; every later step uses the same run." },
         { type: "watch", cmd: "uv run lab agent_anatomy_101 solutions/framework.py", trace: [
@@ -1389,7 +1392,7 @@ while True:
       ],
     },
     {
-      id: "s6", group: "lecture", segment: "2", n: 6, minutes: 1.5, title: "One response, several channels", rail: "Several channels",
+      id: "s6", group: "lecture", segment: "2", n: 6, minutes: 1.5, title: "One response, several channels", rail: "Reply channels",
       blocks: [
         { type: "p", text: "**The model does not return a string.** It returns a structured object, an `AIMessage`, and the loop reads different fields for different reasons. The two `AIMessage`s from the run, field by field:" },
         { type: "table", head: ["Channel", "Field on `AIMessage`", "Step 1", "Step 2"], rows: [
@@ -1403,7 +1406,7 @@ while True:
       ],
     },
     {
-      id: "s7", group: "lecture", segment: "2", n: 7, minutes: 1.5, title: "Why is the content empty?", rail: "Why content is empty",
+      id: "s7", group: "lecture", segment: "2", n: 7, minutes: 1.5, title: "Why a reply's content is empty: replies that call tools often carry no text", rail: "Why a reply has no content",
       blocks: [
         { type: "snippet", text: "step 1   ai.content          ''\n         ai.content_blocks   [tool_call, tool_call]\n\nstep 2   ai.content          'Yes, order 4417 is eligible for a refund of up to **$95.90**. …'\n         ai.content_blocks   [reasoning, text]" },
         { type: "points", items: [
@@ -1432,7 +1435,7 @@ while True:
       ],
     },
     {
-      id: "s9", group: "lecture", segment: "2", n: 9, minutes: 1.5, title: "Who actually runs the tool?", rail: "Who runs the tool",
+      id: "s9", group: "lecture", segment: "2", n: 9, minutes: 1.5, title: "Who actually runs a tool: your code, never the model", rail: "Who runs a tool",
       blocks: [
         { type: "think", title: "Ask the room", text: "The model said `lookup_order`. Did the model query Dala Market's order database?" },
         { type: "snippet", lang: "python", text:
@@ -1483,7 +1486,7 @@ ToolMessage(content=str(result), tool_call_id=call["id"])` },
       ],
     },
     {
-      id: "s10", group: "lecture", segment: "2", n: 10, minutes: 1.5, title: "How does it know when to stop?", rail: "When it stops",
+      id: "s10", group: "lecture", segment: "2", n: 10, minutes: 1.5, title: "How does the agent know when to stop: a reply with no tool calls ends the loop", rail: "When the loop stops",
       blocks: [
         { type: "loop", highlight: "decide", sub: { decide: "ai.tool_calls" } },
         { type: "snippet", lang: "python", text: "    if not ai.tool_calls:\n        break" },
@@ -1491,7 +1494,7 @@ ToolMessage(content=str(result), tool_call_id=call["id"])` },
       ],
     },
     {
-      id: "s11", group: "lecture", segment: "2", n: 11, minutes: 1.5, title: "Then what is the finish reason for?", rail: "The finish reason",
+      id: "s11", group: "lecture", segment: "2", n: 11, minutes: 1.5, title: "What the finish reason is for: a cut-off reply can look finished", rail: "The finish reason",
       blocks: [
         { type: "watch", cmd: "uv run lab agent_anatomy_101 starter.py --offline --max-tokens 220", trace: [
           ["you", "[[refund-max220.question|raw]]"],
@@ -1543,7 +1546,7 @@ ToolMessage(content=str(result), tool_call_id=call["id"])` },
       ],
     },
     {
-      id: "s13", group: "lecture", segment: "2", n: 13, minutes: 2, title: "Could it loop forever?", rail: "Could it loop forever",
+      id: "s13", group: "lecture", segment: "2", n: 13, minutes: 2, title: "Could an agent loop forever: loops need guardrails", rail: "Could an agent loop forever",
       blocks: [
         { type: "think", title: "Predict", text: "What stops this loop if the model never stops asking for tools?" },
         { type: "reveal", text: "Nothing. The model decides when to stop, and the loop obeys. You add the guardrails." },
@@ -1603,7 +1606,7 @@ agent.invoke({"messages": [HumanMessage("What was the total of that order again?
       ],
     },
     {
-      id: "s15", group: "lecture", segment: "3", n: 15, minutes: 2.5, title: "What actually gets sent", rail: "What gets sent",
+      id: "s15", group: "lecture", segment: "3", n: 15, minutes: 2.5, title: "What actually gets sent to the model: requests carry more than your prompt", rail: "What the model is sent",
       blocks: [
         { type: "points", items: [
           "**The request contains more than the prompt you wrote.**",
@@ -1662,7 +1665,7 @@ agent = create_agent(model, tools,
       ],
     },
     {
-      id: "s18", group: "lecture", segment: "4", n: 18, minutes: 1.5, title: "Three more levers, coming later", rail: "Three more levers",
+      id: "s18", group: "lecture", segment: "4", n: 18, minutes: 1.5, title: "Three more runtime levers: tools, prompt and output, in later lectures", rail: "Runtime levers",
       blocks: [
         { type: "fourbox", levers: {
           loop: "**Loop:** middleware (slide 17)",
@@ -1908,7 +1911,7 @@ agent = create_agent(model, tools,
       ],
     },
     {
-      id: "step-9", group: "handson", segment: "S", n: 9, minutes: 10, title: "Part 3: the framework", rail: "The framework",
+      id: "step-9", group: "handson", segment: "S", n: 9, minutes: 10, title: "Part 3: the same agent with create_agent", rail: "create_agent",
       blocks: [
         { type: "p", text: "**Goal:** swap in the framework: replace the hand-written loop with `create_agent`, add a `before_model` hook, and add a checkpointer (slides 14 and 17). A hook is a fixed point in the loop, and middleware is the code you attach to it. A checkpointer and a `thread_id` let a second turn remember the first." },
         { type: "p", text: "**Look first:** open `framework.py`. `build_agent` only raises `NotImplementedError`, under three TODOs, one for each sub-step below. The plumbing gives it the same model and tools as `starter.py`." },
@@ -2118,7 +2121,7 @@ agent = create_agent(model, tools,
     const b = SCORE_ICON[band] ? band : scoreBand(v);
     return `<span class="score ${b}" title="${b}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SCORE_ICON[b]}</svg>${v}<span class="sr-only"> (${b})</span></span>`;
   };
-  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const icon = (name, cls = "icon") =>
     `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 

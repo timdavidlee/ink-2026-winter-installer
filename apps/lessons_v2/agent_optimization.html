@@ -593,6 +593,9 @@ h1 {
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -1016,7 +1019,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -1261,7 +1264,7 @@ const LESSON = {
       "blocks": [
         {
           "type": "lede",
-          "text": "**Optimizing** an agent means making it cost less, answer sooner, and give the right answer more often, without breaking something else."
+          "text": "**Optimizing an agent** means making it cost less, answer sooner, and give the right answer more often, without breaking something else."
         },
         {
           "type": "h",
@@ -1284,7 +1287,7 @@ const LESSON = {
     },
     /* ---------------- Lecture: Act 1 ---------------- */
     {
-      id: "s1", group: "lecture", segment: "1", n: 1, minutes: 1, title: "The demo that closed the sale", rail: "The demo",
+      id: "s1", group: "lecture", segment: "1", n: 1, minutes: 1, title: "The demo that closed the sale", rail: "The sales demo",
       blocks: [
         { type: "table", head: ["The question", "What ran", "Result"], rows: [
           ["[[deck.demo.claim_status.question|raw]]", "`lookup_claim` · [[deck.demo.claim_status.model_calls]] model calls", "Right answer · [[deck.demo.claim_status.cost|usd]] · [[deck.demo.claim_status.latency_s|s]]"],
@@ -1296,7 +1299,7 @@ const LESSON = {
       ],
     },
     {
-      id: "s2", group: "lecture", segment: "1", n: 2, minutes: 2, title: "The week after the sale", rail: "The week after the sale",
+      id: "s2", group: "lecture", segment: "1", n: 2, minutes: 2, title: "The week after the sale: three production problems", rail: "The week after the sale",
       blocks: [
         { type: "exhibits", items: [
           { title: "A bill over budget",
@@ -1324,13 +1327,15 @@ const LESSON = {
           "**The instrument:** a fixed set of real requests, each run several times, with one simple check each. The lab runs [[deck.runs_per_request]] runs of each of 10 requests.",
           "**An agent is not deterministic,** so one passing run proves little. A check can be as simple as \"the reply contains $1,000\".",
           "**Report the p95.** An agent is a loop: one request takes two model calls and another four, so the average hides the slow ones. (See also: Agent Flows, slide 11.)",
+          "Every technique today is judged by running this **before and after**.",
         ] },
         { type: "snippet", lang: "python", text:
 `for case in requests:            # 10 real requests
     for run in range(5):         # each one 5 times
         result = agent.invoke({"messages": [case.input]})
         passed = check(case, result)
-        cost += sum(m.response_metadata["cost"] for m in calls)` },
+        cost += sum(m.response_metadata["cost"] for m in calls)
+        tokens += sum(m.usage_metadata["input_tokens"] for m in calls)` },
         { type: "think", title: "Ask the room", text: "Which of these three numbers did your last demo measure?" },
       ],
     },
@@ -1349,7 +1354,7 @@ const LESSON = {
 
     /* ---------------- Lecture: Act 2 ---------------- */
     {
-      id: "s5", group: "lecture", segment: "2", n: 5, minutes: 3, title: "Context management: what deserves a place", rail: "Context management",
+      id: "s5", group: "lecture", segment: "2", n: 5, minutes: 3, title: "Context management: the cheapest context is the one a tool never returned", rail: "Context management",
       blocks: [
         { type: "table", head: ["Move, in order of effort", "What it does"], rows: [
           ["1. Shrink at the source", "Tools return the fields the model needs. Cap lists and say when something was cut"],
@@ -1427,7 +1432,7 @@ const LESSON = {
         { type: "table", head: ["How output differs from input", "Three moves"], rows: [
           ["**Price:** an output token costs 5× an input token on Haiku 5.5, and caching does nothing for it", "**Set reasoning effort per job:** reasoning is billed as output (101, slide 8)"],
           ["**Speed:** a step takes about the time to the first token plus output tokens ÷ tokens per second", "**Ask for the shape you need,** with structured output; let a template in code write the fixed parts (see also: Agent Flows, slide 6)"],
-          ["**It comes back:** what the model writes at step N is input at every later step", "**Pass references, not data:** a tool takes `claim_id`, not the whole claim"],
+          ["**Output becomes input:** what the model writes at step N is input at every later step", "**Pass references, not data:** a tool takes `claim_id`, not the whole claim"],
         ] },
         { type: "table", head: ["Reasoning effort", "Output tokens per request", "p95 total latency", "Pass rate"], rows: [
           ["medium", "[[deck.variants.search.output_tokens|int]]", "[[deck.variants.search.p95_latency_s|s]]", "[[deck.variants.search.pass|band]]"],
@@ -1443,13 +1448,14 @@ const LESSON = {
         { type: "snippet", lang: "python", text:
 `def answer_policy_question(small_model, question) -> PolicyAnswer:
     reply = small_model.bind(response_format=response_format(PolicyAnswer)).invoke([
-        SystemMessage(content=[{"type": "text", "text": POLICY_PROMPT + WORDING,
+        SystemMessage(content=[{"type": "text",
+                                "text": POLICY_PROMPT + POLICY_WORDING_TEXT,
                                 "cache_control": {"type": "ephemeral"}}]),
         HumanMessage(question)])
     return PolicyAnswer.model_validate_json(reply.text)` },
         { type: "points", items: [
-          "**Why:** the large model stops doing cheap work, the source text stays out of its context, and the fixed prompt caches well.",
-          "**Three rules:** typed input and output; one job per tool; its own small test set with known answers, so a prompt change is a tested change.",
+          "**Why a small model helps:** the large model stops doing cheap work, the source text stays out of its context, and the fixed prompt caches well.",
+          "**Three rules for a small-model tool:** typed input and output; one job per tool; its own small test set with known answers, so a prompt change is a tested change.",
           "One model call inside a tool. Try this before putting a whole agent inside a tool (see also: Agent Flows, E3).",
         ] },
       ],
@@ -1457,7 +1463,7 @@ const LESSON = {
 
     /* ---------------- Lecture: Act 3 ---------------- */
     {
-      id: "s10", group: "lecture", segment: "3", n: 10, minutes: 3, title: "Perceived latency vs. actual latency", rail: "Perceived vs. actual",
+      id: "s10", group: "lecture", segment: "3", n: 10, minutes: 3, title: "Perceived latency vs. actual latency", rail: "Perceived vs. actual latency",
       blocks: [
         { type: "think", title: "Ask the room", text: "Two recordings of the same request. Which is faster?" },
         { type: "watch", cmd: "uv run lab agent_optimization streaming.py --offline", trace: [
@@ -1523,7 +1529,10 @@ const LESSON = {
           ["Baseline: 200 full rows", "[[deck.variants.baseline.case_input.fleet_open|int]]"],
           ["Search and compact rows", "[[deck.variants.search.case_input.fleet_open|int]]"],
         ] },
-        { type: "p", text: "**Tokens per request stay flat as the data grows,** and retrieval can be tested with no model in the loop." },
+        { type: "stats", items: [
+          ["@deck.variants.search.pass|band", "runs passed with search"],
+        ] },
+        { type: "p", text: "**Tokens per request stay flat as the data grows,** and retrieval can be tested with no model in the loop. Most claims-desk questions name IDs, statuses, and amounts: filters and keywords handle them best." },
       ],
     },
     {
@@ -1614,7 +1623,7 @@ const LESSON = {
 
     /* ---------------- Lecture: Recap ---------------- */
     {
-      id: "s16", group: "lecture", segment: "R", n: 16, minutes: 1.5, title: "An order of operations", rail: "Order of operations",
+      id: "s16", group: "lecture", segment: "R", n: 16, minutes: 1.5, title: "An order of operations for optimizing an agent", rail: "Order of operations",
       blocks: [
         { type: "table", head: ["Tier", "Do", "Mainly improves", "Watch for"], rows: [
           ["1. Low-effort changes", "Measure. Shrink tool outputs. Lay out the prompt for caching. Stream and show progress.", "cost, perceived latency", "silent cache misses, fields the model needed, now cut"],
@@ -1625,7 +1634,7 @@ const LESSON = {
       ],
     },
     {
-      id: "s17", group: "lecture", segment: "R", n: 17, minutes: 1.5, title: "Three exhibits, three causes", rail: "Recap",
+      id: "s17", group: "lecture", segment: "R", n: 17, minutes: 1.5, title: "Three exhibits, three causes: a bill, a wrong total, a blank screen", rail: "Recap",
       blocks: [
         { type: "exhibits", resolved: true, items: [
           { title: "A bill over budget", lines: [["meta", "[[deck.variants.baseline.monthly|usd]] a month"]],
@@ -1755,7 +1764,7 @@ const LESSON = {
       ],
     },
     {
-      id: "step-4", group: "handson", segment: "P2", n: 4, minutes: 5, title: "Break it on purpose", rail: "Break it on purpose",
+      id: "step-4", group: "handson", segment: "P2", n: 4, minutes: 5, title: "Break the cache on purpose", rail: "Break the cache on purpose",
       blocks: [
         { type: "p", text: "**Goal:** see what one changing line at the top of the prompt does to the cache, then put it back (slides 6 and 7)." },
         { type: "p", text: "**Look first:** read the first block of `system_prompt` in `starter.py`: its text is `HANDBOOK`, with the marker. `lab_clock` is a stand-in for `datetime.now()` that replays the same way every time. It moves forward 6 seconds per model call." },
@@ -1785,7 +1794,7 @@ const LESSON = {
 
     /* ---------------- Hands-on: Stretch ---------------- */
     {
-      id: "step-5", group: "handson", segment: "S", n: 5, minutes: 5, title: "Part 4: a procedure instead of freeform SQL", rail: "A procedure",
+      id: "step-5", group: "handson", segment: "S", n: 5, minutes: 5, title: "Part 4: a procedure instead of freeform SQL", rail: "A payout procedure",
       blocks: [
         { type: "p", text: "**Goal:** move the payout total into a named, parameterized function, with the finance team's definition built in. The model picks the function and fills in the arguments, in place of writing new SQL each time (slides 12 and 13)." },
         { type: "p", text: "**Look first:** `run_sql` lets the model write its own SQL for every question. `fleet_quarter_total` asks \"What was the total paid out on our account last quarter?\", and fails 5 of 5 in the baseline." },
@@ -1816,7 +1825,7 @@ const LESSON = {
       ],
     },
     {
-      id: "step-6", group: "handson", segment: "S", n: 6, minutes: 8, title: "Part 3: search instead of listing", rail: "Search",
+      id: "step-6", group: "handson", segment: "S", n: 6, minutes: 8, title: "Part 3: search instead of listing", rail: "Search the claims",
       blocks: [
         { type: "p", text: "**Goal:** replace `list_claims` with a search, and test the search before any model sees its results. The agent's job shrinks to writing a good query and reading a short result (slide 11: build search, do not fill the context)." },
         { type: "p", text: "**Look first:** `list_claims` returns the newest 20 of Altyn Cargo's 9,000 claims. The database has a prebuilt keyword index, `claims_fts` (SQLite FTS5), on each claim's cause and notes." },
@@ -2114,7 +2123,7 @@ const LESSON = {
     const b = SCORE_ICON[band] ? band : scoreBand(v);
     return `<span class="score ${b}" title="${b}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SCORE_ICON[b]}</svg>${v}<span class="sr-only"> (${b})</span></span>`;
   };
-  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const icon = (name, cls = "icon") =>
     `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 

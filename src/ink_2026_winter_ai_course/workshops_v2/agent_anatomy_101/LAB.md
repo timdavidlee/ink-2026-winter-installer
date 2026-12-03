@@ -172,7 +172,7 @@ Check: run `uv run lab agent_anatomy_101 starter.py --offline --test`. You see `
 - Which step used reasoning tokens, and how many?
 - How many messages and steps? You see `6 messages, 2 steps (model calls)`: system prompt, question, a reply with two tool calls, two tool results, and the final answer.
 
-### Part 2: break it on purpose
+### Part 2: break the agent on purpose
 
 **Step 5: catch a cut-off reply** (lecture slide 11).
 
@@ -309,7 +309,7 @@ Check: read the loop: a total that starts at 0 before the loop, and one `input t
 
 Check: run `uv run lab agent_anatomy_101 starter.py --runaway --offline`. Each step sends more than the one before (671, then 1,039, then 1,314), and the total so far is 671, 1,710, 3,024, and so on. Your budget stops the run at 5 steps. Explain why each step grows: the model remembers nothing between calls, so each call sends the system prompt, the tool definitions, and the whole history again. The recorded run without a budget is in `results/runaway.json`: its 25 steps sent 101,567 input tokens in all, and step 25 alone sent 7,369.
 
-### Step 9: Part 3, the framework
+### Step 9: Part 3, the same agent with create_agent
 
 **Goal:** swap in the framework: replace the hand-written loop with `create_agent`, add a `before_model` hook, and add a checkpointer (lecture slides 14 and 17). A hook is a fixed point in the loop, and middleware is the code you attach to it. A checkpointer and a `thread_id` let a second turn remember the first.
 

@@ -593,6 +593,9 @@ h1 {
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -1016,7 +1019,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -1420,7 +1423,7 @@ def scope_tools(request, handler):
     {
       id: "s7", group: "lecture", segment: "3", n: 7, minutes: 5, title: "Do not break the cache while you do it", rail: "Keep the cache",
       blocks: [
-        { type: "lede", text: "**One fact first:** the provider caches an exact prefix of the request, and the tool definitions sit at its front. A cache read costs a tenth of the input price on Haiku 5.5. From the first token that differs, everything is billed at full price again." },
+        { type: "lede", text: "**How the prompt cache works:** the provider caches an exact prefix of the request, and the tool definitions sit at its front. A cache read costs a tenth of the input price on Haiku 5.5. From the first token that differs, everything is billed at full price again." },
         { type: "think", title: "Predict", text: "The model searches and finds two tools. We add them to the tool list for the next step. What happens to the cached share?" },
         { type: "points", items: [
           "**Changing the tool list mid-conversation, even by adding to the end of it, changes the prefix.** Exhibit 3's smart filtering sent a different tool list on every step.",
@@ -1879,7 +1882,7 @@ def scope_tools(request, handler):
     const b = SCORE_ICON[band] ? band : scoreBand(v);
     return `<span class="score ${b}" title="${b}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SCORE_ICON[b]}</svg>${v}<span class="sr-only"> (${b})</span></span>`;
   };
-  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const icon = (name, cls = "icon") =>
     `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 

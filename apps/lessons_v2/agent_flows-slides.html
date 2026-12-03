@@ -77,6 +77,9 @@
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -639,7 +642,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -895,10 +898,7 @@ const DECK = {
     {
       kicker: "Act 1 · Why shape matters", title: "Who controls the next step?",
       blocks: [
-        { type: "table", head: ["plain code", "one call", "router", "cascade", "chain", "single loop", "plan, then execute", "several loops (E3 to E6)"], rows: [
-          ["code decides", "", "", "", "", "", "", "model decides"],
-          ["cheap · fast · testable", "", "", "", "", "handles inputs you did not anticipate", "", ""],
-        ] },
+        { type: "diagram", get svg() { return FD.spectrum(); } },
         { type: "points", items: [
           "**Every flow is a choice about who controls the next step.**",
           "Code-controlled steps are cheap, fast, and testable.",
@@ -916,9 +916,7 @@ const DECK = {
            "**Cost:** a loop re-sends its whole history every step (101), so its cost grows faster than its step count.",
            "**Reliability:** errors compound.",
          ] }],
-        [{ type: "table", head: ["Steps in a row, each 95% right", "Right end to end"], rows: [
-           ["1", "95%"], ["3", "86%"], ["5", "**77%**"], ["10", "60%"], ["20", "36%"],
-         ] },
+        [{ type: "diagram", get svg() { return FD.compound(); } },
          { type: "callout", text: "**A flow is good when each model call earns these four costs.**" }],
       ] }],
     },
@@ -955,7 +953,8 @@ const DECK = {
     {
       kicker: "Act 2 · Code picks the path", title: "Router into code paths",
       blocks: [{ type: "cols", widths: "minmax(0, 1.25fr) minmax(0, 1fr)", items: [
-        [{ type: "code", lang: "python", file: "starter.py · the router", text:
+        [{ type: "diagram", get svg() { return FD.router(); } },
+         { type: "code", lang: "python", scale: .9, file: "starter.py · the router", text:
 `class Route(BaseModel):
     intent: Literal["outage_status", "bill_amount",
                     "plan_change", "other"]
@@ -967,19 +966,19 @@ route = router.invoke([SystemMessage(ROUTER_PROMPT),
                        HumanMessage(question)])
 
 graph.add_conditional_edges("route", pick_branch,
-    ["outage_status", "bill_amount", "fallback"])` },
-         { type: "p", text: "**Structured output** (101 only previewed it): the model replies with JSON that fits `Route`, and you get a `Route` object back." }],
-        [{ type: "table", head: ["Easy requests", "Loop", "Router"], rows: [
+    ["outage_status", "bill_amount", "fallback"])` }],
+        [{ type: "table", scale: .82, head: ["Easy requests", "Loop", "Router"], rows: [
            ["model calls", "[[summary.flows.loop.easy.model_calls|n]]", "[[summary.flows.router.easy.model_calls|n]]"],
            ["tokens", "[[summary.flows.loop.easy.tokens|int]]", "[[summary.flows.router.easy.tokens|int]]"],
            ["cost per request", "[[summary.flows.loop.easy.cost|usd]]", "[[summary.flows.router.easy.cost|usd]]"],
            ["seconds", "[[summary.flows.loop.easy.latency_s|s]]", "[[summary.flows.router.easy.latency_s|s]]"],
            ["pass rate", "[[summary.flows.loop.easy.pass_rate|pct|band]]", "[[summary.flows.router.easy.pass_rate|pct|band]]"],
          ] },
-         { type: "points", items: [
+         { type: "points", scale: .82, items: [
            "**Why:** one short call on a small model; each branch is unit-testable code; the model cannot take an action the code path does not contain.",
            "**Why not:** only as good as the list of intents. It needs a fallback branch for “none of the above” and for a missing account number.",
-         ] }],
+         ] },
+         { type: "p", scale: .82, text: "**Structured output** (101 only previewed it): the model replies with JSON that fits `Route`, and you get a `Route` object back." }],
       ] }],
     },
     {
@@ -1005,12 +1004,8 @@ graph.add_conditional_edges("route", pick_branch,
     {
       kicker: "Act 2 · Code picks the path", title: "Escalation cascade",
       blocks: [{ type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
-        [{ type: "table", head: ["Tier", "Tries", "Then"], rows: [
-           ["1", "the small model, with the tools", "a check in code"],
-           ["2", "the large model's loop", "a check"],
-           ["3", "a person", ""],
-         ] },
-         { type: "points", items: [
+        [{ type: "diagram", get svg() { return FD.cascade(); } },
+         { type: "points", scale: .9, items: [
            "**A router predicts difficulty before the work; a cascade discovers it after.**",
            "The check: does the draft cite a real record, a value a tool returned? Did it say it could not help?",
            "Not the same as `ModelFallbackMiddleware`: that switches models when a call **errors**, never when the answer is poor.",
@@ -1028,15 +1023,15 @@ graph.add_conditional_edges("route", pick_branch,
     },
     {
       kicker: "Act 2 · Code picks the path", title: "A required chain of LLM calls",
-      blocks: [{ type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
-        [{ type: "table", scale: .82, head: ["", "Step", "Done by"], rows: [
-           ["1", "input guardrail and PII scrub", "a small call, or code"],
-           ["2", "rewrite the message into a standalone query", "the small model"],
-           ["3", "retrieve the policies it needs", "plain code"],
-           ["→", "**the agent loop**, with clean, enriched context", "the large model"],
-           ["4", "check the draft reply against policy and tone", "a small call"],
-         ] },
-         { type: "points", scale: .82, items: [
+      blocks: [{ type: "row", nodes: [
+          { title: "1. Guardrail", sub: "input check and PII scrub · a small call, or code" },
+          { title: "2. Rewrite", sub: "into a standalone query · the small model" },
+          { title: "3. Retrieve", sub: "the policies it needs · plain code" },
+          { title: "The agent loop", sub: "clean, enriched context · the large model", on: true },
+          { title: "4. Check", sub: "the draft reply, against policy and tone · a small call" },
+        ] },
+        { type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
+        [{ type: "points", scale: .82, items: [
            "**A step in a chain always runs. A step you only ask for in a system prompt runs most of the time.**",
            "LangChain: `StateGraph` nodes joined by plain edges, or `before_agent` / `after_agent` middleware (101 slide 17).",
          ] }],
@@ -1101,29 +1096,14 @@ graph.add_conditional_edges("route", pick_branch,
     {
       kicker: "Act 3 · Choosing", title: "A decision path",
       blocks: [
-        { type: "table", head: ["Ask, in this order", "If", "Then"], rows: [
-          ["Does one call with good context do it?", "yes", "**one call.** Stop."],
-          ["1. Are the request types known in advance?", "yes", "**router**: code paths for the known types, a fallback for the rest"],
-          ["3. Are the steps known in advance?", "yes", "**required chain**, or plain code; independent steps in **parallel**"],
-          ["2. Can you tell how hard a request is before trying?", "no", "**cascade**, with a cheap check"],
-          ["4. Is the number of steps known in advance?", "no", "**single loop**, with the 101 guardrails"],
-          ["5. Does the work fit one context and one tool set? · 60-minute", "no", "**several loops**: plan (E1), nested (E3), handoff (E4), chain of loops (E6)"],
-        ] },
+        { type: "diagram", get svg() { return FD.decision(); } },
         { type: "callout", text: "**Start from the left of the spectrum, and move right only when a measurement forces you to.**" },
       ],
     },
     {
       kicker: "Act 3 · Choosing", title: "Real systems combine shapes",
       blocks: [
-        { type: "table", head: ["Piece of Kestrel Mobile's support product", "Handled in the lab's cascade run", "Measured cost per request"], rows: [
-          ["required chain: guardrail and rewrite", "every request", "about one small-model call, like the router"],
-          ["router", "every request", "[[summary.flows.router.easy.cost|usd]]"],
-          ["→ code paths: outage status, bill amount", "[[summary.flows.cascade.branches.outage_status|int]] + [[summary.flows.cascade.branches.bill_amount|int]] of 45 runs", "[[summary.flows.cascade.easy.cost|usd]] (easy requests)"],
-          ["→ cascade, tier 1: the small model passed the check", "[[summary.flows.cascade.branches.small|int]] of 45 runs", "[[summary.cascade.cost_small|usd]] (mean, tier 1 and router)"],
-          ["→ cascade, tier 2: the agent loop", "[[summary.flows.cascade.branches.large|int]] of 45 runs", "[[summary.cascade.cost_large|usd]] (the loop on the same requests)"],
-          ["required output check before sending", "every reply", "plain code"],
-          ["60-minute version adds: a nested billing subagent in the loop, and a handoff for billing disputes", "", ""],
-        ] },
+        { type: "diagram", get svg() { return FD.combined(); }, caption: "From the lab's recorded cascade run: 15 requests, [[summary.runs|int]] runs each. **60-minute version adds:** a nested billing subagent in the loop, and a handoff for billing disputes." },
         { type: "p", text: "**Route the known intents, cascade the rest, and make the checks steps that always run.**" },
       ],
     },
@@ -1159,6 +1139,287 @@ graph.add_conditional_edges("route", pick_branch,
     },
   ],
 };
+
+/* =====================================================================
+   DIAGRAMS: the hand-drawn SVGs, one function per diagram. A slide asks for one with
+   { type: "diagram", get svg() { return FD.spectrum(); } }, so it is drawn when the slide
+   renders, after the results are loaded. Numbers come from the stamped results through
+   V2V.num, the same as [[...]] in text, so they follow a re-record. Colors are page
+   tokens, so dark mode works. Both Agent Flows decks carry the same copy of this block.
+   Slides: 2 spectrum, 3 compound, 6 router, 8 cascade, 13 decision, 14 combined;
+   extended cut: E1 plan, E3 nested, E4 handoff, E6 stages.
+   ===================================================================== */
+const FD = (() => {
+  let uid = 0;
+  const esc = (s) => V2V.esc(s);
+  const UN = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
+  const R = (path, fmt) => V2V.num(path, fmt).replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|quot|#39);/g, (m) => UN[m]); /* a results number as plain text */
+  const TONE = {
+    "": ["var(--card)", "var(--rule-strong)", 2],
+    on: ["var(--accent-soft)", "var(--accent)", 2.5],
+    ok: ["var(--ok-soft)", "var(--ok)", 2.5],
+    frame: ["none", "var(--accent)", 2.5],
+    ghost: ["var(--paper)", "var(--muted)", 2],
+  };
+  const rect = (x, y, w, h, { tone = "", rx = 14, dash = false } = {}) => {
+    const [fill, stroke, sw] = TONE[tone];
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dash ? ' stroke-dasharray="9 7"' : ""}/>`;
+  };
+  /* text: one line; o.size is px in the viewBox */
+  const text = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 20}" font-weight="${o.weight || 400}" fill="${o.fill || "var(--ink)"}" text-anchor="${o.anchor || "middle"}" dominant-baseline="central"${o.mono ? ' font-family="var(--mono)"' : ""}>${esc(s)}</text>`;
+  /* line styles for box(): a bold title, a plain line, a highlighted number, a small label */
+  const B = (s, size = 22) => [s, { size, weight: 700 }];
+  const S = (s) => [s, { size: 18, fill: "var(--ink-2)" }];
+  const N = (s) => [s, { size: 19, weight: 700, fill: "var(--accent)" }];
+  const K = (s) => [s, { size: 16, weight: 700, fill: "var(--muted)" }];
+  /* box: a rect with its lines of text centered in it */
+  const box = (x, y, w, h, lines, o = {}) => {
+    const hs = lines.map(([, t]) => t.size * 1.3);
+    let top = y + h / 2 - hs.reduce((a, b) => a + b, 0) / 2;
+    return rect(x, y, w, h, o) + lines.map(([s, t], i) => { const ty = top + hs[i] / 2; top += hs[i]; return text(x + w / 2, ty, s, t); }).join("");
+  };
+  const diamond = (cx, cy, hw, hh, tone = "") => {
+    const [fill, stroke, sw] = TONE[tone];
+    return `<path d="M${cx} ${cy - hh}L${cx + hw} ${cy}L${cx} ${cy + hh}L${cx - hw} ${cy}Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  };
+  /* a page with a folded corner */
+  const doc = (x, y, w, h, f = 24) => `<path d="M${x} ${y}H${x + w - f}L${x + w} ${y + f}V${y + h}H${x}Z" fill="var(--card)" stroke="var(--rule-strong)" stroke-width="2" stroke-linejoin="round"/><path d="M${x + w - f} ${y}V${y + f}H${x + w}" fill="none" stroke="var(--rule-strong)" stroke-width="2" stroke-linejoin="round"/>`;
+  /* a small circular arrow: "this box is a loop" */
+  const spin = (cx, cy, r = 12) => `<path d="M${cx + r} ${cy}A${r} ${r} 0 1 1 ${cx} ${cy - r}" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M${cx - 3} ${cy - r - 6}L${cx + 7} ${cy - r}L${cx - 3} ${cy - r + 6}Z" fill="var(--accent)"/>`;
+  /* a speech bubble with its tail at the bottom left */
+  const bubble = (x, y, w, h, s, ghost) => {
+    const [fill, stroke] = ghost ? ["var(--paper)", "var(--muted)"] : ["var(--card)", "var(--ink-2)"];
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="${fill}" stroke="${stroke}" stroke-width="2"${ghost ? ' stroke-dasharray="9 7"' : ""}/>`
+      + `<path d="M${x + 38} ${y + h - 1}L${x + 46} ${y + h + 20}L${x + 66} ${y + h - 1}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>`
+      + `<path d="M${x + 40} ${y + h - 1}H${x + 64}" stroke="${fill}" stroke-width="3"/>`
+      + text(x + w / 2, y + h / 2, s, { size: 17, fill: ghost ? "var(--muted)" : "var(--ink)" });
+  };
+  const arrow = (id, d, o = {}) => `<path d="${d}" fill="none" stroke="var(--ink-2)" stroke-width="3" stroke-linejoin="round"${o.dash ? ' stroke-dasharray="9 7"' : ""} marker-end="url(#${id})"${o.both ? ` marker-start="url(#${id})"` : ""}/>`;
+  /* svg: the frame; body gets the arrowhead marker's id, unique on the page */
+  const svg = (w, h, label, body) => {
+    const id = "fd-ah" + ++uid;
+    return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs><g font-family="var(--sans)">${body(id)}</g></svg>`;
+  };
+
+  return {
+    /* slide 2: who controls the next step, from plain code to several loops */
+    spectrum() {
+      const flows = [["plain code"], ["one call"], ["router"], ["cascade"], ["chain"], ["single loop"], ["plan, then", "execute"], ["several loops", "(E3 to E6)"]];
+      const x = (i) => 110 + i * 208;
+      const label = `A line from "code decides" on the left to "model decides" on the right. In order: ${flows.map((f) => f.join(" ")).join(", ")}. The left end is cheap, fast, and testable. The right end handles inputs you did not anticipate.`;
+      return svg(1680, 284, label, (id) => [
+        text(0, 20, "CODE DECIDES", { anchor: "start", size: 20, weight: 700, fill: "var(--muted)" }),
+        text(1680, 20, "MODEL DECIDES", { anchor: "end", size: 20, weight: 700, fill: "var(--muted)" }),
+        arrow(id, "M26 90H1654", { both: true }),
+        ...flows.map((f, i) => `<circle cx="${x(i)}" cy="90" r="13" fill="${i === 5 ? "var(--accent)" : "var(--card)"}" stroke="${i === 5 ? "var(--accent)" : "var(--ink-2)"}" stroke-width="3"/>`
+          + f.map((s, j) => text(x(i), 136 + j * 30, s, { size: 24, weight: 600 })).join("")),
+        text(0, 262, "cheap · fast · testable", { anchor: "start", size: 22, fill: "var(--ink-2)" }),
+        text(1680, 262, "handles inputs you did not anticipate", { anchor: "end", size: 22, fill: "var(--ink-2)" }),
+      ].join(""));
+    },
+
+    /* slide 3: errors compound, 0.95 to the power of the number of steps */
+    compound() {
+      const L = 92, Rt = 786, Tp = 64, Bt = 330, p = (n) => 0.95 ** n, pct = (n) => `${Math.round(p(n) * 100)}%`;
+      const X = (n) => L + (n / 20) * (Rt - L), Y = (v) => Bt - v * (Bt - Tp);
+      const marks = [1, 3, 5, 10, 20];
+      const label = `How often a flow is right end to end when each step is 95% right: ${marks.map((n) => `${n} ${n === 1 ? "step" : "steps"}, ${pct(n)}`).join("; ")}.`;
+      return svg(812, 408, label, () => [
+        text(0, 18, "Right end to end", { anchor: "start", size: 22, weight: 700, fill: "var(--ink-2)" }),
+        ...[0, 0.25, 0.5, 0.75, 1].map((v) => `<path d="M${L} ${Y(v)}H${Rt}" stroke="var(--rule)" stroke-width="2"/>` + text(L - 14, Y(v), `${v * 100}%`, { anchor: "end", size: 19, fill: "var(--muted)" })),
+        `<polyline points="${Array.from({ length: 21 }, (_, n) => `${X(n)},${Y(p(n))}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round"/>`,
+        ...marks.map((n) => `<circle cx="${X(n)}" cy="${Y(p(n))}" r="8" fill="var(--accent)"/>`
+          + text(X(n), Y(p(n)) - 26, pct(n), { size: n === 5 ? 26 : 22, weight: 700 })
+          + text(X(n), Bt + 26, String(n), { size: 20, fill: "var(--muted)" })),
+        text((L + Rt) / 2, 390, "Steps in a row, each 95% right", { size: 22, fill: "var(--ink-2)" }),
+      ].join(""));
+    },
+
+    /* slide 6: the router fans out to two code paths and the fallback */
+    router() {
+      const rows = [[8, "outage_status", "a plain function", ""], [66, "bill_amount", "a plain function", ""], [124, "plan_change, other", "fallback: the agent loop", "on"]];
+      const label = "The router: one small-model call reads the request and picks a branch. outage_status goes to a plain function. bill_amount goes to a plain function. plan_change, other, or a request with no account number goes to the fallback, the agent loop.";
+      return svg(900, 180, label, (id) => [
+        diamond(112, 90, 110, 82),
+        text(112, 76, "Router", { size: 24, weight: 700 }),
+        text(112, 106, "the small model", { size: 17, fill: "var(--ink-2)" }),
+        ...rows.map(([y, intent, to, tone]) => arrow(id, `M222 90C290 90 290 ${y + 24} 334 ${y + 24}`)
+          + rect(338, y, 562, 48, { tone, rx: 10 })
+          + text(358, y + 24, intent, { anchor: "start", size: 20, mono: true })
+          + text(880, y + 24, to, { anchor: "end", size: 20, weight: 600 })),
+      ].join(""));
+    },
+
+    /* slide 8: the cascade as a staircase */
+    cascade() {
+      const label = "The escalation cascade as a staircase. Tier 1: the small model, with the tools, then a check in code. If the check passes, send the reply; if it fails, go up to tier 2: the large model's agent loop, then another check. If that check fails, go up to tier 3: a person.";
+      return svg(812, 372, label, (id) => [
+        box(0, 268, 240, 96, [K("TIER 1"), B("the small model"), S("with the tools")]),
+        arrow(id, "M240 316H262"),
+        diamond(335, 316, 70, 46),
+        text(335, 304, "check", { size: 20, weight: 700 }),
+        text(335, 328, "in code", { size: 16, fill: "var(--ink-2)" }),
+        arrow(id, "M405 316H450"),
+        text(458, 316, "pass: send the reply", { anchor: "start", size: 18, weight: 600, fill: "var(--ok)" }),
+        arrow(id, "M335 270V186H386"),
+        text(347, 232, "fail", { anchor: "start", size: 18, weight: 600, fill: "var(--bad)" }),
+        box(390, 138, 240, 96, [K("TIER 2"), B("the large model"), S("in the agent loop")]),
+        arrow(id, "M630 186H661"),
+        diamond(735, 186, 70, 46),
+        text(735, 186, "check", { size: 20, weight: 700 }),
+        arrow(id, "M735 140V100"),
+        text(747, 120, "fail", { anchor: "start", size: 18, weight: 600, fill: "var(--bad)" }),
+        box(640, 0, 172, 94, [K("TIER 3"), B("a person")]),
+        arrow(id, "M735 232V262"),
+        text(735, 282, "pass: send", { size: 18, weight: 600, fill: "var(--ok)" }),
+      ].join(""));
+    },
+
+    /* slide 13: the questions of slide 4 as a decision path */
+    decision() {
+      const rows = [
+        ["Does one call with good context do it?", "yes", "one call", "Stop."],
+        ["1. Are the request types known in advance?", "yes", "router", "code paths for the known types, a fallback for the rest"],
+        ["3. Are the steps known in advance?", "yes", "required chain, or plain code", "independent steps in parallel"],
+        ["2. Can you tell how hard a request is before trying?", "no", "cascade", "with a cheap check"],
+        ["4. Is the number of steps known in advance?", "no", "single loop", "with the 101 guardrails"],
+        ["5. Does the work fit one context and one tool set?", "no", "several loops", "plan (E1), nested (E3), handoff (E4), chain of loops (E6)", "60-minute"],
+      ];
+      const label = `A decision path. Ask in this order, and stop at the first match. ${rows.map(([q, a, f, sub]) => `${q} If ${a}: ${f}, ${sub}`).join(" ")}`;
+      return svg(1680, 34 + rows.length * 92 - 28, label, (id) => [
+        text(0, 12, "ASK, IN THIS ORDER", { anchor: "start", size: 18, weight: 700, fill: "var(--muted)" }),
+        text(1000, 12, "THEN", { anchor: "start", size: 18, weight: 700, fill: "var(--muted)" }),
+        ...rows.map(([q, a, f, sub, tag], i) => {
+          const y = 34 + i * 92;
+          return rect(0, y, 880, 64, { rx: 12 })
+            + text(24, y + 32, q, { anchor: "start", size: 23, weight: 600 })
+            + (tag ? text(860, y + 32, tag, { anchor: "end", size: 18, fill: "var(--muted)" }) : "")
+            + arrow(id, `M880 ${y + 32}H996`)
+            + text(938, y + 16, a, { size: 20, weight: 700, fill: "var(--accent)" })
+            + rect(1000, y, 680, 64, { rx: 12 })
+            + text(1022, y + 21, f, { anchor: "start", size: 22, weight: 700 })
+            + text(1022, y + 46, sub, { anchor: "start", size: 18, fill: "var(--ink-2)" })
+            + (i < rows.length - 1 ? arrow(id, `M60 ${y + 64}V${y + 88}`) + text(76, y + 77, "otherwise", { anchor: "start", size: 16, fill: "var(--muted)" }) : "");
+        }),
+      ].join(""));
+    },
+
+    /* slide 14: the whole product, with the lab's measured shares and costs */
+    combined() {
+      const n = (k) => R(`summary.flows.cascade.branches.${k}`, "int");
+      const parts = ["outage_status", "bill_amount", "small", "large"].map((k) => V2V.get(`summary.flows.cascade.branches.${k}`));
+      const all = parts.every((v) => typeof v === "number") ? String(parts.reduce((a, b) => a + b, 0)) : "TBD";
+      const router = R("summary.flows.router.easy.cost", "usd"), code = R("summary.flows.cascade.easy.cost", "usd");
+      const small = R("summary.cascade.cost_small", "usd"), large = R("summary.cascade.cost_large", "usd");
+      const label = `Kestrel Mobile's support product in the lab's cascade run, ${all} runs. Every request goes through the required chain (guardrail and rewrite) and the router (${router} each). Code paths for outage status and bill amount: ${n("outage_status")} + ${n("bill_amount")} of ${all} runs, ${code} each on the easy requests. The rest go to the cascade. Tier 1, the small model, passed the check in ${n("small")} of ${all} runs (${small} each, with the router). Tier 2, the agent loop, took ${n("large")} of ${all} runs (${large}: the loop on the same requests). A required output check in plain code runs on every reply before it is sent.`;
+      const T = (s) => B(s, 23), L = (s) => [s, { size: 19, fill: "var(--ink-2)" }], M = (s) => [s, { size: 20, weight: 700, fill: "var(--accent)" }];
+      return svg(1680, 466, label, (id) => [
+        box(0, 140, 220, 130, [T("Required chain"), L("guardrail, rewrite"), M("every request"), L("about one small call")]),
+        arrow(id, "M220 205H266"),
+        box(270, 140, 220, 130, [T("Router"), L("the small model"), M("every request"), L(`${router} each`)]),
+        arrow(id, "M490 205C524 205 524 75 556 75"),
+        arrow(id, "M490 205C524 205 524 335 556 335"),
+        box(560, 0, 290, 150, [T("Code paths"), L("outage status, bill amount"), M(`${n("outage_status")} + ${n("bill_amount")} of ${all} runs`), L(`${code} each`), L("(easy requests)")]),
+        box(560, 260, 290, 150, [T("Cascade, tier 1"), L("small model; check passed"), M(`${n("small")} of ${all} runs`), L(`${small} each,`), L("with the router")]),
+        arrow(id, "M850 335H936"),
+        text(893, 316, "check fails", { size: 17, fill: "var(--muted)" }),
+        box(940, 260, 280, 150, [T("Cascade, tier 2"), L("the agent loop"), M(`${n("large")} of ${all} runs`), L(`${large}: the loop`), L("on the same requests")]),
+        arrow(id, "M850 75H1240C1270 75 1270 170 1286 170"),
+        arrow(id, "M1220 335C1260 335 1260 240 1286 240"),
+        arrow(id, "M705 410V432H1395V274"),
+        text(1080, 452, "check passes", { size: 17, fill: "var(--muted)" }),
+        box(1290, 140, 210, 130, [T("Output check"), L("plain code"), M("every reply")]),
+        arrow(id, "M1500 205H1536"),
+        box(1540, 170, 140, 70, [T("Reply")], { tone: "ok", rx: 35 }),
+      ].join(""));
+    },
+
+    /* E1: the planner writes a checklist, the executor works through it */
+    plan() {
+      const tick = (x, y, done) => rect(x, y, 22, 22, { rx: 4 }) + (done ? `<path d="M${x + 5} ${y + 11}l5 5l8 -10" fill="none" stroke="var(--ok)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` : "");
+      const label = "Plan, then execute. The planner, the large model, runs once and writes the plan: a typed list of steps. The executor, plain code, runs the steps one at a time, and the small model writes the reply. Only on a surprise, a failed step or a value it could not know, does it go back to the planner.";
+      return svg(812, 276, label, (id) => [
+        box(0, 40, 190, 110, [B("Planner"), S("the large model,"), S("once")], { tone: "on" }),
+        arrow(id, "M190 95H236"),
+        doc(240, 14, 170, 160),
+        ...[0, 1, 2].map((i) => tick(262, 50 + i * 40, i < 2) + text(298, 61 + i * 40, `step ${i + 1}`, { anchor: "start", size: 19 })),
+        text(325, 196, "the plan: a typed list", { size: 17, fill: "var(--muted)" }),
+        arrow(id, "M410 95H456"),
+        box(460, 40, 176, 110, [B("Executor"), S("plain code,"), S("one step at a time")]),
+        arrow(id, "M636 95H668"),
+        box(672, 55, 140, 80, [B("Reply"), S("small model")]),
+        arrow(id, "M548 150V226H95V154", { dash: true }),
+        text(322, 254, "only on a surprise: a failed step, or a value it could not know", { size: 18, fill: "var(--ink-2)" }),
+      ].join(""));
+    },
+
+    /* E3: one of the parent's tools is a whole loop */
+    nested() {
+      const label = "Nested loops. The parent loop, on the large model, has the other tools and one more tool, investigate_billing. That tool runs its own loop: a billing agent with the billing tools, where the refund tool lives. The parent sends a question and gets back only the answer.";
+      return svg(812, 324, label, (id) => [
+        box(0, 24, 290, 80, [B("Parent loop"), S("the large model")], { tone: "on" }),
+        arrow(id, "M290 44H560V136"),
+        text(425, 28, "question", { size: 18, fill: "var(--muted)" }),
+        arrow(id, "M620 140V84H294"),
+        text(457, 102, "answer only", { size: 18, fill: "var(--muted)" }),
+        arrow(id, "M110 104V184"),
+        box(0, 188, 220, 80, [B("Other tools"), S("status, account, plan")]),
+        rect(250, 140, 562, 182, { tone: "frame", dash: true }),
+        text(270, 166, "investigate_billing", { anchor: "start", size: 19, weight: 700, mono: true, fill: "var(--accent)" }),
+        text(792, 166, "a tool that is a loop", { anchor: "end", size: 17, fill: "var(--muted)" }),
+        box(270, 196, 230, 104, [B("Billing agent"), S("the large model,"), S("its own prompt")]),
+        arrow(id, "M500 228H576"),
+        text(538, 214, "asks", { size: 16, fill: "var(--muted)" }),
+        arrow(id, "M580 268H504"),
+        text(542, 286, "results", { size: 16, fill: "var(--muted)" }),
+        box(580, 196, 212, 104, [B("Billing tools"), S("get_bill, refund_charge")]),
+        spin(474, 220),
+      ].join(""));
+    },
+
+    /* E4: control moves to the billing agent and stays there */
+    handoff() {
+      const label = "Handoff. Two agent loops side by side. The general agent calls transfer_to_billing, a one-way transfer. From then on the billing agent answers the user directly: the user's next message, Why are there two fees?, goes to the billing agent.";
+      return svg(812, 226, label, (id) => [
+        bubble(0, 0, 300, 60, "“I have a question about my bill”", true),
+        bubble(512, 0, 300, 60, "“Why are there two fees?”", false),
+        arrow(id, "M306 30H504", { dash: true }),
+        text(405, 16, "the next turn", { size: 16, fill: "var(--muted)" }),
+        box(0, 110, 290, 110, [B("General agent"), S("the general prompt and tools")]),
+        spin(264, 134),
+        arrow(id, "M290 165H508"),
+        text(400, 146, "transfer_to_billing", { size: 17, mono: true }),
+        text(400, 186, "one way", { size: 17, weight: 700, fill: "var(--accent)" }),
+        box(512, 110, 300, 110, [B("Billing agent"), S("the billing prompt and tools")], { tone: "on" }),
+        spin(786, 134),
+      ].join(""));
+    },
+
+    /* E6: two loops with a typed case file and a check between them */
+    stages() {
+      const label = "A chain of agent loops. Stage 1, investigate: a loop with read-only tools, which hands on a typed case file. A check in plain code makes sure every id in the case file is real. Stage 2, resolve: a loop with the write tools, which hands on the resolution and the reply.";
+      return svg(812, 222, label, (id) => [
+        box(0, 20, 220, 130, [K("STAGE 1"), B("Investigate"), S("a loop with"), S("read-only tools")]),
+        spin(194, 44),
+        arrow(id, "M220 85H258"),
+        doc(262, 25, 100, 120),
+        ...[0, 1, 2].map((i) => `<path d="M278 ${62 + i * 24}H${i === 2 ? 320 : 344}" stroke="var(--rule-strong)" stroke-width="3" stroke-linecap="round"/>`),
+        text(312, 166, "case file", { size: 18, weight: 700 }),
+        text(312, 188, "response_format", { size: 16, mono: true, fill: "var(--ink-2)" }),
+        arrow(id, "M362 85H404"),
+        diamond(470, 85, 62, 50),
+        text(470, 74, "check", { size: 20, weight: 700 }),
+        text(470, 98, "in code", { size: 16, fill: "var(--ink-2)" }),
+        text(470, 166, "every id is real", { size: 16, fill: "var(--ink-2)" }),
+        arrow(id, "M532 85H586"),
+        box(590, 20, 222, 130, [K("STAGE 2"), B("Resolve"), S("a loop with"), S("the write tools")]),
+        spin(786, 44),
+        arrow(id, "M701 150V180"),
+        text(812, 204, "the resolution and the reply", { anchor: "end", size: 17, weight: 600 }),
+      ].join(""));
+    },
+  };
+})();
 
 /* stamp:deck.js begin */
 /* =====================================================================

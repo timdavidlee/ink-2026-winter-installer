@@ -183,7 +183,7 @@ Check: read `system_prompt`: two blocks, `HANDBOOK` with the marker first, then 
 
 Check: run `uv run lab agent_optimization starter.py --offline --calls`. The first call of a request now reads the handbook and tool definitions from the cache too: 3,947 tokens per request (60%), and the bill is **$32.52 a month: under the $40 budget**. The pass rate stays at 45 of 50.
 
-**Step 4: break it on purpose** (slides 6 and 7).
+**Step 4: break the cache on purpose** (slides 6 and 7).
 
 **Goal:** see what one changing line at the top of the prompt does to the cache, then put it back.
 

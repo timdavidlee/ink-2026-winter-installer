@@ -1,0 +1,39 @@
+# Hands-on steps from LAB.md. `start` is the checkpoint each step starts from.
+# Steps 1 to 4 are the core; 5 is the stretch. Step 4 has nothing to write, so it shares
+# step_4.py with step 5; solutions/starter.py has the stretch filled in too.
+file = "starter.py"
+
+[[step]]
+n = 1
+title = "Fallback: code first, the LLM only when code fails"
+start = "start.py"
+run = "uv run lab flow_patterns starter.py --offline --part fallback"
+expect = "'Not written yet: Step 1' now; then f1 and f2 on the regex path with 0 LLM calls, f4 and f5 ending with a question"
+
+[[step]]
+n = 2
+title = "LLM router with an unknown branch"
+start = "step_2.py"
+run = "uv run lab flow_patterns starter.py --offline --part router"
+expect = "'Not written yet: Step 2b' now; then r1 to r3 on code paths with 1 LLM call each, r4 and r5 on the agent loop"
+
+[[step]]
+n = 3
+title = "Fan out and rank"
+start = "step_3.py"
+run = "uv run lab flow_patterns starter.py --offline --part fan_out"
+expect = "'Not written yet: Step 3a' now; then 2 LLM calls per request, and the searches in about 0.30 s, not 0.60 s"
+
+[[step]]
+n = 4
+title = "Compare the patterns with the agent loop"
+start = "step_4.py"
+run = "uv run lab flow_patterns starter.py --offline --compare"
+expect = "one row per pattern, each above the recorded agent loop on the same requests: LLM calls, tokens, cost, seconds, pass rate"
+
+[[step]]
+n = 5
+title = "Stretch: the escalation cascade's check"
+start = "step_4.py"
+run = "uv run lab flow_patterns starter.py --offline --part cascade"
+expect = "'Not written yet: Step 5' now; then the escalation rate, the cost formula against the measured cost, and any wrong answer the check let through"

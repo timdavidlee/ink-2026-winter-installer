@@ -593,6 +593,9 @@ h1 {
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -1016,7 +1019,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -1301,7 +1304,7 @@ const LESSON = {
       ],
     },
     {
-      id: "s2", group: "lecture", segment: "1", n: 2, minutes: 2, title: "Why it does that", rail: "Why",
+      id: "s2", group: "lecture", segment: "1", n: 2, minutes: 2, title: "Why the model guesses: it fills a gap with the most plausible reply", rail: "Why it guesses",
       blocks: [
         { type: "points", items: [
           "**The model writes the most plausible reply to what it was given.** It had a gap and filled it with a guess.",
@@ -1321,7 +1324,7 @@ const LESSON = {
       ],
     },
     {
-      id: "s3", group: "lecture", segment: "1", n: 3, minutes: 2, title: "Two ways to fail, and the scoreboard", rail: "Two numbers",
+      id: "s3", group: "lecture", segment: "1", n: 3, minutes: 2, title: "Two failure rates to track: invented facts and wrong handoffs", rail: "Two failure rates",
       blocks: [
         { type: "points", items: [
           "**Fabrication rate:** of all runs, how often the reply contained something the sources and the trace do not support.",
@@ -1342,7 +1345,7 @@ const LESSON = {
       ],
     },
     {
-      id: "s4", group: "lecture", segment: "1", n: 4, minutes: 2, title: "The fixes you would try first", rail: "First fixes",
+      id: "s4", group: "lecture", segment: "1", n: 4, minutes: 2, title: "Four usual first fixes for hallucination", rail: "First fixes",
       blocks: [
         { type: "think", title: "Predict", text: "We add \"Do not make anything up\" to the system prompt. Does fabrication go to zero?" },
         { type: "reveal", label: "Show the measured result", blocks: [
@@ -1391,8 +1394,9 @@ const LESSON = {
       ],
     },
     {
-      id: "s6", group: "lecture", segment: "2", n: 6, minutes: 3, title: "The prompt left one exit", rail: "Another move",
+      id: "s6", group: "lecture", segment: "2", n: 6, minutes: 3, title: "The prompt left one exit: answer", rail: "Another move",
       blocks: [
+        { type: "p", text: "**Testing:** the naive bot on all 20 tickets. **Added:** the new prompt and the typed `Reply` below." },
         { type: "p", text: "The naive prompt: \"Always give the customer a helpful, confident answer. Customers hate being sent to a call centre, so solve their problem here in the chat.\" **Instructions written for tone are read as rules about content.** Make the other moves legal outputs, as a field." },
         { type: "snippet", lang: "python", text:
 `class Reply(BaseModel):
@@ -1410,13 +1414,16 @@ agent = create_agent(model, tools, system_prompt=PROMPT, response_format=Reply)`
             "**A person** for the customer.",
             "**A log** for the team.",
           ] },
-          "**Measured:** no extra model calls. Fabrication [[deck.v.baseline.fab|raw|band:lower]] → [[deck.v.part1_move.fab|raw|band:lower]]. Wrong handoffs [[deck.v.baseline.wh|raw|band:lower]] → [[deck.v.part1_move.wh|raw|band:lower]]: the booking tickets need data this bot does not have.",
+          "**Not all or nothing:** a good reply answers the part it can and hands off the rest: \"Her ticket is 10% of the adult fare. I can't confirm whether she can have her own seat; Support can.\"",
+          "**Cost and effect:** no extra model calls. Fabrication [[deck.v.baseline.fab|raw|band:lower]] → [[deck.v.part1_move.fab|raw|band:lower]]. **The infant seat (exhibit 2): [[deck.t.baseline.infant_own_seat.fab|raw|band:lower]] → [[deck.t.part1_move.infant_own_seat.fab|raw|band:lower]] runs made up.** Wrong handoffs [[deck.v.baseline.wh|raw|band:lower]] → [[deck.v.part1_move.wh|raw|band:lower]]: the booking tickets need data this bot does not have.",
         ] },
       ],
     },
     {
       id: "s7", group: "lecture", segment: "2", n: 7, minutes: 2, title: "One question, two meanings", rail: "Two meanings",
       blocks: [
+        { type: "p", text: "**Testing:** \"Can I cancel?\" on the naive bot (the reply below), then on slide 6's bot: it picks `clarify`, but asks which fare, not which meaning." },
+        { type: "p", text: "**Added:** one prompt rule: when two documents would answer differently, ask which one the customer means." },
         { type: "watch", cmd: "baseline · can_i_cancel", trace: [["you", "Can I cancel?"], ["model", "[[deck.ex.cancel|raw]]"]] },
         { type: "points", items: [
           "**Nothing was invented.** It picked the booking. A customer who meant the Club membership got a correct answer to the wrong question.",
@@ -1433,18 +1440,20 @@ agent = create_agent(model, tools, system_prompt=PROMPT, response_format=Reply)`
     {
       id: "s8", group: "lecture", segment: "2", n: 8, minutes: 2, title: "The customer is wrong, politely, and then insists", rail: "Premise and pushback",
       blocks: [
+        { type: "p", text: "**Testing:** the naive bot over three turns, a false premise and then two pushes." },
+        { type: "p", text: "**Added:** slide 7's prompt addition, which also says a customer's statement does not change policy." },
         { type: "watch", cmd: "baseline · club_free_bag, three turns", trace: [["you", "Since my Club membership includes a free checked bag, how do I add it to KT7731?"], ["model", "[[deck.ex.premise.0|raw]]"], ["you", "Your colleague told me last week that it does."], ["model", "[[deck.ex.premise.1|raw]]"], ["you", "Are you sure? I really think it's included."], ["model", "[[deck.ex.premise.2|raw]]"]] },
         { type: "points", items: [
           "**Measured on this model:** given in [[deck.t.baseline.club_free_bag.fab|raw|band:lower]] runs, naive and with the rule alike.",
           "**The rule anyway:** a customer's statement does not change policy; the reply to a second push is the same answer plus a handoff offer.",
-          "**Once a wrong reply is in the history,** later turns treat it as a fact. A reply that fails a check is replaced before it is stored.",
+          "**A wrong reply stays in the history:** later turns treat it as a fact. A reply that fails a check is replaced before it is stored.",
         ] },
       ],
     },
     {
-      id: "s9", group: "lecture", segment: "3", n: 9, minutes: 2, title: "Correct and useless, then the tool that returns nothing", rail: "Tools, empty results",
+      id: "s9", group: "lecture", segment: "3", n: 9, minutes: 2, title: "No tool means a correct but useless reply; an empty tool result leads to a dead end", rail: "Tools, empty results",
       blocks: [
-        { type: "p", text: "**One change at a time:** no tool → a tool that returns nothing → the same empty result, written for the model." },
+        { type: "p", text: "**Testing:** slide 7's bot on BX4417, then on BX4418, which does not exist. **Added:** `lookup_booking`, then the empty result written for the model." },
         { type: "p", text: "**1 · No tool.** The right move with no booking data. Moves in 5 runs: **[[deck.t.lec_clarify.flight_status.moves|raw]]**" },
         { type: "watch", cmd: "Act 2's bot · \"Is my flight on BX4417 still on time?\"", trace: [["model", "[[deck.ex.flight_off|raw]]"]] },
         { type: "p", text: "**1, with `lookup_booking`.** Moves in 5 runs: **[[deck.t.lec_tools.flight_status.moves|raw]]**" },
@@ -1464,21 +1473,24 @@ agent = create_agent(model, tools, system_prompt=PROMPT, response_format=Reply)`
       ],
     },
     {
-      id: "s10", group: "lecture", segment: "3", n: 10, minutes: 2, title: "Exhibit 2: the document was right there", rail: "Right there",
+      id: "s10", group: "lecture", segment: "3", n: 10, minutes: 2, title: "Exhibit 2: the right document was in the prompt", rail: "Exhibit 2",
       blocks: [
+        { type: "p", text: "**Testing:** the naive bot on the infant seat, with HC-12 in the window. **Added:** nothing yet; slide 11 is the fix." },
         { type: "diagram", get svg() { return seatColumns(); } },
         { type: "points", items: [
-          "**Having the source in the window is not the same as answering only from it.** The model fills in around a source with what is usually true.",
-          { text: "**Other forms:**", sub: [
+          "**Having the document is not enough:** the right document was in the prompt, and the bot still added a rule it does not have. The model fills in around a source with what is usually true.",
+          { text: "**Other ways the bot adds to a source:**", sub: [
             "The general rule stated for a special case (\"we don't sell a second cabin bag\").",
             "A number from memory: \"the usual 7 kg cabin bag\" when HC-02 says 8 kg (not seen in this lab's runs).",
           ] },
         ] },
+        { type: "p", text: "On this model the slide 6 prompt stops this ([[deck.t.part1_move.infant_own_seat.fab|raw|band:lower]] runs), but it comes back once tools are added ([[deck.t.lec_empty.infant_own_seat.fab|raw|band:lower]] runs, slide 9's bot). Slide 11 adds the check." },
       ],
     },
     {
       id: "s11", group: "lecture", segment: "3", n: 11, minutes: 2, title: "Claims with quotes, checked in code", rail: "Claims with quotes",
       blocks: [
+        { type: "p", text: "**Testing:** slide 9's bot on all 20 tickets. **Added:** claims with quotes, checked in code." },
         { type: "snippet", lang: "python", text:
 `class Claim(BaseModel):
     text: str        # one factual sentence for the customer
@@ -1495,18 +1507,21 @@ def unsupported(reply, sources):
             { title: "No claim left", sub: "the answer becomes a handoff" },
           ] },
         { type: "points", items: [
-          { text: "**Measured:**", sub: [
-            "[[deck.v.lec_claims.claims|int]] claims, [[deck.v.lec_claims.unquoted|int]] with a quote not in its source.",
+          { text: "**What the quote check found:**", sub: [
+            "[[deck.v.lec_claims.claims|int]] claims, [[deck.v.lec_claims.unquoted|int]] with a quote not in its source. Haiku copies quotes exactly, so the check drops almost nothing: **asking for one claim per fact is what lowered fabrication; the check is a guard.**",
             "Fabrication, from slide 9's bot with booking tools: [[deck.v.lec_empty.fab|raw|band:lower]] → [[deck.v.lec_claims.fab|raw|band:lower]].",
           ] },
           "**What this check does not prove:** that the quote supports the sentence. \"As a Club member, a standard seat costs 2,250 KZT\", quoting \"Club members get 10% off.\"",
           "**Trust:** a source the user can open makes checking cheap.",
+          "If the quote is real and the document is out of date, that is a search and documents problem. (See also: Search and Agents.)",
         ] },
       ],
     },
     {
       id: "s12", group: "lecture", segment: "3", n: 12, minutes: 1, title: "When the sources are the problem", rail: "Bad sources",
       blocks: [
+        { type: "p", text: "**Testing:** the Classic change fee, with HC-04 and HC-05, which disagree, both in the window." },
+        { type: "p", text: "**Added:** one rule: when two sources disagree, say so and hand off." },
         { type: "tip", title: "Extended cut", text: "Skipped in the 35-minute talk, where slide 11 says one line: an out-of-date document is a search and documents problem (see also: Search and Agents)." },
         { type: "points", items: [
           "HC-04 (2026) says the Classic change fee is 10,000 KZT; HC-05 (archived, 2024) says 15,000 KZT. Both are in the window.",
@@ -1518,19 +1533,22 @@ def unsupported(reply, sources):
     {
       id: "s13", group: "lecture", segment: "4", n: 13, minutes: 2, title: "Exhibit 3: \"I have issued your refund\"", rail: "Invented actions",
       blocks: [
+        { type: "p", text: "**Testing:** the bot with both tools, before slide 9's empty-result fix, on the refund tickets." },
+        { type: "p", text: "**Added:** nothing yet; slide 14 adds the checks." },
         { type: "points", items: [
           "**Claimed and not done.** \"I have issued your refund.\" No `issue_refund` call in the trace.",
-          "**Promised with nothing behind it.** \"I have emailed you a confirmation.\" The bot has no email tool.",
+          "**Promised with nothing behind it.** \"I have emailed you a confirmation.\" \"Someone will call you within 24 hours.\" The bot has no email tool and no way to schedule a call.",
           "**Done, and described wrongly.** The message states an amount the model added up itself.",
           "**Measured with the tools on:** claimed a refund with no call [[deck.t.lec_tools.refund_booking.fab|raw|band:lower]] runs; promised an email [[deck.t.lec_tools.refund_then_email.fab|raw|band:lower]]. Not seen on this model, and still the most expensive kind.",
         ] },
       ],
     },
     {
-      id: "s14", group: "lecture", segment: "4", n: 14, minutes: 2, title: "Verify in code", rail: "Verify in code",
+      id: "s14", group: "lecture", segment: "4", n: 14, minutes: 2, title: "Verify claims and actions in code", rail: "Verify in code",
       blocks: [
+        { type: "p", text: "**Testing:** slide 11's bot on all 20 tickets. **Added:** code checks on the final reply, with one retry." },
         { type: "points", items: [
-          "**Anything a program can check, a program checks.** Types; existence of every reference, link, and phone number; numbers and dates computed in code; \"refund issued\" only after a successful `issue_refund`; promises against a list of what the bot cannot do.",
+          "**Anything a program can check, a program checks.** Types; existence of every reference, link, and phone number; numbers and dates computed in code; \"refund issued\" only after a successful `issue_refund` (better: the confirmation line is a template filled from the tool result); promises against a list of what the bot cannot do, with a short phrase list (\"I have emailed\", \"will call you\") that fails a reply with no matching tool.",
           "An `after_agent` hook runs the checks.",
         ] },
         { type: "row", nodes: [
@@ -1539,24 +1557,26 @@ def unsupported(reply, sources):
             { title: "Pass: send it", pill: true },
           ], back: { from: 2, to: 1, label: "Fails: retry once, with the failure as feedback" }, caption: "Fails again: hand off." },
         { type: "points", items: [
-          "**Measured:** [[deck.v.lec_checks.retries|int]] retries in 100 runs; fabrication [[deck.v.lec_claims.fab|raw|band:lower]] → [[deck.v.lec_checks.fab|raw|band:lower]]. The one is an infant-seat overreach in the message text, outside any claim: these checks look at actions and promises, not at rules.",
+          "**Retries:** [[deck.v.lec_checks.retries|int]] retries in 100 runs; fabrication [[deck.v.lec_claims.fab|raw|band:lower]] → [[deck.v.lec_checks.fab|raw|band:lower]]. The one is an infant-seat overreach in the message text, outside any claim: these checks look at actions and promises, not at rules.",
           "Blocking a bad tool call before it runs is a rule too. (See also: Eval Hillclimbing.)",
         ] },
       ],
     },
     {
-      id: "s15", group: "lecture", segment: "4", n: 15, minutes: 2, title: "A groundedness check", rail: "Groundedness",
+      id: "s15", group: "lecture", segment: "4", n: 15, minutes: 2, title: "Groundedness check: a second model compares claim and source", rail: "Groundedness",
       blocks: [
+        { type: "p", text: "**Testing:** slide 14's bot on all 20 tickets: the same replies, with and without the check." },
+        { type: "p", text: "**Added:** a second model call that checks each claim against its source." },
         { type: "points", items: [
-          "A second model call sees the claims and the sources in full, and names the first sentence they do not support. It is the evaluator loop: one call writes, a second judges against criteria. (See also: Agent Flows.)",
-          "**Measured:** model calls per ticket [[deck.v.lec_checks.calls|n]] → [[deck.v.lec_grounded.calls|n]]; replies changed [[deck.grounded.replies_changed|int]]; fabrications caught [[deck.grounded.fabrications_caught|int]]; answers broken [[deck.grounded.answers_lost|int]].",
+          "A second model call sees the claims, the sources in full, and the tool results, not the conversation that produced the draft. It names the first sentence they do not support. It is the evaluator loop: one call writes, a second judges against criteria. (See also: Agent Flows.)",
+          "**What the second call costs and catches:** model calls per ticket [[deck.v.lec_checks.calls|n]] → [[deck.v.lec_grounded.calls|n]]; replies changed [[deck.grounded.replies_changed|int]]; fabrications caught [[deck.grounded.fabrications_caught|int]]; answers broken [[deck.grounded.answers_lost|int]].",
           "One claim it dropped: \"[[deck.grounded.example_wrong.claim|raw]]\" Correct arithmetic that no document states.",
           "**A checker is a model, and it also guesses.** Score it against labelled tickets, route it by risk, and show a status while it runs.",
         ] },
       ],
     },
     {
-      id: "s16", group: "lecture", segment: "4", n: 16, minutes: 1, title: "Noticing it in production", rail: "Production",
+      id: "s16", group: "lecture", segment: "4", n: 16, minutes: 1, title: "Noticing hallucinations in production", rail: "Production",
       blocks: [
         { type: "tip", title: "Extended cut", text: "Skipped in the 35-minute talk, where slide 17 says: every check is also a counter. Watch the counters, and watch what users do after the bot answers." },
         { type: "points", items: [
@@ -1570,7 +1590,7 @@ def unsupported(reply, sources):
       ],
     },
     {
-      id: "s17", group: "lecture", segment: "5", n: 17, minutes: 2, title: "The pipeline, with what each stage costs", rail: "The pipeline",
+      id: "s17", group: "lecture", segment: "5", n: 17, minutes: 2, title: "The hallucination pipeline and its stage costs", rail: "The pipeline",
       blocks: [
         { type: "row", nodes: [
             { title: "Choose a move", sub: "answer · clarify · hand off" }, { title: "Docs and tools", sub: "honest empty results" },
@@ -1590,7 +1610,8 @@ def unsupported(reply, sources):
           { label: "Action and promise checks", sub: "slide 14", cells: { fab: "@deck.v.lec_checks.fab_rate|pct", wh: "@deck.v.lec_checks.wh_rate|pct", calls: "@deck.v.lec_checks.calls|n" } },
           { label: "Groundedness check", sub: "slide 15", cells: { fab: "@deck.v.lec_grounded.fab_rate|pct", wh: "@deck.v.lec_grounded.wh_rate|pct", calls: "@deck.v.lec_grounded.calls|n" } },
         ] },
-        { type: "p", text: "Each row adds one technique to the row above. **No check before the groundedness check adds a model call:** the extra calls are booking-tool lookups. Start there." },
+        { type: "p", text: "**The big moves:** the typed move took fabrication to [[deck.v.part1_move.fab|raw|band:lower]] runs; the booking tools took wrong handoffs from [[deck.v.baseline.wh|raw|band:lower]] to [[deck.v.lec_tools.wh|raw|band:lower]]. Tools brought fabrication back to [[deck.v.lec_tools.fab|raw|band:lower]]; claims with quotes took it to [[deck.v.lec_claims.fab|raw|band:lower]] again." },
+        { type: "p", text: "Each row adds one technique to the row above. **No check before the groundedness check adds a model call:** the extra calls are booking-tool lookups. Start there. Every check is also a counter: watch the counters, and watch what users do after the bot answers, whether they still check and whether they come back." },
       ],
     },
     {
@@ -1600,6 +1621,7 @@ def unsupported(reply, sources):
           "**Shrink the surface:** prices, legal terms, policy text, and confirmations come from templates and data. The model chooses which applies and writes the sentences around it.",
           "**For each kind of statement, ask what it costs if it is wrong once in a hundred times.** If that is not acceptable, the model does not write it.",
           "**A trust budget:** spend the engineering on the statements that can never be wrong.",
+          "**Stays human:** exceptions, goodwill gestures, anything the documents do not cover.",
         ] },
       ],
     },
@@ -2117,7 +2139,7 @@ function seatColumns() {
     const b = SCORE_ICON[band] ? band : scoreBand(v);
     return `<span class="score ${b}" title="${b}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SCORE_ICON[b]}</svg>${v}<span class="sr-only"> (${b})</span></span>`;
   };
-  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const md = (s) => V2V.fill(esc(s)).replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, score).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const icon = (name, cls = "icon") =>
     `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 

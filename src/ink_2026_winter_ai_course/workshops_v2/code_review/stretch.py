@@ -114,7 +114,7 @@ def merge(passes: dict[str, ContextReview | None]) -> list[tuple[str, ContextFin
     raise NotImplementedError("Part 4: write merge")
 
 
-# Part 6: scoped re-review, and two more verdicts.
+# Part 6: scoped re-review and split verdicts.
 
 MAX_CHANGED_LINES = 400
 

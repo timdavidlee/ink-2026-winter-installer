@@ -77,6 +77,9 @@
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -641,7 +644,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -894,7 +897,7 @@ const DECK = {
           ["**Agent Skills as an open standard**", "Agent Skills (folders of instructions that an agent loads when a task needs them) were one company's standard, Anthropic's.", "The standard belongs to a foundation under the Linux Foundation, and more than 70 agent platforms have integrated it.", "- Anthropic\u00a0[1]\n- Anthropic\u00a0[7]\n- Anthropic\u00a0[11]"],
           ["**Limits and permissions around the agent**", "Each team wrote its own limits around an agent.", "The platforms have limits built in: a spending budget for a session, a rule for each tool call, an identity and a sandbox for each agent.", "- Anthropic\u00a0[1]\n- Google\u00a0[12]\n- LangChain\u00a0[13]"],
         ] },
-        { type: "callout", scale: 0.7, text: "**One reason for the last row:** on 21 November, Together AI reported that an AI coding agent committed a credential to a public repository, and stored prompt samples were downloaded [14]." },
+        { type: "callout", scale: 0.7, text: "**Why agents need limits:** on 21 November, Together AI reported that an AI coding agent committed a credential to a public repository, and stored prompt samples were downloaded [14]." },
         { type: "p", scale: 0.7, text: "Released from July to November 2026. Row order: this course's own ranking. **[n]** is a source on slide 6." },
       ],
     },
@@ -905,14 +908,14 @@ const DECK = {
       blocks: [
         { type: "table", head: ["Day", "Sessions"], rows: [
           ["**Thursday**", "Agent Frameworks (lecture only)"],
-          ["**Friday**", "Agent Anatomy 101 · Using AI for Code Reviews · Agent Optimization · Hallucination"],
+          ["**Friday**", "Agent Anatomy 101 · Using AI for Code Reviews · Agent Flow and Optimization Overview · Hallucination"],
           ["**Saturday**", "MCP · Eval Hillclimbing · Decision, Extract, and Other LLMs"],
-          ["**Self-study**", "Agent Flows · Search and Agents · Tool Management · Product Specs · Eval-Driven AI Design"],
+          ["**Self-study**", "Agent Flows · Agent Optimization · Search and Agents · Tool Management · Product Specs · Eval-Driven AI Design"],
         ] },
         { type: "points", items: [
           "**Agent Anatomy 101 comes first.** Every other session assumes only 101.",
-          "**Each session after Thursday** is a lecture, then a lab.",
-          "**Self-study sessions** have the same lesson pages and labs. You do them in your own time.",
+          "**Each session after Thursday is a lecture, then a lab.**",
+          "**Self-study sessions have the same lesson pages and labs.** You do them in your own time.",
         ] },
       ],
     },
@@ -959,7 +962,7 @@ const DECK = {
             { type: "code", lang: "text", scale: 0.8, text: "uv run lab agent_anatomy_101 starter.py --offline\nuv run lab agent_anatomy_101 starter.py\nuv run lab-site" },
             { type: "points", scale: 0.85, items: [
               "`--offline` replays the recorded model replies: no key, no cost. Your own code still runs.",
-              "**With no flag,** the lab calls a real model through OpenRouter.",
+              "**Live run, no flag:** the lab calls a real model through OpenRouter.",
               "`uv run lab-site` serves the lesson pages and the live lab tracker.",
               { text: "**When you are lost:** the lesson page has every step and fact. In Claude Code:", sub: [
                 "`/lab-status` shows which step you are on",

@@ -77,6 +77,9 @@
   font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
 }
 
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
 /* --- Score with a green / amber / red band and an icon --- */
 .v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2-score.good { color: var(--ok); background: var(--ok-soft); }
@@ -639,7 +642,7 @@ const V2V = (() => {
   function md(s) {
     return fill(esc(s)
       .replace(/\{\{([^}|]+?)(?:\|(good|fair|poor))?\}\}/g, (_, v, b) => score(v, b || band(v) || "fair")))
-      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^(\s*)\*\*(.+?)\*\*/, '$1<strong class="v2-lead">$2</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
 
   /* ---------- 1. Four-box diagram: LLM, system prompt, tools, loop ---------- */
@@ -901,7 +904,7 @@ const DECK = {
       ],
     },
     {
-      kicker: "Act 1 · The parts", marker: "loop", title: "The loop in 15 lines",
+      kicker: "Act 1 · The parts", marker: "loop", title: "The agent loop in 15 lines",
       blocks: [{ type: "cols", widths: "minmax(0, 1.9fr) minmax(0, 1fr)", items: [
         [{ type: "code", lang: "python", file: "by hand · imports: ChatOpenRouter, SystemMessage, HumanMessage, ToolMessage", text:
 `model = ChatOpenRouter(model=MODEL_ID)
@@ -928,7 +931,7 @@ while True:
 
     /* ---------------- Act 2: One turn under the microscope ---------------- */
     {
-      kicker: "Act 2 · One turn under the microscope", marker: "loop", title: "Live: one turn",
+      kicker: "Act 2 · One turn under the microscope", marker: "loop", title: "Live: one agent turn is a growing list of messages",
       blocks: [
         { type: "trace", title: "refund.json · result[\"messages\"]", lines: [
           ["you", "HumanMessage · [[refund.question|raw]]"],
@@ -994,7 +997,7 @@ while True:
       ],
     },
     {
-      kicker: "Act 2 · Channel: content", marker: "llm", title: "Why is the content empty?",
+      kicker: "Act 2 · Channel: content", marker: "llm", title: "Why a reply's content is empty: replies that call tools often carry no text",
       blocks: [
         { type: "code", lang: "text", file: "the two AIMessages from slide 4", text:
 `step 1   ai.content          ''
@@ -1031,7 +1034,7 @@ step 2   ai.content          'Yes, order 4417 is eligible for a refund of up to 
       ],
     },
     {
-      kicker: "Act 2 · Channel: tool calls", marker: "tools", title: "Who actually runs the tool?",
+      kicker: "Act 2 · Channel: tool calls", marker: "tools", title: "Who actually runs a tool: your code, never the model",
       blocks: [{ type: "cols", widths: "minmax(0, 1.1fr) minmax(0, 1fr)", items: [
         [{ type: "code", lang: "python", file: "step 1: ai.tool_calls, then your code", text:
 `[{"name": "check_refund_eligibility",
@@ -1085,7 +1088,7 @@ ToolMessage(content=str(result),
       ] }],
     },
     {
-      kicker: "Act 2 · The loop", marker: "loop", title: "How does it know when to stop?",
+      kicker: "Act 2 · The loop", marker: "loop", title: "How does the agent know when to stop: a reply with no tool calls ends the loop",
       blocks: [
         { type: "cols", widths: "minmax(0, 2.3fr) minmax(0, 1fr)", items: [
           [{ type: "loop", highlight: "decide", sub: { decide: "ai.tool_calls" } }],
@@ -1097,7 +1100,7 @@ ToolMessage(content=str(result),
       ],
     },
     {
-      kicker: "Act 2 · Channel: finish reason", marker: "llm", title: "Then what is the finish reason for?",
+      kicker: "Act 2 · Channel: finish reason", marker: "llm", title: "What the finish reason is for: a cut-off reply can look finished",
       blocks: [{ type: "cols", widths: "minmax(0, 1fr) minmax(0, 1fr)", items: [
         [{ type: "trace", title: "refund-max220.json · step 2", lines: [
           ["you", "[[refund-max220.question|raw]]"],
@@ -1141,7 +1144,7 @@ ToolMessage(content=str(result),
       ],
     },
     {
-      kicker: "Act 2 · The loop", marker: "loop", title: "Could it loop forever?",
+      kicker: "Act 2 · The loop", marker: "loop", title: "Could an agent loop forever: loops need guardrails",
       blocks: [
         { type: "stats", scale: .72, items: [
           ["@runaway.model_calls", "model calls, then the lab's ceiling stopped it"],
@@ -1203,7 +1206,7 @@ agent.invoke({"messages": [HumanMessage("What was the total of that order again?
       ],
     },
     {
-      kicker: "Act 3 · What is in the context window", marker: "prompt", title: "What actually gets sent",
+      kicker: "Act 3 · What is in the context window", marker: "prompt", title: "What actually gets sent to the model: requests carry more than your prompt",
       blocks: [{ type: "cols", widths: "minmax(0, 1fr) minmax(0, 2fr)", items: [
         [{ type: "points", scale: .72, items: [
           "**The request contains more than the prompt you wrote.**",
@@ -1263,7 +1266,7 @@ def log_request(request, handler):
       ],
     },
     {
-      kicker: "Act 4 · Changing the anatomy at runtime", tags: ["cut1", "cut2"], title: "Three more levers, coming later",
+      kicker: "Act 4 · Changing the anatomy at runtime", tags: ["cut1", "cut2"], title: "Three more runtime levers: tools, prompt and output, in later lectures",
       blocks: [
         { type: "fourbox", levers: {
           loop: "**Loop:** middleware (slide 17)",
@@ -1277,7 +1280,7 @@ def log_request(request, handler):
 
     /* ---------------- Recap ---------------- */
     {
-      kicker: "Recap and lab handoff", title: "Two agents, explained",
+      kicker: "Recap and lab handoff", title: "Two agents that went wrong, explained: an unchecked cut-off and a missing guardrail",
       blocks: [
         { type: "exhibits", resolved: true, scale: .82, items: [
           { title: "The answer stops mid-sentence", lines: [["model", "[[refund-max220.final|raw]]", "cut"]],

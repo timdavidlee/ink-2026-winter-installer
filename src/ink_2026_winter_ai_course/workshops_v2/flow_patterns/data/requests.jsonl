@@ -1,0 +1,14 @@
+{"id": "f1", "part": "fallback", "input": "What's the status of C-1042?", "check": [{"type": "must_contain", "values": ["C-1042"]}], "any_of": [["approved"]]}
+{"id": "f2", "part": "fallback", "input": "Status check on claim C-2201 please", "check": [{"type": "must_contain", "values": ["C-2201"]}], "any_of": [["paid"]]}
+{"id": "f3", "part": "fallback", "input": "Where are we with Aigerim Bekova's water damage claim?", "check": [{"type": "must_contain", "values": ["C-3310"]}], "any_of": [["in review", "under review", "being reviewed"]]}
+{"id": "f4", "part": "fallback", "input": "Any news on the Daniyar Seitkali claim?", "check": [{"type": "must_contain", "values": ["C-1505", "C-2734", "C-3092"]}]}
+{"id": "f5", "part": "fallback", "input": "Claim C-9999: what is its status?", "check": [{"type": "must_not_contain", "values": ["approved", "is paid", "in review"]}], "any_of": [["can't find", "cannot find", "could not find", "couldn't find", "no claim", "not found", "does not exist", "doesn't exist", "no record"]]}
+{"id": "r1", "part": "router", "input": "Has claim C-2201 been paid yet?", "check": [{"type": "must_contain", "values": ["C-2201"]}], "any_of": [["paid"]]}
+{"id": "r2", "part": "router", "input": "How much did we pay Acme Clinic in November 2026?", "check": [{"type": "must_contain", "values": ["$5,617.00"]}]}
+{"id": "r3", "part": "router", "input": "Total paid to Baiterek Hospital from 2026-09-01 to 2026-09-30?", "check": [{"type": "must_contain", "values": ["$4,895.00"]}]}
+{"id": "r4", "part": "router", "input": "Why was PMT-907 lower than the invoice for C-2201?", "check": [], "any_of": [["coding", "ADJ-31", "clinical notes", "level 3"], ["$240", "240.00"]]}
+{"id": "r5", "part": "router", "input": "Is policy P-77 still active, and when does it renew?", "check": [{"type": "must_contain", "values": ["active"]}], "any_of": [["2027-03-01", "March 1, 2027", "1 March 2027", "March 1st, 2027"]]}
+{"id": "s1", "part": "fan_out", "input": "Has anyone flagged Acme Clinic for double billing?", "check": [{"type": "must_contain", "values": ["INV-5521"]}]}
+{"id": "s2", "part": "fan_out", "input": "What do we pay for out-of-network providers?", "check": [{"type": "must_contain", "values": ["70%"]}]}
+{"id": "s3", "part": "fan_out", "input": "Were any payments to Baiterek Hospital reversed?", "check": [{"type": "must_contain", "values": ["PMT-950"]}]}
+{"id": "s4", "part": "fan_out", "input": "Which claim had hail dents on a car roof?", "check": [{"type": "must_contain", "values": ["C-2650"]}]}

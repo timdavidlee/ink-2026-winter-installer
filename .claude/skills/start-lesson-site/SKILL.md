@@ -43,7 +43,7 @@ Don't open a browser. Give the links for the participant to click:
   - its "Try the application" page, for the six labs that have one: `http://127.0.0.1:8602/try.html?lab=<lab folder>`
 - With no lab name, the tracker's list of labs: http://127.0.0.1:8602/lab.html
 
-The lab folders are `agent_anatomy_101`, `agent_flows`, `agent_optimization`, `code_review`, `decision_extract`, `eval_driven_ai_design`, `eval_hillclimbing`, `hallucination`, `mcp`, `product_specs`, `search_and_agents`, and `tool_management`. The lab name is the same word as the folder, with one exception: Agent Flows has the page `agent_flows.html` and the tracker `lab.html?lab=agent_flows_v2`.
+The lab folders are `agent_anatomy_101`, `agent_flows`, `agent_optimization`, `code_review`, `decision_extract`, `eval_driven_ai_design`, `eval_hillclimbing`, `flow_patterns`, `hallucination`, `mcp`, `product_specs`, `search_and_agents`, and `tool_management`. The lab name is the same word as the folder, with one exception: Agent Flows has the page `agent_flows.html` and the tracker `lab.html?lab=agent_flows_v2`. Flow Patterns has the lesson page `agent_flow_and_optimization_overview.html`; its tracker is `lab.html?lab=flow_patterns`.
 
 Two labs have a lesson page and no tracker: `decision_extract` and `product_specs`. Give only the lesson page for them.
 

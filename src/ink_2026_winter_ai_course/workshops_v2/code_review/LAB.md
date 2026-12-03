@@ -158,7 +158,7 @@ uv run lab code_review starter.py context --pr 1 --card b --offline
 
 Under context card A: `approve 10`, and the scale finding is a `nit` in 8 of 9. Under context card B: `request_changes 10`, and the scale finding is `blocking` in 10 of 10, citing `if_it_fails`. Each finding now shows the context field in brackets. Same diff, same prompt, two right answers: severity was a guess until the reviewer had context. No extra model call.
 
-**Step 3: the clean PR again** (lecture slide 4).
+**Step 3: score the context block on clean PR 0** (lecture slide 4).
 
 **Goal:** score the context block on the clean PR too: the noise count on PR 0. A context block is more text for the reviewer to react to.
 
@@ -202,7 +202,7 @@ uv run lab code_review starter.py pool --pr 5 --offline
 
 `found in 9 of 30`. Each `+` is a review that found it.
 
-**Step 5: group and vote** (lecture slide 14).
+**Step 5: group the findings and vote** (lecture slide 14).
 
 **Goal:** run N reviews and group matching findings, then vote. Keeping anything any run found cuts misses and adds noise. Keeping what k of N found does the reverse.
 
@@ -246,7 +246,7 @@ In `starter.py`, write `group(reviews)`. Keep a list of groups; each group is a 
 
 Check: run `uv run lab code_review starter.py vote --pr 5 --offline`. It draws 1,000 groups of five reviews from the pool and votes each. The `utc kept` column goes from `30%` for one review to `85%` when any run's finding is kept, and down to `12%` for 3 of 5; the other findings kept go from 1.5 to 4.4 to 0.9. Keeping what any run found cuts misses and adds noise; keeping what most runs found does the reverse.
 
-**Step 6: one live batch of five** (lecture slide 14).
+**Step 6: one live batch of five reviews** (lecture slide 14).
 
 **Goal:** make one live batch of five, and vote on it with your `vote`.
 
