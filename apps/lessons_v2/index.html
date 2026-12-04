@@ -187,7 +187,7 @@ a.lesson:hover { border-color: var(--accent); box-shadow: var(--shadow); transfo
   <div class="page">
     <div class="eyebrow">
       <span>Jump page</span>
-      <span class="chip" id="countChip" data-version="v336"><svg class="icon"><use href="#i-calendar"/></svg></span>
+      <span class="chip" id="countChip" data-version="v338"><svg class="icon"><use href="#i-calendar"/></svg></span>
     </div>
     <h1>Which lesson is next?</h1>
     <p class="lede">Pick your day, then your slot.</p>
@@ -208,7 +208,7 @@ a.lesson:hover { border-color: var(--accent); box-shadow: var(--shadow); transfo
 // TRY_LABS: the labs with a "Try the application" page (try.html?lab=<name>, the name of the lesson page;
 // it needs `uv run lab-site`), shown as a link under the deck links. The list is LABS and
 // FLOW_LABS in workshops_v2/shared/try_app.py.
-// optional: true leaves a session out of the day's count (it shows as "+ 1 optional").
+// optional: true leaves a session out of the day's count (it shows as "+ 1 optional"). Give it slot "+".
 // minutes: the session's length on its card, when it is not 60.
 // intro: true marks the course intro deck. Its card shows before slot 1 and is not counted as a session.
 // selfStudy (on a day, not a lesson): true marks a column that is not a teaching day. The header chip
@@ -290,6 +290,14 @@ const DAYS = [
         ],
         extended: "the acceptance rule, tool edits, and other primitives",
         href: "eval_hillclimbing.html", deck: "eval_hillclimbing-slides.html", extendedDeck: "eval_hillclimbing-extended-slides.html" },
+      { slot: "+", optional: true, id: "v2-auto-hillclimb", minutes: 20, title: "Automatic Hillclimb",
+        lead: "Optional, after Eval Hillclimbing: a worked example, not a lab. The same loop, with no person in it.",
+        points: [
+          "Kokzhal Ski Resort's guest-services agent: 10 of 22 cases at the start",
+          "A model reads the failing traces and suggests changes; the loop applies each and measures again",
+          "Kept, reverted, or left for a person: four rounds to 20 of 22",
+        ],
+        href: "auto_hillclimb.html" },
       { slot: 3, id: "v2-decision-extract", title: "Decision, Extract, and Other LLMs",
         lead: "Not every step needs a chat model: models that read once and answer from a menu or a form.",
         points: [
@@ -351,14 +359,6 @@ const DAYS = [
           "Read its failures; add only the parts they ask for",
         ],
         href: "eval_driven_ai_design.html", deck: "eval_driven_ai_design-slides.html" },
-      { slot: 7, id: "v2-auto-hillclimb", minutes: 20, title: "Automatic Hillclimb",
-        lead: "A worked example, not a lab: read it after Eval Hillclimbing. The same loop, with no person in it.",
-        points: [
-          "Kokzhal Ski Resort's guest-services agent: 10 of 22 cases at the start",
-          "A model reads the failing traces and suggests changes; the loop applies each and measures again",
-          "Kept, reverted, or left for a person: four rounds to 20 of 22",
-        ],
-        href: "auto_hillclimb.html" },
     ],
   },
 ];
@@ -387,7 +387,7 @@ function lessonCard(l) {
   ].filter(Boolean);
   return `<li${links.length > 1 ? ` class="links-${links.length}"` : ""}><${tag} class="lesson"${attrs}>
     <div class="meta">
-      <span class="slot" aria-label="Slot ${l.slot}">${l.slot}</span>
+      <span class="slot" aria-label="${l.optional ? "Optional" : `Slot ${l.slot}`}">${l.slot}</span>
       <span class="chip">${icon("clock")}${l.minutes || 60} min</span>
       <span class="id">${esc(l.id)}</span>
     </div>

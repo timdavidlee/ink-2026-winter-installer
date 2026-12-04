@@ -50,4 +50,4 @@ Cost: $0.26 for the whole run (agent and proposer).
 
 ## Status
 
-Self-Study since 2026-12-04: it ships to participants, and the jump page links the page from the Self-Study column. It is not a lab: no `LAB.md`, no steps, nothing to write. Read the page, then run the replay and read `loop.py`.
+Ships since 2026-12-04. The jump page links the page from an optional Saturday card, right after Eval Hillclimbing. It is not a lab: no `LAB.md`, no steps, nothing to write. Read the page, then run the replay and read `loop.py`.
