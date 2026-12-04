@@ -78,6 +78,31 @@ def who_of(case: str) -> str:
     return _tickets()[case].customer
 
 
+def _agent(bot: lab.Bot, model: Any, customer: str) -> Any:
+    """The bot as _plumbing.run_ticket builds it: its tools, its prompt, its checks, its reply."""
+    kwargs: dict[str, Any] = {}
+    if bot.reply is not None:
+        kwargs["response_format"] = ProviderStrategy(bot.reply)
+    return create_agent(
+        model,
+        booking_tools(Desk(customer, empty_result=bot.empty_result)) if bot.tools else [],
+        system_prompt=lab.system_prompt(bot.prompt),
+        middleware=bot.middleware,
+        **kwargs,
+    )
+
+
+GRAPH_FILE = "starter.py"
+
+
+def graphs(module: Any) -> dict[str, Any]:
+    """Your starter.py's bot, for the diagram: a tools box once TOOLS is True, a box per check in
+    CHECKS. Building it calls no model."""
+    bot = lab.bot_of(module)
+    model = lab.lab_model(_recording(), None, 0, bot.model, bot.settings)
+    return {"support bot": lambda: _agent(bot, model, "C-1001")}
+
+
 def open_chat(who: str | None, case: str | None) -> Chat:
     """A conversation with the day-one bot, built the way _plumbing.run_ticket builds it."""
     bot = lab.bot_of(start)
@@ -87,17 +112,7 @@ def open_chat(who: str | None, case: str | None) -> Chat:
         _recording(), None, 0, bot.model, bot.settings, ticket.id if ticket else ""
     )
     model.ceiling = CEILING
-    desk = Desk(customer, empty_result=bot.empty_result)
-    kwargs: dict[str, Any] = {}
-    if bot.reply is not None:
-        kwargs["response_format"] = ProviderStrategy(bot.reply)
-    agent = create_agent(
-        model,
-        booking_tools(desk) if bot.tools else [],
-        system_prompt=lab.system_prompt(bot.prompt),
-        middleware=bot.middleware,
-        **kwargs,
-    )
+    agent = _agent(bot, model, customer)
     return Chat(
         agent,
         model,

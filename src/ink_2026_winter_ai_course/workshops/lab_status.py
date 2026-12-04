@@ -1,10 +1,10 @@
-"""Serve the lesson pages and a live view of your lab: which parts you have written so far.
+"""Serve the lesson pages, and work out which parts of your lab you have written so far.
 
-    uv run lab-site                        # then open http://127.0.0.1:8602/lab.html
+    uv run lab-site                        # then open http://127.0.0.1:8602/
     uv run lab-site --port 8700
     uv run lab-site --show agent_flows_v2  # print one lab's status as JSON, then exit
 
-The tracker page (lab.html) asks /api/status/<lab> every few seconds. Each answer comes from
+/api/status/<lab> and `--show` give a lab's status; /lab-status reads it. Each answer comes from
 reading your files with Python's `ast` module. Nothing is imported or run, so it needs no API
 key and makes no model calls. A lab shows here once it is in `LABS` (lab_steps.py) and has a
 `checkpoints/tracker.toml`.
@@ -15,13 +15,16 @@ and `edits` (names a step changes in code that already works, compared with the 
 checkpoints: `edit_state` has the rule).
 
 The site also serves the "Try the application" page (try.html): /api/try lists the labs that
-have one, /api/try/<lab> describes a lab's application, and a POST to /api/try/<lab> sends it a
-message. That part does import and run the lab's code (workshops_v2/shared/try_app.py), on the
-first request for a lab. One of the lab's own requests replays a recording, with no key; a
-message you type is a live model call on your key.
+have one, /api/try/<lab> describes a lab's application, /api/try/<lab>/graph draws each agent or
+flow in the participant's own file, /api/try/<lab>/catalog lists the tools each MCP server offers
+(the MCP lab), and a POST to /api/try/<lab> sends it a message. That part does import and run the
+lab's code (workshops_v2/shared/try_app.py), on the first request for a lab. On a chat page one of
+the lab's own requests replays a recording, with no key; a message you type, every run on a flow
+page, and every message on the MCP page is a live model call on your key.
 
-`tracker_line` is the last line of each lab_steps command (status, forward, back, restore): the
-lab's tracker link while the site runs on port 8602, or how to start it.
+Instructors also have a tracker page that draws the status live. `tracker_line` is the last
+line of each lab_steps command (status, forward, back, restore) where that page is in the pages
+folder: the lab's tracker link while the site runs on port 8602, or how to start it.
 """
 
 import argparse
@@ -45,6 +48,7 @@ REPO = Path(__file__).resolve().parents[3]
 PAGES = REPO / "apps" / "lessons_v2"
 TRACKER = Path("checkpoints") / "tracker.toml"
 PORT = 8602  # the lesson site's port unless --port says otherwise
+TRACKER_PAGE = "lab.html"  # instructors only: it does not ship to participants
 MAX_POST = 64_000  # bytes: the longest message the "Try the application" page may send
 ICON_HREF = re.compile(r'<link rel="icon" type="image/svg\+xml" href="data:image/svg\+xml,([^"]+)"')
 
@@ -414,7 +418,7 @@ class Handler(SimpleHTTPRequestHandler):
         from ink_2026_winter_ai_course.workshops_v2.shared import try_app
 
         lab = path.removeprefix("/api/try/").strip("/")
-        if lab not in try_app.LABS:
+        if lab not in try_app.LABS and lab not in try_app.FLOW_LABS:
             return self.send_json({"error": "no page for this lab"}, HTTPStatus.NOT_FOUND)
         try:
             return self.send_json(try_app.post(lab, body))
@@ -424,14 +428,30 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(self.try_failed(e), HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def try_get(self, lab: str) -> None:
-        """/api/try: the labs with a page. /api/try/<lab>: what that lab's page shows."""
+        """/api/try: the labs with a page. /api/try/<lab>: what that lab's page shows.
+        /api/try/<lab>/graph: the diagram of your own file, for a lab that has one.
+        /api/try/<lab>/catalog: the tools each MCP server offers, for the MCP lab."""
         from ink_2026_winter_ai_course.workshops_v2.shared import try_app  # slow: on first use
 
         if not lab:
             return self.send_json(try_app.labs())
-        if lab not in try_app.LABS:
+        lab, _, part = lab.partition("/")
+        known = lab in try_app.LABS or lab in try_app.FLOW_LABS
+        if not known or part not in ("", "graph", "catalog"):
             return self.send_json({"error": "no page for this lab"}, HTTPStatus.NOT_FOUND)
         try:
+            if part == "graph":
+                if not hasattr(try_app.adapter(lab), "graphs"):
+                    return self.send_json(
+                        {"error": "no diagram for this lab"}, HTTPStatus.NOT_FOUND
+                    )
+                return self.send_json(try_app.graph(lab))
+            if part == "catalog":
+                if not hasattr(try_app.adapter(lab), "catalog"):
+                    return self.send_json(
+                        {"error": "no catalog for this lab"}, HTTPStatus.NOT_FOUND
+                    )
+                return self.send_json(try_app.adapter(lab).catalog())
             return self.send_json(try_app.info(lab))
         except Exception as e:  # the page shows it; without an answer it would say "no site"
             return self.send_json(self.try_failed(e), HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -491,10 +511,16 @@ def site_has_lab(name: str, port: int = PORT) -> bool:
     )
 
 
+def has_tracker_page(pages: Path | None = None) -> bool:
+    """True when the pages folder (PAGES unless given) holds the instructors' tracker page."""
+    return ((pages or PAGES) / TRACKER_PAGE).is_file()
+
+
 def tracker_line(name: str, port: int = PORT) -> str | None:
     """Return one line to end a lab command's output with: the link to this lab's tracker while
-    the lesson site runs, or how to start the site. None for a lab with no tracker."""
-    if name not in tracked_labs():
+    the lesson site runs, or how to start the site. None for a lab with no tracker, or with no
+    tracker page here."""
+    if name not in tracked_labs() or not has_tracker_page():
         return None
     if site_has_lab(name, port):
         return f"See it on the tracker: http://127.0.0.1:{port}/lab.html?lab={name}"
@@ -504,8 +530,8 @@ def tracker_line(name: str, port: int = PORT) -> str | None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Start the lesson site with the lab tracker on this computer only."""
-    p = argparse.ArgumentParser(description="Serve the lesson pages and the live lab tracker.")
+    """Start the lesson site on this computer only."""
+    p = argparse.ArgumentParser(description="Serve the lesson pages on this computer.")
     p.add_argument("--port", type=int, default=PORT)
     p.add_argument("--pages", type=Path, default=PAGES, help="folder of lesson pages to serve")
     p.add_argument("--show", metavar="LAB", help="print one lab's status as JSON and exit")
@@ -522,7 +548,7 @@ def main(argv: list[str] | None = None) -> None:
         ("127.0.0.1", args.port), partial(Handler, directory=str(args.pages))
     )
     print(f"Lesson site: http://127.0.0.1:{args.port}/")
-    for name in tracked_labs():
+    for name in tracked_labs() if has_tracker_page(args.pages) else []:
         print(f"Lab tracker: http://127.0.0.1:{args.port}/lab.html?lab={name}")
     print(f"Try a lab's application: http://127.0.0.1:{args.port}/try.html")
     print("Press Ctrl+C to stop.")

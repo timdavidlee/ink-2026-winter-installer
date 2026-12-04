@@ -26,7 +26,7 @@ You work with Claude Code. Each step tells you what to change and why, gives you
 
    You should see a table with one row per case, then `pass rate: 53 of 108 runs (49%)`. This is the baseline. It is also saved in `results/baseline.json`.
 
-**Meet the application first (2 minutes).** In a second terminal, start the lesson site with `uv run lab-site` (from any folder in the repository; it keeps running until you press Ctrl+C). Then open <http://127.0.0.1:8602/try.html?lab=eval_hillclimbing>. Click a few of the lab's portal messages: each one replays its recorded run, with no key and no cost. A message you type yourself runs live on your key.
+**Meet the application first (2 minutes).** In a second terminal, start the lesson site with `uv run lab-site` (from any folder in the repository; it keeps running until you press Ctrl+C). Then open <http://127.0.0.1:8602/try.html?lab=eval_hillclimbing>. Click a few of the lab's portal messages, or type your own: each one runs the assistant your `starter.py` builds, live on your key (about $0.001 a message). Keep the page open while you work: each time you save `starter.py`, it shows what you have changed so far (your levers), and each run lights its path through the agent loop, with any tool call your refund rule refused.
 
 ### How a step works
 

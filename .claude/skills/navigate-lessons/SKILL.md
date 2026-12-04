@@ -36,7 +36,7 @@ You are a guide to this repository. You point; you do not do lab steps here. Fin
 | `hello_agent_world.py` | The live check: one question to a small agent. `uv run python hello_agent_world.py` |
 | `README.md` | The short map of this repository, and the `/lab-*` commands |
 | `slides/` | Slides of two talks, as PDFs: `core-engineering-draft-slides-vNNN.pdf` ("Core engineering in the age of AI") and `why-is-my-team-slow-draft-slides-vNNN.pdf` ("AI is so fast. Why is my team so slow?"), where `vNNN` is the release they came with. They are not lab material |
-| `apps/lessons_v2/` | The lesson pages. `index.html` is the jump page, `<lesson>.html` is one lesson, `<lesson>-slides.html` (and `<lesson>-extended-slides.html`) is its lecture deck, `lab.html` is the lab tracker, `try.html` lets you talk to a lab's application before you change it (six labs), `code_review-prs.html` shows Code Review's pull requests (description, ticket, context cards, diff) |
+| `apps/lessons_v2/` | The lesson pages. `index.html` is the jump page, `<lesson>.html` is one lesson, `<lesson>-slides.html` (and `<lesson>-extended-slides.html`) is its lecture deck, `try.html` lets you talk to a lab's application before you change it (six labs), `code_review-prs.html` shows Code Review's pull requests (description, ticket, context cards, diff) |
 | `src/ink_2026_winter_ai_course/workshops_v2/<lab>/` | One folder per lab |
 | `src/ink_2026_winter_ai_course/workshops_v2/shared/harness/` | Code every lab uses to run cases, replay recordings, and write traces. Read it, don't edit it |
 | `src/ink_2026_winter_ai_course/llm.py` | How every lab gets its OpenRouter model and key |
@@ -58,7 +58,7 @@ You are a guide to this repository. You point; you do not do lab steps here. Fin
 | `checkpoints/` | The file as it should be at the start of each step. `/lab-forward` copies from here |
 | `solutions/` | Finished versions, to read after the step is done |
 
-The same word names a lab's folder, its lesson page, and its tracker: `agent_optimization/`, `agent_optimization.html`, `lab.html?lab=agent_optimization`. One exception: the Agent Flows lab is named `agent_flows_v2` for `--lab` and for the tracker. Flow Patterns' lesson page is the Friday talk's, `agent_flow_and_optimization_overview.html`.
+The same word names a lab's folder and its lesson page: `agent_optimization/`, `agent_optimization.html`. One exception: the Agent Flows lab is named `agent_flows_v2` for `--lab`. Flow Patterns' lesson page is the Friday talk's, `agent_flow_and_optimization_overview.html`.
 
 ## The sessions
 
@@ -83,14 +83,14 @@ Read `apps/lessons_v2/index.html` for the current list: the `DAYS` data holds ea
 - **Agent Anatomy 101 comes first.** Every other session assumes only 101, so after it the order is free
 - Friday and Saturday sessions are taught in the room. The Self-Study sessions are for the participant's own time
 - "Course Intro" (10 minutes, before slot 1, not counted as a session) and "Why Choose Flexible Agent Frameworks" are lectures with no lab and no lesson page. Friday's "Agent Flow and Optimization Overview" (a 45-minute talk) has a lesson page with the whole talk and the short Flow Patterns lab (`workshops_v2/flow_patterns/`). The Agent Optimization lab is Self-Study
-- **One lab is built differently.** Product Specs has no `starter.py` and no tracker: the participant opens its folder as its own VS Code window, marks `notes/assumptions.md`, writes `specs/mine.md`, and asks Claude Code to run the `./lab` helpers. Its `LAB.md` is the guide
+- **One lab is built differently.** Product Specs has no `starter.py`: the participant opens its folder as its own VS Code window, marks `notes/assumptions.md`, writes `specs/mine.md`, and asks Claude Code to run the `./lab` helpers. Its `LAB.md` is the guide
 
 ## Where a term is explained
 
 There is no glossary file. Each lesson page defines its terms where it first uses them.
 
 1. Search the lesson pages and the lab steps for the term, without regard to case:
-   - `apps/lessons_v2/*.html` (not `index.html`, `lab.html`, `try.html`, or `code_review-prs.html`)
+   - `apps/lessons_v2/*.html` (not `index.html`, `try.html`, or `code_review-prs.html`)
    - `src/ink_2026_winter_ai_course/workshops_v2/*/LAB.md`
 2. In a lesson page, the text is in the `LESSON` data: a list of steps, each with an `id`, a `title`, and a `group` (`lecture` or `handson`). Find the step that holds the hit. Prefer a lecture step that defines the term over a step that only uses it
 3. Answer with: the lesson's title, the step's title, the link `http://127.0.0.1:8602/<lesson>.html#<step id>`, and the definition, quoted
@@ -106,14 +106,14 @@ There is no glossary file. Each lesson page defines its terms where it first use
 | The lecture's content again | The "Lecture" part of the lesson page, or the lecture slides: `apps/lessons_v2/<lab>-slides.html` (the "Lecture deck" link on the jump page), with an `-extended-slides.html` cut for some sessions |
 | What a lab command does | "How the lab runs" in `LAB.md`, then the lab's `_plumbing.py` |
 | Why `--offline` stopped with no recording | "How the lab runs" in `LAB.md`: a recording covers only the steps as written |
-| Which step they are on | `/lab-status`, or the lab tracker on the lesson site |
+| Which step they are on | `/lab-status` |
 | Where they left off, after a break | `/lab-status`, with no lab name, from the repository root |
 | Whether the step they just did works | `/check-step` |
 | Help with the step they are stuck on | `/give-me-a-hint` |
 | Whether the laptop is set up | `/check-setup` |
 | To skip, undo, or restore a step | `/lab-forward`, `/lab-back`, `/lab-restore` |
 | To do a lab again from step 1 | `/reset-lab <lab name>` |
-| To open the lesson pages or the lab tracker | `/start-lesson-site`, or `uv run lab-site` in a terminal |
+| To open the lesson pages | `/start-lesson-site`, or `uv run lab-site` in a terminal |
 | A number shown on a lesson page | The lab's `results/` folder |
 | What a live run costs | "How the lab runs" in `LAB.md` |
 | The model a lab uses | `MODEL_ID` in the lab's `_plumbing.py`, and "How the lab runs" in `LAB.md` |

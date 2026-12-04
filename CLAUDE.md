@@ -5,14 +5,12 @@ This is a participant's copy of the workshop labs. The person you are working wi
 ## Layout
 
 - `src/ink_2026_winter_ai_course/workshops_v2/<lab>/`: one folder per lab. `LAB.md` has the steps, and `starter.py` is the participant's file
-- `apps/lessons_v2/`: the lesson pages. `index.html` is the jump page. `uv run lab-site` serves them at http://127.0.0.1:8602/, with a live tracker of which lab parts are written (`lab.html`) and a page to try a lab's application before changing it (`try.html`)
+- `apps/lessons_v2/`: the lesson pages. `index.html` is the jump page. `uv run lab-site` serves them at http://127.0.0.1:8602/, with a page to try a lab's application before changing it (`try.html`)
 - `slides/`: slides of two talks, as PDFs. Not lab material
 - `SETUP-macos-linux.md`, `SETUP-windows.md` (WSL 2): laptop setup, and how Claude Code gets the OpenRouter key
 - `src/ink_2026_winter_ai_course/workshops_v2/shared/`: the harness every lab uses. Read it, don't edit it
 
-When the participant asks where something is, what a term means, or which lesson to open, use the `/navigate-lessons` skill. When they ask whether a step works, use `/check-step`. When they are stuck on a step, use `/give-me-a-hint`: a hint first, not the answer. When they come back after a break or ask which step they are on, use `/lab-status`. When they ask to open the lessons or the lab tracker, use `/start-lesson-site`. Only the participant starts `/reset-lab`: never reset a lab on your own.
-
-The lab step commands (`/lab-status`, `/lab-forward`, `/lab-back`, `/lab-restore`) end with one line about the lab tracker: a link to the lab's tracker page while `uv run lab-site` runs, or how to start it. Pass that line on as the last line of your answer. Don't start the site unless the participant asks. Decision Extract and Product Specs have no tracker, so their output has no such line.
+When the participant asks where something is, what a term means, or which lesson to open, use the `/navigate-lessons` skill. When they ask whether a step works, use `/check-step`. When they are stuck on a step, use `/give-me-a-hint`: a hint first, not the answer. When they come back after a break or ask which step they are on, use `/lab-status`. When they ask to open the lessons, use `/start-lesson-site`. Only the participant starts `/reset-lab`: never reset a lab on your own.
 
 ## Running a lab
 

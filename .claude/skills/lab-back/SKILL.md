@@ -12,4 +12,4 @@ Show the participant the output above as it is. Don't read, edit, or run anythin
 
 If the output asks which step they are on, ask for the step number (from `/lab-status`'s list: `LAB.md`'s numbered steps first, then the stretch steps), then tell them to type `/lab-back N`, plus the same `--lab <name>` if they gave one.
 
-The output's last line is the link to the lab tracker ("See it on the tracker:"), or how to start the lesson site. Keep it as the last line. Don't start the site yourself. Decision Extract and Product Specs have no tracker, so their output has no such line.
+If the output ends with a tracker line ("See it on the tracker:" with a link, or how to start the lesson site), keep it as the last line, and don't start the site yourself.

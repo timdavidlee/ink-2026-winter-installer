@@ -21,6 +21,7 @@ agent.ainvoke() inside asyncio.run(), once per request, so your load_tools is `a
 
 import argparse
 import asyncio
+import functools
 import json
 import logging
 import re
@@ -163,13 +164,21 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
+# Wraps one server's web app, given its name in `urls`: the try page records each request with it.
+Wrap = Callable[[str, Any], Any]
+
+
 @contextmanager
-def serving(server: MCPServer, port: int | None = None) -> Iterator[str]:
+def serving(
+    server: MCPServer, port: int | None = None, wrap: Callable[[Any], Any] | None = None
+) -> Iterator[str]:
     """Run an MCP server over HTTP on 127.0.0.1 in a background thread; yield its URL."""
     import uvicorn
 
     port = port or free_port()
     app = server.streamable_http_app(host="127.0.0.1")
+    if wrap is not None:
+        app = wrap(app)
     web = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
     thread = threading.Thread(target=web.run, daemon=True)
     thread.start()
@@ -190,19 +199,26 @@ ExtraServers = Callable[[Urls], dict[str, MCPServer]]
 
 @contextmanager
 def all_servers(
-    build_server: Callable[[], MCPServer | None], extra: ExtraServers | None = None
+    build_server: Callable[[], MCPServer | None],
+    extra: ExtraServers | None = None,
+    wrap: Wrap | None = None,
 ) -> Iterator[Urls]:
     """Start your server (if build_server returns one), Sauda CRM's, and Tabys Intel's, then any
     extra servers (stretch), which may call the first three at the URLs they are given."""
+
+    def start(name: str, server: MCPServer) -> None:
+        app_wrap = None if wrap is None else functools.partial(wrap, name)
+        urls[name] = stack.enter_context(serving(server, wrap=app_wrap))
+
     with ExitStack() as stack:
         urls: Urls = {}
         mine = build_server()
         if mine is not None:
-            urls["deals"] = stack.enter_context(serving(mine))
-        urls["crm"] = stack.enter_context(serving(build_crm_server()))
-        urls["intel"] = stack.enter_context(serving(build_intel_server()))
+            start("deals", mine)
+        start("crm", build_crm_server())
+        start("intel", build_intel_server())
         for name, server in (extra(dict(urls)) if extra else {}).items():
-            urls[name] = stack.enter_context(serving(server))
+            start(name, server)
         yield urls
 
 

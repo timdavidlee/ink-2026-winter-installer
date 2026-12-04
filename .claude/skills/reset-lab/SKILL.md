@@ -53,4 +53,3 @@ In a few short lines:
 - Which files are back at the lab's start, and where each saved copy is
 - That `/lab-restore` puts the saved file back (add `--lab <name>` from the repository root)
 - That `/lab-status` shows step 1, and the command to run first
-- Last, the last line of the step 2 output, as it is: the link to the lab tracker, or how to start the lesson site. Decision Extract and Product Specs have no tracker, so leave this line out for them

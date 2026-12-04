@@ -214,7 +214,7 @@ Fill in the slide 12 table in your hand-in. For each question, under each driver
 
 **a. Cap the searches:** at most 4 `search_kb` calls per request, so the agent can't search in a circle.
 
-**Your turn: write the prompt.** Tell Claude to cap the agent at 4 `search_kb` calls per request in `starter.py`. Add the constant `MAX_SEARCHES = 4` (the tracker looks for this name), and in `build_agent` add `ToolCallLimitMiddleware(tool_name="search_kb", run_limit=MAX_SEARCHES)` after the plumbing's `middleware`. The cap counts per request, so use `run_limit`, not `thread_limit`, and leave its other settings at their defaults.
+**Your turn: write the prompt.** Tell Claude to cap the agent at 4 `search_kb` calls per request in `starter.py`. Add the constant `MAX_SEARCHES = 4` (/lab-status looks for this name), and in `build_agent` add `ToolCallLimitMiddleware(tool_name="search_kb", run_limit=MAX_SEARCHES)` after the plumbing's `middleware`. The cap counts per request, so use `run_limit`, not `thread_limit`, and leave its other settings at their defaults.
 
 > In `starter.py`, add `MAX_SEARCHES = 4` above `SYSTEM_PROMPT`. In `build_agent`, make `cap = ToolCallLimitMiddleware(tool_name="search_kb", run_limit=MAX_SEARCHES)` and pass `middleware=[*middleware, cap]`. Change nothing else.
 

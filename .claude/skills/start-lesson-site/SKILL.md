@@ -1,6 +1,6 @@
 ---
 name: start-lesson-site
-description: Start the local lesson site (the lesson pages and the live lab tracker) and give the participant the links to open. Use when the participant asks to open the lessons, the lesson site, a lesson page, or the lab tracker. Takes an optional lab name, to link straight to that lab.
+description: Start the local lesson site (the lesson pages and the "Try the application" pages) and give the participant the links to open. Use when the participant asks to open the lessons, the lesson site, or a lesson page. Takes an optional lab name, to link straight to that lab.
 argument-hint: "[lab name]"
 allowed-tools: Bash(uv run lab-site *), Bash(uv run lab-site), Bash(curl -s -o /dev/null -w * http://127.0.0.1:*)
 ---
@@ -9,12 +9,12 @@ allowed-tools: Bash(uv run lab-site *), Bash(uv run lab-site), Bash(curl -s -o /
 
 The participant typed: `/start-lesson-site $ARGUMENTS`
 
-The lesson site runs on the participant's own computer. It serves the lesson pages and the lab tracker, and it reads the lab files as they are now. It needs no API key and makes no model calls.
+The lesson site runs on the participant's own computer. It serves the lesson pages and the "Try the application" pages. It needs no API key, and only a message the participant types on a "Try the application" page makes a model call.
 
 ## 1. Is it running already?
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8602/lab.html
+curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8602/api/labs
 ```
 
 If this prints `200`, the site is running: skip to step 3. Don't start a second one.
@@ -39,13 +39,9 @@ Don't open a browser. Give the links for the participant to click:
 - The jump page, with every session: http://127.0.0.1:8602/
 - With a lab name, also that lab's pages:
   - its lesson page: `http://127.0.0.1:8602/<lab folder>.html`
-  - its tracker: `http://127.0.0.1:8602/lab.html?lab=<lab name>`
   - its "Try the application" page, for the six labs that have one: `http://127.0.0.1:8602/try.html?lab=<lab folder>`
-- With no lab name, the tracker's list of labs: http://127.0.0.1:8602/lab.html
 
-The lab folders are `agent_anatomy_101`, `agent_flows`, `agent_optimization`, `code_review`, `decision_extract`, `eval_driven_ai_design`, `eval_hillclimbing`, `flow_patterns`, `hallucination`, `mcp`, `product_specs`, `search_and_agents`, and `tool_management`. The lab name is the same word as the folder, with one exception: Agent Flows has the page `agent_flows.html` and the tracker `lab.html?lab=agent_flows_v2`. Flow Patterns has the lesson page `agent_flow_and_optimization_overview.html`; its tracker is `lab.html?lab=flow_patterns`.
-
-Two labs have a lesson page and no tracker: `decision_extract` and `product_specs`. Give only the lesson page for them.
+The lab folders are `agent_anatomy_101`, `agent_flows`, `agent_optimization`, `code_review`, `decision_extract`, `eval_driven_ai_design`, `eval_hillclimbing`, `flow_patterns`, `hallucination`, `mcp`, `product_specs`, `search_and_agents`, and `tool_management`. The lesson page has the folder's name, with one exception: Flow Patterns has the lesson page `agent_flow_and_optimization_overview.html`.
 
 Six labs have a "Try the application" page: `agent_anatomy_101`, `agent_optimization`, `hallucination`, `mcp`, `eval_hillclimbing`, and `decision_extract`. On it, the lab's own requests replay with no key, and a message the participant types runs live on their key.
 

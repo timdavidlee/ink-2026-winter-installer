@@ -30,7 +30,7 @@ You work with Claude Code. "How a step works", under Before you start, explains 
 
    You should see a table with one row per request, then `pass rate: 42 of 60 runs (70%)` and `tools: 3 (in this process)`. This is the baseline. It is also saved in `results/baseline.json`.
 
-**Meet the application first (2 minutes).** In a second terminal, start the lesson site with `uv run lab-site` (from any folder in the repository; it keeps running until you press Ctrl+C). Then open <http://127.0.0.1:8602/try.html?lab=mcp>. Click a few of the lab's 20 requests: each one replays its recorded run, with no key and no cost. A message you type yourself runs live on your key.
+**Meet the application first (2 minutes).** In a second terminal, start the lesson site with `uv run lab-site` (from any folder in the repository; it keeps running until you press Ctrl+C). Then open <http://127.0.0.1:8602/try.html?lab=mcp>. The page runs the agent your `starter.py` builds, live on your key (about $0.001 per message), and draws each message on the wire: the tool the model asks for, the HTTP request the MCP client sends to a server, the token it carries, and the answer. Click one of the lab's 20 requests, predict which server answers and whether another rep's deal comes back, then send it. Keep the page open while you work: it lists your server's tools again each time you save `starter.py`.
 
 ### How a step works
 

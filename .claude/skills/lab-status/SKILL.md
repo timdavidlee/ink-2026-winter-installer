@@ -12,7 +12,7 @@ Tell the participant where they are in the lab. Change no file, don't run the la
 ## If the output above lists a lab's steps
 
 1. Show the output as it is
-2. Ask the lab's tracker which parts are written. The lab's name is on the output's `Lab:` line:
+2. Ask which parts are written. The lab's name is on the output's `Lab:` line:
 
    ```bash
    uv run lab-site --show <name>
@@ -26,7 +26,7 @@ Tell the participant where they are in the lab. Change no file, don't run the la
 
 "Written" means the code changed from where the step starts. It does not mean the code works.
 
-**Last line, in every case:** the status output's last line, as it is. It is either "See it on the tracker:" with a link the participant can click, or how to start the lesson site. Don't start the site yourself. Decision Extract and Product Specs have no tracker, so their output has no such line.
+**Last line:** if the status output ends with a tracker line ("See it on the tracker:" with a link, or how to start the lesson site), that line, as it is, and don't start the site yourself.
 
 ## If the output says "Not in a lab folder"
 

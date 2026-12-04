@@ -9,7 +9,7 @@ allowed-tools: Read, Grep, Glob, Bash(uv run python -m ink_2026_winter_ai_course
 
 The participant typed: `/check-step $ARGUMENTS`
 
-Say whether the step they are on works. The lab tracker only says a part is *written*; this says whether it *works*. Change no file. Give a verdict, not a hint and not a fix.
+Say whether the step they are on works. `/lab-status` only says a part is *written*; this says whether it *works*. Change no file. Give a verdict, not a hint and not a fix.
 
 ## 1. Find the lab and the step
 
@@ -61,4 +61,3 @@ Lead with one of these three, in bold:
 - A step with nothing to write (a "predict" or "read the output" step) works when its command runs: say that it has nothing to write
 - Don't run the checks of other steps, and don't comment on code the step did not ask for
 - Use short sentences and plain words
-- **Last line:** the last line of the `lab_steps status` output from section 1, as it is: "See it on the tracker:" with the lab's link, or how to start the lesson site. Run that command now if you did not run it in section 1. Don't start the site yourself. Decision Extract and Product Specs have no tracker, so leave this line out for them

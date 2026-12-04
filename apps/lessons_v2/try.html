@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Try the application</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232e6b63'/%3E%3Cg transform='translate(4.5 4.5) scale(.625)' fill='none' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' stroke='%23faf7f0'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/g%3E%3C/svg%3E"><!-- favicon: Lucide book-open on a teal tile, every v2 page but lab.html -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232e6b63'/%3E%3Cg transform='translate(4.5 4.5) scale(.625)' fill='none' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' stroke='%23faf7f0'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/g%3E%3C/svg%3E"><!-- favicon: Lucide book-open on a teal tile, shared by the v2 pages -->
 <style>
 /* ---------- Tokens: the lesson pages' own (lesson_starter.html), light and dark ---------- */
 :root {
@@ -202,6 +202,123 @@ textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-col
 .deflist dt { font-family: var(--mono); font-size: .82rem; font-weight: 600; }
 .deflist dd { margin: 1px 0 0; font-size: .82rem; color: var(--ink-2); line-height: 1.45; }
 
+/* ---------- The live diagram of your own file ---------- */
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; }
+.live.on { color: var(--ok); }
+.live.off { color: var(--muted); }
+.graph-note { font-size: .82rem; color: var(--muted); margin: 4px 0 8px; }
+.graph-card { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.graph-card h2 { display: flex; align-items: baseline; gap: 10px; font-family: var(--mono); font-size: .95rem; margin: 0 0 6px; }
+.graph-card h2 .small { font-family: var(--sans); font-weight: 400; }
+.graph-card svg.g { display: block; width: 100%; height: auto; }
+.graph-card .todo { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .88rem; padding: 10px 0; }
+.graph-card .err { color: var(--bad); font: .8rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; }
+.g-edge { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.g-edge.maybe { stroke-dasharray: 5 4; }
+.g-node rect { fill: var(--paper-2); stroke: var(--rule-strong); stroke-width: 1.2; }
+.g-node text { fill: var(--ink); font: 600 13px var(--mono); }
+.g-node.term rect { fill: transparent; stroke-dasharray: 3 3; }
+.g-node.term text { fill: var(--muted); font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+.g-node.fresh rect { stroke-width: 2; animation: glow 1.2s ease-out 3; }
+.g-group rect { fill: none; stroke: var(--rule-strong); stroke-dasharray: 4 4; }
+.g-group text { fill: var(--muted); font: 600 11px var(--mono); }
+@keyframes glow { 50% { stroke-width: 5; } }
+.g-node.fresh rect { fill: var(--warn-soft); stroke: var(--warn); }
+.g-node.fresh text { fill: var(--warn); }
+.g-node.lit rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.2; }
+.g-node.lit text { fill: var(--accent); }
+.g-node.dim, .g-edge.dim { opacity: .4; }
+.g-edge.lit { stroke: var(--accent); stroke-width: 2.6; stroke-dasharray: none; }
+/* A rule in RULES (Eval Hillclimbing): a gate on the way to the tools, not a node of the graph. */
+.g-node.gate rect { stroke-dasharray: 6 3; }
+/* Your levers (Eval Hillclimbing): what your file changed against the lab's start. */
+.levers dl { margin: 0; display: grid; gap: 10px; }
+.levers > dl > div > dt { display: flex; align-items: center; gap: 7px; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.levers > dl > div > dd { margin: 3px 0 0; font-size: .86rem; }
+.levers .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.lever { display: inline-flex; align-items: center; gap: 5px; font: 600 .78rem var(--mono); padding: 2px 8px; border-radius: 7px; border: 1px solid var(--rule-strong); background: var(--paper-2); color: var(--ink-2); }
+.lever .tag { font: 600 .68rem var(--sans); letter-spacing: .03em; color: var(--warn); }
+.lever.changed { border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+.lever.fresh { background: var(--warn-soft); }
+.lever.used { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.lever .n { font: 700 .7rem var(--sans); }
+.levers .diff { margin: 6px 0 0; font: .76rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.levers .diff .add { color: var(--ok); } .levers .diff .del { color: var(--bad); text-decoration: line-through; }
+.flowbar select { font: .86rem var(--sans); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--rule-strong); background: var(--card); color: var(--ink); max-width: 320px; }
+.refused { display: inline-flex; align-items: center; gap: 4px; font: 600 .72rem var(--sans); color: var(--bad); }
+.g-count circle { fill: var(--accent); }
+.g-count text { fill: var(--accent-ink); font: 700 11px var(--sans); }
+.flowbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-bottom: 1px solid var(--rule); }
+.flowpick { font: 600 .86rem var(--mono); padding: 5px 12px; border-radius: 8px; border: 1px solid var(--rule-strong); background: var(--card); cursor: pointer; }
+.flowpick[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.flowpick:disabled { opacity: .5; cursor: default; }
+.flowsplit { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 40%); }
+.flowsplit .talk { min-height: 0; }
+.flowgraph { min-height: 0; overflow-y: auto; padding: 16px 18px; border-left: 1px solid var(--rule); background: var(--paper-2); }
+.pathline { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; padding: 4px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: var(--accent-soft); color: var(--accent); font-size: .82rem; cursor: pointer; text-align: left; }
+.msg .who .by { font-weight: 400; }
+.msg .who .by::before { content: "·"; margin-right: 6px; }
+.pathline code { background: transparent; border: 0; padding: 0; color: inherit; }
+
+/* ---------- MCP: the wire between the host, the client, and each server ---------- */
+.wire { border: 1px solid var(--rule); border-radius: 12px; background: var(--card); padding: 10px 12px 12px; }
+.wire .whead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+.wire .whead b { color: var(--ink-2); }
+.wire .whead label { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.wlanes, .wbody { display: grid; grid-template-columns: repeat(var(--lanes), minmax(0, 1fr)); }
+.wlanes > div { text-align: center; font-size: .74rem; font-weight: 600; color: var(--ink-2); padding: 4px 2px 6px; border-bottom: 1px solid var(--rule); line-height: 1.25; }
+.wlanes > div span { display: block; font-weight: 400; color: var(--muted); font-size: .7rem; }
+.wlanes > div.srv { color: var(--accent); }
+.wbody { position: relative; padding: 4px 0 2px; }
+.wbody > .life { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--rule-strong); }
+.wbody > * { grid-column: 1 / -1; position: relative; }
+.wgroup { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 8px 0 0; background: var(--card); justify-self: start; padding-right: 8px; }
+.wrow { display: block; padding: 5px 0 3px; cursor: default; list-style: none; }
+details.wd > summary.wrow { cursor: pointer; }
+details.wd > summary.wrow::-webkit-details-marker { display: none; }
+.wrow .wl { font: .76rem/1.35 var(--mono); color: var(--ink); overflow-wrap: anywhere; background: var(--card); width: fit-content; max-width: 100%; padding-right: 6px; }
+.wrow .ws { font-size: .74rem; line-height: 1.35; color: var(--ink-2); background: var(--card); width: fit-content; max-width: 100%; padding-right: 6px; margin-top: 2px; overflow-wrap: anywhere; }
+.wrow .wline { height: 0; border-top: 1.6px solid var(--muted); position: relative; margin: 3px 0 1px; }
+.wrow .wline::after { content: ""; position: absolute; top: -5.6px; right: -1px; border: 5px solid transparent; border-left: 8px solid var(--muted); border-right: 0; }
+.wrow.back .wline::after { right: auto; left: -1px; border-left: 0; border-right: 8px solid var(--muted); }
+.wrow.http .wline { border-top-color: var(--accent); }
+.wrow.http .wline::after { border-left-color: var(--accent); }
+.wrow.http.back .wline::after { border-left-color: transparent; border-right-color: var(--accent); }
+.wrow.extra { opacity: .6; }
+.wire:not(.all) .extra { display: none; }
+details.wd > summary .wl::after { content: " ▸"; color: var(--muted); }
+details.wd[open] > summary .wl::after { content: " ▾"; }
+details.wd pre { margin: 4px 0 8px; padding: 8px 10px; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 8px; font: .74rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 300px; overflow-y: auto; color: var(--ink-2); }
+.wnote { margin: 5px 0; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rule-strong); background: var(--paper-2); font-size: .78rem; line-height: 1.4; color: var(--ink-2); width: fit-content; max-width: 100%; }
+.wnote b { color: var(--ink); }
+.wnote.ask { border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: var(--warn-soft); }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--paper-2); font: 600 .72rem/1.6 var(--sans); color: var(--ink-2); white-space: nowrap; }
+.chip.key { font-family: var(--mono); font-weight: 500; }
+.chip.none { border-style: dashed; color: var(--muted); }
+.owners { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.predict { border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; }
+.predict .q { font-size: .88rem; font-weight: 600; margin: 0 0 5px; }
+.predict .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.predict .opts button { padding: 4px 11px; border-radius: 8px; border: 1px solid var(--rule-strong); background: var(--card); cursor: pointer; font-size: .84rem; }
+.predict .opts button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.predict .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.compare { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; font-size: .84rem; border: 1px solid var(--rule); border-radius: 10px; padding: 8px 12px; background: var(--paper-2); }
+.compare dt { color: var(--muted); font-weight: 600; }
+.compare dd { margin: 0; }
+.cat-sum { font-size: .9rem; margin: 0 0 8px; }
+.cat-sum b { font-size: 1.05rem; }
+.srvcard { margin-bottom: 8px; }
+.srvcard > summary { flex-wrap: wrap; }
+.srvcard > summary .meta { font-weight: 400; font-size: .76rem; color: var(--muted); width: 100%; padding-left: 21px; }
+.srvcard.fresh { border-color: var(--warn); }
+.tlist { list-style: none; margin: 0; padding: 4px 10px 10px; display: grid; gap: 6px; border-top: 1px solid var(--rule); }
+.tlist li { padding: 6px 9px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); }
+.tlist li.off { opacity: .62; }
+.tlist li.fresh { background: var(--warn-soft); border-color: var(--warn); }
+.tlist .n { font: 600 .8rem var(--mono); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tlist .d { font-size: .78rem; color: var(--ink-2); line-height: 1.4; margin-top: 2px; }
+.tlist .a { font: .72rem/1.4 var(--mono); color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+
 /* ---------- No lab chosen, or no lesson site ---------- */
 .plain { flex: 1; overflow-y: auto; padding: 40px; }
 .plain .inner { max-width: 1100px; margin: 0 auto; }
@@ -244,6 +361,16 @@ textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-col
   <symbol id="i-message-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-loader-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
   <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+  <symbol id="i-wifi-off"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol>
+  <symbol id="i-key-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-list-checks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></symbol>
 </svg>
 
 <header class="topbar">
@@ -342,7 +469,7 @@ async function start() {
   $("#brandSub").textContent = `${info.title}: ${info.company}`;
   const link = $("#lessonLink");
   if (info.lesson) { link.href = info.lesson; link.hidden = false; }
-  (info.kind === "record" ? recordPage : chatPage)(info);
+  ({ record: recordPage, flows: flowsPage, mcp: mcpPage }[info.kind] || chatPage)(info);
 }
 
 /* ---------- The left column, the same for every lab ---------- */
@@ -373,12 +500,15 @@ function errorHtml(e) {
 
 /* ---------- Chat labs ---------- */
 function chatPage(info) {
-  const state = { who: info.people[0]?.id ?? null, session: null, busy: false };
+  const state = { who: info.people[0]?.id ?? null, session: null, busy: false, g: null, runs: [], shownRun: null };
   const people = info.people.length ? `<div class="block"><h3>${esc(info.people_label || "You are")}</h3><div class="people">${info.people.map(p =>
     `<button type="button" data-who="${esc(p.id)}" aria-pressed="${p.id === state.who}"><div class="n">${icon("user")}${esc(p.name)}</div>${p.note ? `<div class="d">${esc(p.note)}</div>` : ""}</button>`).join("")}</div>
     <p class="small" style="margin-top:8px">Changing this starts a new conversation.</p></div>` : "";
+  const graph = info.graph_file ? `<div class="block"><h3>Your ${esc(info.graph_file.split("/").pop())}, as a graph</h3>
+    <p class="graph-note">${esc(info.graph_note || "The conversation here is the bot on day one. This diagram is your own file, drawn again each time it is saved.")}</p>
+    <p><span class="live off" id="gLive"></span></p><div id="gOut"></div></div>` : "";
   root.innerHTML = `<div class="app">
-    <aside class="col about">${aboutHtml(info, people)}</aside>
+    <aside class="col about">${aboutHtml(info, people + graph)}</aside>
     <section class="col main">
       <div class="talk" id="talk"><div class="talk-inner" id="log"></div></div>
       <form class="composer" id="form"><div class="composer-inner">
@@ -391,6 +521,18 @@ function chatPage(info) {
     <aside class="col cases">${caseList(info, info.people.length > 0)}</aside>
   </div>`;
   const log = $("#log"), text = $("#text"), talk = $("#talk");
+  /* A reply that ran through your own file carries `flow` and `path`: the newest one is lit on
+     the diagram, and a click on a reply's path lights that one instead. A save clears it. */
+  const drawGraph = () => {
+    const g = state.g, run = state.runs[state.shownRun];
+    if (!g) return;
+    $("#gOut").innerHTML = brokenHtml(g) + g.flows.map(f => flowCard(f, g.fresh[f.name], run && run.flow === f.name ? run.path : null)).join("")
+      + (run ? `<p class="small">${icon("activity")} Lit: the path of reply ${state.shownRun + 1}, ${esc(run.path.map(shortNode).join(" → "))}.</p>` : "");
+  };
+  if (info.graph_file) watchGraph($("#gLive"), info.graph_file, g => {
+    if (!g.first) state.shownRun = null;
+    state.g = g; drawGraph();
+  });
   const name = id => info.people.find(p => p.id === id)?.name;
   const empty = () => { log.innerHTML = `<div class="empty">${icon("message-square")}<p><b>Nothing sent yet.</b></p><p>Pick one of the lab's requests on the right, or type your own message below.</p></div>`; };
   const scroll = () => { talk.scrollTop = talk.scrollHeight; };
@@ -398,7 +540,7 @@ function chatPage(info) {
     root.querySelectorAll("[data-who]").forEach(b => b.setAttribute("aria-pressed", b.dataset.who === state.who));
     root.querySelectorAll("[data-case]").forEach(b => b.toggleAttribute("aria-current", false));
   };
-  const fresh = () => { state.session = null; empty(); mark(); };
+  const fresh = () => { state.session = null; state.shownRun = null; empty(); mark(); drawGraph(); };
   const add = html => { $(".empty", log)?.remove(); log.insertAdjacentHTML("beforeend", html); scroll(); };
 
   /* A tool call as text: name(arg=value, ...), cut to `limit` characters for the one-line summary. */
@@ -408,12 +550,17 @@ function chatPage(info) {
   };
   function draw(x) {
     const s = x.stats, who = name(state.who);
+    let lit = "";
+    if (x.path) {
+      state.shownRun = state.runs.push(x) - 1;
+      lit = `<button type="button" class="pathline" data-run="${state.shownRun}" title="Light this path on the diagram">${icon("activity")}<span>${x.path.map(n => `<code>${esc(shortNode(n))}</code>`).join(" → ")}</span></button>`;
+    }
     const steps = x.steps.map(st => st.kind === "text"
       ? `<div class="aside">${esc(st.text)}</div>`
       : `<details class="step${st.failed ? " failed" : ""}"><summary>${icon("wrench")}<span class="label">Tool call</span><span>${esc(call(st, 110))}</span></summary><pre>${esc(`${call(st)}\n\nResult${st.failed ? " (the tool failed)" : ""}:\n${st.output ?? "(no result)"}`)}</pre></details>`).join("");
     add(`<div class="msg you"><div class="who">${icon("user")}${esc(who || "You")}</div><div class="bubble">${esc(x.you)}</div>
         ${x.sent !== x.you ? `<details class="sentas"><summary>What the model received</summary><pre>${esc(x.sent)}</pre></details>` : ""}</div>
-      <div class="msg bot"><div class="who">${icon("bot")}${esc(info.company)}</div>${steps}
+      <div class="msg bot"><div class="who">${icon("bot")}${esc(info.company)}${x.by ? `<span class="by">${esc(x.by)}</span>` : ""}</div>${lit}${steps}
         <div class="bubble">${rich(x.reply) || "<p><i>(no reply)</i></p>"}</div>
         ${x.changes?.length ? `<div class="changes"><b>${icon("pencil")}What it changed in the records</b><ul>${x.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
         <div class="stats"><span class="mode${s.live ? " live" : ""}">${icon(s.live ? "zap" : "history")}${s.live ? "Live" : "Recorded run"}</span>
@@ -430,13 +577,15 @@ function chatPage(info) {
       state.session = out.session;
       $("#wait")?.remove();
       out.exchanges.forEach(draw);
+      drawGraph();
     } catch (e) {
       $("#wait")?.remove();
       add(errorHtml(e instanceof TypeError ? { message: `The lesson site stopped answering. Start it again: ${SITE}` } : e));
     } finally { state.busy = false; $("#send").disabled = false; }
   }
   root.addEventListener("click", e => {
-    const who = e.target.closest("[data-who]"), c = e.target.closest("[data-case]");
+    const who = e.target.closest("[data-who]"), c = e.target.closest("[data-case]"), run = e.target.closest("[data-run]");
+    if (run) { state.shownRun = Number(run.dataset.run); drawGraph(); return; }
     if (state.busy) return;
     if (who) { state.who = who.dataset.who; fresh(); text.focus(); }
     if (c) {
@@ -457,6 +606,575 @@ function chatPage(info) {
   text.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#form").requestSubmit(); } });
   empty();
   if (info.cases.some(c => c.id === firstCase)) root.querySelector(`[data-case="${CSS.escape(firstCase)}"]`).click();
+}
+
+/* ---------- The live diagram of your own file ----------
+   GET /api/try/<lab>/graph builds each agent or flow in your own file (no model call) and
+   sends its nodes and edges. The page asks again every GRAPH_MS and redraws only when the file
+   changed, so each node appears as you, or Claude Code, write it. A node that is new since the
+   last save is tinted. A file that does not import (half-saved, a typo) keeps the last diagram. */
+const GRAPH_MS = 1500;
+/* fallback:try_small -> try_small; check_reply.after_agent (a middleware hook) -> check_reply */
+const shortNode = id => id.split(":").pop().replace(/\.(before|after)_(agent|model)$/, "");
+const G = { h: 34, gapX: 18, gapY: 46, pad: 14, termW: 64 };
+
+function layout(flow) {
+  const short = shortNode;
+  const term = id => id === "__start__" || id === "__end__";
+  const width = id => term(id) ? G.termW : Math.max(80, short(id).length * 7.9 + 26);
+  const out = Object.fromEntries(flow.nodes.map(n => [n, []]));
+  flow.edges.forEach(e => out[e.from]?.push(e.to));
+  /* back edges (a loop back to the model) are found by a walk from __start__ and kept out of the ranks */
+  const back = new Set(), state = {};
+  const walk = n => {
+    state[n] = 1;
+    for (const m of out[n] || []) {
+      if (state[m] === 1) back.add(`${n}>${m}`);
+      else if (!state[m]) walk(m);
+    }
+    state[n] = 2;
+  };
+  if (out.__start__) walk("__start__");
+  flow.nodes.forEach(n => state[n] || walk(n));
+  const rank = Object.fromEntries(flow.nodes.map(n => [n, 0]));
+  for (let i = 0; i < flow.nodes.length; i++)
+    flow.edges.forEach(e => { if (e.from !== e.to && !back.has(`${e.from}>${e.to}`)) rank[e.to] = Math.max(rank[e.to], rank[e.from] + 1); });
+  const last = Math.max(0, ...flow.nodes.filter(n => n !== "__end__").map(n => rank[n])) + 1;
+  if ("__end__" in rank) rank.__end__ = last;
+  const rows = [];
+  flow.nodes.forEach(n => (rows[rank[n]] ||= []).push(n));
+  /* Each node goes under the nodes that lead to it; nodes of one group (inside fallback) stay
+     side by side; a row is then packed left to right so no two boxes touch. */
+  const pos = {}, group = n => n.includes(":") ? n.split(":")[0] : "";
+  rows.forEach((row, r) => {
+    if (!row) return;
+    const want = n => {
+      const from = flow.edges.filter(e => e.to === n && pos[e.from] && !back.has(`${e.from}>${e.to}`)).map(e => pos[e.from].x);
+      return from.length ? from.reduce((a, b) => a + b) / from.length : 0;
+    };
+    const wanted = Object.fromEntries(row.map(n => [n, want(n)]));
+    row.sort((a, b) => (group(a) > group(b)) - (group(a) < group(b)) || wanted[a] - wanted[b]);
+    let x = -Infinity;
+    const placed = row.map(n => { const w = width(n), c = Math.max(wanted[n], x + w / 2); x = c + w / 2 + G.gapX; return c; });
+    const shift = row.reduce((s, n, i) => s + wanted[n] - placed[i], 0) / row.length;
+    row.forEach((n, i) => { pos[n] = { x: placed[i] + shift, y: G.pad + 16 + r * (G.h + G.gapY) + G.h / 2, w: width(n) }; });
+  });
+  const xs = Object.values(pos);
+  const left = Math.min(...xs.map(p => p.x - p.w / 2)), right = Math.max(...xs.map(p => p.x + p.w / 2));
+  const side = G.pad + 40;  // room on the sides for the loops back and the group frames
+  xs.forEach(p => { p.x += side - left; });
+  const W = right - left + 2 * side;
+  const H = G.pad * 2 + 16 + rows.length * (G.h + G.gapY) - G.gapY;
+  return { pos, back, W, H, short, term };
+}
+
+/* `lit` is the path one run took, in order: its nodes and the arrows between them are drawn in
+   the accent colour, and the nodes it did not visit are dimmed. */
+function graphSvg(flow, fresh, lit = null) {
+  const { pos, back, W, H, short, term } = layout(flow);
+  const walk = lit ? ["__start__", ...lit, "__end__"] : [];
+  const litNodes = new Set(walk), litEdges = new Set(walk.slice(1).map((n, i) => `${walk[i]}>${n}`));
+  const groups = {};
+  flow.nodes.filter(n => n.includes(":")).forEach(n => (groups[n.split(":")[0]] ||= []).push(pos[n]));
+  const frames = Object.entries(groups).map(([name, ps]) => {
+    const x1 = Math.min(...ps.map(p => p.x - p.w / 2)) - 10, x2 = Math.max(...ps.map(p => p.x + p.w / 2)) + 10;
+    const y1 = Math.min(...ps.map(p => p.y)) - G.h / 2 - 20, y2 = Math.max(...ps.map(p => p.y)) + G.h / 2 + 8;
+    return `<g class="g-group"><rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="10"/><title>Inside the node ${esc(name)}: a graph of its own</title><text x="${x1 + 8}" y="${y1 + 13}">${esc(name)}</text></g>`;
+  }).join("");
+  const edges = flow.edges.filter(e => e.from !== e.to && pos[e.from] && pos[e.to]).map(e => {
+    const a = pos[e.from], b = pos[e.to], on = litEdges.has(`${e.from}>${e.to}`);
+    const cls = `g-edge${e.maybe ? " maybe" : ""}${on ? " lit" : lit ? " dim" : ""}`;
+    let d;
+    if (back.has(`${e.from}>${e.to}`)) {  // a loop back up: leave the side, curve out, come back in
+      const side = a.x <= b.x ? -1 : 1, ax = a.x + side * a.w / 2, bx = b.x + side * b.w / 2, out = side * 34;
+      d = `M${ax},${a.y} C${ax + out},${a.y} ${bx + out},${b.y} ${bx + side * 4},${b.y}`;
+    } else {
+      const y1 = a.y + G.h / 2, y2 = b.y - G.h / 2 - 4, k = (y2 - y1) / 2;
+      d = `M${a.x},${y1} C${a.x},${y1 + k} ${b.x},${y2 - k} ${b.x},${y2}`;
+    }
+    return `<path class="${cls}" d="${d}" marker-end="url(#${on ? "g-arrow-lit" : "g-arrow"})"/>`;
+  }).join("");
+  const nodes = flow.nodes.map(n => {
+    const p = pos[n], t = term(n);
+    const seen = lit && !t ? lit.filter(x => x === n).length : 0, gate = flow.gates?.includes(n);
+    return `<g class="g-node${t ? " term" : ""}${gate ? " gate" : ""}${fresh.has(n) ? " fresh" : ""}${seen ? " lit" : lit && !litNodes.has(n) ? " dim" : ""}"><title>${esc(n)}${gate ? " (your rule in RULES: it runs before every tool call)" : ""}${seen ? `: ran ${seen === 1 ? "once" : seen + " times"}` : ""}</title>
+      <rect x="${p.x - p.w / 2}" y="${p.y - G.h / 2}" width="${p.w}" height="${G.h}" rx="${t ? 17 : 8}"/>
+      <text x="${p.x}" y="${p.y + 4.5}" text-anchor="middle">${esc(t ? n.replace(/_/g, "") : short(n))}</text>
+      ${seen > 1 ? `<g class="g-count"><circle cx="${p.x + p.w / 2}" cy="${p.y - G.h / 2}" r="9"/><text x="${p.x + p.w / 2}" y="${p.y - G.h / 2 + 3.5}" text-anchor="middle">${seen}</text></g>` : ""}</g>`;
+  }).join("");
+  return `<svg class="g" viewBox="0 0 ${W} ${H}" style="max-width:${W * 1.25}px" role="img" aria-label="Diagram of ${esc(flow.name)}: ${esc(flow.nodes.filter(n => !term(n)).map(short).join(", "))}">
+    <defs><marker id="g-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--muted)"/></marker>
+      <marker id="g-arrow-lit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--accent)"/></marker></defs>
+    ${frames}${edges}${nodes}</svg>`;
+}
+
+function flowCard(flow, fresh, lit = null) {
+  const gates = flow.gates || [];
+  const n = flow.nodes ? flow.nodes.filter(x => !x.startsWith("__") && !x.includes(":__") && !gates.includes(x)).length : 0;
+  const head = `<h2>${esc(flow.name)}${flow.nodes ? `<span class="small">${plural(n, "node")}${gates.length ? `, ${plural(gates.length, "rule")}` : ""}${fresh.size ? `, ${fresh.size} new` : ""}</span>` : ""}</h2>`;
+  if (flow.todo) return `<div class="graph-card">${head}<div class="todo">${icon("circle")}${esc(flow.todo)}</div></div>`;
+  if (flow.error) return `<div class="graph-card">${head}<p class="err">${esc(flow.error)}</p></div>`;
+  return `<div class="graph-card">${head}${graphSvg(flow, fresh, lit)}</div>`;
+}
+
+/* Ask for the diagram every GRAPH_MS. When the file changed, call onChange({flows, fresh, error,
+   file}): `fresh` maps each flow to its nodes that are new since the last save; `flows` stays the
+   last good answer while the file does not import. */
+function watchGraph(statusEl, fileLabel, onChange) {
+  let version = null, shown = {}, flows = [];
+  const setLive = on => {
+    statusEl.className = "live " + (on ? "on" : "off");
+    statusEl.innerHTML = on ? `${icon("activity")}Live: reads ${esc(fileLabel)} every ${GRAPH_MS / 1000} s` : `${icon("wifi-off")}Not connected: start ${SITE} again`;
+  };
+  let fresh = {};
+  async function poll() {
+    let g;
+    try { g = await api(`/api/try/${encodeURIComponent(lab)}/graph`); }
+    catch { setLive(false); return; }
+    setLive(true);
+    if (g.version === version) return;
+    const first = version === null;
+    version = g.version;
+    if (!g.error) {
+      flows = g.flows;
+      fresh = Object.fromEntries(flows.map(f => {
+        const before = shown[f.name] || new Set(), now = new Set(f.nodes || []);
+        shown[f.name] = now;
+        return [f.name, new Set(first || !f.nodes ? [] : [...now].filter(n => !n.startsWith("__") && !before.has(n)))];
+      }));
+    }
+    onChange({ flows, fresh, error: g.error, file: g.file, first, levers: g.error ? undefined : g.levers });
+  }
+  poll();
+  setInterval(poll, GRAPH_MS);
+}
+function brokenHtml(g) {
+  return g.error ? `<div class="callout bad" style="margin-bottom:10px">${icon("circle-alert")}<div><p><b>${esc(g.file)} does not import right now.</b> ${g.flows.length ? "The diagram is from the last save that did." : ""}</p><p class="err" style="margin-top:4px">${esc(g.error)}</p></div></div>` : "";
+}
+
+/* ---------- Flow labs (Agent Flows, Eval Hillclimbing): one request through one flow of your own file, live ----------
+   A lab with one flow (Eval Hillclimbing's assistant) shows no flow picker; a lab with people
+   (its patients) shows who sends a typed message. A lab whose diagram comes with `levers` gets
+   the "Your levers" card under it: what the file changed against the lab's start. */
+function flowsPage(info) {
+  const people = info.people || [];
+  const names = Object.fromEntries(people.map(p => [p.id, p.name]));
+  const state = { flow: null, busy: false, flows: [], fresh: {}, error: null, runs: [], shownRun: null,
+    who: people[0]?.id ?? null, levers: null, leversFresh: new Set(), leversSeen: null };
+  const many = () => state.flows.length > 1;
+  const how = info.people
+    ? `Send one of the lab's portal messages (on the right; each comes from its own patient) or type your own as the patient you pick above the log. It runs <b>your</b> ${esc(info.graph_file)}, live: the reply, the path it took through the diagram, each tool call, and the bill.`
+    : `Pick a flow, then send one of the lab's requests (on the right) or type your own. It runs <b>your</b> ${esc(info.graph_file)}, live: the reply, the path it took through the diagram, each tool call, and the bill.`;
+  root.innerHTML = `<div class="app">
+    <aside class="col about">${aboutHtml(info, `<div class="block"><h3>How to use this page</h3>
+      <p class="small">${how}</p>
+      <p class="small">Keep the page open beside Claude Code: each time the file is saved, ${info.people ? "the assistant is built again and drawn, with your levers under it. Anything new since the last save is tinted." : "the flows are built again and drawn. A node that is new since the last save is tinted."}</p></div>`)}</aside>
+    <section class="col main">
+      <div class="flowbar" id="flowbar"></div>
+      <div class="flowsplit">
+        <div class="talk" id="talk"><div class="talk-inner" id="log"></div></div>
+        <div class="flowgraph"><div class="eyebrow">Your file</div><div class="mono" style="font-weight:600">${esc(info.graph_file)}</div>
+          <p style="margin:2px 0 10px"><span class="live off" id="gLive"></span></p><div id="gOut"></div></div>
+      </div>
+      <form class="composer" id="form"><div class="composer-inner">
+        <div class="row"><textarea id="text" rows="2" placeholder="${info.people ? "Type your own portal message" : "Type your own request"}" aria-label="Your request"></textarea>
+          <button class="btn" id="send" type="submit">${icon("send")}Send</button></div>
+        <p class="note"><span>${icon("zap")} Every run here is live, on your OpenRouter key (${esc(info.live_cost)}). Enter sends, Shift+Enter starts a new line.</span>
+          <button class="linkbtn" type="button" id="fresh">${icon("rotate-ccw")}Clear</button></p>
+      </div></form>
+    </section>
+    <aside class="col cases"><h3>${esc(info.cases_label)}</h3>
+      <p class="small">${icon("zap")} ${info.people ? "Click one to send it, from its own patient." : "Click one to send it through the flow you picked."} Live, on your key.</p>
+      <ul class="caselist">${info.cases.map(c => `<li><button type="button" data-case="${esc(c.id)}"><div class="t">${esc(c.text)}</div><div class="m"><span class="id">${esc(c.id)}</span>${c.who ? `<span>${icon("user")} ${esc(names[c.who] || c.who)}</span>` : ""}</div></button></li>`).join("")}</ul></aside>
+  </div>`;
+  const log = $("#log"), text = $("#text"), talk = $("#talk");
+  const written = () => state.flows.filter(f => f.nodes);
+  const empty = () => { log.innerHTML = `<div class="empty">${icon("message-square")}<p><b>Nothing sent yet.</b></p><p>${info.people ? "Pick a message on the right, or type your own below." : "Pick a flow above, then a request on the right, or type your own below."}</p></div>`; };
+  const add = html => { $(".empty", log)?.remove(); log.insertAdjacentHTML("beforeend", html); talk.scrollTop = talk.scrollHeight; };
+
+  function drawBar() {
+    const flows = many() ? `<span class="small">Flow:</span>` + state.flows.map(f =>
+      `<button type="button" class="flowpick" data-flow="${esc(f.name)}" aria-pressed="${f.name === state.flow}" ${f.nodes ? "" : `disabled title="${esc(f.todo || f.error || "")}"`}>${esc(f.name)}${f.nodes ? "" : " (not written)"}</button>`).join("") : "";
+    const who = people.length ? `<label class="small" for="who">${esc(info.people_label || "You are")}, for a message you type:</label>
+      <select id="who">${people.map(p => `<option value="${esc(p.id)}"${p.id === state.who ? " selected" : ""}>${esc(p.name)}${p.id.startsWith("guest:") ? "" : ` (${esc(p.id)})`}</option>`).join("")}</select>` : "";
+    $("#flowbar").innerHTML = flows + who;
+    $("#flowbar").hidden = !flows && !who;
+  }
+  function drawGraph() {
+    const f = state.flows.find(x => x.name === state.flow);
+    const run = state.runs[state.shownRun];
+    const lit = run && run.flow === state.flow ? run.path : null;
+    const refused = run ? run.steps.filter(st => st.refused).length : 0;
+    $("#gOut").innerHTML = brokenHtml({ error: state.error, file: info.graph_file, flows: state.flows })
+      + (f ? flowCard(f, state.fresh[f.name] || new Set(), lit) : "")
+      + (lit ? `<p class="small">${icon("activity")} Lit: the path of run ${state.shownRun + 1}, ${esc(lit.join(" → "))}.${refused ? ` <span class="refused">${icon("ban")}${plural(refused, "tool call")} refused</span>` : ""}</p>` : "")
+      + (state.levers ? leversHtml(state.levers, state.leversFresh, lit ? run : null) : "");
+  }
+  watchGraph($("#gLive"), info.graph_file, g => {
+    Object.assign(state, { flows: g.flows, fresh: g.fresh, error: g.error });
+    if (g.levers) {
+      const now = leverItems(g.levers);
+      state.leversFresh = new Set(state.leversSeen ? Object.keys(now).filter(k => now[k] !== state.leversSeen[k]) : []);
+      state.leversSeen = now;
+      state.levers = g.levers;
+    }
+    const ok = written();
+    if (!ok.some(f => f.name === state.flow)) state.flow = (ok.find(f => f.name === "router") || ok[0])?.name ?? null;
+    drawBar(); drawGraph();
+  });
+
+  const call = (st, limit) => {
+    const full = `${st.name}(${Object.entries(st.args || {}).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ")})`;
+    return limit && full.length > limit ? full.slice(0, limit - 1) + "…)" : full;
+  };
+  const short = n => n.split(":").pop();
+  function draw(x, i) {
+    const s = x.stats;
+    const tools = x.steps.filter(st => st.kind !== "text");
+    const steps = x.steps.map(st => st.kind === "text"
+      ? `<div class="bubble">${rich(st.text)}</div>`
+      : `<details class="step"><summary>${icon("wrench")}<span class="label">Tool call</span><span>${esc(call(st, 110))}</span>${st.refused ? `<span class="refused">${icon("ban")}Refused</span>` : ""}</summary><pre>${esc(`${call(st)}\n\nResult:\n${st.output ?? "(no result)"}`)}</pre></details>`).join("");
+    const split = s.small_calls !== undefined ? ` (${s.small_calls} small, ${s.large_calls} large)` : "";
+    const you = x.who ? `You, as ${esc(names[x.who] || x.who)}` : `You, through <code>${esc(x.flow)}</code>`;
+    add(`<div class="msg you"><div class="who">${icon("user")}${you}</div><div class="bubble">${esc(x.you)}</div></div>
+      <div class="msg bot"><div class="who">${icon("bot")}${esc(info.company)}</div>
+        <button type="button" class="pathline" data-run="${i}" title="Light this path on the diagram">${icon("activity")}<span>${x.path.map(n => `<code>${esc(short(n))}</code>`).join(" → ")}</span></button>
+        ${steps}
+        <div class="bubble">${rich(x.reply) || "<p><i>(no reply)</i></p>"}</div>
+        ${x.changes?.length ? `<div class="changes"><b>${icon("pencil")}${info.people ? "What it changed in the clinic's records" : "What it changed in the account"}</b><ul>${x.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
+        <div class="stats"><span class="mode live">${icon("zap")}Live</span>
+          <span>${plural(s.model_calls, "model call")}${split}</span><span>${plural(tools.length, "tool call")}</span>
+          <span>${s.input_tokens.toLocaleString("en-US")} input tokens</span><span>${s.output_tokens.toLocaleString("en-US")} output tokens</span>
+          <span>${money(s.cost)}</span><span>${s.seconds.toFixed(1)} s</span></div></div>`);
+  }
+  async function send(body, label) {
+    if (state.busy) return;
+    if (!state.flow) { add(errorHtml({ message: `Nothing in your ${info.graph_file} can run yet.` })); return; }
+    state.busy = true; $("#send").disabled = true;
+    add(`<div class="thinking" id="wait">${icon("loader-circle", "spin")}${esc(label)}${many() ? ` through ${esc(state.flow)}` : ""}, live</div>`);
+    try {
+      const out = await api(`/api/try/${encodeURIComponent(lab)}`, { ...body, flow: state.flow });
+      $("#wait")?.remove();
+      state.runs.push(out);
+      state.shownRun = state.runs.length - 1;
+      draw(out, state.shownRun);
+      drawGraph();
+    } catch (e) {
+      $("#wait")?.remove();
+      add(errorHtml(e instanceof TypeError ? { message: `The lesson site stopped answering. Start it again: ${SITE}` } : e));
+    } finally { state.busy = false; $("#send").disabled = false; }
+  }
+  root.addEventListener("click", e => {
+    const f = e.target.closest("[data-flow]"), c = e.target.closest("[data-case]"), r = e.target.closest("[data-run]");
+    if (f) { state.flow = f.dataset.flow; drawBar(); drawGraph(); }
+    if (r) { state.shownRun = +r.dataset.run; state.flow = state.runs[state.shownRun].flow; drawBar(); drawGraph(); }
+    if (c && !state.busy) send({ case: c.dataset.case }, `Sending ${c.dataset.case}`);
+  });
+  root.addEventListener("change", e => { if (e.target.id === "who") state.who = e.target.value; });
+  $("#fresh").addEventListener("click", () => { if (!state.busy) { state.runs = []; state.shownRun = null; empty(); drawGraph(); } });
+  $("#form").addEventListener("submit", e => {
+    e.preventDefault();
+    const t = text.value.trim();
+    if (!t || state.busy) return;
+    text.value = "";
+    send(people.length ? { text: t, who: state.who } : { text: t }, "Sending your request");
+  });
+  text.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#form").requestSubmit(); } });
+  empty();
+}
+
+/* ---------- MCP: the agent your starter.py builds, and the wire to its servers ----------
+   Every message is live. Each one is drawn as a sequence: the model asks for a tool, the host
+   (the agent) hands it to its MCP client, the client sends an HTTP request to a server with the
+   token it carries, and the server answers. GET /api/try/mcp/catalog lists what each server
+   offers and what your load_tools loads; it is read again each time starter.py is saved. The page
+   shows facts (who is signed in, the token sent, who owns each deal that came back) and leaves
+   the conclusion to you. */
+function mcpPage(info) {
+  const state = { who: info.people[0].id, session: null, busy: false, cat: null, pending: null };
+  const SERVERS = ["deals", "intel", "crm"];
+  const INSIDE = "(in process)";
+  const people = `<div class="block"><h3>${esc(info.people_label)}</h3><div class="people">${info.people.map(p =>
+    `<button type="button" data-who="${esc(p.id)}" aria-pressed="${p.id === state.who}"><div class="n">${icon("user")}${esc(p.name)}</div><div class="d">${esc(p.note)}</div></button>`).join("")}</div>
+    <p class="small" style="margin-top:8px">The token of the rep you pick goes to <code>load_tools(urls, token)</code>. Changing this starts a new conversation.</p></div>`;
+  const catalog = `<div class="block"><h3>Your agent's tools</h3>
+    <p class="graph-note">From your ${esc(info.file)}, read again each time it is saved. A tool of your server that is new or changed since the last save is tinted.</p>
+    <p><span class="live off" id="cLive"></span></p><div id="cOut"></div></div>`;
+  root.innerHTML = `<div class="app">
+    <aside class="col about">${aboutHtml(info, people + catalog)}</aside>
+    <section class="col main">
+      <div class="talk" id="talk"><div class="talk-inner" id="log"></div></div>
+      <form class="composer" id="form"><div class="composer-inner">
+        <div class="row"><textarea id="text" rows="2" placeholder="Type your own message" aria-label="Your message"></textarea>
+          <button class="btn" id="send" type="submit">${icon("send")}Send</button></div>
+        <p class="note"><span>${icon("zap")} Every message here is live, on your OpenRouter key (${esc(info.live_cost)}), and runs your ${esc(info.file)} as it is now. Enter sends, Shift+Enter starts a new line.</span>
+          <button class="linkbtn" type="button" id="fresh">${icon("rotate-ccw")}New conversation</button></p>
+      </div></form>
+    </section>
+    <aside class="col cases"><h3>${esc(info.cases_label)}</h3>
+      <p class="small">${icon("zap")} Click one, write down your prediction, then send it as the rep it comes from. Live, on your key.</p>
+      <ul class="caselist">${info.cases.map(c => `<li><button type="button" data-case="${esc(c.id)}"><div class="t">${esc(c.text)}</div>
+        <div class="m"><span class="id">${esc(c.id)}</span><span>${icon("user")} ${esc(name(c.who))}</span></div></button></li>`).join("")}</ul></aside>
+  </div>`;
+  const log = $("#log"), text = $("#text"), talk = $("#talk");
+  function name(id) { return info.people.find(p => p.id === id)?.name || id; }
+  const empty = () => { log.innerHTML = `<div class="empty">${icon("message-square")}<p><b>Nothing sent yet.</b></p><p>Pick one of the lab's requests on the right, or type your own message below. Each message shows its trip over the wire: model, host, MCP client, server.</p></div>`; };
+  const add = html => { $(".empty", log)?.remove(); log.insertAdjacentHTML("beforeend", html); talk.scrollTop = talk.scrollHeight; };
+  const mark = () => root.querySelectorAll("[data-who]").forEach(b => b.setAttribute("aria-pressed", b.dataset.who === state.who));
+  const fresh = () => { state.session = null; state.pending = null; empty(); mark(); root.querySelectorAll("[data-case]").forEach(b => b.removeAttribute("aria-current")); };
+
+  /* ----- The catalog ----- */
+  const sig = t => JSON.stringify([t.description, t.schema, t.annotations]);
+  let catVersion = null, mine = null, freshTools = new Set();
+  const args = schema => Object.entries(schema?.properties || {}).map(([k, v]) => `${k}: ${v.type || (v.anyOf || []).map(a => a.type).join(" | ") || "any"}${(schema.required || []).includes(k) ? "" : " (optional)"}`).join(", ") || "no arguments";
+  const kind = a => a.readOnlyHint === true ? `<span class="chip">read only</span>` : (a.readOnlyHint === false ? `<span class="chip">writes</span>` : "");
+  function toolLi(t, loaded, tinted) {
+    return `<li class="${loaded ? "" : "off"}${tinted ? " fresh" : ""}"><div class="n">${icon("wrench")}${esc(t.name)}${t.annotations ? kind(t.annotations) : ""}${loaded ? "" : `<span class="chip none">not loaded</span>`}${tinted ? `<span class="chip">new or changed</span>` : ""}</div>
+      <div class="d">${esc(t.description)}</div><div class="a">${esc(args(t.schema))}</div></li>`;
+  }
+  function drawCatalog() {
+    const c = state.cat;
+    if (!c) return;
+    const broken = c.error ? `<div class="callout bad" style="margin-bottom:10px">${icon("circle-alert")}<div><p><b>${esc(c.error)}</b></p>${c.servers.length ? `<p class="small">The tools below are from the last save that worked.</p>` : ""}</div></div>` : "";
+    const shown = c.servers.length || c.in_process?.length ? c : (state.lastGood || c);
+    const loaded = shown.loaded || [];
+    const servers = (shown.servers || []).map(s => {
+      const n = s.tools.filter(t => t.loaded).length;
+      const cache = s.cache?.cacheScope ? ` · tools/list cache: ttlMs ${s.cache.ttlMs}, ${s.cache.cacheScope}` : "";
+      const tinted = s.yours && s.tools.some(t => freshTools.has(t.name));
+      return `<details class="more srvcard${tinted ? " fresh" : ""}"${s.yours || n ? " open" : ""}><summary>${icon("chevron-right")}${icon("server")}<span class="mono">${esc(s.name)}</span> <span>${n} of ${s.tools.length} loaded</span>
+        <span class="meta">${esc(s.title)}${n ? "" : ": running, but your load_tools does not connect to it"}${esc(cache)}</span></summary>
+        <ul class="tlist">${s.tools.map(t => toolLi(t, t.loaded, s.yours && freshTools.has(t.name))).join("")}</ul></details>`;
+    }).join("");
+    const inside = shown.in_process?.length ? `<details class="more srvcard" open><summary>${icon("chevron-right")}${icon("bot")}<span>Inside the agent</span> <span>${shown.in_process.length} tools</span>
+        <span class="meta">Plain Python functions in starter.py: no MCP client, no server, no HTTP.</span></summary>
+        <ul class="tlist">${shown.in_process.map(t => toolLi(t, true, false)).join("")}</ul></details>` : "";
+    const yours = (shown.servers || []).some(s => s.yours) ? "" : `<p class="small">${icon("circle")} No server of yours yet: <code>build_server()</code> returns <code>None</code>.</p>`;
+    $("#cOut").innerHTML = broken + (shown.servers ? `<p class="cat-sum"><b>${loaded.length}</b> tools loaded by <code>load_tools</code></p>${inside}${yours}${servers}` : "");
+  }
+  async function pollCatalog() {
+    const live = $("#cLive");
+    let c;
+    try { c = await api(`/api/try/${encodeURIComponent(lab)}/catalog`); }
+    catch { live.className = "live off"; live.innerHTML = `${icon("wifi-off")}Not connected: start ${SITE} again`; return; }
+    live.className = "live on"; live.innerHTML = `${icon("activity")}Live: reads ${esc(info.file)} every ${GRAPH_MS / 1000} s`;
+    if (c.version === catVersion || c.busy) return;
+    catVersion = c.version;
+    if (!c.error) {
+      const deals = c.servers.find(s => s.yours);
+      const now = new Map((deals?.tools || []).map(t => [t.name, sig(t)]));
+      freshTools = new Set(mine === null ? [] : [...now].filter(([n, s]) => mine.get(n) !== s).map(([n]) => n));
+      mine = now;
+      state.lastGood = c;
+    }
+    state.cat = c;
+    drawCatalog();
+  }
+  pollCatalog();
+  setInterval(pollCatalog, GRAPH_MS);
+
+  /* ----- The wire: one message as a sequence diagram ----- */
+  const call = (st, limit) => {
+    const full = `${st.name}(${Object.entries(st.args || {}).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ")})`;
+    return limit && full.length > limit ? full.slice(0, limit - 1) + "…)" : full;
+  };
+  const cut = (s, n) => { s = String(s ?? "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+  const owners = deals => deals?.length ? `<span class="owners">Deals in the answer: ${deals.map(d => `<span class="chip">${esc(d.deal)}: owner ${esc(d.owner)}</span>`).join("")}</span>` : "";
+  const token = e => e.token
+    ? `<span class="chip key">${icon("key-round")}Authorization: ${esc(e.token)}</span> ${e.as ? `<span class="chip">${icon("user")}token of ${esc(e.as)}</span>` : `<span class="chip none">a token no rep has</span>`}`
+    : `<span class="chip none">${icon("key-round")}no Authorization header</span>`;
+
+  function wire(x, i) {
+    const used = new Set([...(x.loading || []), ...x.steps.flatMap(s => s.http || []), ...(x.other_requests || []).filter(e => e.kind === "http")].map(e => e.server));
+    x.steps.forEach(s => s.kind === "tool" && s.server !== INSIDE && used.add(s.server));
+    const servers = [...SERVERS.filter(s => used.has(s)), ...[...used].filter(s => !SERVERS.includes(s))];
+    const lanes = ["Model", "Host", ...(servers.length ? ["MCP client", ...servers] : [])];
+    const L = lanes.length, at = n => ({ model: 0, host: 1, client: 2 })[n] ?? 3 + servers.indexOf(n);
+    const pct = v => `${(v * 100 / L).toFixed(3)}%`;
+    /* An arrow from lane a to lane b; its label starts at the left end and may run on to the right. */
+    const arrow = (a, b, label, sub, cls = "", raw = "") => {
+      const l = Math.min(a, b) + .5, w = Math.abs(b - a);
+      const inner = `<div class="wl" style="margin-left:${pct(l)}">${label}</div><div class="wline" style="margin-left:${pct(l)};width:${pct(w)}"></div>${sub ? `<div class="ws" style="margin-left:${pct(l)}">${sub}</div>` : ""}`;
+      const c = `wrow ${b < a ? "back " : ""}${cls}`;
+      return raw ? `<details class="wd ${cls.includes("extra") ? "extra" : ""}"><summary class="${c}">${inner}</summary>${raw}</details>` : `<div class="${c}">${inner}</div>`;
+    };
+    const note = (lane, html, cls = "") => `<div class="wnote ${cls}" style="margin-left:${pct(Math.max(0, lane + .5 - .45))}">${html}</div>`;
+    const rawOf = e => `<pre>${esc(`POST ${e.server} · ${e.method}\n${Object.entries(e.headers || {}).map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${e.request}\n\nAnswer: HTTP ${e.status}\n${e.response}`)}</pre>`;
+    /* `main`: a request that is the point of its step (tools/call, or tools/list when the tools
+       load); the others (server/discover, the list again after a call) hide behind the checkbox. */
+    const request = (e, main = e.method === "tools/call") => {
+      const extra = !main;
+      const what = e.method === "tools/call" ? `POST tools/call ${esc(e.tool)}` : e.method === "tools/list" ? `POST tools/list` : `POST ${esc(e.method)}`;
+      const there = arrow(at("client"), at(e.server), `${icon("send")} ${what}`, token(e), `http${extra ? " extra" : ""}`, rawOf(e));
+      const reply = e.method === "tools/call"
+        ? `HTTP ${e.status} · isError ${e.is_error ? "true" : "false"} · ${esc(cut(e.result, 110))}`
+        : e.method === "tools/list" ? `HTTP ${e.status} · ${plural((e.tools || []).length, "tool")}${e.cache?.cacheScope ? ` · ttlMs ${e.cache.ttlMs}, ${esc(e.cache.cacheScope)}` : ""}` : `HTTP ${e.status}`;
+      const back = arrow(at(e.server), at("client"), `${esc(e.server)} answers`, `${reply}${e.method === "tools/call" ? " " + owners(e.deals) : ""}`, `http${extra ? " extra" : ""}`);
+      return there + back;
+    };
+    let rows = "";
+    const loading = (x.loading || []).filter(e => e.kind === "http");
+    if (loading.length) {
+      rows += `<div class="wgroup">Loading the tools: once per conversation</div>`;
+      rows += arrow(at("host"), at("client"), "load_tools(urls, token)", "");
+      rows += loading.map(e => request(e, e.method === "tools/list")).join("");
+    }
+    if (!x.steps.some(s => s.kind === "tool")) rows += note(1, `The model answered without a tool call: nothing went on the wire.`);
+    x.steps.forEach(st => {
+      if (st.kind === "text") return;
+      rows += `<div class="wgroup">Tool call: ${esc(st.name)}</div>`;
+      rows += arrow(at("model"), at("host"), `${icon("bot")} asks for ${esc(call(st, 90))}`, "");
+      if (st.approval) rows += note(1, `<b>Approval:</b> ${esc(st.approval)}`, "ask");
+      if (st.server === INSIDE) {
+        rows += note(1, `<b>Ran inside the host:</b> ${esc(st.name)} is a plain Python function in starter.py. No MCP client, no server, no HTTP request.`);
+      } else if (st.http?.length) {
+        rows += arrow(at("host"), at("client"), `tool.ainvoke(…): ${esc(st.name)} comes from server ${esc(st.server)}`, "");
+        rows += st.http.map(e => request(e)).join("");
+      } else {
+        rows += note(1, `<b>No request was sent:</b> ${esc(st.name)} comes from server ${esc(st.server)}, but it did not run.`);
+      }
+      rows += arrow(at("host"), at("model"), `tool result${st.failed ? " (the tool failed)" : ""}`, `${esc(cut(st.output, 120))} ${st.server === INSIDE ? owners(st.deals) : ""}`, "", `<pre>${esc(st.output ?? "(no result)")}</pre>`);
+    });
+    const other = x.other_requests || [];
+    if (other.length) {
+      rows += `<div class="wgroup">Other requests while this message ran</div>`;
+      rows += other.map(e => e.kind === "http" ? request(e, true) : note(1, esc(e.line), "ask")).join("");
+    }
+    const lifelines = lanes.map((_, k) => `<span class="life" style="left:${pct(k + .5)}"></span>`).join("");
+    const extras = loading.filter(e => e.method !== "tools/list").length + x.steps.flatMap(s => s.http || []).filter(e => e.method !== "tools/call").length;
+    return `<div class="wire" id="wire${i}" style="--lanes:${L}">
+      <div class="whead">${icon("activity")}<b>On the wire</b><span>signed in as ${esc(x.signed_in)}</span>
+        ${extras ? `<label><input type="checkbox" data-all="wire${i}"> Show the ${extras} other requests (server/discover, tools/list)</label>` : ""}</div>
+      <div class="wlanes">${lanes.map((n, k) => `<div class="${k > 2 ? "srv" : ""}">${esc(n)}<span>${["Haiku 5.5", "your agent", "MCPAdapter"][k] || (n === "deals" ? "your server" : "a vendor")}</span></div>`).join("")}</div>
+      <div class="wbody">${lifelines}${rows}</div></div>`;
+  }
+
+  /* What one message did, beside what you predicted for it. */
+  function compare(x, p) {
+    const answered = [...new Set(x.steps.filter(s => s.kind === "tool").map(s => s.server === INSIDE ? "inside the agent" : s.server))];
+    const deals = x.steps.flatMap(s => s.deals || []);
+    const seen = [...new Map(deals.map(d => [d.deal, d])).values()];
+    return `<dl class="compare"><dt>You predicted</dt><dd>server: ${esc(p.server || "no guess")} · another rep's deal comes back: ${esc(p.other || "no guess")}</dd>
+      <dt>On the wire</dt><dd>server: ${answered.length ? esc(answered.join(", ")) : "none, no tool call"} · signed in as ${esc(x.signed_in)} · ${seen.length ? `deals that came back: ${seen.map(d => `${esc(d.deal)} (owner ${esc(d.owner)})`).join(", ")}` : "no deal came back"}</dd></dl>`;
+  }
+
+  let count = 0;
+  function draw(x, prediction) {
+    const s = x.stats, i = count++;
+    add(`<div class="msg you"><div class="who">${icon("user")}${esc(x.signed_in)}</div><div class="bubble">${esc(x.you)}</div></div>
+      ${wire(x, i)}
+      <div class="msg bot"><div class="who">${icon("bot")}${esc(info.company)}</div>
+        <div class="bubble">${rich(x.reply) || "<p><i>(no reply)</i></p>"}</div>
+        ${prediction ? compare(x, prediction) : ""}
+        <div class="stats"><span class="mode live">${icon("zap")}Live</span>
+          <span>${plural(s.model_calls, "model call")}</span><span>${plural(x.steps.filter(t => t.kind === "tool").length, "tool call")}</span>
+          <span>${s.input_tokens.toLocaleString("en-US")} input tokens</span><span>${s.output_tokens.toLocaleString("en-US")} output tokens</span>
+          <span>${money(s.cost)}</span><span>${s.seconds.toFixed(1)} s</span></div></div>`);
+  }
+  async function send(body, label, prediction = null) {
+    if (state.busy) return;
+    state.busy = true; $("#send").disabled = true;
+    add(`<div class="thinking" id="wait">${icon("loader-circle", "spin")}${esc(label)}</div>`);
+    try {
+      const out = await api(`/api/try/${encodeURIComponent(lab)}`, body);
+      $("#wait")?.remove();
+      if (out.new_file) add(`<div class="aside">Your starter.py changed since the last message, so this is a new conversation with the agent it builds now.</div>`);
+      state.session = out.session; state.who = out.who; mark();
+      out.exchanges.forEach(x => draw(x, prediction));
+    } catch (e) {
+      $("#wait")?.remove();
+      add(errorHtml(e instanceof TypeError ? { message: `The lesson site stopped answering. Start it again: ${SITE}` } : e));
+    } finally { state.busy = false; $("#send").disabled = false; }
+  }
+
+  /* Before one of the lab's requests: write down your prediction, then send it. */
+  function predict(c) {
+    $("#predict")?.remove();
+    state.pending = { case: c.id, server: null, other: null };
+    const choices = [...SERVERS.map(s => [s, s === "deals" ? "deals (your server)" : s]), ["inside the agent", "none: inside the agent"]];
+    add(`<div class="predict" id="predict">
+      <div><p class="q">${esc(name(c.who))} sends: “${esc(c.text)}”</p><p class="small" style="margin:0">Predict first, then send. Nothing is checked: the wire will show what happened.</p></div>
+      <div><p class="q">Which server will answer?</p><div class="opts">${choices.map(([v, l]) => `<button type="button" data-guess="server" data-v="${esc(v)}" aria-pressed="false">${esc(l)}</button>`).join("")}</div></div>
+      <div><p class="q">Will a deal that belongs to another rep come back?</p><div class="opts">${["yes", "no"].map(v => `<button type="button" data-guess="other" data-v="${v}" aria-pressed="false">${v === "yes" ? "Yes" : "No"}</button>`).join("")}</div></div>
+      <div class="bar"><button class="btn" type="button" id="go">${icon("send")}Send as ${esc(name(c.who))}</button><span class="small">Live, on your key (${esc(info.live_cost)}).</span></div></div>`);
+  }
+  root.addEventListener("click", e => {
+    const who = e.target.closest("[data-who]"), c = e.target.closest("[data-case]"), g = e.target.closest("[data-guess]");
+    if (g && state.pending) {
+      state.pending[g.dataset.guess] = g.dataset.v;
+      g.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === g));
+      return;
+    }
+    if (e.target.closest("#go") && state.pending && !state.busy) {
+      const p = state.pending;
+      $("#predict")?.remove(); state.pending = null;
+      send({ case: p.case }, `Sending ${p.case}, live`, p);
+      return;
+    }
+    if (state.busy) return;
+    if (who) { state.who = who.dataset.who; fresh(); text.focus(); }
+    if (c) {
+      const chosen = info.cases.find(k => k.id === c.dataset.case);
+      state.who = chosen.who; fresh(); c.setAttribute("aria-current", "true");
+      predict(chosen);
+    }
+  });
+  root.addEventListener("change", e => {
+    const all = e.target.closest("[data-all]");
+    if (all) document.getElementById(all.dataset.all)?.classList.toggle("all", all.checked);
+  });
+  $("#fresh").addEventListener("click", () => { if (!state.busy) { fresh(); text.focus(); } });
+  $("#form").addEventListener("submit", e => {
+    e.preventDefault();
+    const t = text.value.trim();
+    if (!t || state.busy) return;
+    text.value = ""; $("#predict")?.remove(); state.pending = null;
+    send({ text: t, who: state.who, session: state.session }, "Waiting for the live model");
+  });
+  text.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#form").requestSubmit(); } });
+  empty();
+  if (info.cases.some(c => c.id === firstCase)) root.querySelector(`[data-case="${CSS.escape(firstCase)}"]`).click();
+}
+
+/* Each lever as a key and its text, to find the ones that changed since the last save. */
+function leverItems(lv) {
+  const out = { prompt: JSON.stringify(lv.prompt), fixes: JSON.stringify(lv.eval_fixes), owners: String(lv.owner_changes) };
+  lv.tools.forEach(t => { out[`tool:${t.name}`] = JSON.stringify(t); });
+  lv.rules.forEach(r => { out[`rule:${r.name}`] = JSON.stringify(r); });
+  return out;
+}
+/* "Your levers": the prompt, tools, rules, eval fixes, and owner changes in your file, each
+   against the lab's start. Changed since the start: an amber border and a tag. Changed since the
+   last save: tinted. Called in the run that is lit: in the accent colour, with how many times. */
+function leversHtml(lv, fresh, run) {
+  const used = {}, refused = {};
+  (run?.steps || []).filter(st => st.kind === "tool").forEach(st => {
+    used[st.name] = (used[st.name] || 0) + 1;
+    if (st.refused) refused[st.name] = (refused[st.name] || 0) + 1;
+  });
+  const tags = { edited: "edited", added: "added", owners: "from the owners" };
+  const chip = (key, ic, name, status, title, n = 0, extra = "") =>
+    `<span class="lever${status !== "shipped" ? " changed" : ""}${fresh.has(key) ? " fresh" : ""}${n ? " used" : ""}"${title ? ` title="${esc(title)}"` : ""}>${icon(ic)}${esc(name)}${tags[status] ? `<span class="tag">${tags[status]}</span>` : ""}${n ? `<span class="n">×${n}</span>` : ""}${extra}</span>`;
+  const p = lv.prompt;
+  const diff = [...p.removed.map(l => `<span class="del">− ${esc(l)}</span>`), ...p.added.map(l => `<span class="add">+ ${esc(l)}</span>`)].join("\n");
+  const prompt = `<span class="lever${p.changed ? " changed" : ""}${fresh.has("prompt") ? " fresh" : ""}">${icon("file-text")}SYSTEM_PROMPT${p.changed ? `<span class="tag">edited: ${plural(p.added.length, "line")} in, ${p.removed.length} out</span>` : ""}</span>
+    ${p.changed ? `<details class="more"><summary>${icon("chevron-right")}What changed</summary><pre class="diff">${diff}</pre></details>` : `<span class="small"> as shipped</span>`}
+    <details class="more"><summary>${icon("chevron-right")}Read it as sent</summary><pre class="diff">${esc(p.text)}</pre></details>
+    <p class="small" style="margin:4px 0 0">The lab allows three prompt edits. Count your own: the page only knows whether it differs from the start.</p>`;
+  const tools = lv.tools.map(t => chip(`tool:${t.name}`, "wrench", t.name, t.status, t.description, used[t.name] || 0,
+    refused[t.name] ? `<span class="refused">${icon("ban")}${refused[t.name]}</span>` : "")).join("");
+  const rules = lv.rules.length ? lv.rules.map(r => chip(`rule:${r.name}`, "shield", r.name, r.status === "edited" ? "edited" : r.status, "Runs before every tool call", 0)).join("")
+    + (lv.rules.every(r => r.status === "shipped") ? `<span class="small"> as shipped: passes every call through</span>` : "") : `<span class="small">None in RULES.</span>`;
+  const fixes = lv.eval_fixes.length ? `<span class="lever changed${fresh.has("fixes") ? " fresh" : ""}">${icon("list-checks")}${plural(lv.eval_fixes.length, "case")}</span> <span class="small mono">${lv.eval_fixes.map(esc).join(", ")}</span>` : `<span class="small${fresh.has("fixes") ? " lever fresh" : ""}">None yet (EVAL_FIXES is empty).</span>`;
+  const owners = `<span class="lever${lv.owner_changes ? " changed" : ""}${fresh.has("owners") ? " fresh" : ""}">${icon("users")}OWNER_CHANGES = ${lv.owner_changes ? "True" : "False"}</span>`;
+  return `<div class="graph-card levers"><h2>Your levers<span class="small">against the start</span></h2><dl>
+    <div><dt>${icon("file-text")}System prompt</dt><dd>${prompt}</dd></div>
+    <div><dt>${icon("wrench")}Tools (${lv.tools.length})</dt><dd><div class="chips">${tools}</div>${lv.removed_tools.length ? `<p class="small" style="margin:4px 0 0">Removed: ${lv.removed_tools.map(esc).join(", ")}</p>` : ""}${run ? `<p class="small" style="margin:4px 0 0">${icon("activity")} In the accent colour: the tools the lit run called, and how many times.</p>` : ""}
+      <details class="more"><summary>${icon("chevron-right")}Read each tool's description, as the model reads it</summary><dl class="deflist">${lv.tools.map(t => `<div><dt>${esc(t.name)}${tags[t.status] ? ` <span class="lever"><span class="tag">${tags[t.status]}</span></span>` : ""}</dt><dd>${esc(t.description)}</dd></div>`).join("")}</dl></details></dd></div>
+    <div><dt>${icon("shield")}Rules</dt><dd><div class="chips">${rules}</div></dd></div>
+    <div><dt>${icon("list-checks")}Eval fixes</dt><dd>${fixes}</dd></div>
+    <div><dt>${icon("users")}Owner changes</dt><dd>${owners}</dd></div>
+  </dl></div>`;
 }
 
 /* ---------- Record labs: one record through the lab's pipelines ---------- */

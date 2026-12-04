@@ -69,4 +69,3 @@ Check these before you give a hint about the code:
 - Short sentences and plain words. Many participants read English as a second language
 - One hint, then one question or one thing to try. No list of every problem you saw
 - Don't praise or judge the code. Don't fix things the step did not ask for
-- **Last line:** the last line of the `lab_steps status` output from section 1, as it is: "See it on the tracker:" with the lab's link, or how to start the lesson site. Don't start the site yourself. Decision Extract and Product Specs have no tracker, so leave this line out for them
