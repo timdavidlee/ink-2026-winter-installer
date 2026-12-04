@@ -8,6 +8,10 @@ Each lab in LABS or FLOW_LABS has a `_try.py` beside its `_plumbing.py`. It give
     open_chat(who, case)        a Chat with the lab's day-one agent (chat labs); a Chat may `pick`
                                 the agent again before each message, such as the one in your own
                                 file, and light the path it took on the diagram
+    AGENTS                      optional: the agents you can pick on the page (id -> label);
+                                open_chat then also gets agent=, the id the page picked
+    LIVE_ONLY                   optional: True when the lab's own requests run live too, not
+                                from their recordings (Agent Anatomy 101: it runs your own files)
     turns(case)                 the messages of one of the lab's own requests (chat labs)
     who_of(case)                who sends that request (chat labs)
     run(text, case)             one record through the pipelines (record labs: Decision Extract)
@@ -26,9 +30,9 @@ Each lab in LABS or FLOW_LABS has a `_try.py` beside its `_plumbing.py`. It give
                                 message live, with each HTTP request to an MCP server)
 
 On a chat page, one of the lab's own requests replays its recorded run: no key, no network call,
-no cost. A message you type yourself is a live model call on your OpenRouter key. On a flow page
-every run is live, since it runs your own file. Nothing here is saved: live replies never go
-into the lab's recordings.
+no cost. A message you type yourself is a live model call on your OpenRouter key. On a flow page,
+and on a chat page whose lab sets LIVE_ONLY, every run is live, since it runs your own file.
+Nothing here is saved: live replies never go into the lab's recordings.
 
 The lesson site (workshops/lab_status.py) serves this through /api/try, and the diagram through
 /api/try/<lab>/graph. It imports a lab's code only when its page is first opened.
@@ -82,6 +86,10 @@ NEEDS_KEY = (
     "A message you type runs live and needs your OpenRouter key. Put OPENROUTER_API_KEY=sk-or-... "
     "in .env at the repository root, then send it again. The lab's own requests need no key."
 )
+NEEDS_KEY_LIVE_ONLY = (
+    "Every message on this page runs live and needs your OpenRouter key. Put "
+    "OPENROUTER_API_KEY=sk-or-... in .env at the repository root, then send it again."
+)
 
 
 class TryError(Exception):
@@ -112,7 +120,6 @@ class Pick:
     by: str  # who answered, shown with the reply: "your framework.py's agent"
     flow: str | None = None  # the diagram it is drawn on (a name from graphs()), to light its path
     nodes: frozenset[str] = frozenset()  # that diagram's nodes: the path counts only these
-    no_recording: str = ""  # added to a replay's "no recording" message
 
 
 def traced(
@@ -180,8 +187,7 @@ class Chat:
                         agent = picked.agent if picked else self.agent
                         result = agent.invoke({"messages": asked}, config=config)
             except NoRecording as e:
-                hint = f" {picked.no_recording}" if picked and picked.no_recording else ""
-                raise TryError("no_recording", f"{e}{hint}") from e
+                raise TryError("no_recording", str(e)) from e
             except CeilingReached as e:
                 raise TryError(
                     "ceiling", f"Stopped by the ceiling: {e}. The agent did not finish."
@@ -243,7 +249,8 @@ def tool_rows(tools: list[Any]) -> list[dict[str, str]]:
 
 # --- What the lesson site calls -----------------------------------------------------------------
 
-_SESSIONS: OrderedDict[str, tuple[str, str | None, Chat]] = OrderedDict()
+# session -> (lab, who, the agent picked, the conversation)
+_SESSIONS: OrderedDict[str, tuple[str, str | None, str | None, Chat]] = OrderedDict()
 _SESSIONS_LOCK = threading.Lock()
 
 
@@ -263,6 +270,10 @@ def info(lab: str) -> dict[str, Any]:
     """What the page shows before any message is sent."""
     mod = adapter(lab)
     out = {"lab": lab, "title": LABS.get(lab) or FLOW_LABS[lab], **mod.info()}
+    if hasattr(mod, "AGENTS"):
+        out["agents"] = [{"id": k, "name": v} for k, v in mod.AGENTS.items()]
+    if getattr(mod, "LIVE_ONLY", False):
+        out["live_only"] = True
     if hasattr(mod, "graphs"):
         out["graph_file"] = f"{lab}/{mod.GRAPH_FILE}"
     return out
@@ -305,7 +316,7 @@ def _shape(compiled: Any) -> dict[str, Any]:
 
 def _load(lab: str, path: Path) -> ModuleType:
     """Import your file fresh, under a name of its own, so the lab's own modules stay as they are."""
-    name = f"_try_graph_{lab}"
+    name = f"_try_own_{lab}_{path.stem}"
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load {path}")
@@ -315,35 +326,39 @@ def _load(lab: str, path: Path) -> ModuleType:
     return module
 
 
-_OWN: dict[str, tuple[str, ModuleType | Exception]] = {}  # lab -> (version, your file, or why)
+# (lab, file) -> (version, your file, or why)
+_OWN: dict[tuple[str, str], tuple[str, ModuleType | Exception]] = {}
 
 
-def _version(mod: Any) -> str:
-    """When your file, or a lab module it reads that you may also edit (the adapter's ALSO_READ,
-    such as prompts.py), was last saved. Raises FileNotFoundError if your file is missing."""
+def _version(mod: Any, file: str | None = None) -> str:
+    """When your file (GRAPH_FILE, or `file`), or a lab module it reads that you may also edit
+    (the adapter's ALSO_READ, such as prompts.py), was last saved. Raises FileNotFoundError if
+    your file is missing."""
     folder = Path(mod.__file__).parent
-    names = [mod.GRAPH_FILE, *getattr(mod, "ALSO_READ", ())]
+    names = [file or mod.GRAPH_FILE, *getattr(mod, "ALSO_READ", ())]
     return "-".join(str((folder / n).stat().st_mtime_ns) for n in names)
 
 
-def own_file(lab: str) -> tuple[str, ModuleType]:
-    """Your file (the lab's GRAPH_FILE) as a module, imported again only when it, or a module in
-    ALSO_READ, changes; those are imported again first, so your file sees their new text.
-    Raises what the import raised: a half-saved file is a SyntaxError."""
+def own_file(lab: str, file: str | None = None) -> tuple[str, ModuleType]:
+    """Your file (the lab's GRAPH_FILE, or another of your files such as starter.py) as a module,
+    imported again only when it, or a module in ALSO_READ, changes; those are imported again
+    first, so your file sees their new text. Raises what the import raised: a half-saved file is
+    a SyntaxError."""
     mod = adapter(lab)
-    version = _version(mod)
+    own: str = file or mod.GRAPH_FILE
+    version = _version(mod, own)
     with _GRAPHS_LOCK:
-        kept = _OWN.get(lab)
+        kept = _OWN.get((lab, own))
         if not kept or kept[0] != version:
             try:
                 for name in getattr(mod, "ALSO_READ", ()):
                     full = f"{PACKAGE}.{lab}.{name.removesuffix('.py')}"
                     if full in sys.modules:
                         importlib.reload(sys.modules[full])
-                kept = (version, _load(lab, Path(mod.__file__).parent / mod.GRAPH_FILE))
+                kept = (version, _load(lab, Path(mod.__file__).parent / own))
             except Exception as e:
                 kept = (version, e)
-            _OWN[lab] = kept
+            _OWN[(lab, own)] = kept
     version, module = kept
     if isinstance(module, Exception):
         raise module
@@ -420,9 +435,9 @@ def run_flow(lab: str, body: dict[str, Any]) -> dict[str, Any]:
     return mod.run_flow(module, str(body.get("flow") or ""), text, **extra)
 
 
-def _keep(session: str, lab: str, who: str | None, chat: Chat) -> None:
+def _keep(session: str, lab: str, who: str | None, agent: str | None, chat: Chat) -> None:
     with _SESSIONS_LOCK:
-        _SESSIONS[session] = (lab, who, chat)
+        _SESSIONS[session] = (lab, who, agent, chat)
         _SESSIONS.move_to_end(session)
         while len(_SESSIONS) > MAX_SESSIONS:
             _SESSIONS.popitem(last=False)
@@ -431,22 +446,49 @@ def _keep(session: str, lab: str, who: str | None, chat: Chat) -> None:
 def say(lab: str, body: dict[str, Any]) -> dict[str, Any]:
     """Answer the page's POST for a chat lab.
 
-    {"case": id} starts a new conversation and replays one of the lab's own requests.
+    {"case": id} starts a new conversation and replays one of the lab's own requests (live, in a
+    lab that sets LIVE_ONLY).
     {"text": ..., "who": ..., "session": ...} sends your own message, live, in the conversation
     `session` (a new one if it is missing or was dropped).
+    Either may add "agent": which of the lab's AGENTS answers (a lab that has them).
     """
     mod = adapter(lab)
     case, who = body.get("case"), body.get("who")
-    if case:
-        try:
-            turns = mod.turns(str(case))
-        except KeyError:
-            raise TryError("error", f"No request {case!r} in this lab.") from None
-        chat = mod.open_chat(who=None, case=str(case))
-        session = uuid.uuid4().hex
-        exchanges = [chat.say(turn, live=False) for turn in turns]
-        _keep(session, lab, mod.who_of(str(case)), chat)
-        return {"session": session, "exchanges": exchanges}
+    live_only = getattr(mod, "LIVE_ONLY", False)
+    agent = None
+    extra: dict[str, Any] = {}
+    if hasattr(mod, "AGENTS"):
+        agent = str(body.get("agent") or next(iter(mod.AGENTS)))
+        if agent not in mod.AGENTS:
+            raise TryError("error", f"No agent {agent!r} in this lab.")
+        extra["agent"] = agent
+    try:
+        if case:
+            try:
+                turns = mod.turns(str(case))
+            except KeyError:
+                raise TryError("error", f"No request {case!r} in this lab.") from None
+            chat = mod.open_chat(who=None, case=str(case), **extra)
+            session = uuid.uuid4().hex
+            exchanges = [chat.say(turn, live=live_only) for turn in turns]
+            _keep(session, lab, mod.who_of(str(case)), agent, chat)
+            return {"session": session, "exchanges": exchanges}
+        return _say_text(mod, lab, body, who, agent, extra)
+    except TryError as e:
+        if live_only and e.kind == "needs_key":
+            raise TryError("needs_key", NEEDS_KEY_LIVE_ONLY) from e
+        raise
+
+
+def _say_text(
+    mod: Any,
+    lab: str,
+    body: dict[str, Any],
+    who: str | None,
+    agent: str | None,
+    extra: dict[str, Any],
+) -> dict[str, Any]:
+    """Your own message, live, in the conversation the page names (or a new one)."""
     text = str(body.get("text") or "").strip()
     if not text:
         raise TryError("error", "Type a message first.")
@@ -455,12 +497,12 @@ def say(lab: str, body: dict[str, Any]) -> dict[str, Any]:
     session = str(body.get("session") or "")
     with _SESSIONS_LOCK:
         kept = _SESSIONS.get(session)
-    if kept and kept[0] == lab and (who is None or kept[1] == who):
-        who, chat = kept[1], kept[2]
+    if kept and kept[0] == lab and (who is None or kept[1] == who) and kept[2] == agent:
+        who, chat = kept[1], kept[3]
     else:
-        session, chat = uuid.uuid4().hex, mod.open_chat(who=who, case=None)
+        session, chat = uuid.uuid4().hex, mod.open_chat(who=who, case=None, **extra)
     out = chat.say(text, live=True)
-    _keep(session, lab, who, chat)
+    _keep(session, lab, who, agent, chat)
     return {"session": session, "exchanges": [out]}
 
 

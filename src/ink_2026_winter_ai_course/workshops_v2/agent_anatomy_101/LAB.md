@@ -6,7 +6,7 @@ You work with Claude Code. Before each step, write down your prediction first, t
 
 ## Before you start
 
-**See the finished agent first (2 minutes).** After step 1 below, open a second terminal and start the lesson site with `uv run lab-site` (from any folder in the repository; it keeps running until you press Ctrl+C). Then open <http://127.0.0.1:8602/try.html?lab=agent_anatomy_101>. This lab has no working agent at the start: you build it. The page has the finished one, built with LangChain's `create_agent`, so you can see where you are going. Click the lab's 5 test questions: each one replays its recorded run, with no key and no cost. A message you type yourself runs live on your key.
+**See the finished agent first (2 minutes).** After step 1 below, open a second terminal and start the lesson site with `uv run lab-site` (from any folder in the repository; it keeps running until you press Ctrl+C). Then open <http://127.0.0.1:8602/try.html?lab=agent_anatomy_101>. This lab has no working agent at the start: you build it. The page has the finished one, built with LangChain's `create_agent`, so you can see where you are going. Click the lab's 5 test questions, or type your own. Every message on this page runs live on your key (about $0.001 each). Under **Which agent answers**, pick **Your starter.py** to run your own agent as far as you have built it: it reads your file again each time you save.
 
 1. From the repository root, run `uv sync`.
 2. Put your OpenRouter key in `.env` at the repository root: `OPENROUTER_API_KEY=sk-or-...`. Only live runs need it.

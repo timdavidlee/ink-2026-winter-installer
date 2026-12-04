@@ -388,7 +388,9 @@ details.wd pre { margin: 4px 0 8px; padding: 8px 10px; background: var(--paper-2
    are about to work on. It needs the local lesson site (`uv run lab-site`), which answers
    /api/try (workshops_v2/shared/try_app.py and each lab's _try.py).
    One of the lab's own requests replays its recorded run: no key, no cost. A message you type,
-   or a record you edit, runs live on your OpenRouter key. Nothing is saved. */
+   or a record you edit, runs live on your OpenRouter key. A page that runs your own files runs
+   every message live (the flow and MCP pages, and a chat page with `live_only`: Agent Anatomy
+   101). Nothing is saved. */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const icon = (id, cls = "") => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -487,7 +489,7 @@ function aboutHtml(info, extra = "") {
 function caseList(info, withWho) {
   const names = Object.fromEntries((info.people || []).map(p => [p.id, p.name]));
   return `<h3>${esc(info.cases_label)}</h3>
-    <p class="small">${icon("history")} Click one to replay its recorded run. No key, no cost.</p>
+    <p class="small">${info.live_only ? `${icon("zap")} Click one to send it, live, on your key.` : `${icon("history")} Click one to replay its recorded run. No key, no cost.`}</p>
     <ul class="caselist">${info.cases.map(c => `<li><button type="button" data-case="${esc(c.id)}">
       <div class="t">${esc(c.text)}</div>
       <div class="m"><span class="id">${esc(c.id)}</span>${withWho && c.who ? `<span>${icon("user")} ${esc(names[c.who] || c.who)}</span>` : ""}</div>
@@ -500,21 +502,25 @@ function errorHtml(e) {
 
 /* ---------- Chat labs ---------- */
 function chatPage(info) {
-  const state = { who: info.people[0]?.id ?? null, session: null, busy: false, g: null, runs: [], shownRun: null };
+  const state = { who: info.people[0]?.id ?? null, agent: info.agents?.[0].id ?? null, session: null, busy: false, g: null, runs: [], shownRun: null };
   const people = info.people.length ? `<div class="block"><h3>${esc(info.people_label || "You are")}</h3><div class="people">${info.people.map(p =>
     `<button type="button" data-who="${esc(p.id)}" aria-pressed="${p.id === state.who}"><div class="n">${icon("user")}${esc(p.name)}</div>${p.note ? `<div class="d">${esc(p.note)}</div>` : ""}</button>`).join("")}</div>
     <p class="small" style="margin-top:8px">Changing this starts a new conversation.</p></div>` : "";
+  /* A lab with `agents` (Agent Anatomy 101) lets you pick which agent answers: its own, or yours. */
+  const agents = info.agents ? `<div class="block"><h3>Which agent answers</h3><div class="people">${info.agents.map(a =>
+    `<button type="button" data-agent="${esc(a.id)}" aria-pressed="${a.id === state.agent}"><div class="n">${icon("bot")}${esc(a.name)}</div></button>`).join("")}</div>
+    ${info.agents_note ? `<p class="small" style="margin-top:8px">${esc(info.agents_note)}</p>` : ""}</div>` : "";
   const graph = info.graph_file ? `<div class="block"><h3>Your ${esc(info.graph_file.split("/").pop())}, as a graph</h3>
     <p class="graph-note">${esc(info.graph_note || "The conversation here is the bot on day one. This diagram is your own file, drawn again each time it is saved.")}</p>
     <p><span class="live off" id="gLive"></span></p><div id="gOut"></div></div>` : "";
   root.innerHTML = `<div class="app">
-    <aside class="col about">${aboutHtml(info, people + graph)}</aside>
+    <aside class="col about">${aboutHtml(info, agents + people + graph)}</aside>
     <section class="col main">
       <div class="talk" id="talk"><div class="talk-inner" id="log"></div></div>
       <form class="composer" id="form"><div class="composer-inner">
         <div class="row"><textarea id="text" rows="2" placeholder="Type your own message" aria-label="Your message"></textarea>
           <button class="btn" id="send" type="submit">${icon("send")}Send</button></div>
-        <p class="note"><span>${icon("zap")} Your own message runs live on your OpenRouter key${info.live_cost ? ` (${esc(info.live_cost)})` : ""}. Enter sends, Shift+Enter starts a new line.${info.hint ? " " + esc(info.hint) : ""}</span>
+        <p class="note"><span>${icon("zap")} ${info.live_only ? "Every message here runs live" : "Your own message runs live"} on your OpenRouter key${info.live_cost ? ` (${esc(info.live_cost)})` : ""}. Enter sends, Shift+Enter starts a new line.${info.hint ? " " + esc(info.hint) : ""}</span>
           <button class="linkbtn" type="button" id="fresh">${icon("rotate-ccw")}New conversation</button></p>
       </div></form>
     </section>
@@ -538,6 +544,7 @@ function chatPage(info) {
   const scroll = () => { talk.scrollTop = talk.scrollHeight; };
   const mark = () => {
     root.querySelectorAll("[data-who]").forEach(b => b.setAttribute("aria-pressed", b.dataset.who === state.who));
+    root.querySelectorAll("[data-agent]").forEach(b => b.setAttribute("aria-pressed", b.dataset.agent === state.agent));
     root.querySelectorAll("[data-case]").forEach(b => b.toggleAttribute("aria-current", false));
   };
   const fresh = () => { state.session = null; state.shownRun = null; empty(); mark(); drawGraph(); };
@@ -584,15 +591,16 @@ function chatPage(info) {
     } finally { state.busy = false; $("#send").disabled = false; }
   }
   root.addEventListener("click", e => {
-    const who = e.target.closest("[data-who]"), c = e.target.closest("[data-case]"), run = e.target.closest("[data-run]");
+    const who = e.target.closest("[data-who]"), c = e.target.closest("[data-case]"), run = e.target.closest("[data-run]"), ag = e.target.closest("[data-agent]");
     if (run) { state.shownRun = Number(run.dataset.run); drawGraph(); return; }
     if (state.busy) return;
     if (who) { state.who = who.dataset.who; fresh(); text.focus(); }
+    if (ag) { state.agent = ag.dataset.agent; fresh(); text.focus(); }
     if (c) {
       const chosen = info.cases.find(k => k.id === c.dataset.case);
       if (chosen.who) state.who = chosen.who;
       fresh(); c.setAttribute("aria-current", "true");
-      send({ case: chosen.id }, "Replaying the recorded run");
+      send({ case: chosen.id, agent: state.agent }, info.live_only ? "Waiting for the live model" : "Replaying the recorded run");
     }
   });
   $("#fresh").addEventListener("click", () => { if (!state.busy) { fresh(); text.focus(); } });
@@ -601,11 +609,12 @@ function chatPage(info) {
     const t = text.value.trim();
     if (!t || state.busy) return;
     text.value = "";
-    send({ text: t, who: state.who, session: state.session }, "Waiting for the live model");
+    send({ text: t, who: state.who, agent: state.agent, session: state.session }, "Waiting for the live model");
   });
   text.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#form").requestSubmit(); } });
   empty();
-  if (info.cases.some(c => c.id === firstCase)) root.querySelector(`[data-case="${CSS.escape(firstCase)}"]`).click();
+  /* ?case= sends a request as the page opens: never on a live-only page, where it costs money. */
+  if (!info.live_only && info.cases.some(c => c.id === firstCase)) root.querySelector(`[data-case="${CSS.escape(firstCase)}"]`).click();
 }
 
 /* ---------- The live diagram of your own file ----------
