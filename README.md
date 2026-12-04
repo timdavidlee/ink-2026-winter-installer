@@ -1,6 +1,6 @@
 # ink-2026-winter-ai-course: workshop labs
 
-**Version v316**, released 2026-12-04.
+**Version v321**, released 2026-12-04.
 
 The lab code, lesson pages, and recorded runs for the workshop. Every lab runs offline from its recorded runs, so you can redo a lab at home with no API key.
 
@@ -40,6 +40,7 @@ A lab's own runs need no key with `--offline`. To call a real model, copy `.env.
 | A lab | `src/ink_2026_winter_ai_course/workshops_v2/<lab>/` |
 | A lab's steps | `LAB.md` in the lab's folder |
 | Your file | `starter.py` in the lab's folder |
+| Hackathon contest | The analytics agent race: `contests/analytics_race/PLAYERS.md` |
 
 Run a lab's script from any folder inside the repository. `uv run lab` lists the labs:
 
