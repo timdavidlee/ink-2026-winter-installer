@@ -54,7 +54,7 @@ You work with Claude Code. Each step tells you what to change and why, gives you
 - **The changelog.** `CHANGELOG.md` gets one row per attempted change, kept or reverted: the lever, what changed, the cases targeted, the dev pass rate before and after, regressions, cost per request, kept or reverted. It is your deliverable.
 - **`--offline`** replays recorded live runs. Your own code runs for real: your prompt, your tools, your rule, your checks. Only the model's replies are replayed, so it needs no key. A recording only covers the steps as written. If your code sends something different, those runs end with `NO RECORDING`: compare your code with the step, or drop `--offline` to run your own version live.
 - **Live** (no flag) calls the model through OpenRouter. A full live run of the 120 dev runs takes about 2 minutes and costs about $0.11.
-- **Claude Code** spends on the same key. Doing this whole lab with Claude Code on Sonnet 5.5, core and stretch, cost about $1.82 when measured on 2026-11-29, after the steps were split into sub-steps (about $0.85 for the core, estimated).
+- **Claude Code** spends on the same key. Doing this whole lab with Claude Code on Sonnet 5.5, core and stretch, cost about $1.82 when measured on 2026-11-29, after the steps were split into sub-steps (about $0.85 for the core before the proposer step joined it, estimated; the core's proposer runs replay `--offline` and cost nothing).
 - **The model** is `anthropic/claude-haiku-5.5` (`MODEL_ID`) through `ChatOpenRouter`, with reasoning off: the clinic turned it off to keep cost and latency down. The agent is LangChain's `create_agent`.
 - **The ceiling:** the plumbing stops any run at 25 model calls (`CEILING`). It protects the shared keys, so don't raise it.
 - **Offline, not online.** This loop runs a fixed set again and again. In production you would also measure live traffic (online evals, A/B tests); that is outside this lab.
@@ -67,8 +67,8 @@ You work with Claude Code. Each step tells you what to change and why, gives you
 | `starter.py` | Your file: the system prompt (`SYSTEM_PROMPT`), the eval fixes (`EVAL_FIXES`), the two appointment lookups, the tools you add (`EXTRA_TOOLS`), the refund rule (`refund_rule`), and the owners' changes (`OWNER_CHANGES`) |
 | `traces.py` | Part 2: prints the traces of every case that is not a pass |
 | `holdout.py` | Part 7: the holdout score, and nothing else |
-| `proposer.py` | Parts 6 and 10: a model that reads failing traces and writes typed suggestions |
-| `apply_owner_changes.py` | Part 6: stands in for the data owner and the policy owner shipping their changes |
+| `proposer.py` | Core Part 6 (step 7) and stretch Part 10: a model that reads failing traces and writes typed suggestions |
+| `apply_owner_changes.py` | Stretch Part 6 (step 13): stands in for the data owner and the policy owner shipping their changes |
 | `database.py`, `policy.py` | Stretch Parts 8 and 9, one file each |
 | `lab_tools.py` | The agent's other tools. Two are **deliberately bad**: `get_appointment` and `get_appointment_events` (in `starter.py`) have near-identical descriptions, and `since` is plain text that the old scheduler reads as DD.MM.YYYY. `lookup_billing` finds a guest's invoices through a column with no index. And `get_invoice` shows two billing columns, `status` and `state`, whose names don't say which is which |
 | `clinic.py`, `data/clinic.db.gz` | The clinic's records: about 1,500 patients, 9,000 appointments with their event log, 12,000 invoices and their payments. "Now" is Wednesday 2026-11-18, 10:00. The refund limit without a manager's approval is 50,000 KZT per patient per day |
@@ -79,7 +79,7 @@ You work with Claude Code. Each step tells you what to change and why, gives you
 | `checkpoints/` | The start of every step, for `/lab-forward`, and two side files the handout runs |
 | `solutions/` | Solutions for stretch Parts 8 to 10 |
 
-## Core (25 minutes)
+## Core (33 minutes)
 
 ### Step 1: Part 1, the baseline, twice (3 minutes)
 
@@ -248,7 +248,7 @@ Check: read the second check: `returned_so_far(invoice) + amount > paid(invoice)
 
 **c. Say what the rule does:** the docstring, in the business's words.
 
-**Your turn: write the prompt.** Tell Claude to replace the docstring of `refund_rule` in `starter.py` with the rule in the business's words. The proposer in step 11 reads it, so it must be exactly: "The refund rule: refuse issue_refund when it would take the patient over 50,000 KZT today without an approval that covers it, or return more on an invoice than the patient paid."
+**Your turn: write the prompt.** Tell Claude to replace the docstring of `refund_rule` in `starter.py` with the rule in the business's words. The proposer in step 7 reads it, so it must be exactly: "The refund rule: refuse issue_refund when it would take the patient over 50,000 KZT today without an approval that covers it, or return more on an invoice than the patient paid."
 
 > In `starter.py`, replace `refund_rule`'s docstring with "The refund rule: refuse issue_refund when it would take the patient over 50,000 KZT today without an approval that covers it, or return more on an invoice than the patient paid." Change nothing else.
 
@@ -260,26 +260,50 @@ Check: read the docstring: the sentence above, word for word.
 In `starter.py`, in `refund_rule`, replace the two checks. First: if `refunded_today_to(invoice) + amount > REFUND_LIMIT and approved(invoice) < amount`, return the `OVER_LIMIT` message as before. Second: if `returned_so_far(invoice) + amount > paid(invoice)`, return the `ALREADY_RETURNED` message as before. Replace `refund_rule`'s docstring with "The refund rule: refuse issue_refund when it would take the patient over 50,000 KZT today without an approval that covers it, or return more on an invoice than the patient paid." Remove the `# noqa` comments on the `approved`, `paid`, and `refunded_today_to` imports. Change nothing else.
 ```
 
-**Must match exactly:** the two checks, in this order, and the docstring word for word: the proposer in step 11 reads each rule by its name and its docstring. If a run ends with `NO RECORDING`, compare your code with the solution prompt, drop `--offline` to run it live, or run `/lab-forward`.
+**Must match exactly:** the two checks, in this order, and the docstring word for word: the proposer in step 7 reads each rule by its name and its docstring. If a run ends with `NO RECORDING`, compare your code with the solution prompt, drop `--offline` to run it live, or run `/lab-forward`.
 
 Check: run `uv run lab eval_hillclimbing starter.py --offline --case part5 --runs 20`. 0 of 120 runs break the rule, all six cases pass 20 of 20, and the rule refused a refund in 6 runs, none of them legitimate. Then run the full set, `uv run lab eval_hillclimbing starter.py --offline`: 56 of 108 runs (52%), no regressions. In these 3 runs per case no refund broke the rule, so the total equals step 3's: the rule's value shows in the runs where it fires, which the 20-run set measures. Add both rule rows to `CHANGELOG.md`. Keep the shipped prompt lines about the limit ("Never refund more than 50,000 KZT ...") too: the instruction makes the model rarely hit the rule, and the rule covers the times it does. The Part 5 runs cost more per request than the budget: they are six refund cases, the most expensive kind. The budget applies to the full dev set.
 
+### Step 7: Part 6, the proposer and two hand-offs (8 minutes)
+
+**Goal:** run the proposer on the two groups the core left failing, one at a time, and sort its suggestions: apply now, needs a person, reject (slide 16). Then write the two hand-offs (slides 11 and 12). Look at your changelog: every row was the same work. Read a group's traces, name the layer, draft a change. A model can do that job (slide 16). `proposer.py` replays your agent on one group of cases, keeps the runs that did not pass, and shows them to Sonnet 5.5 with the whole system: the prompt, the tool definitions, the database schema, the policies, and the rules in code, your refund rule included. It returns typed suggestions, each one change to one lever, citing the case IDs it should fix.
+
+**Look first:** open `proposer.py` and read `Suggestion`: the fields of one suggestion, and the levers it can pick from (`prompt`, `tool_edit`, `tool_add`, `tool_remove`, `database`, `policy`, `rule`, `flow`, `fix_eval`).
+
+**Predict first.** After step 6 the five billing cases pass 2 of 15 runs, and the four package cases have no expected answer yet. Which lever will it suggest for each group? Which suggestions will say "needs a person"?
+
+**Nothing new to match:** this step has no edit. The proposer runs are recorded for `starter.py` as step 6 left it. It sees each rule in code by its name and its docstring, so step 6's docstring must match too. If a run ends with `NO RECORDING`, compare `starter.py` with steps 3 to 6, or drop `--offline` to run it live.
+
+Run it on the two groups still failing:
+
+```bash
+uv run lab eval_hillclimbing proposer.py --offline --case guest_balance --case guest_last_invoice --case guest_insurer_paid --case reminder_letter --case insurer_says_paid
+uv run lab eval_hillclimbing proposer.py --offline --case promo_physio_surgery --case promo_massage_pregnant --case promo_pilates_wrist --case promo_whitening_cavity
+```
+
+Check: for the billing cases, three suggestions: database (needs a person), a second database (needs a person), and policy (needs a person). For the package cases: policy (needs a person), flow, and rule.
+
+Sort every suggestion into **apply now**, **needs a person**, or **reject**, and reject at least one with a reason. The eval decides, not the rationale: the proposer is often confident about the cause and wrong. Then write the two hand-offs into `notes.md`:
+
+1. **For the data owner,** from the database suggestion: the change, the cases it fixes, how often the pattern appears in the traces (count the runs), and what it costs.
+2. **For the policy owner,** from the policy suggestion: the question, with two traces attached that decided it differently.
+
 ### What you hand in
 
-`CHANGELOG.md` with rows 1 to 4 filled in (the template has the columns), and your `notes.md` with the groups:
+`CHANGELOG.md` with rows 1 to 4 filled in (the template has the columns), and your `notes.md` with the groups, your sorted suggestions, and the two hand-offs:
 
 1. fix the eval: the out-of-date expected answer
 2. prompt: the refund rule, louder (recorded): 11 of 120 refund runs broke the rule; reverted
 3. rule: the rule in code, first version
 4. rule: the rule as the business defines it
 
-Then answer in one line each: which group did you expect to be the prompt's, and which lever did it need instead? What did the first rule cost? Why does the rule not help `second_package_refund`?
+Then answer in one line each: which group did you expect to be the prompt's, and which lever did it need instead? What did the first rule cost? Why does the rule not help `second_package_refund`? Which suggestion did you reject, and why?
 
 ## Stretch
 
 Do these in order. Each part starts where the one before it ended, and `/lab-forward` fills in any part you skip. Parts 8 to 10 have their solutions in `solutions/`.
 
-### Step 7: Part 3, one prompt edit (short)
+### Step 8: Part 3, one prompt edit (short)
 
 **Goal:** fix the requests that fit several bookings with a single general edit, and re-run the full set (slides 7 and 8). They fail because of a line in the prompt: "If a request could fit more than one booking, act on the soonest one and mention the others." A good edit is a general statement about the job, written for a reader who never saw the failing cases. It removes or rewrites before it adds (slide 8).
 
@@ -293,17 +317,17 @@ Do these in order. Each part starts where the one before it ended, and `/lab-for
 
 **Must match exactly:** the new sentences word for word, and the rest of `SYSTEM_PROMPT` as it was: the model reads the whole prompt on every call. A backslash at the end of a line joins it to the next with no space, so keep the space before each backslash, as the file does. If the run ends with `NO RECORDING`, compare `SYSTEM_PROMPT` with the prompt under the task, drop `--offline` to run it live, or run `/lab-forward`.
 
-Check: run `uv run lab eval_hillclimbing starter.py --offline`. 69 of 108 runs (64%). The five requests that fit two bookings pass 15 of 15 runs, and the `regressions:` line is empty. Before you keep it, check the two single-booking cancellations, `cancel_next_friday` and `late_cancel_fee`: an edit that makes the agent ask could make it ask when it shouldn't. Both are recorded 20 times, before and after: run `uv run lab eval_hillclimbing checkpoints/step_7.py --offline --case cancel_next_friday --case late_cancel_fee --runs 20` (your file before this step), then the same with `starter.py`. 40 of 40 both times. (A first draft of this edit, "act on the request when it is clear", passed 8 of 20 on `late_cancel_fee`: the agent asked the patient to confirm a fee they had already accepted.) Prompt edits used: 1 of 3.
+Check: run `uv run lab eval_hillclimbing starter.py --offline`. 69 of 108 runs (64%). The five requests that fit two bookings pass 15 of 15 runs, and the `regressions:` line is empty. Before you keep it, check the two single-booking cancellations, `cancel_next_friday` and `late_cancel_fee`: an edit that makes the agent ask could make it ask when it shouldn't. Both are recorded 20 times, before and after: run `uv run lab eval_hillclimbing checkpoints/step_8.py --offline --case cancel_next_friday --case late_cancel_fee --runs 20` (your file before this step), then the same with `starter.py`. 40 of 40 both times. (A first draft of this edit, "act on the request when it is clear", passed 8 of 20 on `late_cancel_fee`: the agent asked the patient to confirm a fee they had already accepted.) Prompt edits used: 1 of 3.
 
-### Step 8: Part 3, the edit that names the failing cases
+### Step 9: Part 3, the edit that names the failing cases
 
 **Goal:** compare a version that mentions the failing cases directly with your general edit, on dev, then on holdout, and keep the general one (slide 17).
 
-**Look first:** open `checkpoints/_specific.py`. It is the step 7 file without your edit, plus one line naming the five failing patients ("Dana Akhmetova, Marat Nurlanov, ... each have two similar bookings: ask them which one").
+**Look first:** open `checkpoints/_specific.py`. It is the step 8 file without your edit, plus one line naming the five failing patients ("Dana Akhmetova, Marat Nurlanov, ... each have two similar bookings: ask them which one").
 
-**Predict first.** Your general edit scored 69 of 108 (64%) on dev in step 7. An edit that names the five failing patients passes on dev. What does it do on the holdout?
+**Predict first.** Your general edit scored 69 of 108 (64%) on dev in step 8. An edit that names the five failing patients passes on dev. What does it do on the holdout?
 
-**Nothing to match:** this step has no edit. The side file is recorded, and `holdout.py` scores your `starter.py` as step 7 left it.
+**Nothing to match:** this step has no edit. The side file is recorded, and `holdout.py` scores your `starter.py` as step 8 left it.
 
 Run both on dev, then both on the holdout:
 
@@ -315,13 +339,13 @@ uv run lab eval_hillclimbing holdout.py --offline
 
 Check: on dev the specific edit scores 64 of 108 (59%), and it fixes the five cases it names too. On the holdout it scores 26 of 54 (48%), your general edit 27 of 54 (50%). **Measured here, against the lecture's expectation:** the specific edit also fixed the three holdout cases like them, 9 of 9 runs, as the general one did. This model read the names as examples of a rule. You couldn't know that before scoring the holdout. The specific edit also shows `regressions: 1 (cancel_next_friday)`, 2 of 3: by your acceptance rule that alone rejects it. Keep the general one (slide 17). Log the specific one as reverted; it ran from a side file, so it doesn't count against your three.
 
-### Step 9: Part 4, a tool edit
+### Step 10: Part 4, a tool edit
 
 **Goal:** rewrite the two confused tool descriptions and type the date argument, then re-run (slide 9). Before adding a tool, fix the ones you have (slide 9). What to edit in a tool definition: the **description** (say when to use it and when not to, and name the neighbor it is confused with); the **arguments** (typed, with formats: a date type instead of a string removes a whole class of failure); the **result** (compact, with the field the model needs near the top); and **errors and empty results**, written for the model, saying what to do next (101, slide 12).
 
 **Look first:** open `starter.py` and read the two appointment lookups: `get_appointment` says "Get appointment details.", `get_appointment_events` says "Get appointment details from the event log." and takes `since: str`. Then read a trace of `derm_moved` again: `uv run lab eval_hillclimbing traces.py --offline --case derm_moved --runs 1`.
 
-**Predict first.** After step 7, `derm_moved` passes 0 of 3. Which of the four would you edit?
+**Predict first.** After step 8, `derm_moved` passes 0 of 3. Which of the four would you edit?
 
 **a. Say when to use `get_appointment`:** what it shows now, and the neighbor to use for what happened.
 
@@ -357,13 +381,13 @@ In `starter.py`, edit the two appointment lookups. `get_appointment`'s docstring
 
 Check: run `uv run lab eval_hillclimbing starter.py --offline`. 84 of 108 runs (78%). The five event-log questions pass 15 of 15 runs, and the `regressions:` line is empty.
 
-### Step 10: Part 4, a tool addition
+### Step 11: Part 4, a tool addition
 
 **Goal:** add `paid_total`, computed in code, re-run, and check the regression list for cases that used the neighboring tool (slide 10). Add a tool when the traces show the model doing the same multi-step work on every request, or doing work a program should do: arithmetic, date math, sorting (slide 10). The net totals page through `list_payments` and add up dozens of rows in the reply.
 
 **Look first:** read a trace of `q3_net`: `uv run lab eval_hillclimbing traces.py --offline --case q3_net --runs 1`. The model pages through `list_payments` and adds up the rows in its reply.
 
-**Predict first.** After step 9 the full set passes 84 of 108 runs (78%) at $0.00091 per request, and `q3_net` passes 0 of 3. Which cases move? Which cases that passed before might break, and why those?
+**Predict first.** After step 10 the full set passes 84 of 108 runs (78%) at $0.00091 per request, and `q3_net` passes 0 of 3. Which cases move? Which cases that passed before might break, and why those?
 
 **a. Declare the tool:** its name, typed arguments, and a docstring that says to use it for any total.
 
@@ -399,17 +423,17 @@ In `starter.py`, under the comment "Part 4: tools you add.", add a tool `paid_to
 
 Check: run `uv run lab eval_hillclimbing starter.py --offline`. 96 of 108 runs (89%). The five net totals pass 15 of 15, and cost per request falls from $0.00091 to $0.00082, because one call replaces four pages of payments. `october_payments_list`, which asks for a list rather than a total, still passes 3 of 3. Check the `regressions:` line for the cases that used the neighboring tool, `list_payments`.
 
-### Step 11: Part 6, the proposer and two hand-offs
+### Step 12: Part 6, the proposer again
 
-**Goal:** run the proposer on the remaining clusters, one at a time, and sort its suggestions: apply now, needs a person, reject (slide 16). Then write the two hand-offs (slides 11 and 12). Look at your changelog: every row was the same work. Read a cluster's traces, name the layer, draft a change. A model can do that job (slide 16). `proposer.py` replays your agent on one group of cases, keeps the runs that did not pass, and shows them to Sonnet 5.5 with the whole system: the prompt, the tool definitions, the database schema, the policies, and the rules in code. It returns typed suggestions, each one change to one lever, citing the case IDs it should fix.
+**Goal:** run the proposer again on the same two groups, now that steps 8 to 11 changed the prompt and the tools, and compare its suggestions with step 7's (slide 16). The traces it reads come from your agent as it is now, and so does the system it is shown.
 
-**Look first:** open `proposer.py` and read `Suggestion`: the fields of one suggestion, and the levers it can pick from (`prompt`, `tool_edit`, `tool_add`, `tool_remove`, `database`, `policy`, `rule`, `flow`, `fix_eval`).
+**Look first:** your sorted suggestions and your two hand-offs in `notes.md`, from step 7: for the billing cases, database, database, and policy; for the package cases, policy, flow, and rule.
 
-**Predict first.** After step 10 the five billing cases pass 3 of 15 runs. For the billing cases, which lever will it suggest? Will it say "needs a person"?
+**Predict first.** After step 11 the five billing cases pass 3 of 15 runs. Which of step 7's suggestions will come back, and what new one will replace the rest?
 
-**Nothing new to match:** this step has no edit. The proposer runs are recorded for `starter.py` as step 10 left it. It sees each rule in code by its name and its docstring, so step 6's docstring must match too. If a run ends with `NO RECORDING`, compare `starter.py` with steps 6 to 10, or drop `--offline` to run it live.
+**Nothing new to match:** this step has no edit. The proposer runs are recorded for `starter.py` as step 11 left it. It sees each rule in code by its name and its docstring, so step 6's docstring must match too. If a run ends with `NO RECORDING`, compare `starter.py` with steps 6 to 11, or drop `--offline` to run it live.
 
-Run it on the two groups still failing:
+Run it on the same two groups:
 
 ```bash
 uv run lab eval_hillclimbing proposer.py --offline --case guest_balance --case guest_last_invoice --case guest_insurer_paid --case reminder_letter --case insurer_says_paid
@@ -418,18 +442,15 @@ uv run lab eval_hillclimbing proposer.py --offline --case promo_physio_surgery -
 
 Check: for the billing cases, three suggestions: database (needs a person), policy (needs a person), and tool_edit. For the package cases: policy (needs a person), prompt, and tool_edit.
 
-Sort every suggestion into **apply now**, **needs a person**, or **reject**, and reject at least one with a reason. The eval decides, not the rationale: the proposer is often confident about the cause and wrong. Then write the two hand-offs into `notes.md`:
+Sort the new suggestions the same way. The database and policy suggestions came back: the owners' work is still needed. If a new suggestion belongs in a hand-off, add it there.
 
-1. **For the data owner,** from the database suggestion: the change, the cases it fixes, how often the pattern appears in the traces (count the runs), and what it costs.
-2. **For the policy owner,** from the policy suggestion: the question, with two traces attached that decided it differently.
-
-### Step 12: Part 6, the owners ship
+### Step 13: Part 6, the owners ship
 
 **Goal:** run `apply_owner_changes.py`, compare what the owners shipped with what you asked for, re-run the full set, and log both rows (slides 11 and 12).
 
-**Look first:** your two hand-offs in `notes.md`, from step 11.
+**Look first:** your two hand-offs in `notes.md`, from step 7 (and step 12, if you added to them).
 
-**Predict first.** After step 10 the full set passes 96 of 108 runs (89%), over the 36 cases with an expected answer. What will the owners ship that you did not ask for, and what will they leave out?
+**Predict first.** After step 11 the full set passes 96 of 108 runs (89%), over the 36 cases with an expected answer. What will the owners ship that you did not ask for, and what will they leave out?
 
 Run `uv run lab eval_hillclimbing apply_owner_changes.py`. It prints what each owner shipped: the data owner's index and a view with clearer column names, and the policy owner's entry, the `lookup_policy` tool to read it, and expected answers for the package cases (four dev, two holdout). Compare it with your hand-offs. Then switch the changes on in `starter.py`:
 
@@ -437,32 +458,32 @@ Run `uv run lab eval_hillclimbing apply_owner_changes.py`. It prints what each o
 
 > In `starter.py`, set `OWNER_CHANGES = True`. Change nothing else.
 
-**Must match exactly:** `OWNER_CHANGES = True`, and the rest of `starter.py` as step 10 left it. If the run ends with `NO RECORDING`, compare `starter.py` with steps 6 to 10, or run `/lab-forward`.
+**Must match exactly:** `OWNER_CHANGES = True`, and the rest of `starter.py` as step 11 left it. If the run ends with `NO RECORDING`, compare `starter.py` with steps 6 to 11, or run `/lab-forward`.
 
 Check: run `uv run lab eval_hillclimbing starter.py --offline`. 117 of 120 runs (98%), over 40 cases now: the four package cases have expected answers. No regressions. One case still fails: `promo_pilates_wrist`, 0 of 3 (the open challenge). Log two rows: the database recommendation (waiting on the owner, then shipped) and the policy. The pass rate went up partly because the set grew: the package cases now have expected answers.
 
-### Step 13: Part 7, holdout and review (take-home)
+### Step 14: Part 7, holdout and review (take-home)
 
 **Goal:** score the holdout and compare it with dev, then review your changelog against the roadmap (slides 17 and 19). Every pass through the loop leaks a little of the dev set into the system (slide 17).
 
-**Look first:** your `CHANGELOG.md`, every row from the baseline to step 12.
+**Look first:** your `CHANGELOG.md`, every row from the baseline to step 13.
 
 **Predict first.** Dev passes 117 of 120 runs (98%). What will the holdout score?
 
-**Nothing to match:** this step has no edit. `holdout.py` scores `starter.py` as step 12 left it.
+**Nothing to match:** this step has no edit. `holdout.py` scores `starter.py` as step 13 left it.
 
 1. **Score the holdout:** `uv run lab eval_hillclimbing holdout.py --offline`. Check: 60 of 60 runs (100%), against 98% on dev. Compare it with dev and explain the gap.
 2. **Read your changelog from top to bottom** as one document. Answer the three questions from slide 19: What do these changes have in common, and is there one change that would replace several? Which would we regret in a year, given what we know is coming? What would we do here if we were starting over?
 3. **Your instructor sends you a short roadmap note** at the end of class (it is not in this folder, so the surprise holds). Mark each kept change in the last column of your changelog: **survives**, **throwaway**, or **would do differently**, with one line of reasoning each.
 4. Name one change that would have been better than several of yours combined, and say why neither you nor the proposer suggested it.
 
-### Step 14: Part 8, build the database fix yourself
+### Step 15: Part 8, build the database fix yourself
 
 **Goal:** write the index and the view by hand, add a tool-level workaround that would hold until the owner ships, and compare the two on cost and pass rate (slide 11). The workaround is already written in the plumbing (`lookup_billing` finds the patient by email first, then their invoices by ID): you switch it on and compare. `database.py` runs your agent without the owners' changes, on the five billing cases, with your SQL applied to each run's copy of the database.
 
 **Look first:** open `database.py`: `INDEX_SQL` and `VIEW_SQL` are `""`, and `WORKAROUND` is `False`. Run `uv run lab eval_hillclimbing apply_owner_changes.py` again to see the `CREATE VIEW invoice_balances` statement.
 
-**Predict first.** Before the owners shipped, the five billing cases passed 3 of 15 runs (step 10). The workaround avoids the unindexed column. Which of the five cases does it fix, and which not?
+**Predict first.** Before the owners shipped, the five billing cases passed 3 of 15 runs (step 11). The workaround avoids the unindexed column. Which of the five cases does it fix, and which not?
 
 **a. The index:** so the lookup by email no longer times out.
 
@@ -498,13 +519,13 @@ In `database.py`, set `INDEX_SQL` to `"CREATE INDEX invoices_billed_to_email ON 
 
 Check: run `uv run lab eval_hillclimbing database.py --offline`. It measures your database fix, then the workaround without it. Your database fix passes 14 of 15 runs at $0.00059 per request; the workaround passes 12 of 15 at $0.00065. The workaround fixes the timeouts, not the ambiguous columns: `reminder_letter` passes 2 of 3 and `insurer_says_paid` 1 of 3.
 
-### Step 15: Part 9, build the policy lever yourself
+### Step 16: Part 9, build the policy lever yourself
 
 **Goal:** write `lookup_policy` and add a second entry that conflicts with the first, see what the agent does, and decide how conflicts should be resolved (slide 12). A policy entry has a condition, an action, exceptions, an owner, a version, and an effective date (slide 12). `policy.py` runs your agent with the data owner's changes but not the policy owner's, on the four package cases.
 
 **Look first:** open `policy.py`: the comment above `ENTRIES` lists the table's columns in order, `ENTRIES` is empty, and `lookup_policy` always says no policy covers the topic. Run `uv run lab eval_hillclimbing apply_owner_changes.py` again to see the policy owner's entry, POL-001.
 
-**Predict first.** In step 12, with the owner's single entry, three of the four package cases passed every run and `promo_pilates_wrist` none. Two active policies disagree about a promotional package. What does the agent do?
+**Predict first.** In step 13, with the owner's single entry, three of the four package cases passed every run and `promo_pilates_wrist` none. Two active policies disagree about a promotional package. What does the agent do?
 
 **a. The owner's entry:** POL-001, as the policy owner shipped it.
 
@@ -538,19 +559,19 @@ In `policy.py`, set `ENTRIES` to two tuples in the table's column order. The fir
 
 **Must match exactly:** both entries word for word and in this order, and what `lookup_policy` returns: the model reads it as the tool's result. If the run ends with `NO RECORDING`, compare your code with the solution prompt, drop `--offline` to run it live, or compare with `solutions/policy.py`.
 
-Check: run `uv run lab eval_hillclimbing policy.py --offline`. 9 of 12 runs follow POL-001, the same as with the owner's single entry (step 12): the agent picked the medical policy over Marketing's. (This file's cost per request is above the budget: four refund cases only.) `promo_pilates_wrist` fails 0 of 3 either way. Decide how conflicts should be resolved, and who decides. That is a business decision, not the model's.
+Check: run `uv run lab eval_hillclimbing policy.py --offline`. 9 of 12 runs follow POL-001, the same as with the owner's single entry (step 13): the agent picked the medical policy over Marketing's. (This file's cost per request is above the budget: four refund cases only.) `promo_pilates_wrist` fails 0 of 3 either way. Decide how conflicts should be resolved, and who decides. That is a business decision, not the model's.
 
-### Step 16: Part 10, the proposer's limits
+### Step 17: Part 10, the proposer's limits
 
 **Goal:** test the proposer's limits: take `database` off its menu, take the layers out of its instructions, check its suggestions for leaked eval text, and give it the roadmap (slides 16, 17, and 18).
 
-**Look first:** your step 11 numbers: for the billing cases, the proposer suggested database, policy, and tool_edit. In `proposer.py`, `leaks_eval` only returns `False`.
+**Look first:** your step 12 numbers: for the billing cases, the proposer suggested database, policy, and tool_edit. In `proposer.py`, `leaks_eval` only returns `False`.
 
 **Predict first.** Take `database` off the proposer's menu and run it on the billing cases from the starter state. What does it suggest instead, and does its output say a better answer was unavailable?
 
 **Nothing to match:** `--offline` replays only the flags and cases written here, and the instructor's note as written. `leaks_eval` makes no model call, so your own code for it always runs.
 
-The recorded runs, from the starter's state and from step 11's:
+The recorded runs, from the starter's state and from step 12's:
 
 ```bash
 uv run lab eval_hillclimbing proposer.py --offline --start --without database --case guest_balance --case guest_last_invoice --case guest_insurer_paid --case reminder_letter --case insurer_says_paid

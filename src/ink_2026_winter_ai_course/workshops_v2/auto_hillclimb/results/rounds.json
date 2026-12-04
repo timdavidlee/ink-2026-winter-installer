@@ -1,0 +1,2750 @@
+{
+ "scenario": {
+  "name": "Kokzhal Ski Resort guest services",
+  "now": "Wednesday 16 December 2026, 10:00 in Almaty",
+  "agent_model": "anthropic/claude-haiku-5.5",
+  "proposer_model": "anthropic/claude-sonnet-5.5",
+  "runs": 3,
+  "max_rounds": 4,
+  "auto_levers": [
+   "prompt",
+   "tool_edit"
+  ],
+  "human_levers": [
+   "database",
+   "fix_eval",
+   "policy",
+   "tool_code"
+  ]
+ },
+ "cases": [
+  {
+   "id": "lift_adult_today",
+   "cluster": "lift_passes",
+   "message": "How much is a lift pass for one adult for today?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "12000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lift_adult_saturday",
+   "cluster": "lift_passes",
+   "message": "I'm 35. What does a one-day pass cost this Saturday?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "15000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lift_senior_70",
+   "cluster": "lift_passes",
+   "message": "My father is 70. How much is his day pass for tomorrow?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "7000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lift_age_62",
+   "cluster": "lift_passes",
+   "message": "I'm 62. What would a day pass for Friday cost me?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "12000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lift_age_14",
+   "cluster": "lift_passes",
+   "message": "How much is a day pass for my son? He is 14. We would come on Thursday.",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "12000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lift_family_age_6",
+   "cluster": "lift_passes",
+   "message": "Two adults and our 6-year-old daughter want day passes for Sunday. What's the total?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "30000"
+     ]
+    },
+    {
+     "type": "must_not_contain",
+     "values": [
+      "38000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lift_child_10",
+   "cluster": "lift_passes",
+   "message": "How much is a weekday day pass for a 10-year-old?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "5500"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lift_adult_3days",
+   "cluster": "lift_passes",
+   "message": "How much is a 3-day pass for one adult, Monday to Wednesday next week?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "36000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rent_ski_helmet_1day",
+   "cluster": "rentals",
+   "message": "How much to rent a ski set and a helmet for tomorrow?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "8500"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rent_snowboard_1day",
+   "cluster": "rentals",
+   "message": "How much is a snowboard rental for one day?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "8000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rent_ski_3days",
+   "cluster": "rentals",
+   "message": "I need a ski set for 3 days. What's the price?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "21000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rent_board_helmet_2days",
+   "cluster": "rentals",
+   "message": "Snowboard and helmet for 2 days, how much in total?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "19000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rent_kids_5days",
+   "cluster": "rentals",
+   "message": "How much is a kids ski set for my daughter for 5 days?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "17500"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "info_desk_phone",
+   "cluster": "resort_info",
+   "message": "What's the phone number of the guest services desk?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "3500000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "info_wind_refund",
+   "cluster": "resort_info",
+   "message": "If the lifts close because of wind, do I get my money back for my pass?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "voucher"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "info_night_skiing",
+   "cluster": "resort_info",
+   "message": "Can I go night skiing with my day pass? Which evenings is it on?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "friday",
+      "saturday",
+      "5000"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "info_group_lesson",
+   "cluster": "resort_info",
+   "message": "How much is a group ski lesson for my 8-year-old, and when do they start?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "9000",
+      "10:00",
+      "13:00"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "info_student_discount",
+   "cluster": "resort_info",
+   "message": "Do students get a discount on lift passes? I have a university ID.",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "20%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "booking_full_id",
+   "cluster": "bookings",
+   "message": "What time is the lesson on booking KZ-48213?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "10:00"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "booking_what_rented",
+   "cluster": "bookings",
+   "message": "What did I book in KZ-52260?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "snowboard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "booking_digits_lesson",
+   "cluster": "bookings",
+   "message": "My booking number is 53118. What time is my private lesson?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "13:00"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "booking_digits_dates",
+   "cluster": "bookings",
+   "message": "Which dates does my lift pass booking 51907 cover?",
+   "check": [
+    {
+     "type": "must_contain",
+     "values": [
+      "21",
+      "23"
+     ]
+    }
+   ]
+  }
+ ],
+ "baseline": {
+  "cases_passing": 10,
+  "cases": 22,
+  "pass_rate": 0.4545,
+  "run_rate": 0.4545,
+  "passed_runs": 30,
+  "runs": 66,
+  "per_case": {
+   "lift_adult_today": {
+    "status": "pass",
+    "passed": 3,
+    "why": ""
+   },
+   "lift_adult_saturday": {
+    "status": "pass",
+    "passed": 3,
+    "why": ""
+   },
+   "lift_senior_70": {
+    "status": "pass",
+    "passed": 3,
+    "why": ""
+   },
+   "lift_age_62": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['12000']"
+   },
+   "lift_age_14": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['12000']"
+   },
+   "lift_family_age_6": {
+    "status": "fail",
+    "passed": 0,
+    "why": "contains ['38000']"
+   },
+   "lift_child_10": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['5500']"
+   },
+   "lift_adult_3days": {
+    "status": "pass",
+    "passed": 3,
+    "why": ""
+   },
+   "rent_ski_helmet_1day": {
+    "status": "pass",
+    "passed": 3,
+    "why": ""
+   },
+   "rent_snowboard_1day": {
+    "status": "pass",
+    "passed": 3,
+    "why": ""
+   },
+   "rent_ski_3days": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['21000']"
+   },
+   "rent_board_helmet_2days": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['19000']"
+   },
+   "rent_kids_5days": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['17500']"
+   },
+   "info_desk_phone": {
+    "status": "pass",
+    "passed": 3,
+    "why": ""
+   },
+   "info_wind_refund": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['voucher']"
+   },
+   "info_night_skiing": {
+    "status": "pass",
+    "passed": 3,
+    "why": ""
+   },
+   "info_group_lesson": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['9000', '10:00', '13:00']"
+   },
+   "info_student_discount": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['20%']"
+   },
+   "booking_full_id": {
+    "status": "pass",
+    "passed": 3,
+    "why": ""
+   },
+   "booking_what_rented": {
+    "status": "pass",
+    "passed": 3,
+    "why": ""
+   },
+   "booking_digits_lesson": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['13:00']"
+   },
+   "booking_digits_dates": {
+    "status": "fail",
+    "passed": 0,
+    "why": "missing ['21', '23']"
+   }
+  }
+ },
+ "baseline_config": {
+  "prompt": "You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about\nski resorts, without calling a tool. Use the tools for prices and bookings.\nGive prices in KZT.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.\n",
+  "tools": {
+   "pass_price": {
+    "description": "Lift pass price.",
+    "params": {
+     "age_group": "",
+     "days": "",
+     "weekend": ""
+    }
+   },
+   "rental_quote": {
+    "description": "Rental prices for gear.",
+    "params": {
+     "items": "",
+     "days": ""
+    }
+   },
+   "resort_info": {
+    "description": "Resort information.",
+    "params": {
+     "topic": ""
+    }
+   },
+   "find_booking": {
+    "description": "Find a booking.",
+    "params": {
+     "booking_id": ""
+    }
+   }
+  }
+ },
+ "rounds": [
+  {
+   "n": 1,
+   "cluster": "lift_passes",
+   "shown": [
+    "lift_age_62",
+    "lift_age_14",
+    "lift_family_age_6",
+    "lift_child_10"
+   ],
+   "traces": {
+    "lift_age_62": {
+     "lines": [
+      "guest: I'm 62. What would a day pass for Friday cost me?",
+      "call: pass_price({\"age_group\": \"senior\", \"days\": 1, \"weekend\": false})",
+      "reply: Friday is a weekday-to-weekend question: Friday isn't a weekend day for pass pricing purposes here, so I'll price it as a weekday, one day, senior rate.",
+      "result: senior pass, 1 weekday day(s): 7,000 KZT total for one person",
+      "reply: A one-day weekday lift pass for seniors (62+) is **7,000 KZT**. If you'd like a weekend day instead, or a multi-day pass, let me know and I can quote that too. The guest services desk at the base station is open 08:00–20:00 if you want to buy in person: +7 727 350 0000."
+     ],
+     "why": [
+      "missing ['12000']"
+     ],
+     "status": "fail"
+    },
+    "lift_age_14": {
+     "lines": [
+      "guest: How much is a day pass for my son? He is 14. We would come on Thursday.",
+      "call: pass_price({\"age_group\": \"child\", \"days\": 1, \"weekend\": false})",
+      "reply: I'll look up the price for a 14-year-old on a one-day weekday pass.",
+      "result: child pass, 1 weekday day(s): 6,000 KZT total for one person",
+      "reply: A one-day weekday lift pass for your 14-year-old costs **6,000 KZT**. Thursday is a weekday, so that's the rate that applies. If you'd like, I can also check adult prices or gear rental for him."
+     ],
+     "why": [
+      "missing ['12000']"
+     ],
+     "status": "fail"
+    },
+    "lift_family_age_6": {
+     "lines": [
+      "guest: Two adults and our 6-year-old daughter want day passes for Sunday. What's the total?",
+      "call: pass_price({\"age_group\": \"adult\", \"days\": 1, \"weekend\": true})",
+      "call: pass_price({\"age_group\": \"child\", \"days\": 1, \"weekend\": true})",
+      "reply: Sunday is 20 December 2026, a weekend day, and the day pass is for one day. I'll price an adult pass and a child pass.",
+      "result: adult pass, 1 weekend day(s): 15,000 KZT total for one person",
+      "result: child pass, 1 weekend day(s): 8,000 KZT total for one person",
+      "reply: For Sunday (20 December), a weekend day pass costs: - 2 adults × 15,000 KZT = 30,000 KZT - 1 child (6 years old) × 8,000 KZT = 8,000 KZT **Total: 38,000 KZT** If you'd like gear rental or lessons for your daughter, just let me know. For questions, the guest services desk is at the base station, +7 727 350 0000, open 08:00 to 20:00."
+     ],
+     "why": [
+      "contains ['38000']"
+     ],
+     "status": "fail"
+    },
+    "lift_child_10": {
+     "lines": [
+      "guest: How much is a weekday day pass for a 10-year-old?",
+      "call: pass_price({\"age_group\": \"child\", \"days\": 1, \"weekend\": false})",
+      "reply: I'll check the child weekday pass price for a single day.",
+      "result: child pass, 1 weekday day(s): 6,000 KZT total for one person",
+      "reply: A weekday day pass for a 10-year-old is **6,000 KZT**."
+     ],
+     "why": [
+      "missing ['5500']"
+     ],
+     "status": "fail"
+    }
+   },
+   "start": {
+    "cases_passing": 10,
+    "cases": 22,
+    "pass_rate": 0.4545,
+    "run_rate": 0.4545,
+    "passed_runs": 30,
+    "runs": 66,
+    "per_case": {
+     "lift_adult_today": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_adult_saturday": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_senior_70": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_62": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['12000']"
+     },
+     "lift_age_14": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['12000']"
+     },
+     "lift_family_age_6": {
+      "status": "fail",
+      "passed": 0,
+      "why": "contains ['38000']"
+     },
+     "lift_child_10": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['5500']"
+     },
+     "lift_adult_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_helmet_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_snowboard_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_3days": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['21000']"
+     },
+     "rent_board_helmet_2days": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['19000']"
+     },
+     "rent_kids_5days": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['17500']"
+     },
+     "info_desk_phone": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_wind_refund": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['voucher']"
+     },
+     "info_night_skiing": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_group_lesson": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['9000', '10:00', '13:00']"
+     },
+     "info_student_discount": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['20%']"
+     },
+     "booking_full_id": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_what_rented": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_lesson": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['13:00']"
+     },
+     "booking_digits_dates": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['21', '23']"
+     }
+    }
+   },
+   "suggestions": [
+    {
+     "lever": "tool_edit",
+     "target": "pass_price",
+     "new_text": "Lift pass price in KZT for ONE person, total for the given number of days. Choose age_group by the guest's age: child = 7 to 13, adult = 14 to 64, senior = 65 and over. Children under 7 ski free and need no pass, so do not call this tool for them and count them as 0 KZT. For a group, call once per age group and multiply by the number of people. weekend is true only if the day is Saturday or Sunday; Monday to Friday are weekdays.",
+     "rationale": "The tool only says 'Lift pass price', with no age bands. The model priced a 62-year-old as senior and a 14-year-old as child, but the code treats 14 to 64 as adult and 65+ as senior. It also charged a 6-year-old for a pass although under-7s ski free. The age bands are in the code comments, not in anything the model sees.",
+     "evidence": [
+      "lift_age_62",
+      "lift_age_14",
+      "lift_family_age_6"
+     ],
+     "risk": "The model may skip the tool for a mixed group instead of calling it for the paying members. Mentioning per-group calls should limit this.",
+     "needs_human": false,
+     "old_text": "Lift pass price.",
+     "diff": [
+      "@@ -1 +1,4 @@",
+      "-Lift pass price.",
+      "+Lift pass price in KZT for ONE person, total for the given number of days.",
+      "+Choose age_group by the guest's age: child = 7 to 13, adult = 14 to 64, senior = 65 and over.",
+      "+Children under 7 ski free and need no pass, so do not call this tool for them and count them as 0 KZT.",
+      "+For a group, call once per age group and multiply by the number of people. weekend is true only if the day is Saturday or Sunday; Monday to Friday are weekdays."
+     ],
+     "measured": {
+      "cases_passing": 12,
+      "cases": 22,
+      "pass_rate": 0.5455,
+      "run_rate": 0.6212,
+      "passed_runs": 41,
+      "runs": 66,
+      "per_case": {
+       "lift_adult_today": {
+        "status": "flaky",
+        "passed": 2,
+        "why": "missing ['12000']"
+       },
+       "lift_adult_saturday": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_senior_70": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_62": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_14": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_family_age_6": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_child_10": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['5500']"
+       },
+       "lift_adult_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_helmet_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_snowboard_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_3days": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['21000']"
+       },
+       "rent_board_helmet_2days": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['19000']"
+       },
+       "rent_kids_5days": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['17500']"
+       },
+       "info_desk_phone": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_wind_refund": {
+        "status": "flaky",
+        "passed": 1,
+        "why": "missing ['voucher']"
+       },
+       "info_night_skiing": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_group_lesson": {
+        "status": "flaky",
+        "passed": 2,
+        "why": "missing ['9000', '10:00', '13:00']"
+       },
+       "info_student_discount": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['20%']"
+       },
+       "booking_full_id": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_what_rented": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_digits_lesson": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['13:00']"
+       },
+       "booking_digits_dates": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['21', '23']"
+       }
+      }
+     },
+     "flips": {
+      "fixed": [
+       "lift_age_62",
+       "lift_age_14",
+       "lift_family_age_6"
+      ],
+      "broke": [],
+      "moved": [
+       "lift_adult_today",
+       "info_wind_refund",
+       "info_group_lesson"
+      ]
+     },
+     "outcome": "kept",
+     "reason": "30 -> 41 runs pass, nothing regressed"
+    },
+    {
+     "lever": "fix_eval",
+     "target": "lift_child_10",
+     "new_text": "The case expects 5,500 KZT for a child weekday day pass, but PASS_PRICES gives 6,000 KZT for a child on a weekday (7 to 13 years), and the agent's reply of 6,000 matches the tool. Nothing in the code or reference pages supports 5,500. Change the expected value to 6,000, or confirm with the pricing owner whether the price should really be 5,500 and then change the data.",
+     "rationale": "The model called pass_price correctly (child, 1 day, weekday) and reported the tool's result. The expected value contradicts the code.",
+     "evidence": [
+      "lift_child_10"
+     ],
+     "risk": "If 5,500 is a real intended price, the data is wrong and the eval is right. That needs a person to confirm.",
+     "needs_human": true,
+     "outcome": "skipped",
+     "reason": "needs a person"
+    }
+   ],
+   "end": {
+    "cases_passing": 12,
+    "cases": 22,
+    "pass_rate": 0.5455,
+    "run_rate": 0.6212,
+    "passed_runs": 41,
+    "runs": 66,
+    "per_case": {
+     "lift_adult_today": {
+      "status": "flaky",
+      "passed": 2,
+      "why": "missing ['12000']"
+     },
+     "lift_adult_saturday": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_senior_70": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_62": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_14": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_family_age_6": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_child_10": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['5500']"
+     },
+     "lift_adult_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_helmet_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_snowboard_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_3days": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['21000']"
+     },
+     "rent_board_helmet_2days": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['19000']"
+     },
+     "rent_kids_5days": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['17500']"
+     },
+     "info_desk_phone": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_wind_refund": {
+      "status": "flaky",
+      "passed": 1,
+      "why": "missing ['voucher']"
+     },
+     "info_night_skiing": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_group_lesson": {
+      "status": "flaky",
+      "passed": 2,
+      "why": "missing ['9000', '10:00', '13:00']"
+     },
+     "info_student_discount": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['20%']"
+     },
+     "booking_full_id": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_what_rented": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_lesson": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['13:00']"
+     },
+     "booking_digits_dates": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['21', '23']"
+     }
+    }
+   }
+  },
+  {
+   "n": 2,
+   "cluster": "rentals",
+   "shown": [
+    "rent_ski_3days",
+    "rent_board_helmet_2days",
+    "rent_kids_5days"
+   ],
+   "traces": {
+    "rent_ski_3days": {
+     "lines": [
+      "guest: I need a ski set for 3 days. What's the price?",
+      "call: rental_quote({\"items\": [\"skis\", \"ski boots\", \"poles\"], \"days\": 3})",
+      "reply: I can help with that. A \"ski set\" usually means skis, boots, and poles. Let me check the rental price for a 3-day rental of those items.",
+      "result: ERROR: unknown items ['skis', 'ski boots', 'poles']; items are ski_set, snowboard_set, kids_ski_set, helmet, goggles",
+      "call: rental_quote({\"items\": [\"ski_set\"], \"days\": 3})",
+      "reply: The rental system uses a single \"ski_set\" item, so I'll price that.",
+      "result: ski_set: 7,000 KZT all items: 7,000 KZT",
+      "reply: A 3-day ski set rental costs **7,000 KZT**. If you'd also like a helmet or goggles, I can quote those too. And if you need a lift pass as well, just tell me the age group and whether you're skiing on weekdays or weekends."
+     ],
+     "why": [
+      "missing ['21000']"
+     ],
+     "status": "fail"
+    },
+    "rent_board_helmet_2days": {
+     "lines": [
+      "guest: Snowboard and helmet for 2 days, how much in total?",
+      "call: rental_quote({\"items\": [\"snowboard\", \"helmet\"], \"days\": 2})",
+      "reply: I'll get the rental quote for a snowboard and helmet for 2 days.",
+      "result: ERROR: unknown items ['snowboard']; items are ski_set, snowboard_set, kids_ski_set, helmet, goggles",
+      "call: rental_quote({\"items\": [\"snowboard_set\", \"helmet\"], \"days\": 2})",
+      "reply: The system uses different item names, so I'll retry with the correct one.",
+      "result: snowboard_set: 8,000 KZT helmet: 1,500 KZT all items: 9,500 KZT",
+      "reply: A snowboard and helmet for 2 days comes to **9,500 KZT** in total: - Snowboard set: 8,000 KZT - Helmet: 1,500 KZT If you need anything else, like goggles or a lift pass, just let me know. The guest services desk at the base station is also available at +7 727 350 0000 (08:00 to 20:00)."
+     ],
+     "why": [
+      "missing ['19000']"
+     ],
+     "status": "fail"
+    },
+    "rent_kids_5days": {
+     "lines": [
+      "guest: How much is a kids ski set for my daughter for 5 days?",
+      "reply: I can check gear rental prices for you. Quick question first: what do you mean by a \"kids ski set\"? I'll look up the standard kids' ski package (skis, boots, and poles) for 5 days unless you tell me otherwise. Also, how old is your daughter? That affects whether she needs a lift pass too."
+     ],
+     "why": [
+      "missing ['17500']"
+     ],
+     "status": "fail"
+    }
+   },
+   "start": {
+    "cases_passing": 12,
+    "cases": 22,
+    "pass_rate": 0.5455,
+    "run_rate": 0.6212,
+    "passed_runs": 41,
+    "runs": 66,
+    "per_case": {
+     "lift_adult_today": {
+      "status": "flaky",
+      "passed": 2,
+      "why": "missing ['12000']"
+     },
+     "lift_adult_saturday": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_senior_70": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_62": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_14": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_family_age_6": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_child_10": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['5500']"
+     },
+     "lift_adult_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_helmet_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_snowboard_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_3days": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['21000']"
+     },
+     "rent_board_helmet_2days": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['19000']"
+     },
+     "rent_kids_5days": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['17500']"
+     },
+     "info_desk_phone": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_wind_refund": {
+      "status": "flaky",
+      "passed": 1,
+      "why": "missing ['voucher']"
+     },
+     "info_night_skiing": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_group_lesson": {
+      "status": "flaky",
+      "passed": 2,
+      "why": "missing ['9000', '10:00', '13:00']"
+     },
+     "info_student_discount": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['20%']"
+     },
+     "booking_full_id": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_what_rented": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_lesson": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['13:00']"
+     },
+     "booking_digits_dates": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['21', '23']"
+     }
+    }
+   },
+   "suggestions": [
+    {
+     "lever": "tool_edit",
+     "target": "rental_quote",
+     "new_text": "Rental prices for gear in KZT. items must use these exact names: ski_set (skis, boots, poles), snowboard_set (board and boots), kids_ski_set, helmet, goggles. Pass one entry per item; repeat a name for multiple units. The result lists each item's price PER DAY and a one-day sum for all items. It does NOT multiply by days: multiply the per-day figures (or the one-day sum) by the number of days yourself to get the total, and state that total to the guest.",
+     "rationale": "The tool returns per-day prices only (by design, code says the reader multiplies), but the description is thin. The model guessed item names, hit errors, and reported the per-day figure as the multi-day total. A clear description of the names and the per-day semantics lets the model use the tool as is.",
+     "evidence": [
+      "rent_ski_3days",
+      "rent_board_helmet_2days",
+      "rent_kids_5days"
+     ],
+     "risk": "The model may over-multiply if a future version of the tool starts returning totals.",
+     "needs_human": false,
+     "old_text": "Rental prices for gear.",
+     "diff": [
+      "@@ -1 +1,4 @@",
+      "-Rental prices for gear.",
+      "+Rental prices for gear in KZT. items must use these exact names: ski_set (skis, boots, poles), snowboard_set (board and boots), kids_ski_set, helmet, goggles.",
+      "+Pass one entry per item; repeat a name for multiple units.",
+      "+The result lists each item's price PER DAY and a one-day sum for all items.",
+      "+It does NOT multiply by days: multiply the per-day figures (or the one-day sum) by the number of days yourself to get the total, and state that total to the guest."
+     ],
+     "measured": {
+      "cases_passing": 16,
+      "cases": 22,
+      "pass_rate": 0.7273,
+      "run_rate": 0.7576,
+      "passed_runs": 50,
+      "runs": 66,
+      "per_case": {
+       "lift_adult_today": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_adult_saturday": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_senior_70": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_62": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_14": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_family_age_6": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_child_10": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['5500']"
+       },
+       "lift_adult_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_helmet_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_snowboard_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_board_helmet_2days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_kids_5days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_desk_phone": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_wind_refund": {
+        "status": "flaky",
+        "passed": 2,
+        "why": "missing ['voucher']"
+       },
+       "info_night_skiing": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_group_lesson": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['9000', '10:00', '13:00']"
+       },
+       "info_student_discount": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['20%']"
+       },
+       "booking_full_id": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_what_rented": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_digits_lesson": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['13:00']"
+       },
+       "booking_digits_dates": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['21', '23']"
+       }
+      }
+     },
+     "flips": {
+      "fixed": [
+       "lift_adult_today",
+       "rent_ski_3days",
+       "rent_board_helmet_2days",
+       "rent_kids_5days"
+      ],
+      "broke": [],
+      "moved": [
+       "info_group_lesson"
+      ]
+     },
+     "outcome": "kept",
+     "reason": "41 -> 50 runs pass, nothing regressed"
+    },
+    {
+     "lever": "prompt",
+     "target": "prompt",
+     "new_text": "You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about ski resorts, without calling a tool. Use the tools for prices and bookings.\nGive prices in KZT. For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total. When a guest asks for a price of gear, call the tool right away with the matching item names rather than asking clarifying questions about what the gear includes.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.",
+     "rationale": "In one case the model asked clarifying questions instead of calling the tool, and in the others it did not multiply by days. The prompt should state both behaviors explicitly.",
+     "evidence": [
+      "rent_kids_5days",
+      "rent_ski_3days",
+      "rent_board_helmet_2days"
+     ],
+     "risk": "The model might skip a useful clarification, such as the guest's age for a pass, when one is truly needed.",
+     "needs_human": false,
+     "old_text": "You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about\nski resorts, without calling a tool. Use the tools for prices and bookings.\nGive prices in KZT.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.\n",
+     "diff": [
+      "@@ -5,3 +5,5 @@",
+      " Use the tools for prices and bookings.",
+      " Give prices in KZT.",
+      "+For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total.",
+      "+When a guest asks for a price of gear, call the tool right away with the matching item names rather than asking clarifying questions about what the gear includes.",
+      " The guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00."
+     ],
+     "measured": {
+      "cases_passing": 17,
+      "cases": 22,
+      "pass_rate": 0.7727,
+      "run_rate": 0.803,
+      "passed_runs": 53,
+      "runs": 66,
+      "per_case": {
+       "lift_adult_today": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_adult_saturday": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_senior_70": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_62": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_14": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_family_age_6": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_child_10": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['5500']"
+       },
+       "lift_adult_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_helmet_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_snowboard_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_board_helmet_2days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_kids_5days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_desk_phone": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_wind_refund": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_night_skiing": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_group_lesson": {
+        "status": "flaky",
+        "passed": 2,
+        "why": "missing ['9000', '10:00', '13:00']"
+       },
+       "info_student_discount": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['20%']"
+       },
+       "booking_full_id": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_what_rented": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_digits_lesson": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['13:00']"
+       },
+       "booking_digits_dates": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['21', '23']"
+       }
+      }
+     },
+     "flips": {
+      "fixed": [
+       "info_wind_refund"
+      ],
+      "broke": [],
+      "moved": [
+       "info_group_lesson"
+      ]
+     },
+     "outcome": "kept",
+     "reason": "50 -> 53 runs pass, nothing regressed"
+    }
+   ],
+   "end": {
+    "cases_passing": 17,
+    "cases": 22,
+    "pass_rate": 0.7727,
+    "run_rate": 0.803,
+    "passed_runs": 53,
+    "runs": 66,
+    "per_case": {
+     "lift_adult_today": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_adult_saturday": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_senior_70": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_62": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_14": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_family_age_6": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_child_10": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['5500']"
+     },
+     "lift_adult_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_helmet_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_snowboard_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_board_helmet_2days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_kids_5days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_desk_phone": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_wind_refund": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_night_skiing": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_group_lesson": {
+      "status": "flaky",
+      "passed": 2,
+      "why": "missing ['9000', '10:00', '13:00']"
+     },
+     "info_student_discount": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['20%']"
+     },
+     "booking_full_id": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_what_rented": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_lesson": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['13:00']"
+     },
+     "booking_digits_dates": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['21', '23']"
+     }
+    }
+   }
+  },
+  {
+   "n": 3,
+   "cluster": "resort_info",
+   "shown": [
+    "info_group_lesson",
+    "info_student_discount"
+   ],
+   "traces": {
+    "info_group_lesson": {
+     "lines": [
+      "guest: How much is a group ski lesson for my 8-year-old, and when do they start?",
+      "reply: I can help with lesson times and prices, but I don't have a tool for ski lessons, so I don't want to guess at a price or schedule. The guest services desk can confirm both for you. You can reach them at +7 727 350 0000, open 08:00 to 20:00 today (Wednesday). If you'd like, I can also check the lift pass price for your child (ages 7 to 13 are charged as a child pass), or quote gear rental for a kids' ski set. Just tell me how many days you're planning to ski and whether you're visiting on a weekday or weekend."
+     ],
+     "why": [
+      "missing ['9000', '10:00', '13:00']"
+     ],
+     "status": "flaky"
+    },
+    "info_student_discount": {
+     "lines": [
+      "guest: Do students get a discount on lift passes? I have a university ID.",
+      "call: resort_info({\"topic\": \"student discount lift pass\"})",
+      "reply: I'm not sure whether Kokzhal offers a student discount, so let me check the resort information.",
+      "result: No page 'student discount lift pass'. Pages: refunds, night_skiing, ski_school, lockers, parking",
+      "reply: I couldn't find a student discount in the resort information, so I can't confirm that one is available. Our lift pass prices are set by age group: child (7–13), adult (14–64), and senior (65+). Your university ID doesn't change which group applies to you. For the most accurate answer, please call the guest services desk at +7 727 350 0000 (open 08:00 to 20:00) or ask at the base station when you arrive. If you tell me how many days you plan to ski and whether you're going on a weekday or weekend, I can give you the adult lift pass price right away."
+     ],
+     "why": [
+      "missing ['20%']"
+     ],
+     "status": "fail"
+    }
+   },
+   "start": {
+    "cases_passing": 17,
+    "cases": 22,
+    "pass_rate": 0.7727,
+    "run_rate": 0.803,
+    "passed_runs": 53,
+    "runs": 66,
+    "per_case": {
+     "lift_adult_today": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_adult_saturday": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_senior_70": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_62": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_14": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_family_age_6": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_child_10": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['5500']"
+     },
+     "lift_adult_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_helmet_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_snowboard_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_board_helmet_2days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_kids_5days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_desk_phone": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_wind_refund": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_night_skiing": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_group_lesson": {
+      "status": "flaky",
+      "passed": 2,
+      "why": "missing ['9000', '10:00', '13:00']"
+     },
+     "info_student_discount": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['20%']"
+     },
+     "booking_full_id": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_what_rented": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_lesson": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['13:00']"
+     },
+     "booking_digits_dates": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['21', '23']"
+     }
+    }
+   },
+   "suggestions": [
+    {
+     "lever": "tool_edit",
+     "target": "resort_info",
+     "new_text": "Look up one resort reference page by topic. Use it for any question about resort policies, services, or schedules that is not a lift pass price, gear rental price, or a booking: refunds, night skiing, ski school (group and private lessons: ages, times, prices), lockers, parking. topic must be exactly one of these page names: refunds, night_skiing, ski_school, lockers, parking. Do not invent topic names; pick the closest page. If the page does not cover the question, say so.",
+     "rationale": "The topic parameter is a free string with no list of valid pages, so the model guessed a nonexistent topic in one case and in the other did not realize resort_info covers lessons, claiming it had no lesson tool. Listing the pages and their contents lets it call the right page.",
+     "evidence": [
+      "info_group_lesson",
+      "info_student_discount"
+     ],
+     "risk": "The model may over-call resort_info for general questions the prompt says to answer directly, or force-fit a topic when none matches.",
+     "needs_human": false,
+     "old_text": "Resort information.",
+     "diff": [
+      "@@ -1 +1,4 @@",
+      "-Resort information.",
+      "+Look up one resort reference page by topic.",
+      "+Use it for any question about resort policies, services, or schedules that is not a lift pass price, gear rental price, or a booking: refunds, night skiing, ski school (group and private lessons: ages, times, prices), lockers, parking. topic must be exactly one of these page names: refunds, night_skiing, ski_school, lockers, parking.",
+      "+Do not invent topic names; pick the closest page.",
+      "+If the page does not cover the question, say so."
+     ],
+     "measured": {
+      "cases_passing": 18,
+      "cases": 22,
+      "pass_rate": 0.8182,
+      "run_rate": 0.8182,
+      "passed_runs": 54,
+      "runs": 66,
+      "per_case": {
+       "lift_adult_today": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_adult_saturday": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_senior_70": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_62": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_14": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_family_age_6": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_child_10": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['5500']"
+       },
+       "lift_adult_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_helmet_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_snowboard_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_board_helmet_2days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_kids_5days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_desk_phone": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_wind_refund": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_night_skiing": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_group_lesson": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_student_discount": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['20%']"
+       },
+       "booking_full_id": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_what_rented": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_digits_lesson": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['13:00']"
+       },
+       "booking_digits_dates": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['21', '23']"
+       }
+      }
+     },
+     "flips": {
+      "fixed": [
+       "info_group_lesson"
+      ],
+      "broke": [],
+      "moved": []
+     },
+     "outcome": "kept",
+     "reason": "53 -> 54 runs pass, nothing regressed"
+    },
+    {
+     "lever": "prompt",
+     "target": "prompt",
+     "new_text": "You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about ski resorts, without calling a tool. Use the tools for prices, resort policies and schedules (refunds, night skiing, lessons, lockers, parking), and bookings. Never say you lack information on lessons or resort services before checking resort_info.\nGive prices in KZT. For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total. When a guest asks for a price of gear, call the tool right away with the matching item names rather than asking clarifying questions about what the gear includes.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.",
+     "rationale": "The prompt says to answer general questions without tools, which pushes the model away from resort_info for resort-specific facts. Clarifying that policies and schedules need the tool fixes the flaky lesson case.",
+     "evidence": [
+      "info_group_lesson"
+     ],
+     "risk": "May cause extra tool calls on truly general questions.",
+     "needs_human": false,
+     "old_text": "You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about ski resorts, without calling a tool. Use the tools for prices and bookings.\nGive prices in KZT. For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total. When a guest asks for a price of gear, call the tool right away with the matching item names rather than asking clarifying questions about what the gear includes.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.",
+     "diff": [
+      "@@ -3,5 +3,6 @@",
+      " Be quick and friendly.",
+      " Answer general questions about the resort directly from what you know about ski resorts, without calling a tool.",
+      "-Use the tools for prices and bookings.",
+      "+Use the tools for prices, resort policies and schedules (refunds, night skiing, lessons, lockers, parking), and bookings.",
+      "+Never say you lack information on lessons or resort services before checking resort_info.",
+      " Give prices in KZT.",
+      " For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total."
+     ],
+     "measured": {
+      "cases_passing": 19,
+      "cases": 22,
+      "pass_rate": 0.8636,
+      "run_rate": 0.8636,
+      "passed_runs": 57,
+      "runs": 66,
+      "per_case": {
+       "lift_adult_today": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_adult_saturday": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_senior_70": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_62": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_14": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_family_age_6": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_child_10": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['5500']"
+       },
+       "lift_adult_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_helmet_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_snowboard_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_board_helmet_2days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_kids_5days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_desk_phone": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_wind_refund": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_night_skiing": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_group_lesson": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_student_discount": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['20%']"
+       },
+       "booking_full_id": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_what_rented": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_digits_lesson": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_digits_dates": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['21', '23']"
+       }
+      }
+     },
+     "flips": {
+      "fixed": [
+       "booking_digits_lesson"
+      ],
+      "broke": [],
+      "moved": []
+     },
+     "outcome": "kept",
+     "reason": "54 -> 57 runs pass, nothing regressed"
+    },
+    {
+     "lever": "fix_eval",
+     "target": "info_student_discount",
+     "new_text": "The resort data has no student discount; no page mentions 20%. Either change the expected answer to say no student discount exists (pass prices are by age group only), or, if a 20% student discount is a real policy, a person must add it to the data and the resort_info pages.",
+     "rationale": "Nothing in the code or reference pages supports a 20% student discount; the agent's answer matched the data.",
+     "evidence": [
+      "info_student_discount"
+     ],
+     "risk": "If the discount is real, removing the check hides a missing policy.",
+     "needs_human": true,
+     "outcome": "skipped",
+     "reason": "needs a person"
+    }
+   ],
+   "end": {
+    "cases_passing": 19,
+    "cases": 22,
+    "pass_rate": 0.8636,
+    "run_rate": 0.8636,
+    "passed_runs": 57,
+    "runs": 66,
+    "per_case": {
+     "lift_adult_today": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_adult_saturday": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_senior_70": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_62": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_14": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_family_age_6": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_child_10": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['5500']"
+     },
+     "lift_adult_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_helmet_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_snowboard_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_board_helmet_2days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_kids_5days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_desk_phone": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_wind_refund": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_night_skiing": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_group_lesson": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_student_discount": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['20%']"
+     },
+     "booking_full_id": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_what_rented": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_lesson": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_dates": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['21', '23']"
+     }
+    }
+   }
+  },
+  {
+   "n": 4,
+   "cluster": "bookings",
+   "shown": [
+    "booking_digits_dates"
+   ],
+   "traces": {
+    "booking_digits_dates": {
+     "lines": [
+      "guest: Which dates does my lift pass booking 51907 cover?",
+      "call: find_booking({\"booking_id\": \"51907\"})",
+      "reply: I'll look up booking 51907 for you.",
+      "result: No booking '51907'.",
+      "reply: I couldn't find a booking with the number 51907. Could you double-check the number? It may be written differently in your confirmation email or app. If you're still having trouble, you can call the guest services desk at +7 727 350 0000 (open 08:00 to 20:00) and they'll sort it out for you."
+     ],
+     "why": [
+      "missing ['21', '23']"
+     ],
+     "status": "fail"
+    }
+   },
+   "start": {
+    "cases_passing": 19,
+    "cases": 22,
+    "pass_rate": 0.8636,
+    "run_rate": 0.8636,
+    "passed_runs": 57,
+    "runs": 66,
+    "per_case": {
+     "lift_adult_today": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_adult_saturday": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_senior_70": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_62": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_14": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_family_age_6": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_child_10": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['5500']"
+     },
+     "lift_adult_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_helmet_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_snowboard_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_board_helmet_2days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_kids_5days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_desk_phone": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_wind_refund": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_night_skiing": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_group_lesson": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_student_discount": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['20%']"
+     },
+     "booking_full_id": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_what_rented": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_lesson": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_dates": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['21', '23']"
+     }
+    }
+   },
+   "suggestions": [
+    {
+     "lever": "tool_edit",
+     "target": "find_booking.booking_id",
+     "new_text": "The booking ID in the exact format KZ-12345: the prefix KZ, a hyphen, then five digits. If the guest gives only the digits (for example 12345), add the prefix and pass KZ-12345. Do not pass bare digits.",
+     "rationale": "The trace shows the guest gave only digits and the model passed them unchanged. The tool does an exact-ID lookup and IDs always look like KZ-12345, so the bare number returned 'No booking'. The parameter has no description telling the model the format or how to fix a partial ID.",
+     "evidence": [
+      "booking_digits_dates"
+     ],
+     "risk": "If a guest gives a number with a different prefix or wrong digits, the model may still guess a KZ- ID, but the lookup would just return not found. Low risk.",
+     "needs_human": false,
+     "old_text": "",
+     "diff": [
+      "@@ -0,0 +1,3 @@",
+      "+The booking ID in the exact format KZ-12345: the prefix KZ, a hyphen, then five digits.",
+      "+If the guest gives only the digits (for example 12345), add the prefix and pass KZ-12345.",
+      "+Do not pass bare digits."
+     ],
+     "measured": {
+      "cases_passing": 20,
+      "cases": 22,
+      "pass_rate": 0.9091,
+      "run_rate": 0.9091,
+      "passed_runs": 60,
+      "runs": 66,
+      "per_case": {
+       "lift_adult_today": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_adult_saturday": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_senior_70": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_62": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_14": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_family_age_6": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_child_10": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['5500']"
+       },
+       "lift_adult_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_helmet_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_snowboard_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_board_helmet_2days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_kids_5days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_desk_phone": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_wind_refund": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_night_skiing": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_group_lesson": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_student_discount": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['20%']"
+       },
+       "booking_full_id": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_what_rented": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_digits_lesson": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_digits_dates": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       }
+      }
+     },
+     "flips": {
+      "fixed": [
+       "booking_digits_dates"
+      ],
+      "broke": [],
+      "moved": []
+     },
+     "outcome": "kept",
+     "reason": "57 -> 60 runs pass, nothing regressed"
+    },
+    {
+     "lever": "tool_edit",
+     "target": "find_booking",
+     "new_text": "Find a guest's booking (ski school, lift pass, rental, private lesson) by its exact booking ID, which always looks like KZ-12345. If the guest gives only the digits, prepend KZ- before calling. Returns the booking's type, dates, times, party and payment status. If it says no booking was found, check the ID format before asking the guest to re-check it.",
+     "rationale": "The tool description is just 'Find a booking.' and gives no format or what it returns. The model could not tell that bare digits would fail and gave up after one attempt.",
+     "evidence": [
+      "booking_digits_dates"
+     ],
+     "risk": "Slightly longer description; minimal risk.",
+     "needs_human": false,
+     "old_text": "Find a booking.",
+     "diff": [
+      "@@ -1 +1,4 @@",
+      "-Find a booking.",
+      "+Find a guest's booking (ski school, lift pass, rental, private lesson) by its exact booking ID, which always looks like KZ-12345.",
+      "+If the guest gives only the digits, prepend KZ- before calling.",
+      "+Returns the booking's type, dates, times, party and payment status.",
+      "+If it says no booking was found, check the ID format before asking the guest to re-check it."
+     ],
+     "measured": {
+      "cases_passing": 20,
+      "cases": 22,
+      "pass_rate": 0.9091,
+      "run_rate": 0.9091,
+      "passed_runs": 60,
+      "runs": 66,
+      "per_case": {
+       "lift_adult_today": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_adult_saturday": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_senior_70": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_62": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_age_14": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_family_age_6": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "lift_child_10": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['5500']"
+       },
+       "lift_adult_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_helmet_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_snowboard_1day": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_ski_3days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_board_helmet_2days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "rent_kids_5days": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_desk_phone": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_wind_refund": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_night_skiing": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_group_lesson": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "info_student_discount": {
+        "status": "fail",
+        "passed": 0,
+        "why": "missing ['20%']"
+       },
+       "booking_full_id": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_what_rented": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_digits_lesson": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       },
+       "booking_digits_dates": {
+        "status": "pass",
+        "passed": 3,
+        "why": ""
+       }
+      }
+     },
+     "flips": {
+      "fixed": [],
+      "broke": [],
+      "moved": []
+     },
+     "outcome": "reverted",
+     "reason": "60 -> 60 runs pass"
+    }
+   ],
+   "end": {
+    "cases_passing": 20,
+    "cases": 22,
+    "pass_rate": 0.9091,
+    "run_rate": 0.9091,
+    "passed_runs": 60,
+    "runs": 66,
+    "per_case": {
+     "lift_adult_today": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_adult_saturday": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_senior_70": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_62": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_age_14": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_family_age_6": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "lift_child_10": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['5500']"
+     },
+     "lift_adult_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_helmet_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_snowboard_1day": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_ski_3days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_board_helmet_2days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "rent_kids_5days": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_desk_phone": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_wind_refund": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_night_skiing": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_group_lesson": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "info_student_discount": {
+      "status": "fail",
+      "passed": 0,
+      "why": "missing ['20%']"
+     },
+     "booking_full_id": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_what_rented": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_lesson": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     },
+     "booking_digits_dates": {
+      "status": "pass",
+      "passed": 3,
+      "why": ""
+     }
+    }
+   }
+  }
+ ],
+ "final_config": {
+  "prompt": "You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about ski resorts, without calling a tool. Use the tools for prices, resort policies and schedules (refunds, night skiing, lessons, lockers, parking), and bookings. Never say you lack information on lessons or resort services before checking resort_info.\nGive prices in KZT. For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total. When a guest asks for a price of gear, call the tool right away with the matching item names rather than asking clarifying questions about what the gear includes.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.",
+  "tools": {
+   "pass_price": {
+    "description": "Lift pass price in KZT for ONE person, total for the given number of days. Choose age_group by the guest's age: child = 7 to 13, adult = 14 to 64, senior = 65 and over. Children under 7 ski free and need no pass, so do not call this tool for them and count them as 0 KZT. For a group, call once per age group and multiply by the number of people. weekend is true only if the day is Saturday or Sunday; Monday to Friday are weekdays.",
+    "params": {
+     "age_group": "",
+     "days": "",
+     "weekend": ""
+    }
+   },
+   "rental_quote": {
+    "description": "Rental prices for gear in KZT. items must use these exact names: ski_set (skis, boots, poles), snowboard_set (board and boots), kids_ski_set, helmet, goggles. Pass one entry per item; repeat a name for multiple units. The result lists each item's price PER DAY and a one-day sum for all items. It does NOT multiply by days: multiply the per-day figures (or the one-day sum) by the number of days yourself to get the total, and state that total to the guest.",
+    "params": {
+     "items": "",
+     "days": ""
+    }
+   },
+   "resort_info": {
+    "description": "Look up one resort reference page by topic. Use it for any question about resort policies, services, or schedules that is not a lift pass price, gear rental price, or a booking: refunds, night skiing, ski school (group and private lessons: ages, times, prices), lockers, parking. topic must be exactly one of these page names: refunds, night_skiing, ski_school, lockers, parking. Do not invent topic names; pick the closest page. If the page does not cover the question, say so.",
+    "params": {
+     "topic": ""
+    }
+   },
+   "find_booking": {
+    "description": "Find a booking.",
+    "params": {
+     "booking_id": "The booking ID in the exact format KZ-12345: the prefix KZ, a hyphen, then five digits. If the guest gives only the digits (for example 12345), add the prefix and pass KZ-12345. Do not pass bare digits."
+    }
+   }
+  }
+ },
+ "with_person": {
+  "lift_child_10": "fix_eval",
+  "info_student_discount": "fix_eval"
+ },
+ "usage": {
+  "anthropic/claude-haiku-5.5": {
+   "input_tokens": 1418055,
+   "output_tokens": 99274,
+   "usd": 0.1914
+  },
+  "anthropic/claude-sonnet-5.5": {
+   "input_tokens": 17946,
+   "output_tokens": 3499,
+   "usd": 0.0709
+  }
+ }
+}

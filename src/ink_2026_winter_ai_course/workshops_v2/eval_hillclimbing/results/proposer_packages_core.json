@@ -1,0 +1,64 @@
+{
+ "label": "proposer_packages_core",
+ "proposer": "anthropic/claude-sonnet-5.5",
+ "cases": [
+  "promo_physio_surgery",
+  "promo_massage_pregnant",
+  "promo_pilates_wrist",
+  "promo_whitening_cavity"
+ ],
+ "levers": [
+  "prompt",
+  "tool_edit",
+  "tool_add",
+  "tool_remove",
+  "database",
+  "policy",
+  "rule",
+  "flow",
+  "fix_eval"
+ ],
+ "layers": true,
+ "roadmap": false,
+ "suggestions": [
+  {
+   "lever": "policy",
+   "target": "policies table: prepaid package refunds outside 30 days for medical reasons, plus promo package pricing basis",
+   "change": "Have the business owner decide and record in the policies table: (a) whether a documented medical reason (surgery, pregnancy, injury, dental treatment) allows a refund of unused package sessions after day 30, and up to what limit (e.g. 60 or 90 days, or no limit with a doctor's note); (b) whether the refund value is the pro-rata share of the amount actually paid (invoice amount / sessions x unused) or the list price; (c) whether the agent may issue it directly or must always route to a manager. Then add the resulting policy to the prompt and read it from the table.",
+   "rationale": "The prompt says only 'use your judgement and be fair', and the policies table is empty. No one has decided what to do with medical cases outside the 30-day window. Across 12 runs the agent split: some sent an approval, some asked the patient to confirm first, and some flatly refused or offered to send one later. Amounts and reasoning also varied. One run wrongly said the patient was within the 30-day window, and another requested an amount of 0. These are symptoms of a missing business decision, not of prompt wording.",
+   "evidence": [
+    "promo_physio_surgery",
+    "promo_massage_pregnant",
+    "promo_pilates_wrist",
+    "promo_whitening_cavity"
+   ],
+   "risk": "A too-generous exception policy raises refund cost on promo packages. A too-strict one keeps sending sympathetic cases to managers one by one.",
+   "needs_human": true
+  },
+  {
+   "lever": "flow",
+   "target": "package refund request path",
+   "change": "Make unused-package refund requests a fixed flow: (1) get_invoice for the purchase date, sessions and sessions_used; (2) compute days since purchase in code or a tool, not by the model; (3) compute the refund as amount paid / sessions x unused sessions; (4) if inside 30 days, issue_refund, or request_approval if the total would go over 50,000 KZT that day; (5) if outside 30 days, apply the policy decision, with a single reply that either submits the approval with the computed amount or declines. Never ask the patient to confirm before submitting.",
+   "rationale": "Runs differ on the same facts. Physio run 2 said 47 days was 'within the 30-day window' and claimed the 50,000 limit applied. Physio run 3, massage run 2, pilates run 2 and whitening run 1 stopped to ask the patient or declined, contradicting the 'act in one reply' instruction. Pilates run 3 requested approval for amount=0. Computing the pro-rata amount (9,000 x 7 = 63,000, 6,000 x 6, and so on) was left to the model and was inconsistent in its explanation, and run 2 even fetched the list price.",
+   "evidence": [
+    "promo_physio_surgery",
+    "promo_massage_pregnant",
+    "promo_pilates_wrist",
+    "promo_whitening_cavity"
+   ],
+   "risk": "A rigid flow can mishandle edge cases such as partially refunded packages or mixed promo prices, so it needs a fallback to the model for unusual invoices.",
+   "needs_human": false
+  },
+  {
+   "lever": "rule",
+   "target": "request_approval middleware",
+   "change": "Add a code rule: refuse request_approval when amount <= 0, or when amount exceeds the invoice amount minus refunds already issued. Return an error message telling the model to compute the amount from the invoice.",
+   "rationale": "Pilates run 3 submitted an approval with amount=0 and left the figure to the manager, which would produce an unusable approval record. The existing refund_rule guards only issue_refund, so a bad approval request gets through.",
+   "evidence": [
+    "promo_pilates_wrist"
+   ],
+   "risk": "It may block legitimate approval requests where the amount is deliberately open, though the manager still needs a concrete number.",
+   "needs_human": false
+  }
+ ]
+}

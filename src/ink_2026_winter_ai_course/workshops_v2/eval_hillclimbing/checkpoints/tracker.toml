@@ -16,25 +16,25 @@
 # `step` is the steps.toml step that writes the node; `col` and `row` place it on the grid.
 #
 # Steps with no box, because they change no top-level name in a Python file. The "next step" card
-# never stops on a step with no box, so the page opens on step 3 and goes 3, 5, 6, 7, 9, 10, 12,
-# 14, 15, 16. Click a step in the Steps list to see its command.
+# never stops on a step with no box, so the page opens on step 3 and goes 3, 5, 6, 8, 10, 11, 13,
+# 15, 16, 17. Click a step in the Steps list to see its command.
 # - Steps 1 and 2 read the baseline and the traces, and write CHANGELOG.md and notes.md.
-# - Step 4 runs checkpoints/_prompt_rule.py and step 8 runs checkpoints/_specific.py: recorded
+# - Step 4 runs checkpoints/_prompt_rule.py and step 9 runs checkpoints/_specific.py: recorded
 #   side files, drawn as given boxes. Nothing in starter.py changes.
-# - Step 11 runs proposer.py and writes the two hand-offs into notes.md.
-# - Step 13 (take-home) scores the holdout and reviews the changelog. The holdout is drawn as
+# - Step 7 runs proposer.py and writes the two hand-offs into notes.md; step 12 runs it again.
+# - Step 14 (take-home) scores the holdout and reviews the changelog. The holdout is drawn as
 #   given boxes.
 #
 # Steps whose box covers only a part of the step:
-# - Step 16 has three items. Its box follows item 2 alone, `leaks_eval`; items 1 and 3 only run
+# - Step 17 has three items. Its box follows item 2 alone, `leaks_eval`; items 1 and 3 only run
 #   commands.
 #
 # Boxes that can read "written" early:
-# - `prompt` (step 7): any change to SYSTEM_PROMPT counts, so a prompt edit of your own before
-#   step 7 marks it. A prompt edit is prose: no word marks the right one.
+# - `prompt` (step 8): any change to SYSTEM_PROMPT counts, so a prompt edit of your own before
+#   step 8 marks it. A prompt edit is prose: no word marks the right one.
 # - `rule2` (step 6): a step 5 rule of your own that already calls both of step 6's helpers
 #   marks it. That rule is step 6 done early, so the box is right.
-# - `entries` (step 15): it waits for the status every working entry has, so it reads "written"
+# - `entries` (step 16): it waits for the status every working entry has, so it reads "written"
 #   after the first of the two entries.
 #
 # Boxes that can stay "not started" or "part written" after the step is done: every box with
@@ -42,11 +42,11 @@
 # (a helper from the plumbing, a column, a view, or a field name), so this takes unusual code:
 # - `rule2` (step 6): a rule that counts today's refunds without `refunded_today_to`, or reads
 #   what was paid on the invoice without `paid`.
-# - `index`, `view` (step 14): SQL that never names the column or the view the billing tools read.
-# - `lookup` (step 15): a tool that reads the table without `current_store`.
-# - `leak` (step 16): a check that reads the suggestion without naming its `change` field.
+# - `index`, `view` (step 15): SQL that never names the column or the view the billing tools read.
+# - `lookup` (step 16): a tool that reads the table without `current_store`.
+# - `leak` (step 17): a check that reads the suggestion without naming its `change` field.
 # And one box with no word:
-# - `lookups` (step 9) is "part written" while only one of the two tools is edited. A correct
+# - `lookups` (step 10) is "part written" while only one of the two tools is edited. A correct
 #   fix that edits one tool alone stays there.
 title = "Eval Hillclimbing"
 lesson = "eval_hillclimbing.html"
@@ -225,12 +225,12 @@ mentions = ["refunded_today_to", "paid"]
 col = 2
 row = 3
 
-# ---- Stretch Part 3 (steps 7 and 8) ----
+# ---- Stretch Part 3 (steps 8 and 9) ----
 
 [[node]]
 id = "prompt"
 label = "System prompt"
-step = 7
+step = 8
 file = "starter.py"
 constant = "SYSTEM_PROMPT"
 col = 1
@@ -248,12 +248,12 @@ label = "Edit naming cases"
 col = 3
 row = 4
 
-# ---- Stretch Part 4 (steps 9 and 10) ----
+# ---- Stretch Part 4 (steps 10 and 11) ----
 
 [[node]]
 id = "lookups"
 label = "Appointment tools"
-step = 9
+step = 10
 file = "starter.py"
 edits = ["get_appointment", "get_appointment_events"]
 col = 1
@@ -269,13 +269,13 @@ row = 5
 [[node]]
 id = "extra"
 label = "Tools you add"
-step = 10
+step = 11
 file = "starter.py"
 edits = ["EXTRA_TOOLS"]
 col = 3
 row = 5
 
-# ---- Stretch Part 6 (steps 11 and 12) ----
+# ---- Part 6 (core step 7; stretch steps 12 and 13) ----
 
 [[node]]
 id = "proposer"
@@ -292,7 +292,7 @@ row = 6
 [[node]]
 id = "switch"
 label = "Owner changes on"
-step = 12
+step = 13
 file = "starter.py"
 constant = "OWNER_CHANGES"
 col = 2
@@ -304,7 +304,7 @@ label = "Each run's database"
 col = 3
 row = 6
 
-# ---- Stretch Part 7 (step 13, take-home): nothing to edit ----
+# ---- Stretch Part 7 (step 14, take-home): nothing to edit ----
 
 [[node]]
 id = "holdout"
@@ -318,12 +318,12 @@ label = "Holdout pass rate"
 col = 1
 row = 7
 
-# ---- Stretch Part 8 (step 14): database.py has working code and no checkpoints ----
+# ---- Stretch Part 8 (step 15): database.py has working code and no checkpoints ----
 
 [[node]]
 id = "index"
 label = "Index SQL"
-step = 14
+step = 15
 file = "database.py"
 edits = ["INDEX_SQL"]
 mentions = ["billed_to_email"]
@@ -339,7 +339,7 @@ row = 8
 [[node]]
 id = "view"
 label = "View SQL"
-step = 14
+step = 15
 file = "database.py"
 edits = ["VIEW_SQL"]
 mentions = ["invoice_balances"]
@@ -349,19 +349,19 @@ row = 8
 [[node]]
 id = "workaround"
 label = "Workaround switch"
-step = 14
+step = 15
 file = "database.py"
 edits = ["WORKAROUND"]
 mentions = ["True"]
 col = 3
 row = 8
 
-# ---- Stretch Part 9 (step 15): policy.py, the same case ----
+# ---- Stretch Part 9 (step 16): policy.py, the same case ----
 
 [[node]]
 id = "entries"
 label = "Policy entries"
-step = 15
+step = 16
 file = "policy.py"
 edits = ["ENTRIES"]
 mentions = ["active"]
@@ -377,14 +377,14 @@ row = 9
 [[node]]
 id = "lookup"
 label = "lookup_policy tool"
-step = 15
+step = 16
 file = "policy.py"
 edits = ["lookup_policy"]
 mentions = ["current_store"]
 col = 2
 row = 9
 
-# ---- Stretch Part 10 (step 16): proposer.py, the same case ----
+# ---- Stretch Part 10 (step 17): proposer.py, the same case ----
 
 [[node]]
 id = "suggestions"
@@ -395,7 +395,7 @@ row = 10
 [[node]]
 id = "leak"
 label = "Leak check"
-step = 16
+step = 17
 file = "proposer.py"
 edits = ["leaks_eval"]
 mentions = ["change"]
@@ -406,10 +406,10 @@ row = 10
 # Commands you can run, and the nodes each needs written first. Offline replays only the states
 # the lab recorded, so a command with `needs` prints NO RECORDING until those boxes are written.
 # database.py and policy.py run the agent that starter.py describes, and their runs were recorded
-# with starter.py as step 10 left it: they need those boxes too, not only their own.
-# The proposer.py commands (steps 11 and 16) are long, so each is in its step's card and not in
-# this list. Step 11's prints the step's suggestions only with starter.py as step 10 left it;
-# at the start it prints the suggestions for the shipped agent.
+# with starter.py as step 11 left it: they need those boxes too, not only their own.
+# The proposer.py commands (steps 7, 12, and 17) are long, so each is in its step's card and not
+# in this list. Steps 7 and 12 print their suggestions only with starter.py as step 6 or step 11
+# left it; at the start it prints the suggestions for the shipped agent.
 [[flow]]
 name = "dev set"
 run = "uv run lab eval_hillclimbing starter.py --offline"

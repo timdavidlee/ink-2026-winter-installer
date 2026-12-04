@@ -5,7 +5,7 @@ billing cases, with your SQL applied to each run's copy of the database first.
 
     uv run lab eval_hillclimbing database.py --offline
 
-Yours (Step 14): INDEX_SQL, VIEW_SQL, and WORKAROUND.
+Yours (Step 15): INDEX_SQL, VIEW_SQL, and WORKAROUND.
 """
 
 from ink_2026_winter_ai_course.workshops_v2.eval_hillclimbing import starter

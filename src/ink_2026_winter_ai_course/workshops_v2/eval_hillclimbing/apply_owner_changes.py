@@ -1,5 +1,5 @@
-"""Step 12, stretch Part 6: stands in for the data owner and the policy owner shipping their
-changes. It prints what each owner shipped, so you can compare it with what you asked for:
+"""Step 13, stretch Part 6: stands in for the data owner and the policy owner shipping the changes
+your core step 7 hand-offs asked for. It prints what each owner shipped, so you can compare it with what you asked for:
 
     the data owner:    an index on invoices.billed_to_email, and a view, invoice_balances, that
                        renames the two billing columns (the agent's billing tools read the view)

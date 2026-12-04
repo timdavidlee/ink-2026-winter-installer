@@ -6,7 +6,7 @@ the policies table and your lookup_policy tool.
 
     uv run lab eval_hillclimbing policy.py --offline
 
-Yours (Step 15): ENTRIES and lookup_policy.
+Yours (Step 16): ENTRIES and lookup_policy.
 """
 
 import json

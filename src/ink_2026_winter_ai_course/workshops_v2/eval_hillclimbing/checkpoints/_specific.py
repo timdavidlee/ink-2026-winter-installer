@@ -36,7 +36,7 @@ from ink_2026_winter_ai_course.workshops_v2.eval_hillclimbing._plumbing import (
     run_cli,
 )
 
-# Not a step checkpoint: Step 8, the edit that names the failing cases. Run it, don't edit it.
+# Not a step checkpoint: Step 9, the edit that names the failing cases. Run it, don't edit it.
 
 # The system prompt as shipped. Each change you make to it is one prompt edit: the lab allows
 # three. The plumbing adds today's date at the end.

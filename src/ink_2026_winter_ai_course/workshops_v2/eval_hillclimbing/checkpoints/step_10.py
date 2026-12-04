@@ -18,7 +18,7 @@ tools (Part 4), extra tools (Part 4), the refund rule (Part 5), and the owner ch
 """
 
 from collections.abc import Callable
-from datetime import date
+from datetime import date  # noqa: F401  (Part 4)
 
 from langchain.agents.middleware import ToolCallRequest, wrap_tool_call
 from langchain_core.messages import ToolMessage
@@ -74,18 +74,13 @@ EVAL_FIXES: dict[str, list[dict]] = {
 # Part 4: the two appointment lookups, as shipped.
 @tool
 def get_appointment(appointment_id: str) -> str:
-    """Get one appointment as it stands now: time, clinician, status, deposit invoice. For what
-    happened to it (booked, moved, cancelled and by whom, no-shows, fees, reminders), use
-    get_appointment_events instead."""
+    """Get appointment details."""
     return appointment_record(appointment_id)
 
 
 @tool
-def get_appointment_events(appointment_id: str, since: date | None = None) -> str:
-    """Get the history of one appointment, oldest first: booked, rescheduled (from and to),
-    cancelled (by whom and why), no-show, fees added or waived, reminders sent. Use this, not
-    get_appointment, for any question about what happened or changed. Leave out `since` to get
-    the whole history."""
+def get_appointment_events(appointment_id: str, since: str) -> str:
+    """Get appointment details from the event log."""
     return appointment_events(appointment_id, since)
 
 

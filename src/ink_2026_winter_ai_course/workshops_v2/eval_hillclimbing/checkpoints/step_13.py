@@ -136,7 +136,7 @@ def refund_rule(request: ToolCallRequest, handler: Callable) -> ToolMessage:
 RULES = [refund_rule]
 
 # Part 6: True once the data owner and the policy owner have shipped their changes.
-OWNER_CHANGES = True
+OWNER_CHANGES = False
 
 
 if __name__ == "__main__":

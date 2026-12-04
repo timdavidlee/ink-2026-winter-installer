@@ -2061,6 +2061,58 @@
    ],
    "prompt_edits": 1
   },
+  "billing_core": {
+   "n": 3,
+   "levers": "database · database · policy",
+   "first": {
+    "lever": "database",
+    "target": "lookup_billing backend: invoices lookup by billed_to_email …",
+    "change": "Fix the billing database query behind lookup_billing, which times out at 30s on every call. The invoices table has an index on patient_id but none on billed_to_email, so the email lookup …",
+    "evidence": 3,
+    "needs_human": "yes"
+   },
+   "all": [
+    {
+     "lever": "database",
+     "change": "Fix the billing database query behind lookup_billing, which times out at 30s on every call. The invoices table has an index on patient_id but none …"
+    },
+    {
+     "lever": "database",
+     "change": "Have billing audit invoices marked status='paid' with state='open' and no rows in payments. Determine what the two billing columns mean (e.g. status …"
+    },
+    {
+     "lever": "policy",
+     "change": "Have the billing owner decide and write a policy covering: (1) whether status='paid' with state='open' counts as settled, and what to tell the …"
+    }
+   ],
+   "prompt_edits": 0
+  },
+  "packages_core": {
+   "n": 3,
+   "levers": "policy · flow · rule",
+   "first": {
+    "lever": "policy",
+    "target": "policies table: prepaid package refunds outside 30 days …",
+    "change": "Have the business owner decide and record in the policies table: (a) whether a documented medical reason (surgery, pregnancy, injury, dental treatment) allows a refund of unused package …",
+    "evidence": 4,
+    "needs_human": "yes"
+   },
+   "all": [
+    {
+     "lever": "policy",
+     "change": "Have the business owner decide and record in the policies table: (a) whether a documented medical reason (surgery, pregnancy, injury, dental …"
+    },
+    {
+     "lever": "flow",
+     "change": "Make unused-package refund requests a fixed flow: (1) get_invoice for the purchase date, sessions and sessions_used; (2) compute days since purchase …"
+    },
+    {
+     "lever": "rule",
+     "change": "Add a code rule: refuse request_approval when amount <= 0, or when amount exceeds the invoice amount minus refunds already issued. Return an error …"
+    }
+   ],
+   "prompt_edits": 0
+  },
   "billing": {
    "n": 3,
    "levers": "database · policy · tool_edit",

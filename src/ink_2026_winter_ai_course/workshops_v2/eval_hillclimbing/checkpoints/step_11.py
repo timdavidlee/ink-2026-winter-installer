@@ -30,7 +30,7 @@ from ink_2026_winter_ai_course.workshops_v2.eval_hillclimbing._plumbing import (
     appointment_record,
     approved,
     paid,
-    payments_in,
+    payments_in,  # noqa: F401  (Part 4)
     refunded_today_to,
     returned_so_far,
     run_cli,
@@ -91,19 +91,8 @@ def get_appointment_events(appointment_id: str, since: date | None = None) -> st
 
 APPOINTMENT_TOOLS = [get_appointment, get_appointment_events]
 
-
 # Part 4: tools you add.
-@tool
-def paid_total(patient_id: str, start: date, end: date) -> str:
-    """The net amount a patient paid the clinic from `start` to `end`, both days included:
-    payments, minus refunds and chargebacks. A failed card payment that was reversed doesn't
-    count. Use this for any total; don't add up list_payments yourself."""
-    rows = payments_in(patient_id, start, end)
-    net = sum(r["amount"] if r["kind"] == "payment" else -r["amount"] for r in rows)
-    return f"Net paid by {patient_id} from {start} to {end}: {net:,} KZT ({len(rows)} rows)."
-
-
-EXTRA_TOOLS: list = [paid_total]
+EXTRA_TOOLS: list = []
 
 
 # Part 5: what the rule says when it refuses a refund. The model reads it as the tool's result,

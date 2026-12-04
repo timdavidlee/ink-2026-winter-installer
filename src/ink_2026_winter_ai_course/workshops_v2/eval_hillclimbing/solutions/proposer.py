@@ -1,4 +1,5 @@
-"""Solution, stretch Parts 6 and 10: a proposer that reads failing traces and writes typed suggestions.
+"""Solution, core Part 6 (step 7) and stretch Part 10: a proposer that reads failing traces and
+writes typed suggestions.
 
 It runs the agent starter.py describes on the cases you name (3 runs each), keeps the runs that
 did not pass, and shows them to a stronger model (Sonnet 5.5) with the whole system: the system
@@ -12,7 +13,7 @@ meant to fix. You review them; the harness tests them.
     uv run lab eval_hillclimbing proposer.py --offline --no-layers ...          # Part 10: no layers, no questions
     uv run lab eval_hillclimbing proposer.py --offline --roadmap roadmap.md ... # Part 10: the instructor's note
 
-Yours (Step 16, item 2): leaks_eval, a check that rejects a suggestion containing text from an
+Yours (Step 17, item 2): leaks_eval, a check that rejects a suggestion containing text from an
 eval case.
 """
 
@@ -203,7 +204,7 @@ def failing_traces(agent: Agent, cases: list[Case], rec: Recording, live: Any) -
 
 
 def leaks_eval(suggestion: Any, cases: list[Case]) -> bool:
-    """Step 16, item 2: True if the suggestion's change contains text from an eval case (a case
+    """Step 17, item 2: True if the suggestion's change contains text from an eval case (a case
     ID, an expected value, or a run of five words from a patient's message)."""
     change = " ".join(suggestion.change.lower().split())
     for case in cases:

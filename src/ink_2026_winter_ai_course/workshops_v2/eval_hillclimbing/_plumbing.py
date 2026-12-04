@@ -192,8 +192,8 @@ class Agent:
     """The parts of the patient-services agent the lab changes."""
 
     prompt: str
-    appointment_tools: list[BaseTool]  # Step 9 edits these
-    extra_tools: list[BaseTool] = field(default_factory=list)  # Step 10 adds paid_total
+    appointment_tools: list[BaseTool]  # Step 10 edits these
+    extra_tools: list[BaseTool] = field(default_factory=list)  # Step 11 adds paid_total
     middleware: list[Any] = field(default_factory=list)  # Part 5: your rule
     eval_fixes: dict[str, list[dict]] = field(default_factory=dict)  # Part 2: corrected checks
     owner_changes: bool = False  # Part 6: what the data owner and the policy owner shipped

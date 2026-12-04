@@ -79,10 +79,12 @@ Read `apps/lessons_v2/index.html` for the current list: the `DAYS` data holds ea
 | Tool Management | `tool_management` | 60 tools: what they cost, and how to scope and load them |
 | Product Specs | `product_specs` | Find the gaps in a one-line ticket with a throwaway prototype, write a one-page spec, and score a build of it |
 | Eval-Driven AI Design | `eval_driven_ai_design` | Write the evals first, score a one-prompt baseline, and add only the components its failures ask for |
+| Automatic Hillclimb | `auto_hillclimb` | A worked example, not a lab: a model suggests changes from failing traces, and the loop applies, measures, and keeps or reverts each one |
 
 - **Agent Anatomy 101 comes first.** Every other session assumes only 101, so after it the order is free
 - Friday and Saturday sessions are taught in the room. The Self-Study sessions are for the participant's own time
 - "Course Intro" (10 minutes, before slot 1, not counted as a session) and "Why Choose Flexible Agent Frameworks" are lectures with no lab and no lesson page. Friday's "Agent Flow and Optimization Overview" (a 45-minute talk) has a lesson page with the whole talk and the short Flow Patterns lab (`workshops_v2/flow_patterns/`). The Agent Optimization lab is Self-Study
+- **Automatic Hillclimb is not a lab.** It has a page (`auto_hillclimb.html`) and a `README.md`, no `LAB.md`, no steps, and nothing to write; read it after Eval Hillclimbing
 - **One lab is built differently.** Product Specs has no `starter.py`: the participant opens its folder as its own VS Code window, marks `notes/assumptions.md`, writes `specs/mine.md`, and asks Claude Code to run the `./lab` helpers. Its `LAB.md` is the guide
 
 ## Where a term is explained

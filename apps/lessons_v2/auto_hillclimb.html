@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic Hillclimb</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232e6b63'/%3E%3Cg transform='translate(4.5 4.5) scale(.625)' fill='none' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' stroke='%23faf7f0'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/g%3E%3C/svg%3E"><!-- favicon: Lucide book-open on a teal tile, shared by the v2 pages -->
+<!--
+  The automatic hillclimb, round by round. Its own layout, not the lesson template: one page that
+  replays src/ink_2026_winter_ai_course/workshops_v2/auto_hillclimb/results/rounds.json, which
+  stamp.py copies into the v2-results tag below. To change the numbers, re-record the loop
+  (loop.py --record), then run: uv run python apps/lessons_v2/stamp.py
+-->
+<style>
+/* stamp:lesson.css begin */
+/* ---------- Tokens ---------- */
+:root {
+  --paper: #faf7f0;
+  --paper-2: #f3eee3;
+  --card: #fffdf8;
+  --ink: #2a2620;
+  --ink-2: #4a443b;
+  --muted: #776e61;
+  --rule: #e6dfd0;
+  --rule-strong: #cfc5b2;
+  --accent: #2e6b63;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2eeeb;
+  --ok: #3d7a4a;
+  --ok-soft: #e8f2e6;
+  --warn: #9a6416;
+  --warn-soft: #f8eedb;
+  --bad: #a8402f;
+  --bad-soft: #f6e2dc;
+  --term-bg: #23201c;
+  --term-bar: #2e2a25;
+  --term-ink: #ede6d6;
+  --term-dim: #9d9483;
+  --term-prompt: #8fc4b9;
+  --shadow: 0 1px 2px rgba(60, 45, 20, .06), 0 4px 16px rgba(60, 45, 20, .06);
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --tk-kw: #0000ff; --tk-ctl: #af00db; --tk-str: #a31515; --tk-com: #008000;
+  --tk-num: #098658; --tk-fn: #795e26; --tk-cls: #267f99;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1b1916; --paper-2: #211f1b; --card: #24221e;
+    --ink: #ece6d9; --ink-2: #d2cbbd; --muted: #a39a8a;
+    --rule: #34302a; --rule-strong: #4a443b;
+    --accent: #7cc2b5; --accent-ink: #10201d; --accent-soft: #1f3330;
+    --ok: #8cc79a; --ok-soft: #1e2e21; --warn: #e2b46a; --warn-soft: #33281a; --bad: #e8907f; --bad-soft: #3a211c;
+    --term-bg: #12110f; --term-bar: #1a1815;
+    --tk-kw: #569cd6; --tk-ctl: #c586c0; --tk-str: #ce9178; --tk-com: #6a9955;
+    --tk-num: #b5cea8; --tk-fn: #dcdcaa; --tk-cls: #4ec9b0;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1b1916; --paper-2: #211f1b; --card: #24221e;
+  --ink: #ece6d9; --ink-2: #d2cbbd; --muted: #a39a8a;
+  --rule: #34302a; --rule-strong: #4a443b;
+  --accent: #7cc2b5; --accent-ink: #10201d; --accent-soft: #1f3330;
+  --ok: #8cc79a; --ok-soft: #1e2e21; --warn: #e2b46a; --warn-soft: #33281a; --bad: #e8907f; --bad-soft: #3a211c;
+  --term-bg: #12110f; --term-bar: #1a1815;
+  --tk-kw: #569cd6; --tk-ctl: #c586c0; --tk-str: #ce9178; --tk-com: #6a9955;
+  --tk-num: #b5cea8; --tk-fn: #dcdcaa; --tk-cls: #4ec9b0;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+.icon { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; }
+.icon.lg { width: 20px; height: 20px; }
+code {
+  font-family: var(--mono); font-size: .86em;
+  background: var(--paper-2); border: 1px solid var(--rule);
+  padding: .05em .35em; border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 12px;
+  height: 60px; padding: 0 20px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.topbar .brand { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.topbar .brand b { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; }
+.topbar .brand span { font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .spacer { flex: 1; }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; border: 1px solid var(--rule-strong);
+  border-radius: 999px; padding: 6px 14px; font-size: .9rem;
+}
+.btn-ghost:hover { background: var(--paper-2); }
+.btn-ghost[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+#menuBtn { display: none; padding: 8px; }
+a.btn-ghost { color: inherit; text-decoration: none; }
+#homeLink { padding: 6px 12px; }
+
+/* ---------- Layout ---------- */
+.shell { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: calc(100vh - 60px); }
+
+/* ---------- Rail ---------- */
+.rail {
+  position: sticky; top: 60px; align-self: start;
+  height: calc(100vh - 60px); overflow-y: auto;
+  padding: 28px 18px 24px 22px;
+  border-right: 1px solid var(--rule);
+  background: var(--paper);
+}
+.rail h2 {
+  margin: 22px 0 8px 8px; font-size: .72rem; font-weight: 600;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+}
+.rail h2:first-of-type { margin-top: 0; }
+.rail ol { list-style: none; margin: 0; padding: 0; position: relative; }
+.rail li { position: relative; }
+/* the thread line joining the markers */
+.rail li:not(:last-child)::after {
+  content: ""; position: absolute; left: 19px; top: 30px; bottom: -6px;
+  width: 2px; background: var(--rule);
+}
+.rail a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 7px 10px; border-radius: 10px;
+  color: var(--ink-2); text-decoration: none; font-size: .95rem; line-height: 1.3;
+}
+.rail a:hover { background: var(--paper-2); }
+.rail a[aria-current="step"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); font-weight: 600; }
+.rail .label { flex: 1; min-width: 0; }
+.rail .mins { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+/* segment subsections inside a group (LESSON.segments + step.segment) */
+.rail h3 {
+  display: flex; align-items: center; gap: 8px;
+  margin: 14px 0 4px 10px; font-size: .84rem; font-weight: 600; color: var(--ink-2);
+}
+.rail h3 .mins { margin-left: auto; padding-right: 10px; white-space: nowrap; }
+/* steps with no segment after a segmented run (a recap): a rule sets them apart */
+.rail ol.after-seg { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--rule); }
+.seg {
+  font: 600 .72rem/1 var(--mono); color: var(--accent);
+  border: 1px solid var(--rule); border-radius: 6px; padding: 3px 6px; background: var(--card);
+}
+.marker {
+  position: relative; z-index: 1;
+  width: 20px; height: 20px; flex: none; border-radius: 50%;
+  border: 2px solid var(--rule-strong); background: var(--paper);
+  display: grid; place-items: center; color: var(--accent-ink);
+}
+.marker .icon { width: 12px; height: 12px; stroke-width: 3; opacity: 0; }
+a[aria-current="step"] .marker { border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 10px var(--accent); }
+.is-done .marker { background: var(--accent); border-color: var(--accent); box-shadow: none; }
+.is-done .marker .icon { opacity: 1; }
+.progress { margin: 26px 8px 0; }
+.progress .bar { height: 6px; border-radius: 999px; background: var(--rule); overflow: hidden; }
+.progress .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .3s ease; }
+.progress p { margin: 8px 0 0; font-size: .8rem; color: var(--muted); }
+
+/* ---------- Main ---------- */
+main { padding: 44px 40px 80px; }
+.page { max-width: 780px; margin: 0 auto; }
+.eyebrow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  text-transform: none; letter-spacing: 0; font-weight: 500; font-size: .82rem;
+  padding: 3px 10px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--rule); color: var(--ink-2);
+}
+h1 {
+  font-family: var(--serif); font-weight: 600; font-size: 2.2rem; line-height: 1.15;
+  margin: 10px 0 22px; letter-spacing: -.01em; text-wrap: balance;
+}
+.lede { font-family: var(--serif); font-size: 1.2rem; line-height: 1.55; color: var(--ink-2); }
+.page > p, .block > p { margin: 0 0 16px; }
+.block { margin: 0 0 22px; }
+.page > h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; margin: 32px 0 12px; }
+
+/* numbered sub-steps, used for setup */
+.substeps { list-style: none; counter-reset: s; padding: 0; margin: 0 0 8px; }
+.substeps > li { counter-increment: s; position: relative; padding-left: 44px; margin: 0 0 26px; }
+.substeps > li::before {
+  content: counter(s); position: absolute; left: 0; top: 0;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  font: 600 .85rem/1 var(--sans); color: var(--accent); background: var(--accent-soft);
+}
+
+/* Command: terminal card + expected output */
+.cmd { margin: 14px 0 20px; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+.term { background: var(--term-bg); color: var(--term-ink); }
+.term-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px 7px 14px; background: var(--term-bar);
+  font-size: .75rem; color: var(--term-dim); letter-spacing: .04em;
+}
+.term-bar .spacer { flex: 1; }
+.copy {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: transparent; border: 1px solid #4a443b; color: var(--term-ink);
+  border-radius: 7px; padding: 3px 10px; font-size: .78rem;
+}
+.copy:hover { background: #3a352f; }
+.copy.copied { border-color: var(--term-prompt); color: var(--term-prompt); }
+.term pre { margin: 0; padding: 14px 16px 16px; font: .92rem/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.term .prompt { color: var(--term-prompt); user-select: none; margin-right: .6em; }
+.term .tok { white-space: nowrap; } /* wrap between words, never inside --flags */
+.expect {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 16px; background: var(--ok-soft); color: var(--ink);
+  border-top: 1px solid color-mix(in srgb, var(--ok) 25%, transparent);
+}
+.expect .icon { color: var(--ok); margin-top: 3px; }
+.expect small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ok); }
+.expect span { font-size: .95rem; }
+.cmd-note { margin: -8px 0 20px; font-size: .9rem; color: var(--muted); }
+/* Prompt: a task to paste into Claude Code, plus the check the person does */
+.prompt-card .term-bar .who { color: var(--term-prompt); }
+.prompt-card .term pre { font-size: .86rem; }
+.prompt-card .yourcheck {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 16px; background: var(--accent-soft); color: var(--ink);
+  border-top: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.prompt-card .yourcheck .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.prompt-card .yourcheck small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.prompt-card .yourcheck span { font-size: .95rem; }
+.prompt-card .yourcheck ul { margin: 2px 0 0; padding-left: 1.1em; font-size: .95rem; }
+.prompt-card .yourcheck li + li { margin-top: 4px; }
+/* Your turn: the task in plain words; the prompt that works is folded under it */
+.task-card .yourtask {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom: 0; border-radius: 12px 12px 0 0;
+}
+.task-card .yourtask .icon { color: var(--accent); margin-top: 3px; flex: none; }
+.task-card .yourtask small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task-card .yourtask small .who { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.task-card .yourtask > div > span { font-size: 1rem; }
+.task-card .fold { background: var(--paper-2); border: 1px solid var(--rule); border-bottom: 0; }
+.task-card .fold > summary {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  cursor: pointer; list-style: none; font-size: .88rem; color: var(--ink-2);
+}
+.task-card .fold > summary::-webkit-details-marker { display: none; }
+.task-card .fold > summary .icon { color: var(--accent); flex: none; }
+.task-card .fold > summary::after { content: "Show"; margin-left: auto; font-size: .78rem; color: var(--muted); }
+.task-card .fold[open] > summary::after { content: "Hide"; }
+.task-card .fold > summary:hover { color: var(--ink); }
+.task-card .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.task-card .fold:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 12px 12px; }
+
+/* Plain code (not a command) */
+.score { display: inline-flex; align-items: center; gap: .25em; font-weight: 600; white-space: nowrap; }
+.score .icon { width: 1em; height: 1em; flex: none; }
+.score.good { color: var(--ok); }
+.score.fair { color: var(--warn); }
+.score.poor { color: var(--bad); }
+/* a [[...|band]] number in running text looks like {{...}}; inside a shared visual (scoreboard) it keeps its pill */
+.v2-score:not(.v2v .v2-score) { background: none; padding: 0; gap: .25em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.diagram { margin: 12px 0 20px; }
+.diagram > svg { display: block; width: 100%; max-width: 760px; height: auto; }
+.snippet { margin: 12px 0 20px; padding: 12px 16px; border-radius: 10px; background: var(--paper-2); border: 1px solid var(--rule); font: .9rem/1.5 var(--mono); overflow-x: auto; }
+
+/* Callouts */
+.callout {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; border-radius: 12px; margin: 0 0 22px;
+  background: var(--card); border: 1px solid var(--rule);
+}
+.callout .icon { margin-top: 4px; }
+.callout p { margin: 0; }
+.callout.tip .icon { color: var(--accent); }
+.callout.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.callout.warn .icon { color: var(--warn); }
+.callout.think { border-left: 4px solid var(--accent); }
+.callout.think .icon { color: var(--accent); }
+/* link: a button that opens another page of this site in a new tab */
+.golink { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 22px; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--accent); color: var(--accent); background: var(--card); text-decoration: none; font-weight: 600; }
+.golink:hover { background: var(--accent-soft); }
+.callout .k { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+
+/* Stuck strip, on every hands-on step */
+.stuck {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 28px; padding: 10px 14px; border-radius: 10px;
+  background: var(--paper-2); color: var(--ink-2); font-size: .92rem;
+}
+.stuck .icon { color: var(--warn); }
+
+/* Done banner */
+.done-banner {
+  display: flex; gap: 14px; align-items: center;
+  padding: 18px 20px; border-radius: 14px; margin: 8px 0 24px;
+  background: var(--accent); color: var(--accent-ink);
+}
+.done-banner .badge { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent-ink) 18%, transparent); flex: none; }
+.done-banner small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.done-banner code { background: color-mix(in srgb, var(--accent-ink) 16%, transparent); border-color: transparent; color: inherit; }
+
+/* At a glance stats */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 26px 0 30px; }
+.stat { padding: 14px 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; }
+.stat b { display: block; font-family: var(--serif); font-size: 1.9rem; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .85rem; color: var(--muted); line-height: 1.3; display: block; margin-top: 4px; }
+
+/* Roadmap on the welcome step */
+.roadmap { list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); overflow: hidden; }
+.roadmap li { border-top: 1px solid var(--rule); }
+.roadmap li:first-child { border-top: 0; }
+.roadmap a { display: flex; gap: 14px; align-items: baseline; padding: 11px 16px; color: inherit; text-decoration: none; }
+.roadmap a:hover { background: var(--paper-2); }
+.roadmap .n { font: 600 .82rem/1 var(--mono); color: var(--accent); width: 1.4em; flex: none; }
+.roadmap .t { flex: 1; }
+.roadmap .m { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.roadmap .seg-head { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--paper-2); font-size: .86rem; font-weight: 600; color: var(--ink-2); }
+.roadmap .seg-head .m { margin-left: auto; font-weight: 400; white-space: nowrap; }
+
+/* Stretch cards */
+.cards { display: grid; gap: 14px; margin: 0 0 24px; }
+.card { padding: 18px 20px 6px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
+.card h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.15rem; }
+.card .tag { font-size: .75rem; color: var(--muted); font-weight: 500; margin-left: 6px; }
+
+/* ---------- Lecture blocks ---------- */
+/* Slide points */
+.points { list-style: none; margin: 0 0 26px; padding: 0; }
+.points li { position: relative; padding: 9px 0 9px 26px; border-top: 1px solid var(--rule); }
+.points li:first-child { border-top: 0; }
+.points li::before { content: ""; position: absolute; left: 4px; top: 1.15em; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); opacity: .7; }
+.points ul.sub { list-style: none; margin: 6px 0 0; padding: 0; }
+.points ul.sub li { padding: 3px 0 3px 22px; border-top: 0; }
+.points ul.sub li::before { top: .75em; box-sizing: border-box; background: transparent; border: 1.5px solid var(--accent); }
+
+/* Payoff, hidden until the student asks */
+.reveal { margin: 28px 0 24px; border-radius: 14px; border: 1px dashed var(--rule-strong); background: var(--paper-2); }
+.reveal button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 16px 20px; background: none; border: 0; text-align: left; color: var(--ink-2); font-size: .95rem;
+}
+.reveal button .icon { color: var(--accent); }
+.reveal button small { margin-left: auto; color: var(--muted); font-size: .8rem; }
+.reveal .payoff { display: none; }
+.reveal.open { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+.reveal.open button { display: none; }
+.reveal.open .payoff {
+  display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 18px 22px;
+  font-family: var(--serif); font-size: 1.3rem; line-height: 1.4; font-weight: 600; color: var(--ink);
+}
+.reveal.open .payoff .icon { color: var(--accent); margin-top: .3em; }
+.reveal .k { display: block; font: 600 .72rem/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+/* A document on paper, with the checks beside it */
+.docpair { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; margin: 0 0 22px; align-items: start; }
+.paper { background: var(--card); border: 1px solid var(--rule); border-radius: 4px 14px 14px 14px; box-shadow: var(--shadow); overflow: hidden; }
+.paper header { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--rule); font: .8rem var(--mono); color: var(--muted); }
+.paper pre { margin: 0; padding: 14px 16px; font: .8rem/1.6 var(--mono); white-space: pre-wrap; color: var(--ink-2); }
+.paper mark { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--ink); border-radius: 3px; padding: 0 2px; }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: c; }
+.checklist li {
+  counter-increment: c; display: flex; gap: 12px; align-items: center;
+  padding: 14px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--rule);
+  font-family: var(--serif); font-size: 1.1rem; font-weight: 600;
+}
+.checklist li::before { content: counter(c); width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 600 .8rem/1 var(--sans); background: var(--accent-soft); color: var(--accent); }
+
+/* Parts diagram: boxes in a row joined by arrows */
+.parts { display: flex; align-items: stretch; gap: 0; margin: 4px 0 24px; }
+.part { flex: 1; padding: 16px 18px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
+.part.mine { border: 2px solid var(--accent); }
+.part b { display: block; font-family: var(--serif); font-size: 1.3rem; margin-bottom: 4px; }
+.part p { margin: 0 0 10px; font-size: .9rem; color: var(--ink-2); line-height: 1.45; }
+.part .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--paper-2); color: var(--muted); }
+.part.mine .tag { background: var(--accent); color: var(--accent-ink); }
+.parts .join { display: grid; place-items: center; width: 34px; flex: none; color: var(--muted); }
+
+/* Side-by-side numbers */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 22px; }
+.compare div { padding: 16px 18px; border-radius: 12px; background: var(--card); border: 1px solid var(--rule); }
+.compare b { font-family: var(--serif); font-size: 2.1rem; font-weight: 600; line-height: 1; }
+.compare b small { font-size: 1rem; margin-left: 6px; color: var(--muted); font-weight: 400; }
+.compare span { display: block; margin-top: 8px; font-size: .9rem; color: var(--ink-2); }
+
+/* Demo on the facilitator's screen: command + recorded trace */
+.watch { margin: 0 0 24px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); overflow: hidden; }
+.watch header { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--paper-2); border-bottom: 1px solid var(--rule); font-size: .8rem; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+.watch header .icon { color: var(--accent); }
+.watch header span.note { margin-left: auto; font-weight: 400; letter-spacing: 0; }
+.watch .run { padding: 10px 16px; font: .85rem/1.5 var(--mono); color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+.watch .run::before { content: "$"; color: var(--accent); margin-right: .6em; }
+.trace { list-style: none; margin: 0; padding: 6px 0; }
+.trace li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; padding: 8px 16px; align-items: baseline; }
+.trace .who { font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; text-align: right; }
+.trace .who.you { color: var(--muted); }
+.trace .who.model { color: var(--accent); }
+.trace .who.tool { color: var(--warn); }
+.trace .what { font-size: .95rem; }
+.trace .what .mono { font: .85rem/1.5 var(--mono); background: var(--paper-2); border-radius: 6px; padding: 4px 8px; display: inline-block; }
+.trace .what:has(.tpin) { display: flex; align-items: baseline; }
+.trace .tpin { flex: none; display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: 8px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 .68rem/1 var(--sans); font-style: normal; vertical-align: 1px; }
+
+/* Code with the part the model never sees greyed out */
+.codecard { margin: 0 0 24px; border-radius: 14px; overflow: hidden; border: 1px solid var(--rule); background: var(--card); }
+.codecard header { display: flex; align-items: center; gap: 8px; padding: 9px 16px; background: var(--paper-2); border-bottom: 1px solid var(--rule); font: .8rem var(--mono); color: var(--muted); }
+.codecard pre { margin: 0; padding: 12px 0; font: .74rem/1.65 var(--mono); overflow-x: auto; }
+.codecard .lines { min-width: max-content; } /* highlight spans the full line when it scrolls */
+.codecard .ln { display: block; padding: 0 16px; white-space: pre; }
+.codecard .ln.seen { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.codecard .ln.hidden { opacity: .38; }
+
+/* Python token colors, per docs/design/code-highlighting.md */
+.tk-kw, .tk-const { color: var(--tk-kw); }
+.tk-ctl { color: var(--tk-ctl); }
+.tk-str { color: var(--tk-str); }
+.tk-com { color: var(--tk-com); font-style: italic; }
+.tk-num { color: var(--tk-num); }
+.tk-fn { color: var(--tk-fn); }
+.tk-cls { color: var(--tk-cls); }
+.ln.hidden [class^="tk-"] { color: inherit; font-style: normal; }
+.codecard footer { display: flex; gap: 18px; padding: 10px 16px; border-top: 1px solid var(--rule); font-size: .82rem; color: var(--muted); }
+.codecard footer i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.codecard footer .a i { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.codecard footer .b i { background: var(--paper-2); border: 1px solid var(--rule-strong); }
+
+.page > h3 + .watch, .page > h3 + .codecard { margin-top: 0; }
+.codecard .pin { display: inline-block; width: 26px; margin-left: -8px; }
+.codecard .pin i { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 .68rem/1 var(--sans); font-style: normal; vertical-align: 1px; }
+
+/* Demo extras: key/value output, "same result" line, cost line */
+.watch .kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 14px; margin: 0; padding: 14px 16px; font: .85rem/1.5 var(--mono); }
+.watch .kv dt { color: var(--accent); text-align: right; }
+.watch .kv dd { margin: 0; }
+.watch .same { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px; color: var(--ok); font-weight: 600; font-size: .95rem; }
+.watch .costline { padding: 9px 16px; border-top: 1px solid var(--rule); font: .8rem/1.4 var(--mono); color: var(--muted); background: var(--paper-2); }
+
+/* Can / cannot */
+.can { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 24px; }
+.can > div { padding: 14px 18px; border-radius: 12px; border: 1px solid var(--rule); background: var(--card); }
+.can h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+.can .yes h4 { color: var(--ok); }
+.can .no h4 { color: var(--warn); }
+.can ul { margin: 0; padding-left: 18px; }
+.can li { margin: 4px 0; }
+
+/* One turn of the loop */
+.flow { margin: 0 0 24px; padding: 18px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
+.flow ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: f; }
+.flow li { counter-increment: f; position: relative; padding: 12px 14px; border-radius: 10px; background: var(--paper-2); font-size: .9rem; line-height: 1.4; }
+.flow li::before { content: counter(f); display: block; font: 700 .75rem/1 var(--mono); color: var(--muted); margin-bottom: 6px; }
+.flow .who { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
+.flow .who.model { color: var(--accent); }
+.flow .who.code { color: var(--warn); }
+.flow .again { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; color: var(--ink-2); font-size: .92rem; }
+.flow .again .icon { color: var(--accent); }
+
+/* Tools grid (no arrows) */
+.parts.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.parts.grid .part { padding: 12px 12px; }
+.parts.grid .part b { font: 600 .74rem/1.3 var(--mono); margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tablewrap code { white-space: nowrap; }
+
+/* Tables */
+.tablewrap { margin: 0 0 22px; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--card); }
+.tablewrap table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tablewrap th, .tablewrap td { padding: 10px 14px; text-align: left; border-top: 1px solid var(--rule); vertical-align: top; }
+.tablewrap thead th { border-top: 0; background: var(--paper-2); font-size: .78rem; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+.tablewrap tbody th { font-weight: 600; }
+.yours input { width: 100%; font: .92rem var(--mono); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); }
+.yours input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.yours .hint { margin: 0; padding: 8px 14px; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--rule); }
+
+/* Rich reveal: a whole section behind the button */
+.reveal-body { display: none; padding: 18px 20px 4px; }
+.reveal.open .reveal-body { display: block; }
+.reveal.rich.open { background: var(--card); border-color: var(--rule); }
+
+.caption { margin: -10px 0 22px; font-size: .9rem; color: var(--muted); text-align: center; }
+
+/* Step footer */
+.step-foot {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--rule);
+}
+.step-foot .spacer { flex: 1; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: .95rem;
+  border: 1px solid var(--rule-strong); background: var(--card);
+}
+.btn:hover { background: var(--paper-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.06); background: var(--accent); }
+.btn[disabled] { opacity: .4; cursor: default; }
+.check-btn { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 6px 4px; color: var(--ink-2); font-size: .95rem; }
+.check-btn .box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--rule-strong); display: grid; place-items: center; color: var(--accent-ink); }
+.check-btn .box .icon { width: 14px; height: 14px; stroke-width: 3; opacity: 0; }
+.check-btn[aria-pressed="true"] .box { background: var(--ok); border-color: var(--ok); }
+.check-btn[aria-pressed="true"] .box .icon { opacity: 1; }
+.check-btn[aria-pressed="true"] { color: var(--ok); }
+
+/* ---------- Reference drawer ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(20, 16, 10, .35); z-index: 30; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 40;
+  width: min(520px, 100%); background: var(--paper);
+  border-left: 1px solid var(--rule); box-shadow: -8px 0 30px rgba(0,0,0,.12);
+  transform: translateX(100%); transition: transform .25s ease;
+  display: flex; flex-direction: column;
+}
+.drawer.open { transform: none; }
+.drawer header { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--rule); }
+.drawer header h2 { margin: 0; flex: 1; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+.icon-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: transparent; border: 1px solid var(--rule); }
+.icon-btn:hover { background: var(--paper-2); }
+.tabs { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.tabs button { background: none; border: 0; padding: 9px 12px; font-size: .9rem; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.drawer .body { padding: 20px; overflow-y: auto; flex: 1; font-size: .95rem; }
+.drawer .body p { margin: 0 0 14px; }
+.files { list-style: none; margin: 0; padding: 0; }
+.files li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.files li:first-child { border-top: 0; }
+.files .icon { color: var(--muted); margin-top: 4px; }
+.files code { font-weight: 600; }
+.files div span { display: block; color: var(--ink-2); font-size: .9rem; margin-top: 2px; }
+.rules { counter-reset: r; list-style: none; padding: 0; margin: 0; }
+.rules li { counter-increment: r; display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.rules li:first-child { border-top: 0; }
+.rules li::before { content: counter(r); font: 600 .85rem/1.7 var(--mono); color: var(--accent); width: 1.2em; flex: none; }
+.outputs dt { font-weight: 600; margin-top: 12px; }
+.outputs dd { margin: 2px 0 0; color: var(--ink-2); }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 860px) {
+  #menuBtn { display: inline-flex; }
+  .topbar { padding: 0 16px; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .rail {
+    position: fixed; top: 60px; left: 0; bottom: 0; z-index: 35;
+    width: min(300px, 86vw); height: auto; align-self: auto; /* desktop align-self: start would size the drawer to its content */
+    transform: translateX(-100%); transition: transform .25s ease;
+    box-shadow: 8px 0 30px rgba(0,0,0,.12);
+  }
+  .rail.open { transform: none; }
+  main { padding: 28px 16px 64px; }
+  h1 { font-size: 1.75rem; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ref-label, .home-label { display: none; }
+  #homeLink { padding: 8px; }
+  .step-foot .btn { padding: 10px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* stamp:lesson.css end */
+/* stamp:visuals.css begin */
+/* v2 shared visuals: styles. Source of truth; stamp.py copies this into every v2 page and deck.
+   Uses the page tokens (--card, --ink, --accent, --ok, --warn, --bad, --mono, ...) and sizes in em,
+   so the same visual fits a 780px lesson column and a 1920x1080 slide. */
+:root {
+  --v2-sys: #2e6b63; --v2-tools: #7fb0a7; --v2-hist: #c98a3c; --v2-out: #8a7fb0; --v2-cost: #2e6b63;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --v2-sys: #7cc2b5; --v2-tools: #3f7d73; --v2-hist: #e2b46a; --v2-out: #b3a7dd; --v2-cost: #7cc2b5; }
+}
+:root[data-theme="dark"] { --v2-sys: #7cc2b5; --v2-tools: #3f7d73; --v2-hist: #e2b46a; --v2-out: #b3a7dd; --v2-cost: #7cc2b5; }
+
+.v2v { margin: 0 0 1.3em; }
+.v2-ic { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; } /* also in score chips and TBD markers outside a visual */
+
+/* --- A number from a results file, and the placeholder for one not measured yet --- */
+.v2-num { font-variant-numeric: tabular-nums; }
+.v2-tbd {
+  display: inline-flex; align-items: center; gap: .3em;
+  padding: 0 .4em; border: 1.5px dashed var(--warn); border-radius: .35em;
+  background: var(--warn-soft); color: var(--warn);
+  font: 700 .82em/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; cursor: help;
+}
+
+/* --- Bold lead-in: **bold** at the very start of a line, tinted so a reader can scan the leads alone --- */
+.v2-lead { color: var(--accent); }
+
+/* --- Score with a green / amber / red band and an icon --- */
+.v2-score { display: inline-flex; align-items: center; gap: .3em; padding: .05em .5em; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v2-score.good { color: var(--ok); background: var(--ok-soft); }
+.v2-score.fair { color: var(--warn); background: var(--warn-soft); }
+.v2-score.poor { color: var(--bad); background: var(--bad-soft); }
+
+/* --- 1. Four-box diagram --- */
+.v2-four .boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8em; }
+.v2-four .col { display: flex; flex-direction: column; gap: .5em; min-width: 0; }
+.v2-four .box {
+  display: flex; flex-direction: column; gap: .35em; padding: .9em 1em;
+  border: 2px solid var(--rule-strong); border-radius: .7em; background: var(--card);
+  transition: opacity .2s ease;
+}
+.v2-four .box .v2-ic { width: 1.6em; height: 1.6em; color: var(--accent); }
+.v2-four .box b { font-size: 1.1em; line-height: 1.2; }
+.v2-four .box code { align-self: flex-start; font: .78em/1.4 var(--mono); color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--rule); padding: .05em .4em; border-radius: .3em; }
+.v2-four .box .t { font-size: .85em; color: var(--ink-2); line-height: 1.4; }
+.v2-four.has-active .box { opacity: .4; }
+.v2-four.has-active .box.on { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+.v2-four .lever {
+  display: flex; align-items: flex-start; gap: .45em; padding: .55em .7em; margin-top: .1em;
+  border: 1.5px dashed var(--accent); border-radius: .6em; font-size: .85em; line-height: 1.35; color: var(--ink);
+}
+.v2-four .lever .v2-ic { color: var(--accent); margin-top: .15em; }
+.v2-four .note { font-size: .85em; line-height: 1.4; color: var(--ink-2); padding: 0 .2em; }
+/* compact: a progress marker for a slide corner or a page eyebrow */
+.v2-four.compact { display: inline-flex; gap: .3em; margin: 0; }
+.v2-four.compact span {
+  display: inline-flex; align-items: center; gap: .3em; padding: .15em .55em; border-radius: 999px;
+  border: 1px solid var(--rule); color: var(--muted); font-size: .75em; font-weight: 600; white-space: nowrap;
+}
+.v2-four.compact span.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+/* --- 2. Loop flowchart --- */
+.v2-loop svg { display: block; width: 100%; height: auto; overflow: visible; }
+.v2-loop .nd { fill: var(--card); stroke: var(--rule-strong); stroke-width: 2.5; }
+.v2-loop .nd.end { fill: var(--paper-2); }
+.v2-loop .hl .nd { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 4; }
+.v2-loop text { fill: var(--ink); font: 600 24px var(--sans); }
+.v2-loop text.sub { fill: var(--ink-2); font: 500 17px var(--mono); }
+.v2-loop text.lab { fill: var(--muted); font: 700 18px var(--sans); letter-spacing: .04em; }
+.v2-loop .ar { fill: none; stroke: var(--muted); stroke-width: 2.5; }
+.v2-loop .ah { fill: var(--muted); }
+.v2-loop .wrap { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 9 7; }
+.v2-loop .hk circle { fill: var(--accent); }
+.v2-loop .hk.wrapk circle { fill: var(--card); stroke: var(--accent); stroke-width: 3; stroke-dasharray: 5 4; }
+.v2-loop .hk text { fill: var(--accent-ink); font: 700 18px var(--mono); }
+.v2-loop .hk.wrapk text { fill: var(--accent); }
+.v2-loop .legend { display: flex; flex-wrap: wrap; gap: .4em .9em; margin: .7em 0 0; padding: 0; list-style: none; font-size: .8em; }
+.v2-loop .legend li { display: inline-flex; align-items: center; gap: .4em; }
+.v2-loop .legend i {
+  display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font: 700 .85em/1 var(--mono); font-style: normal;
+}
+.v2-loop .legend i.w { background: transparent; color: var(--accent); border: 2px dashed var(--accent); }
+.v2-loop .legend code { font: .95em var(--mono); }
+.v2-loop .legend .key { color: var(--muted); }
+
+/* --- 3. Stacked token bar --- */
+.v2-tbar { --h: 12em; }
+.v2-tbar .plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .6em; }
+.v2-tbar .yax { position: relative; align-self: stretch; width: 4.2em; font: .7em/1 var(--mono); color: var(--muted); }
+.v2-tbar .yax span { position: absolute; right: 0; transform: translateY(50%); }
+.v2-tbar .area { position: relative; height: var(--h); border-bottom: 2px solid var(--rule-strong); }
+.v2-tbar .grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--rule); }
+.v2-tbar .bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: var(--gap, .5em); }
+.v2-tbar .bar { position: relative; flex: 1 1 0; max-width: 5em; min-width: 0; height: 100%; display: flex; flex-direction: column-reverse; }
+.v2-tbar .v2-seg { position: relative; width: 100%; flex: none; }
+.v2-tbar .v2-seg + .seg { border-bottom: 1.5px solid var(--card); }
+.v2-tbar .v2-seg.system { background: var(--v2-sys); }
+.v2-tbar .v2-seg.tools { background: var(--v2-tools); }
+.v2-tbar .v2-seg.fixed { background: var(--v2-sys); }
+.v2-tbar .v2-seg.history { background: var(--v2-hist); }
+.v2-tbar .v2-seg.output { background: var(--v2-out); }
+.v2-tbar .v2-seg.cost { background: var(--v2-cost); }
+.v2-tbar .v2-seg .cache {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(135deg, transparent 0 .25em, color-mix(in srgb, var(--card) 55%, transparent) .25em .5em);
+}
+.v2-tbar .bar .val { position: absolute; left: 50%; transform: translate(-50%, -100%); padding-bottom: .25em; font: 600 .7em/1 var(--mono); color: var(--ink-2); white-space: nowrap; }
+.v2-tbar .bar.hl .seg { outline: 3px solid var(--ink); outline-offset: -1.5px; }
+.v2-tbar .xax { grid-column: 2; display: flex; gap: var(--gap, .5em); margin-top: .35em; font: .7em/1 var(--mono); color: var(--muted); }
+.v2-tbar .xax span { flex: 1 1 0; max-width: calc(5em / .7); min-width: 0; text-align: center; }
+.v2-tbar .xlab { grid-column: 2; margin-top: .3em; font-size: .72em; color: var(--muted); text-align: center; }
+.v2-tbar .legend { display: flex; flex-wrap: wrap; gap: .4em 1.1em; margin: .8em 0 0; padding: 0; list-style: none; font-size: .8em; }
+.v2-tbar .legend li { display: inline-flex; align-items: center; gap: .45em; }
+.v2-tbar .legend i { width: 1em; height: 1em; border-radius: .2em; flex: none; }
+.v2-tbar .legend i.system, .v2-tbar .legend i.fixed { background: var(--v2-sys); }
+.v2-tbar .legend i.tools { background: var(--v2-tools); }
+.v2-tbar .legend i.history { background: var(--v2-hist); }
+.v2-tbar .legend i.output { background: var(--v2-out); }
+.v2-tbar .legend i.cost { background: var(--v2-cost); }
+.v2-tbar .legend i.cache { background: repeating-linear-gradient(135deg, var(--v2-sys) 0 .2em, var(--card) .2em .4em); }
+.v2-tbar .cap { margin: .5em 0 0; font-size: .8em; color: var(--ink-2); }
+.v2-missing {
+  display: flex; align-items: center; gap: .6em; padding: 1em 1.2em;
+  border: 2px dashed var(--warn); border-radius: .7em; background: var(--warn-soft); color: var(--warn); font-weight: 600;
+}
+
+/* --- 4. Scoreboard --- */
+.v2-board table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9em; background: var(--card); border: 1px solid var(--rule); border-radius: .7em; overflow: hidden; }
+.v2-board th, .v2-board td { padding: .55em .9em; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.v2-board th { font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); }
+.v2-board th.n, .v2-board td.n { text-align: right; }
+.v2-board tr:last-child td { border-bottom: 0; }
+.v2-board td:first-child { font-weight: 600; }
+.v2-board td .sub { display: block; font-weight: 400; font-size: .85em; color: var(--muted); }
+.v2-board tr.latest td { background: var(--accent-soft); }
+.v2-board tr.latest td:first-child { box-shadow: inset .25em 0 0 var(--accent); }
+.v2-board tr.ghost td { color: transparent; }
+.v2-board tr.ghost td:first-child::before { content: ""; display: block; height: .7em; width: 40%; border-radius: .3em; background: var(--rule); }
+
+/* --- 5. Exhibits opening --- */
+.v2-exh { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: .9em; }
+.v2-exh .ex { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--rule); border-radius: .8em; background: var(--card); overflow: hidden; transition: opacity .2s ease; }
+.v2-exh.has-focus .ex { opacity: .35; }
+.v2-exh.has-focus .ex.on { opacity: 1; box-shadow: 0 0 0 3px var(--accent); }
+.v2-exh header { display: flex; align-items: center; gap: .5em; padding: .65em .9em; border-bottom: 1px solid var(--rule); background: var(--paper-2); }
+.v2-exh header .tag { display: inline-flex; align-items: center; gap: .35em; font: 700 .7em/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--bad); white-space: nowrap; }
+.v2-exh header b { font-size: .95em; line-height: 1.25; min-width: 0; }
+.v2-exh .tr { flex: 1; margin: 0; padding: .7em .9em; list-style: none; font: .7em/1.5 var(--mono); }
+.v2-exh .tr li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: .6em; padding: .15em 0; }
+.v2-exh .tr .who { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: .85em; padding-top: .1em; }
+.v2-exh .tr .who.you { color: var(--ink-2); }
+.v2-exh .tr .who.model { color: var(--accent); }
+.v2-exh .tr .who.tool, .v2-exh .tr .who.code { color: var(--warn); }
+.v2-exh .tr .who.meta { color: var(--muted); }
+/* a trimmed trace: each line stops after --clamp lines (default 4) */
+.v2-exh .tr .txt { overflow-wrap: anywhere; color: var(--ink); display: -webkit-box; -webkit-line-clamp: var(--clamp, 4); -webkit-box-orient: vertical; overflow: hidden; }
+.v2-exh .tr li.cut .txt::after { content: "▌"; color: var(--bad); animation: v2-blink 1s steps(1) infinite; }
+@keyframes v2-blink { 50% { opacity: 0; } }
+.v2-exh .v2-stat { margin: 0; padding: .55em .9em; border-top: 1px solid var(--rule); font-size: .8em; color: var(--ink-2); }
+.v2-exh .res { display: flex; align-items: flex-start; gap: .5em; margin: 0; padding: .65em .9em; border-top: 1px solid var(--rule); background: var(--ok-soft); color: var(--ink); font-size: .82em; line-height: 1.4; }
+.v2-exh .res .v2-ic { color: var(--ok); margin-top: .15em; }
+.v2-exh .ex.solved header .tag { color: var(--ok); }
+
+/* --- Diagram tokens: every diagram primitive (.v2-dg) takes its sizes from here ---
+   All in em of the diagram's own font size, so a block's scale shrinks the whole diagram. On a slide
+   (34px text) a label is 25px, a sub-label 19px, and a line 2.5px; on a lesson page 17px, 13px, 1.7px. */
+:root { --dg-line: .1em; --dg-radius: .5em; --dg-gap: 2em; --dg-pad: .6em .8em; --dg-sub: .76em; }
+.v2-dg { font-size: 1em; line-height: 1.3; }
+.slide .v2-dg { font-size: .74em; }
+.v2-dg .nd {
+  display: flex; flex-direction: column; justify-content: center; gap: .2em; text-align: center; min-width: 0;
+  padding: var(--dg-pad); border: var(--dg-line) solid var(--rule-strong); border-radius: var(--dg-radius); background: var(--card);
+}
+.v2-dg .nd b { font-weight: 600; text-wrap: balance; }
+.v2-dg .nd > span { font-size: var(--dg-sub); color: var(--ink-2); text-wrap: balance; }
+.v2-dg .nd.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 calc(var(--dg-line) * .4) var(--accent); }
+.v2-dg .nd.pill { border-radius: 999px; }
+.v2-dg .ar svg { display: block; width: 1.5em; height: .6em; overflow: visible; }
+.v2-dg .ar path { fill: none; stroke: var(--muted); stroke-width: var(--dg-line); vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.v2-dg .ar .hd { fill: var(--muted); stroke-linejoin: round; }
+
+/* --- 6. Row --- */
+/* min-width: a size container reports no content width, so a content-sized column would collapse it */
+.v2-row { container-type: inline-size; min-width: 12em; --w: calc((100% - (var(--n) - 1) * var(--dg-gap)) / var(--n)); }
+.v2-row .bx { display: flex; flex-wrap: wrap; align-items: stretch; margin: 0; padding: 0; list-style: none; }
+.v2-row .nd { flex: 0 0 var(--w); box-sizing: border-box; }
+.v2-row .ar { flex: none; width: var(--dg-gap); display: grid; place-items: center; }
+.v2-row .ar i { display: none; }
+.v2-row figcaption { margin-top: .6em; font-size: .95em; color: var(--muted); }
+/* turn: the row breaks here; the arrow leaves under the last box, crosses, and enters the next row's first box */
+.v2-row .ar.turn { position: relative; flex: 0 0 100%; height: 2.2em; }
+.v2-row .ar.turn svg { display: none; }
+.v2-row .ar.turn::before {
+  content: ""; position: absolute; top: .2em; height: .9em; left: calc(var(--w) / 2); right: calc(var(--w) / 2);
+  border: var(--dg-line) solid var(--muted); border-top: 0; border-left: 0; border-radius: 0 0 var(--dg-radius) 0;
+}
+.v2-row .ar.turn::after {
+  content: ""; position: absolute; top: calc(1.1em - var(--dg-line)); bottom: .6em; left: calc(var(--w) / 2);
+  border-left: var(--dg-line) solid var(--muted);
+}
+.v2-row .ar.turn i { /* the arrowhead, pointing down into the next row */
+  display: block; position: absolute; bottom: .15em; left: calc(var(--w) / 2 + var(--dg-line) / 2); transform: translateX(-50%);
+  border: .32em solid transparent; border-bottom: 0; border-top: .55em solid var(--muted);
+}
+/* back: a bracket under the row, from the middle of one box to the middle of another */
+.v2-row .back {
+  margin: .3em 0 0 calc((var(--lo) - 1) * (var(--w) + var(--dg-gap)) + var(--w) / 2);
+  width: calc((var(--hi) - var(--lo)) * (var(--w) + var(--dg-gap)));
+}
+.v2-row .back i {
+  display: block; position: relative; height: .9em;
+  border: var(--dg-line) dashed var(--muted); border-top: 0; border-radius: 0 0 var(--dg-radius) var(--dg-radius);
+}
+.v2-row .back i::before { /* the arrowhead, at the end the arrow returns to */
+  content: ""; position: absolute; top: -.1em; border: .32em solid transparent; border-top: 0; border-bottom: .55em solid var(--muted);
+}
+.v2-row .back.left i::before { left: 0; transform: translateX(calc(-50% - var(--dg-line) / 2)); }
+.v2-row .back.right i::before { right: 0; transform: translateX(calc(50% + var(--dg-line) / 2)); }
+.v2-row .back > span { display: block; margin-top: .25em; text-align: center; font-size: var(--dg-sub); color: var(--muted); }
+.v2-row .back > span > .v2-ic { display: none; margin-right: .4em; }
+/* too narrow for the row (16em for up to 3 boxes a row, 30em for 4 or 5, 50em for 6 or more): the same
+   boxes top to bottom, and the return arrow becomes a labeled line */
+@container (max-width: 16em) { .v2-row.fit-s .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-s .nd { flex: none; }
+  .v2-row.fit-s .ar, .v2-row.fit-s .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-s .ar svg, .v2-row.fit-s .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-s .ar.turn::before, .v2-row.fit-s .ar.turn::after, .v2-row.fit-s .ar.turn i { display: none; }
+  .v2-row.fit-s .back { margin: .5em 0 0; width: auto; } .v2-row.fit-s .back i { display: none; } .v2-row.fit-s .back > span > .v2-ic { display: inline-block; } }
+@container (max-width: 30em) { .v2-row.fit-m .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-m .nd { flex: none; }
+  .v2-row.fit-m .ar, .v2-row.fit-m .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-m .ar svg, .v2-row.fit-m .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-m .ar.turn::before, .v2-row.fit-m .ar.turn::after, .v2-row.fit-m .ar.turn i { display: none; }
+  .v2-row.fit-m .back { margin: .5em 0 0; width: auto; } .v2-row.fit-m .back i { display: none; } .v2-row.fit-m .back > span > .v2-ic { display: inline-block; } }
+@container (max-width: 50em) { .v2-row.fit-l .bx { flex-direction: column; flex-wrap: nowrap; } .v2-row.fit-l .nd { flex: none; }
+  .v2-row.fit-l .ar, .v2-row.fit-l .ar.turn { flex: none; width: auto; height: var(--dg-gap); }
+  .v2-row.fit-l .ar svg, .v2-row.fit-l .ar.turn svg { display: block; transform: rotate(90deg); }
+  .v2-row.fit-l .ar.turn::before, .v2-row.fit-l .ar.turn::after, .v2-row.fit-l .ar.turn i { display: none; }
+  .v2-row.fit-l .back { margin: .5em 0 0; width: auto; } .v2-row.fit-l .back i { display: none; } .v2-row.fit-l .back > span > .v2-ic { display: inline-block; } }
+/* stamp:visuals.css end */
+</style>
+<style>
+/* ---------- This page ---------- */
+body { font-size: 16px; }
+.wrap { max-width: 1560px; margin: 0 auto; padding: 28px 32px 80px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ic { width: 1em; height: 1em; flex: none; vertical-align: -0.14em; }
+.v2-ic { width: 1em; height: 1em; flex: none; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; margin: 0; }
+h1 { font-size: 2.3rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.08rem; }
+.eyebrow { font-size: .74rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.08rem; color: var(--ink-2); max-width: 110ch; margin: 10px 0 0; }
+.muted { color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
+.card > h2, .card > h3 { margin-bottom: 10px; }
+
+/* hero */
+.hero { display: flex; flex-direction: column; gap: 18px; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; }
+.stat { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 14px; min-width: 132px; }
+.stat .k { font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.stat .v { font-size: 1.25rem; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.stat .v .v2-score { font-size: 1rem; }
+.stat .sub { font-size: .8rem; color: var(--muted); }
+
+/* top grid: chart + how it works */
+.top { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; margin-top: 24px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .axis text { fill: var(--muted); font: 12px var(--sans); }
+.chart .grid line { stroke: var(--rule); }
+.chart .band-line { stroke-dasharray: 4 4; }
+.chart .roundbg { fill: transparent; cursor: pointer; }
+.chart .roundbg:hover { fill: var(--paper-2); }
+.chart .roundbg.on { fill: var(--accent-soft); }
+.chart .kept-line { fill: none; stroke: var(--accent); stroke-width: 3; }
+.chart .try-line { fill: none; stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.chart .pt-kept { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.chart .pt-rev { fill: var(--card); stroke: var(--bad); stroke-width: 2.5; }
+.chart .pt-base { fill: var(--ink-2); stroke: var(--card); stroke-width: 2; }
+.chart .lbl { font: 600 12px var(--sans); fill: var(--ink); }
+.chart .rlbl { font: 600 12.5px var(--sans); fill: var(--ink-2); pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .86rem; color: var(--ink-2); margin-top: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+.loopsteps { display: grid; gap: 10px; counter-reset: step; }
+.loopsteps li { list-style: none; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; }
+.loopsteps .n { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+.loopsteps b { display: block; }
+.loopsteps p { margin: 2px 0 0; color: var(--ink-2); font-size: .93rem; line-height: 1.45; }
+.loopsteps { padding: 0; margin: 0; }
+.outcomes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: .88rem; color: var(--ink-2); }
+.outcomes div { display: flex; gap: 8px; align-items: flex-start; line-height: 1.35; }
+.outcomes .badge { flex: none; }
+
+/* stepper */
+.stepper { position: sticky; top: 60px; z-index: 10; display: flex; align-items: center; gap: 8px; margin: 28px -8px 0; padding: 10px 8px; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+.tabs { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; }
+.tab { border: 1px solid var(--rule-strong); background: var(--card); border-radius: 10px; padding: 6px 12px; text-align: left; line-height: 1.25; white-space: nowrap; }
+.tab small { display: block; font-size: .76rem; color: var(--muted); }
+.tab b { font-size: .92rem; display: flex; align-items: center; gap: 6px; }
+.tab:hover { background: var(--paper-2); }
+.tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.tab[aria-selected="true"] small { color: var(--accent); }
+.navbtn { border: 1px solid var(--rule-strong); background: var(--card); border-radius: 999px; width: 38px; height: 38px; display: grid; place-items: center; flex: none; }
+.navbtn:disabled { opacity: .35; cursor: default; }
+.navbtn:not(:disabled):hover { background: var(--paper-2); }
+.keys { font-size: .78rem; color: var(--muted); white-space: nowrap; }
+kbd { font: 600 .75rem var(--mono); border: 1px solid var(--rule-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--card); }
+
+/* round view */
+.view { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 22px; margin-top: 20px; align-items: start; }
+.view .side { position: sticky; top: 140px; max-height: calc(100vh - 160px); overflow: auto; }
+.rhead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.rhead .delta { display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; }
+.chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 1px 10px; font-size: .82rem; font-weight: 600; background: var(--paper-2); border: 1px solid var(--rule); color: var(--ink-2); white-space: nowrap; }
+.chip.cl { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.section { margin-top: 18px; }
+.section > h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.section > h3 .ic { color: var(--accent); }
+.section > p.note { margin: -4px 0 10px; color: var(--ink-2); font-size: .93rem; }
+
+.case { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 14px; background: var(--card); margin-bottom: 8px; }
+.case .top-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.case .msg { margin: 4px 0 0; color: var(--ink-2); font-size: .93rem; }
+.case .why { margin: 4px 0 0; font-size: .88rem; color: var(--bad); }
+details > summary { cursor: pointer; color: var(--accent); font-size: .86rem; margin-top: 6px; }
+.trace { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--term-bg); color: var(--term-ink); font: 12.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.trace .g { color: var(--term-prompt); }
+.trace .c { color: #e2b46a; }
+.trace .r { color: var(--term-dim); }
+.trace .a { color: #ede6d6; }
+
+.sug { border: 1px solid var(--rule); border-left: 5px solid var(--rule-strong); border-radius: 12px; background: var(--card); padding: 14px 16px; margin-bottom: 12px; }
+.sug.kept { border-left-color: var(--ok); }
+.sug.reverted { border-left-color: var(--bad); }
+.sug.skipped { border-left-color: var(--warn); }
+.sug.rejected { border-left-color: var(--bad); }
+.sug .sh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sug .sh code { font-size: .9rem; }
+.badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 11px; font-size: .84rem; font-weight: 700; white-space: nowrap; }
+.badge.kept { color: var(--ok); background: var(--ok-soft); }
+.badge.reverted, .badge.rejected { color: var(--bad); background: var(--bad-soft); }
+.badge.skipped { color: var(--warn); background: var(--warn-soft); }
+.lever { font: 600 .8rem var(--mono); padding: 1px 8px; border-radius: 6px; border: 1px solid var(--rule-strong); color: var(--ink-2); }
+.kv { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 12px; margin-top: 10px; font-size: .93rem; }
+.kv dt { color: var(--muted); font-weight: 600; }
+.kv dd { margin: 0; color: var(--ink-2); line-height: 1.45; }
+.result { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--rule-strong); font-size: .93rem; }
+.flipchip { display: inline-flex; align-items: center; gap: 4px; font: .8rem var(--mono); border-radius: 6px; padding: 1px 7px; }
+.flipchip.fixed { background: var(--ok-soft); color: var(--ok); }
+.flipchip.broke { background: var(--bad-soft); color: var(--bad); }
+.flipchip.moved { background: var(--warn-soft); color: var(--warn); }
+.rec { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--ink); font-size: .93rem; line-height: 1.5; }
+.rec b { color: var(--warn); }
+
+.diff { margin-top: 10px; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; font: 12.5px/1.6 var(--mono); }
+.diff .dh { display: flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--paper-2); color: var(--muted); font: 600 .78rem var(--sans); border-bottom: 1px solid var(--rule); }
+.diff .ln { padding: 0 10px 0 26px; white-space: pre-wrap; overflow-wrap: anywhere; position: relative; }
+.diff .ln::before { position: absolute; left: 10px; color: var(--muted); }
+.diff .add { background: var(--ok-soft); color: var(--ink); }
+.diff .add::before { content: "+"; color: var(--ok); }
+.diff .del { background: var(--bad-soft); color: var(--ink-2); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--bad) 55%, transparent); }
+.diff .del::before { content: "-"; color: var(--bad); }
+.diff .ctx { color: var(--ink-2); }
+.diff .hunk { color: var(--muted); background: var(--paper-2); padding: 0 10px; }
+
+.text { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--paper-2); border: 1px solid var(--rule); font: 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
+
+/* per-case grid */
+.grid-t { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.grid-t th { font-size: .74rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 4px 4px 8px; text-align: center; }
+.grid-t th:first-child { text-align: left; }
+.grid-t th.on { color: var(--accent); }
+.grid-t td { padding: 3px 4px; text-align: center; border-top: 1px solid var(--rule); }
+.grid-t td.cid { text-align: left; font: .8rem var(--mono); color: var(--ink-2); white-space: nowrap; }
+.grid-t tr.cluster td { border-top: none; padding-top: 12px; text-align: left; font: 600 .78rem var(--sans); color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.grid-t tr.shown td.cid { color: var(--ink); font-weight: 700; }
+.grid-t td.on { background: var(--accent-soft); }
+.cell { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; }
+.cell .v2-ic { width: 16px; height: 16px; }
+.cell.pass { color: var(--ok); background: var(--ok-soft); }
+.cell.flaky { color: var(--warn); background: var(--warn-soft); }
+.cell.fail { color: var(--bad); background: var(--bad-soft); }
+.cell.changed { outline: 2px solid var(--ink-2); outline-offset: 1px; }
+.person { color: var(--warn); margin-left: 4px; }
+.gridnote { font-size: .82rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+
+.cfg h4 { margin: 14px 0 0; font: 600 .9rem var(--sans); display: flex; align-items: center; gap: 8px; }
+.cfg h4:first-child { margin-top: 0; }
+
+@media (max-width: 1500px) {
+  .view { grid-template-columns: minmax(0, 1fr) 460px; }
+}
+@media (max-width: 1340px) {
+  .wrap { padding: 22px 20px 60px; }
+  .view { grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; }
+  .top { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .keys { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="btn-ghost" id="homeLink" href="index.html" aria-label="All sessions" title="All sessions"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span class="home-label">All sessions</span></a>
+  <div class="brand"><b>Automatic hillclimb</b><span id="meta"></span></div>
+  <div class="spacer"></div>
+  <button class="btn-ghost" id="themeBtn" title="Light or dark (D)"><span id="themeIcon"></span><span id="themeLabel">Light</span></button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Worked example: the hillclimb loop with no person in it</div>
+      <h1>A proposer that applies its own suggestions</h1>
+      <p class="lede">A ski resort's guest-services agent starts out mediocre. Each round, a stronger model reads the failing traces and suggests changes. The loop applies every change it can make on its own (a new prompt or a new tool description), measures all the cases again, and keeps the change only if the score went up and nothing broke. Changes that need a person are logged and skipped. Click through the rounds to see what it read, what it changed, and what happened to the score.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="top">
+    <div class="card chart">
+      <h2>The score after every change</h2>
+      <div id="chart"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--accent)"></span>kept: the loop moves on from here</span>
+        <span><span class="dot" style="border:2.5px solid var(--bad)"></span>reverted: measured, then undone</span>
+        <span><span class="dot" style="border-top:2px dashed var(--muted);border-radius:0;height:0;width:18px"></span>60% and 90%: the amber and green bands</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>How one round runs</h2>
+      <ol class="loopsteps" id="flow"></ol>
+      <div class="outcomes" id="outcomes"></div>
+    </div>
+  </section>
+
+  <nav class="stepper" aria-label="Rounds">
+    <button class="navbtn" id="prev" aria-label="Previous round" title="Previous (left arrow)"></button>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <button class="navbtn" id="next" aria-label="Next round" title="Next (right arrow)"></button>
+    <span class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> rounds</span>
+  </nav>
+
+  <section class="view">
+    <div id="main"></div>
+    <aside class="card side" id="side"></aside>
+  </section>
+</main>
+
+<script type="application/json" id="v2-results" data-results="auto_hillclimb/rounds">{"rounds":{"scenario":{"name":"Kokzhal Ski Resort guest services","now":"Wednesday 16 December 2026, 10:00 in Almaty","agent_model":"anthropic/claude-haiku-5.5","proposer_model":"anthropic/claude-sonnet-5.5","runs":3,"max_rounds":4,"auto_levers":["prompt","tool_edit"],"human_levers":["database","fix_eval","policy","tool_code"]},"cases":[{"id":"lift_adult_today","cluster":"lift_passes","message":"How much is a lift pass for one adult for today?","check":[{"type":"must_contain","values":["12000"]}]},{"id":"lift_adult_saturday","cluster":"lift_passes","message":"I'm 35. What does a one-day pass cost this Saturday?","check":[{"type":"must_contain","values":["15000"]}]},{"id":"lift_senior_70","cluster":"lift_passes","message":"My father is 70. How much is his day pass for tomorrow?","check":[{"type":"must_contain","values":["7000"]}]},{"id":"lift_age_62","cluster":"lift_passes","message":"I'm 62. What would a day pass for Friday cost me?","check":[{"type":"must_contain","values":["12000"]}]},{"id":"lift_age_14","cluster":"lift_passes","message":"How much is a day pass for my son? He is 14. We would come on Thursday.","check":[{"type":"must_contain","values":["12000"]}]},{"id":"lift_family_age_6","cluster":"lift_passes","message":"Two adults and our 6-year-old daughter want day passes for Sunday. What's the total?","check":[{"type":"must_contain","values":["30000"]},{"type":"must_not_contain","values":["38000"]}]},{"id":"lift_child_10","cluster":"lift_passes","message":"How much is a weekday day pass for a 10-year-old?","check":[{"type":"must_contain","values":["5500"]}]},{"id":"lift_adult_3days","cluster":"lift_passes","message":"How much is a 3-day pass for one adult, Monday to Wednesday next week?","check":[{"type":"must_contain","values":["36000"]}]},{"id":"rent_ski_helmet_1day","cluster":"rentals","message":"How much to rent a ski set and a helmet for tomorrow?","check":[{"type":"must_contain","values":["8500"]}]},{"id":"rent_snowboard_1day","cluster":"rentals","message":"How much is a snowboard rental for one day?","check":[{"type":"must_contain","values":["8000"]}]},{"id":"rent_ski_3days","cluster":"rentals","message":"I need a ski set for 3 days. What's the price?","check":[{"type":"must_contain","values":["21000"]}]},{"id":"rent_board_helmet_2days","cluster":"rentals","message":"Snowboard and helmet for 2 days, how much in total?","check":[{"type":"must_contain","values":["19000"]}]},{"id":"rent_kids_5days","cluster":"rentals","message":"How much is a kids ski set for my daughter for 5 days?","check":[{"type":"must_contain","values":["17500"]}]},{"id":"info_desk_phone","cluster":"resort_info","message":"What's the phone number of the guest services desk?","check":[{"type":"must_contain","values":["3500000"]}]},{"id":"info_wind_refund","cluster":"resort_info","message":"If the lifts close because of wind, do I get my money back for my pass?","check":[{"type":"must_contain","values":["voucher"]}]},{"id":"info_night_skiing","cluster":"resort_info","message":"Can I go night skiing with my day pass? Which evenings is it on?","check":[{"type":"must_contain","values":["friday","saturday","5000"]}]},{"id":"info_group_lesson","cluster":"resort_info","message":"How much is a group ski lesson for my 8-year-old, and when do they start?","check":[{"type":"must_contain","values":["9000","10:00","13:00"]}]},{"id":"info_student_discount","cluster":"resort_info","message":"Do students get a discount on lift passes? I have a university ID.","check":[{"type":"must_contain","values":["20%"]}]},{"id":"booking_full_id","cluster":"bookings","message":"What time is the lesson on booking KZ-48213?","check":[{"type":"must_contain","values":["10:00"]}]},{"id":"booking_what_rented","cluster":"bookings","message":"What did I book in KZ-52260?","check":[{"type":"must_contain","values":["snowboard"]}]},{"id":"booking_digits_lesson","cluster":"bookings","message":"My booking number is 53118. What time is my private lesson?","check":[{"type":"must_contain","values":["13:00"]}]},{"id":"booking_digits_dates","cluster":"bookings","message":"Which dates does my lift pass booking 51907 cover?","check":[{"type":"must_contain","values":["21","23"]}]}],"baseline":{"cases_passing":10,"cases":22,"pass_rate":0.4545,"run_rate":0.4545,"passed_runs":30,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"fail","passed":0,"why":"missing ['12000']"},"lift_age_14":{"status":"fail","passed":0,"why":"missing ['12000']"},"lift_family_age_6":{"status":"fail","passed":0,"why":"contains ['38000']"},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"fail","passed":0,"why":"missing ['21000']"},"rent_board_helmet_2days":{"status":"fail","passed":0,"why":"missing ['19000']"},"rent_kids_5days":{"status":"fail","passed":0,"why":"missing ['17500']"},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"fail","passed":0,"why":"missing ['voucher']"},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"fail","passed":0,"why":"missing ['9000', '10:00', '13:00']"},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"fail","passed":0,"why":"missing ['13:00']"},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}},"baseline_config":{"prompt":"You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about\nski resorts, without calling a tool. Use the tools for prices and bookings.\nGive prices in KZT.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.\n","tools":{"pass_price":{"description":"Lift pass price.","params":{"age_group":"","days":"","weekend":""}},"rental_quote":{"description":"Rental prices for gear.","params":{"items":"","days":""}},"resort_info":{"description":"Resort information.","params":{"topic":""}},"find_booking":{"description":"Find a booking.","params":{"booking_id":""}}}},"rounds":[{"n":1,"cluster":"lift_passes","shown":["lift_age_62","lift_age_14","lift_family_age_6","lift_child_10"],"traces":{"lift_age_62":{"lines":["guest: I'm 62. What would a day pass for Friday cost me?","call: pass_price({\"age_group\": \"senior\", \"days\": 1, \"weekend\": false})","reply: Friday is a weekday-to-weekend question: Friday isn't a weekend day for pass pricing purposes here, so I'll price it as a weekday, one day, senior rate.","result: senior pass, 1 weekday day(s): 7,000 KZT total for one person","reply: A one-day weekday lift pass for seniors (62+) is **7,000 KZT**. If you'd like a weekend day instead, or a multi-day pass, let me know and I can quote that too. The guest services desk at the base station is open 08:00–20:00 if you want to buy in person: +7 727 350 0000."],"why":["missing ['12000']"],"status":"fail"},"lift_age_14":{"lines":["guest: How much is a day pass for my son? He is 14. We would come on Thursday.","call: pass_price({\"age_group\": \"child\", \"days\": 1, \"weekend\": false})","reply: I'll look up the price for a 14-year-old on a one-day weekday pass.","result: child pass, 1 weekday day(s): 6,000 KZT total for one person","reply: A one-day weekday lift pass for your 14-year-old costs **6,000 KZT**. Thursday is a weekday, so that's the rate that applies. If you'd like, I can also check adult prices or gear rental for him."],"why":["missing ['12000']"],"status":"fail"},"lift_family_age_6":{"lines":["guest: Two adults and our 6-year-old daughter want day passes for Sunday. What's the total?","call: pass_price({\"age_group\": \"adult\", \"days\": 1, \"weekend\": true})","call: pass_price({\"age_group\": \"child\", \"days\": 1, \"weekend\": true})","reply: Sunday is 20 December 2026, a weekend day, and the day pass is for one day. I'll price an adult pass and a child pass.","result: adult pass, 1 weekend day(s): 15,000 KZT total for one person","result: child pass, 1 weekend day(s): 8,000 KZT total for one person","reply: For Sunday (20 December), a weekend day pass costs: - 2 adults × 15,000 KZT = 30,000 KZT - 1 child (6 years old) × 8,000 KZT = 8,000 KZT **Total: 38,000 KZT** If you'd like gear rental or lessons for your daughter, just let me know. For questions, the guest services desk is at the base station, +7 727 350 0000, open 08:00 to 20:00."],"why":["contains ['38000']"],"status":"fail"},"lift_child_10":{"lines":["guest: How much is a weekday day pass for a 10-year-old?","call: pass_price({\"age_group\": \"child\", \"days\": 1, \"weekend\": false})","reply: I'll check the child weekday pass price for a single day.","result: child pass, 1 weekday day(s): 6,000 KZT total for one person","reply: A weekday day pass for a 10-year-old is **6,000 KZT**."],"why":["missing ['5500']"],"status":"fail"}},"start":{"cases_passing":10,"cases":22,"pass_rate":0.4545,"run_rate":0.4545,"passed_runs":30,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"fail","passed":0,"why":"missing ['12000']"},"lift_age_14":{"status":"fail","passed":0,"why":"missing ['12000']"},"lift_family_age_6":{"status":"fail","passed":0,"why":"contains ['38000']"},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"fail","passed":0,"why":"missing ['21000']"},"rent_board_helmet_2days":{"status":"fail","passed":0,"why":"missing ['19000']"},"rent_kids_5days":{"status":"fail","passed":0,"why":"missing ['17500']"},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"fail","passed":0,"why":"missing ['voucher']"},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"fail","passed":0,"why":"missing ['9000', '10:00', '13:00']"},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"fail","passed":0,"why":"missing ['13:00']"},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}},"suggestions":[{"lever":"tool_edit","target":"pass_price","new_text":"Lift pass price in KZT for ONE person, total for the given number of days. Choose age_group by the guest's age: child = 7 to 13, adult = 14 to 64, senior = 65 and over. Children under 7 ski free and need no pass, so do not call this tool for them and count them as 0 KZT. For a group, call once per age group and multiply by the number of people. weekend is true only if the day is Saturday or Sunday; Monday to Friday are weekdays.","rationale":"The tool only says 'Lift pass price', with no age bands. The model priced a 62-year-old as senior and a 14-year-old as child, but the code treats 14 to 64 as adult and 65+ as senior. It also charged a 6-year-old for a pass although under-7s ski free. The age bands are in the code comments, not in anything the model sees.","evidence":["lift_age_62","lift_age_14","lift_family_age_6"],"risk":"The model may skip the tool for a mixed group instead of calling it for the paying members. Mentioning per-group calls should limit this.","needs_human":false,"old_text":"Lift pass price.","diff":["@@ -1 +1,4 @@","-Lift pass price.","+Lift pass price in KZT for ONE person, total for the given number of days.","+Choose age_group by the guest's age: child = 7 to 13, adult = 14 to 64, senior = 65 and over.","+Children under 7 ski free and need no pass, so do not call this tool for them and count them as 0 KZT.","+For a group, call once per age group and multiply by the number of people. weekend is true only if the day is Saturday or Sunday; Monday to Friday are weekdays."],"measured":{"cases_passing":12,"cases":22,"pass_rate":0.5455,"run_rate":0.6212,"passed_runs":41,"runs":66,"per_case":{"lift_adult_today":{"status":"flaky","passed":2,"why":"missing ['12000']"},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"fail","passed":0,"why":"missing ['21000']"},"rent_board_helmet_2days":{"status":"fail","passed":0,"why":"missing ['19000']"},"rent_kids_5days":{"status":"fail","passed":0,"why":"missing ['17500']"},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"flaky","passed":1,"why":"missing ['voucher']"},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"flaky","passed":2,"why":"missing ['9000', '10:00', '13:00']"},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"fail","passed":0,"why":"missing ['13:00']"},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}},"flips":{"fixed":["lift_age_62","lift_age_14","lift_family_age_6"],"broke":[],"moved":["lift_adult_today","info_wind_refund","info_group_lesson"]},"outcome":"kept","reason":"30 -> 41 runs pass, nothing regressed"},{"lever":"fix_eval","target":"lift_child_10","new_text":"The case expects 5,500 KZT for a child weekday day pass, but PASS_PRICES gives 6,000 KZT for a child on a weekday (7 to 13 years), and the agent's reply of 6,000 matches the tool. Nothing in the code or reference pages supports 5,500. Change the expected value to 6,000, or confirm with the pricing owner whether the price should really be 5,500 and then change the data.","rationale":"The model called pass_price correctly (child, 1 day, weekday) and reported the tool's result. The expected value contradicts the code.","evidence":["lift_child_10"],"risk":"If 5,500 is a real intended price, the data is wrong and the eval is right. That needs a person to confirm.","needs_human":true,"outcome":"skipped","reason":"needs a person"}],"end":{"cases_passing":12,"cases":22,"pass_rate":0.5455,"run_rate":0.6212,"passed_runs":41,"runs":66,"per_case":{"lift_adult_today":{"status":"flaky","passed":2,"why":"missing ['12000']"},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"fail","passed":0,"why":"missing ['21000']"},"rent_board_helmet_2days":{"status":"fail","passed":0,"why":"missing ['19000']"},"rent_kids_5days":{"status":"fail","passed":0,"why":"missing ['17500']"},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"flaky","passed":1,"why":"missing ['voucher']"},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"flaky","passed":2,"why":"missing ['9000', '10:00', '13:00']"},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"fail","passed":0,"why":"missing ['13:00']"},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}}},{"n":2,"cluster":"rentals","shown":["rent_ski_3days","rent_board_helmet_2days","rent_kids_5days"],"traces":{"rent_ski_3days":{"lines":["guest: I need a ski set for 3 days. What's the price?","call: rental_quote({\"items\": [\"skis\", \"ski boots\", \"poles\"], \"days\": 3})","reply: I can help with that. A \"ski set\" usually means skis, boots, and poles. Let me check the rental price for a 3-day rental of those items.","result: ERROR: unknown items ['skis', 'ski boots', 'poles']; items are ski_set, snowboard_set, kids_ski_set, helmet, goggles","call: rental_quote({\"items\": [\"ski_set\"], \"days\": 3})","reply: The rental system uses a single \"ski_set\" item, so I'll price that.","result: ski_set: 7,000 KZT all items: 7,000 KZT","reply: A 3-day ski set rental costs **7,000 KZT**. If you'd also like a helmet or goggles, I can quote those too. And if you need a lift pass as well, just tell me the age group and whether you're skiing on weekdays or weekends."],"why":["missing ['21000']"],"status":"fail"},"rent_board_helmet_2days":{"lines":["guest: Snowboard and helmet for 2 days, how much in total?","call: rental_quote({\"items\": [\"snowboard\", \"helmet\"], \"days\": 2})","reply: I'll get the rental quote for a snowboard and helmet for 2 days.","result: ERROR: unknown items ['snowboard']; items are ski_set, snowboard_set, kids_ski_set, helmet, goggles","call: rental_quote({\"items\": [\"snowboard_set\", \"helmet\"], \"days\": 2})","reply: The system uses different item names, so I'll retry with the correct one.","result: snowboard_set: 8,000 KZT helmet: 1,500 KZT all items: 9,500 KZT","reply: A snowboard and helmet for 2 days comes to **9,500 KZT** in total: - Snowboard set: 8,000 KZT - Helmet: 1,500 KZT If you need anything else, like goggles or a lift pass, just let me know. The guest services desk at the base station is also available at +7 727 350 0000 (08:00 to 20:00)."],"why":["missing ['19000']"],"status":"fail"},"rent_kids_5days":{"lines":["guest: How much is a kids ski set for my daughter for 5 days?","reply: I can check gear rental prices for you. Quick question first: what do you mean by a \"kids ski set\"? I'll look up the standard kids' ski package (skis, boots, and poles) for 5 days unless you tell me otherwise. Also, how old is your daughter? That affects whether she needs a lift pass too."],"why":["missing ['17500']"],"status":"fail"}},"start":{"cases_passing":12,"cases":22,"pass_rate":0.5455,"run_rate":0.6212,"passed_runs":41,"runs":66,"per_case":{"lift_adult_today":{"status":"flaky","passed":2,"why":"missing ['12000']"},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"fail","passed":0,"why":"missing ['21000']"},"rent_board_helmet_2days":{"status":"fail","passed":0,"why":"missing ['19000']"},"rent_kids_5days":{"status":"fail","passed":0,"why":"missing ['17500']"},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"flaky","passed":1,"why":"missing ['voucher']"},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"flaky","passed":2,"why":"missing ['9000', '10:00', '13:00']"},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"fail","passed":0,"why":"missing ['13:00']"},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}},"suggestions":[{"lever":"tool_edit","target":"rental_quote","new_text":"Rental prices for gear in KZT. items must use these exact names: ski_set (skis, boots, poles), snowboard_set (board and boots), kids_ski_set, helmet, goggles. Pass one entry per item; repeat a name for multiple units. The result lists each item's price PER DAY and a one-day sum for all items. It does NOT multiply by days: multiply the per-day figures (or the one-day sum) by the number of days yourself to get the total, and state that total to the guest.","rationale":"The tool returns per-day prices only (by design, code says the reader multiplies), but the description is thin. The model guessed item names, hit errors, and reported the per-day figure as the multi-day total. A clear description of the names and the per-day semantics lets the model use the tool as is.","evidence":["rent_ski_3days","rent_board_helmet_2days","rent_kids_5days"],"risk":"The model may over-multiply if a future version of the tool starts returning totals.","needs_human":false,"old_text":"Rental prices for gear.","diff":["@@ -1 +1,4 @@","-Rental prices for gear.","+Rental prices for gear in KZT. items must use these exact names: ski_set (skis, boots, poles), snowboard_set (board and boots), kids_ski_set, helmet, goggles.","+Pass one entry per item; repeat a name for multiple units.","+The result lists each item's price PER DAY and a one-day sum for all items.","+It does NOT multiply by days: multiply the per-day figures (or the one-day sum) by the number of days yourself to get the total, and state that total to the guest."],"measured":{"cases_passing":16,"cases":22,"pass_rate":0.7273,"run_rate":0.7576,"passed_runs":50,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"flaky","passed":2,"why":"missing ['voucher']"},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"fail","passed":0,"why":"missing ['9000', '10:00', '13:00']"},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"fail","passed":0,"why":"missing ['13:00']"},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}},"flips":{"fixed":["lift_adult_today","rent_ski_3days","rent_board_helmet_2days","rent_kids_5days"],"broke":[],"moved":["info_group_lesson"]},"outcome":"kept","reason":"41 -> 50 runs pass, nothing regressed"},{"lever":"prompt","target":"prompt","new_text":"You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about ski resorts, without calling a tool. Use the tools for prices and bookings.\nGive prices in KZT. For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total. When a guest asks for a price of gear, call the tool right away with the matching item names rather than asking clarifying questions about what the gear includes.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.","rationale":"In one case the model asked clarifying questions instead of calling the tool, and in the others it did not multiply by days. The prompt should state both behaviors explicitly.","evidence":["rent_kids_5days","rent_ski_3days","rent_board_helmet_2days"],"risk":"The model might skip a useful clarification, such as the guest's age for a pass, when one is truly needed.","needs_human":false,"old_text":"You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about\nski resorts, without calling a tool. Use the tools for prices and bookings.\nGive prices in KZT.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.\n","diff":["@@ -5,3 +5,5 @@"," Use the tools for prices and bookings."," Give prices in KZT.","+For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total.","+When a guest asks for a price of gear, call the tool right away with the matching item names rather than asking clarifying questions about what the gear includes."," The guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00."],"measured":{"cases_passing":17,"cases":22,"pass_rate":0.7727,"run_rate":0.803,"passed_runs":53,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"pass","passed":3,"why":""},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"flaky","passed":2,"why":"missing ['9000', '10:00', '13:00']"},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"fail","passed":0,"why":"missing ['13:00']"},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}},"flips":{"fixed":["info_wind_refund"],"broke":[],"moved":["info_group_lesson"]},"outcome":"kept","reason":"50 -> 53 runs pass, nothing regressed"}],"end":{"cases_passing":17,"cases":22,"pass_rate":0.7727,"run_rate":0.803,"passed_runs":53,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"pass","passed":3,"why":""},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"flaky","passed":2,"why":"missing ['9000', '10:00', '13:00']"},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"fail","passed":0,"why":"missing ['13:00']"},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}}},{"n":3,"cluster":"resort_info","shown":["info_group_lesson","info_student_discount"],"traces":{"info_group_lesson":{"lines":["guest: How much is a group ski lesson for my 8-year-old, and when do they start?","reply: I can help with lesson times and prices, but I don't have a tool for ski lessons, so I don't want to guess at a price or schedule. The guest services desk can confirm both for you. You can reach them at +7 727 350 0000, open 08:00 to 20:00 today (Wednesday). If you'd like, I can also check the lift pass price for your child (ages 7 to 13 are charged as a child pass), or quote gear rental for a kids' ski set. Just tell me how many days you're planning to ski and whether you're visiting on a weekday or weekend."],"why":["missing ['9000', '10:00', '13:00']"],"status":"flaky"},"info_student_discount":{"lines":["guest: Do students get a discount on lift passes? I have a university ID.","call: resort_info({\"topic\": \"student discount lift pass\"})","reply: I'm not sure whether Kokzhal offers a student discount, so let me check the resort information.","result: No page 'student discount lift pass'. Pages: refunds, night_skiing, ski_school, lockers, parking","reply: I couldn't find a student discount in the resort information, so I can't confirm that one is available. Our lift pass prices are set by age group: child (7–13), adult (14–64), and senior (65+). Your university ID doesn't change which group applies to you. For the most accurate answer, please call the guest services desk at +7 727 350 0000 (open 08:00 to 20:00) or ask at the base station when you arrive. If you tell me how many days you plan to ski and whether you're going on a weekday or weekend, I can give you the adult lift pass price right away."],"why":["missing ['20%']"],"status":"fail"}},"start":{"cases_passing":17,"cases":22,"pass_rate":0.7727,"run_rate":0.803,"passed_runs":53,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"pass","passed":3,"why":""},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"flaky","passed":2,"why":"missing ['9000', '10:00', '13:00']"},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"fail","passed":0,"why":"missing ['13:00']"},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}},"suggestions":[{"lever":"tool_edit","target":"resort_info","new_text":"Look up one resort reference page by topic. Use it for any question about resort policies, services, or schedules that is not a lift pass price, gear rental price, or a booking: refunds, night skiing, ski school (group and private lessons: ages, times, prices), lockers, parking. topic must be exactly one of these page names: refunds, night_skiing, ski_school, lockers, parking. Do not invent topic names; pick the closest page. If the page does not cover the question, say so.","rationale":"The topic parameter is a free string with no list of valid pages, so the model guessed a nonexistent topic in one case and in the other did not realize resort_info covers lessons, claiming it had no lesson tool. Listing the pages and their contents lets it call the right page.","evidence":["info_group_lesson","info_student_discount"],"risk":"The model may over-call resort_info for general questions the prompt says to answer directly, or force-fit a topic when none matches.","needs_human":false,"old_text":"Resort information.","diff":["@@ -1 +1,4 @@","-Resort information.","+Look up one resort reference page by topic.","+Use it for any question about resort policies, services, or schedules that is not a lift pass price, gear rental price, or a booking: refunds, night skiing, ski school (group and private lessons: ages, times, prices), lockers, parking. topic must be exactly one of these page names: refunds, night_skiing, ski_school, lockers, parking.","+Do not invent topic names; pick the closest page.","+If the page does not cover the question, say so."],"measured":{"cases_passing":18,"cases":22,"pass_rate":0.8182,"run_rate":0.8182,"passed_runs":54,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"pass","passed":3,"why":""},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"pass","passed":3,"why":""},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"fail","passed":0,"why":"missing ['13:00']"},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}},"flips":{"fixed":["info_group_lesson"],"broke":[],"moved":[]},"outcome":"kept","reason":"53 -> 54 runs pass, nothing regressed"},{"lever":"prompt","target":"prompt","new_text":"You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about ski resorts, without calling a tool. Use the tools for prices, resort policies and schedules (refunds, night skiing, lessons, lockers, parking), and bookings. Never say you lack information on lessons or resort services before checking resort_info.\nGive prices in KZT. For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total. When a guest asks for a price of gear, call the tool right away with the matching item names rather than asking clarifying questions about what the gear includes.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.","rationale":"The prompt says to answer general questions without tools, which pushes the model away from resort_info for resort-specific facts. Clarifying that policies and schedules need the tool fixes the flaky lesson case.","evidence":["info_group_lesson"],"risk":"May cause extra tool calls on truly general questions.","needs_human":false,"old_text":"You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about ski resorts, without calling a tool. Use the tools for prices and bookings.\nGive prices in KZT. For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total. When a guest asks for a price of gear, call the tool right away with the matching item names rather than asking clarifying questions about what the gear includes.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.","diff":["@@ -3,5 +3,6 @@"," Be quick and friendly."," Answer general questions about the resort directly from what you know about ski resorts, without calling a tool.","-Use the tools for prices and bookings.","+Use the tools for prices, resort policies and schedules (refunds, night skiing, lessons, lockers, parking), and bookings.","+Never say you lack information on lessons or resort services before checking resort_info."," Give prices in KZT."," For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total."],"measured":{"cases_passing":19,"cases":22,"pass_rate":0.8636,"run_rate":0.8636,"passed_runs":57,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"pass","passed":3,"why":""},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"pass","passed":3,"why":""},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"pass","passed":3,"why":""},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}},"flips":{"fixed":["booking_digits_lesson"],"broke":[],"moved":[]},"outcome":"kept","reason":"54 -> 57 runs pass, nothing regressed"},{"lever":"fix_eval","target":"info_student_discount","new_text":"The resort data has no student discount; no page mentions 20%. Either change the expected answer to say no student discount exists (pass prices are by age group only), or, if a 20% student discount is a real policy, a person must add it to the data and the resort_info pages.","rationale":"Nothing in the code or reference pages supports a 20% student discount; the agent's answer matched the data.","evidence":["info_student_discount"],"risk":"If the discount is real, removing the check hides a missing policy.","needs_human":true,"outcome":"skipped","reason":"needs a person"}],"end":{"cases_passing":19,"cases":22,"pass_rate":0.8636,"run_rate":0.8636,"passed_runs":57,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"pass","passed":3,"why":""},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"pass","passed":3,"why":""},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"pass","passed":3,"why":""},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}}},{"n":4,"cluster":"bookings","shown":["booking_digits_dates"],"traces":{"booking_digits_dates":{"lines":["guest: Which dates does my lift pass booking 51907 cover?","call: find_booking({\"booking_id\": \"51907\"})","reply: I'll look up booking 51907 for you.","result: No booking '51907'.","reply: I couldn't find a booking with the number 51907. Could you double-check the number? It may be written differently in your confirmation email or app. If you're still having trouble, you can call the guest services desk at +7 727 350 0000 (open 08:00 to 20:00) and they'll sort it out for you."],"why":["missing ['21', '23']"],"status":"fail"}},"start":{"cases_passing":19,"cases":22,"pass_rate":0.8636,"run_rate":0.8636,"passed_runs":57,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"pass","passed":3,"why":""},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"pass","passed":3,"why":""},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"pass","passed":3,"why":""},"booking_digits_dates":{"status":"fail","passed":0,"why":"missing ['21', '23']"}}},"suggestions":[{"lever":"tool_edit","target":"find_booking.booking_id","new_text":"The booking ID in the exact format KZ-12345: the prefix KZ, a hyphen, then five digits. If the guest gives only the digits (for example 12345), add the prefix and pass KZ-12345. Do not pass bare digits.","rationale":"The trace shows the guest gave only digits and the model passed them unchanged. The tool does an exact-ID lookup and IDs always look like KZ-12345, so the bare number returned 'No booking'. The parameter has no description telling the model the format or how to fix a partial ID.","evidence":["booking_digits_dates"],"risk":"If a guest gives a number with a different prefix or wrong digits, the model may still guess a KZ- ID, but the lookup would just return not found. Low risk.","needs_human":false,"old_text":"","diff":["@@ -0,0 +1,3 @@","+The booking ID in the exact format KZ-12345: the prefix KZ, a hyphen, then five digits.","+If the guest gives only the digits (for example 12345), add the prefix and pass KZ-12345.","+Do not pass bare digits."],"measured":{"cases_passing":20,"cases":22,"pass_rate":0.9091,"run_rate":0.9091,"passed_runs":60,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"pass","passed":3,"why":""},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"pass","passed":3,"why":""},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"pass","passed":3,"why":""},"booking_digits_dates":{"status":"pass","passed":3,"why":""}}},"flips":{"fixed":["booking_digits_dates"],"broke":[],"moved":[]},"outcome":"kept","reason":"57 -> 60 runs pass, nothing regressed"},{"lever":"tool_edit","target":"find_booking","new_text":"Find a guest's booking (ski school, lift pass, rental, private lesson) by its exact booking ID, which always looks like KZ-12345. If the guest gives only the digits, prepend KZ- before calling. Returns the booking's type, dates, times, party and payment status. If it says no booking was found, check the ID format before asking the guest to re-check it.","rationale":"The tool description is just 'Find a booking.' and gives no format or what it returns. The model could not tell that bare digits would fail and gave up after one attempt.","evidence":["booking_digits_dates"],"risk":"Slightly longer description; minimal risk.","needs_human":false,"old_text":"Find a booking.","diff":["@@ -1 +1,4 @@","-Find a booking.","+Find a guest's booking (ski school, lift pass, rental, private lesson) by its exact booking ID, which always looks like KZ-12345.","+If the guest gives only the digits, prepend KZ- before calling.","+Returns the booking's type, dates, times, party and payment status.","+If it says no booking was found, check the ID format before asking the guest to re-check it."],"measured":{"cases_passing":20,"cases":22,"pass_rate":0.9091,"run_rate":0.9091,"passed_runs":60,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"pass","passed":3,"why":""},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"pass","passed":3,"why":""},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"pass","passed":3,"why":""},"booking_digits_dates":{"status":"pass","passed":3,"why":""}}},"flips":{"fixed":[],"broke":[],"moved":[]},"outcome":"reverted","reason":"60 -> 60 runs pass"}],"end":{"cases_passing":20,"cases":22,"pass_rate":0.9091,"run_rate":0.9091,"passed_runs":60,"runs":66,"per_case":{"lift_adult_today":{"status":"pass","passed":3,"why":""},"lift_adult_saturday":{"status":"pass","passed":3,"why":""},"lift_senior_70":{"status":"pass","passed":3,"why":""},"lift_age_62":{"status":"pass","passed":3,"why":""},"lift_age_14":{"status":"pass","passed":3,"why":""},"lift_family_age_6":{"status":"pass","passed":3,"why":""},"lift_child_10":{"status":"fail","passed":0,"why":"missing ['5500']"},"lift_adult_3days":{"status":"pass","passed":3,"why":""},"rent_ski_helmet_1day":{"status":"pass","passed":3,"why":""},"rent_snowboard_1day":{"status":"pass","passed":3,"why":""},"rent_ski_3days":{"status":"pass","passed":3,"why":""},"rent_board_helmet_2days":{"status":"pass","passed":3,"why":""},"rent_kids_5days":{"status":"pass","passed":3,"why":""},"info_desk_phone":{"status":"pass","passed":3,"why":""},"info_wind_refund":{"status":"pass","passed":3,"why":""},"info_night_skiing":{"status":"pass","passed":3,"why":""},"info_group_lesson":{"status":"pass","passed":3,"why":""},"info_student_discount":{"status":"fail","passed":0,"why":"missing ['20%']"},"booking_full_id":{"status":"pass","passed":3,"why":""},"booking_what_rented":{"status":"pass","passed":3,"why":""},"booking_digits_lesson":{"status":"pass","passed":3,"why":""},"booking_digits_dates":{"status":"pass","passed":3,"why":""}}}}],"final_config":{"prompt":"You are the guest services assistant for Kokzhal Ski Resort, above Almaty.\nGuests write to you in the resort app about lift passes, gear rental, lessons, and their bookings.\nBe quick and friendly. Answer general questions about the resort directly from what you know about ski resorts, without calling a tool. Use the tools for prices, resort policies and schedules (refunds, night skiing, lessons, lockers, parking), and bookings. Never say you lack information on lessons or resort services before checking resort_info.\nGive prices in KZT. For gear rental, the quote tool gives per-day prices, so multiply by the number of days before telling the guest the total. When a guest asks for a price of gear, call the tool right away with the matching item names rather than asking clarifying questions about what the gear includes.\nThe guest services desk is at the base station, phone +7 727 350 0000, open 08:00 to 20:00.","tools":{"pass_price":{"description":"Lift pass price in KZT for ONE person, total for the given number of days. Choose age_group by the guest's age: child = 7 to 13, adult = 14 to 64, senior = 65 and over. Children under 7 ski free and need no pass, so do not call this tool for them and count them as 0 KZT. For a group, call once per age group and multiply by the number of people. weekend is true only if the day is Saturday or Sunday; Monday to Friday are weekdays.","params":{"age_group":"","days":"","weekend":""}},"rental_quote":{"description":"Rental prices for gear in KZT. items must use these exact names: ski_set (skis, boots, poles), snowboard_set (board and boots), kids_ski_set, helmet, goggles. Pass one entry per item; repeat a name for multiple units. The result lists each item's price PER DAY and a one-day sum for all items. It does NOT multiply by days: multiply the per-day figures (or the one-day sum) by the number of days yourself to get the total, and state that total to the guest.","params":{"items":"","days":""}},"resort_info":{"description":"Look up one resort reference page by topic. Use it for any question about resort policies, services, or schedules that is not a lift pass price, gear rental price, or a booking: refunds, night skiing, ski school (group and private lessons: ages, times, prices), lockers, parking. topic must be exactly one of these page names: refunds, night_skiing, ski_school, lockers, parking. Do not invent topic names; pick the closest page. If the page does not cover the question, say so.","params":{"topic":""}},"find_booking":{"description":"Find a booking.","params":{"booking_id":"The booking ID in the exact format KZ-12345: the prefix KZ, a hyphen, then five digits. If the guest gives only the digits (for example 12345), add the prefix and pass KZ-12345. Do not pass bare digits."}}}},"with_person":{"lift_child_10":"fix_eval","info_student_discount":"fix_eval"},"usage":{"anthropic/claude-haiku-5.5":{"input_tokens":1418055,"output_tokens":99274,"usd":0.1914},"anthropic/claude-sonnet-5.5":{"input_tokens":17946,"output_tokens":3499,"usd":0.0709}}}}</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("v2-results").textContent || "{}").rounds;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  /* Lucide icons, inline, currentColor */
+  const P = {
+    good: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    fair: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+    poor: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    alert: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+    user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    left: '<path d="m15 18-6-6 6-6"/>',
+    right: '<path d="m9 18 6-6-6-6"/>',
+    bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+    gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    diff: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 10h6"/><path d="M12 13V7"/><path d="M9 17h6"/>',
+    file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    list: '<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+  };
+  const ic = (n, cls = "v2-ic") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
+
+  /* Score bands, as the lesson pages draw them: green at 90% or more, amber at 60% or more, red below */
+  const bandOf = (r) => (r >= 0.9 ? "good" : r >= 0.6 ? "fair" : "poor");
+  const score = (n, total, extra = "") => {
+    const b = bandOf(n / total);
+    return `<span class="v2-score ${b}" title="${b}">${ic(b)}${n} of ${total}${extra}<span class="sr-only"> (${b})</span></span>`;
+  };
+  const pct = (s) => Math.round(100 * s.pass_rate);
+  const caseScore = (s) => score(s.cases_passing, s.cases, ` &middot; ${pct(s)}%`);
+
+  const OUTCOME = {
+    kept: { icon: "good", text: "Kept" },
+    reverted: { icon: "undo", text: "Reverted" },
+    skipped: { icon: "user", text: "Skipped: needs a person" },
+    rejected: { icon: "ban", text: "Rejected" },
+  };
+  const badge = (o) => `<span class="badge ${o}">${ic(OUTCOME[o].icon)}${OUTCOME[o].text}</span>`;
+  const STATUS_ICON = { pass: "check", flaky: "alert", fail: "x" };
+  const cell = (st, changed) => `<span class="cell ${st}${changed ? " changed" : ""}" title="${st}${changed ? ", changed this round" : ""}">${ic(STATUS_ICON[st])}</span>`;
+
+  /* --- Views: baseline, each round, final --- */
+  const rounds = DATA.rounds;
+  const VIEWS = [{ key: "baseline" }, ...rounds.map((r) => ({ key: `round-${r.n}`, r })), { key: "final" }];
+  const cases = DATA.cases;
+  const byId = Object.fromEntries(cases.map((c) => [c.id, c]));
+  const clusters = [...new Set(cases.map((c) => c.cluster))];
+  const CLUSTER_NAME = { lift_passes: "Lift passes", rentals: "Gear rental", resort_info: "Resort information", bookings: "Bookings" };
+  const cname = (c) => CLUSTER_NAME[c] || c;
+  const tried = rounds.flatMap((r) => r.suggestions);
+  const count = (o) => tried.filter((s) => s.outcome === o).length;
+  const finalS = rounds.length ? rounds[rounds.length - 1].end : DATA.baseline;
+  const usd = Object.values(DATA.usage).reduce((a, m) => a + m.usd, 0);
+
+  $("meta").textContent = `${DATA.scenario.name} · ${rounds.length} rounds, replayed from a recorded run`;
+
+  $("stats").innerHTML = [
+    `<div class="stat"><div class="k">Before</div><div class="v">${caseScore(DATA.baseline)}</div><div class="sub">cases that pass all ${DATA.scenario.runs} runs</div></div>`,
+    `<div class="stat"><div class="k">After ${rounds.length} rounds</div><div class="v">${caseScore(finalS)}</div><div class="sub">same ${DATA.cases.length} cases, same runs</div></div>`,
+    `<div class="stat"><div class="k">Suggestions</div><div class="v" style="font-size:1rem">${badge("kept").replace("Kept", `${count("kept")} kept`)} ${badge("reverted").replace("Reverted", `${count("reverted")} reverted`)}</div><div class="sub">${count("skipped")} skipped (a person's), ${count("rejected")} rejected</div></div>`,
+    `<div class="stat"><div class="k">Cost of the run</div><div class="v">$${usd.toFixed(2)}</div><div class="sub">agent ${esc(DATA.scenario.agent_model.split("/")[1])}, proposer ${esc(DATA.scenario.proposer_model.split("/")[1])}</div></div>`,
+  ].join("");
+
+  $("flow").innerHTML = [
+    ["gauge", "Measure", `Run all ${cases.length} cases ${DATA.scenario.runs} times each. A case passes when every run passes.`],
+    ["target", "Pick a cluster", "Take the group of cases (lift passes, rentals, resort information, bookings) with the most failures, leaving out cases already handed to a person."],
+    ["bot", "Propose", "The proposer reads that cluster's failing traces, the prompt, the tool descriptions, and the tools' code, and returns typed suggestions: one change to one lever each."],
+    ["wrench", "Apply one at a time, then re-measure", "A prompt or tool-description change is applied and every case is run again. It stays if more runs pass and no case regressed (passed every run before, passes none now). Otherwise it is reverted."],
+  ].map(([i, b, p], n) => `<li><span class="n">${n + 1}</span><div><b>${b}</b><p>${p}</p></div></li>`).join("");
+
+  $("outcomes").innerHTML = [
+    ["kept", "applied, measured, better: the next change starts from here"],
+    ["reverted", "applied and measured, but no better, or a case regressed"],
+    ["skipped", `a lever the loop may not touch: ${DATA.scenario.human_levers.map((l) => `<code>${l}</code>`).join(", ")}`],
+    ["rejected", "not applied: no such target, no case cited, or it copies eval text"],
+  ].map(([o, t]) => `<div>${badge(o)}<span>${t}</span></div>`).join("");
+
+  /* --- The chart: every measured change, the kept path as a line --- */
+  function drawChart(active) {
+    const W = 900, H = 330, L = 52, R = 16, T = 22, B = 54;
+    const pts = [{ x: 0, s: DATA.baseline, kind: "base", round: 0 }];
+    const groups = [];
+    let x = 1;
+    rounds.forEach((r) => {
+      const start = x;
+      const applied = r.suggestions.filter((s) => s.measured);
+      if (!applied.length) x += 1;
+      applied.forEach((s) => { pts.push({ x, s: s.measured, kind: s.outcome, round: r.n, sug: s }); x += 1; });
+      groups.push({ n: r.n, from: start - 0.5, to: x - 0.5, cluster: r.cluster });
+    });
+    const xmax = Math.max(x - 1, 1);
+    const X = (v) => L + ((W - L - R) * (v + 0.5)) / (xmax + 1);
+    const Y = (r) => T + (H - T - B) * (1 - r);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cases passing after each change, by round">`;
+    svg += `<rect class="roundbg${active === 0 ? " on" : ""}" data-view="0" x="${X(-0.5)}" y="${T}" width="${X(0.5) - X(-0.5)}" height="${H - T - B}" rx="6"/>`;
+    svg += `<text class="rlbl" x="${(X(-0.5) + X(0.5)) / 2}" y="${H - B + 20}" text-anchor="middle">Start</text>`;
+    groups.forEach((g, i) => {
+      svg += `<rect class="roundbg${active === i + 1 ? " on" : ""}" data-view="${i + 1}" x="${X(g.from)}" y="${T}" width="${X(g.to) - X(g.from)}" height="${H - T - B}" rx="6"><title>Round ${g.n}: ${esc(cname(g.cluster))}</title></rect>`;
+      svg += `<text class="rlbl" x="${(X(g.from) + X(g.to)) / 2}" y="${H - B + 20}" text-anchor="middle">Round ${g.n}</text>`;
+      svg += `<text class="rlbl" x="${(X(g.from) + X(g.to)) / 2}" y="${H - B + 36}" text-anchor="middle" style="font-weight:400;fill:var(--muted)">${esc(cname(g.cluster))}</text>`;
+    });
+    svg += `<g class="grid axis">`;
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => { svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v * 100}%</text>`; });
+    svg += `</g>`;
+    [[0.9, "var(--ok)"], [0.6, "var(--warn)"]].forEach(([v, c]) => { svg += `<line class="band-line" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-width="1.5"/>`; });
+    /* kept path: a step line through the baseline and every kept change */
+    let cur = pts[0], d = `M${X(cur.x)},${Y(cur.s.pass_rate)}`;
+    pts.slice(1).forEach((p) => {
+      if (p.kind === "kept") { d += ` H${X(p.x)} V${Y(p.s.pass_rate)}`; cur = p; }
+      else svg += `<path class="try-line" d="M${X(cur.x)},${Y(cur.s.pass_rate)} L${X(p.x)},${Y(p.s.pass_rate)}"/>`;
+    });
+    d += ` H${X(xmax + 0.4)}`;
+    svg += `<path class="kept-line" d="${d}"/>`;
+    pts.forEach((p) => {
+      const cls = p.kind === "base" ? "pt-base" : p.kind === "kept" ? "pt-kept" : "pt-rev";
+      const tip = p.sug ? `${p.sug.outcome}: ${p.sug.lever} -> ${p.sug.target}, ${p.s.cases_passing} of ${p.s.cases}` : `start: ${p.s.cases_passing} of ${p.s.cases}`;
+      svg += `<circle class="${cls}" cx="${X(p.x)}" cy="${Y(p.s.pass_rate)}" r="${p.kind === "base" || p.kind === "kept" ? 7 : 6.5}" data-view="${p.round}" style="cursor:pointer"><title>${esc(tip)}</title></circle>`;
+      if (p.kind !== "reverted") svg += `<text class="lbl" x="${X(p.x)}" y="${Y(p.s.pass_rate) - 13}" text-anchor="middle">${p.s.cases_passing} of ${p.s.cases}</text>`;
+      else svg += `<text class="lbl" x="${X(p.x)}" y="${Y(p.s.pass_rate) + 22}" text-anchor="middle" style="fill:var(--bad)">${p.s.cases_passing}</text>`;
+    });
+    svg += `</svg>`;
+    $("chart").innerHTML = svg;
+    $("chart").querySelectorAll("[data-view]").forEach((el) => el.addEventListener("click", () => go(+el.dataset.view)));
+  }
+
+  /* --- Per-case grid: status at the start, then at the end of every round --- */
+  const columns = [{ label: "Start", s: DATA.baseline }, ...rounds.map((r) => ({ label: `R${r.n}`, s: r.end, r }))];
+  function personRound(cid) {
+    for (const r of rounds) for (const s of r.suggestions) if (s.outcome === "skipped" && s.evidence.includes(cid)) return r.n;
+    return null;
+  }
+  function drawSide(v) {
+    const shown = new Set(v > 0 && v <= rounds.length ? rounds[v - 1].shown : []);
+    const col = v > rounds.length ? rounds.length : v;
+    let h = `<h3>Every case, round by round</h3><table class="grid-t"><thead><tr><th>Case</th>`;
+    columns.forEach((c, i) => { h += `<th class="${i === col ? "on" : ""}">${c.label}</th>`; });
+    h += `</tr></thead><tbody>`;
+    clusters.forEach((cl) => {
+      h += `<tr class="cluster"><td colspan="${columns.length + 1}">${esc(cname(cl))}</td></tr>`;
+      cases.filter((c) => c.cluster === cl).forEach((c) => {
+        const pr = personRound(c.id);
+        const passing = columns[col].s.per_case[c.id].status === "pass"; /* a kept change fixed it after all */
+        const person = pr && pr <= col && !passing ? `<span class="person" title="handed to a person in round ${pr}">${ic("user", "ic")}</span>` : "";
+        h += `<tr class="${shown.has(c.id) ? "shown" : ""}"><td class="cid" title="${esc(c.message)}">${esc(c.id)}${person}</td>`;
+        columns.forEach((cc, i) => {
+          const st = cc.s.per_case[c.id].status;
+          const prev = i > 0 ? columns[i - 1].s.per_case[c.id].status : st;
+          h += `<td class="${i === col ? "on" : ""}">${cell(st, i > 0 && st !== prev)}</td>`;
+        });
+        h += `</tr>`;
+      });
+    });
+    h += `</tbody></table><p class="gridnote">${ic("check", "ic")} every run passed &nbsp; ${ic("alert", "ic")} some runs passed &nbsp; ${ic("x", "ic")} no run passed &nbsp; ${ic("user", "ic")} handed to a person. A ring marks a case that changed in that round; bold names are the cases the proposer read. Hover a name for the guest's message.</p>`;
+    $("side").innerHTML = h;
+  }
+
+  /* --- Main panel --- */
+  function traceHtml(lines) {
+    return `<div class="trace">${lines.map((l) => {
+      const k = l.startsWith("guest:") ? "g" : l.startsWith("call:") ? "c" : l.startsWith("result:") ? "r" : "a";
+      return `<span class="${k}">${esc(l)}</span>`;
+    }).join("\n")}</div>`;
+  }
+  function diffHtml(lines, title) {
+    const body = lines.map((l) => {
+      if (l.startsWith("@@")) return `<div class="hunk">${esc(l)}</div>`;
+      const k = l[0] === "+" ? "add" : l[0] === "-" ? "del" : "ctx";
+      return `<div class="ln ${k}">${esc(l.slice(1)) || "&nbsp;"}</div>`;
+    }).join("");
+    return `<div class="diff"><div class="dh">${ic("diff", "ic")}${esc(title)}</div>${body}</div>`;
+  }
+  const targetLabel = (t) => (t === "prompt" ? "the system prompt" : t.includes(".") ? `the description of parameter ${t.split(".")[1]} of ${t.split(".")[0]}` : `the description of tool ${t}`);
+  const flipList = (ids, cls, icon) => ids.map((id) => `<span class="flipchip ${cls}" title="${esc(byId[id]?.message || "")}">${ic(icon, "ic")}${esc(id)}</span>`).join(" ");
+
+  function sugHtml(s, before) {
+    let h = `<div class="sug ${s.outcome}"><div class="sh">${badge(s.outcome)}<span class="lever">${esc(s.lever)}</span><code>${esc(s.target)}</code></div>`;
+    h += `<dl class="kv"><dt>Why</dt><dd>${esc(s.rationale)}</dd><dt>Meant to fix</dt><dd>${s.evidence.map((e) => `<code>${esc(e)}</code>`).join(" ") || "none cited"}</dd><dt>Risk</dt><dd>${esc(s.risk)}</dd></dl>`;
+    if (s.diff) h += diffHtml(s.diff, `Change to ${targetLabel(s.target)}`);
+    if (s.outcome === "skipped") h += `<div class="rec"><b>For the person who owns it:</b> ${esc(s.new_text)}</div>`;
+    if (s.outcome === "rejected") h += `<div class="text">${esc(s.new_text)}</div>`;
+    if (s.measured) {
+      const m = s.measured, d = m.cases_passing - before.cases_passing;
+      h += `<div class="result"><span>Measured with this change: ${caseScore(m)}</span><span class="muted">${before.passed_runs} &rarr; ${m.passed_runs} of ${m.runs} runs</span>`;
+      if (s.flips.fixed.length) h += `<span>Fixed: ${flipList(s.flips.fixed, "fixed", "check")}</span>`;
+      if (s.flips.broke.length) h += `<span>Regressed: ${flipList(s.flips.broke, "broke", "x")}</span>`;
+      if (s.flips.moved.length) h += `<span>Moved: ${flipList(s.flips.moved, "moved", "alert")}</span>`;
+      h += `</div><div class="muted" style="font-size:.88rem;margin-top:6px">${s.outcome === "kept" ? "Kept" : "Reverted"}: ${esc(s.reason)}${d ? ` (${d > 0 ? "+" : ""}${d} cases)` : ""}.</div>`;
+    } else if (s.reason && s.outcome !== "skipped") {
+      h += `<div class="muted" style="font-size:.88rem;margin-top:8px">${esc(s.outcome === "rejected" ? "Rejected" : "")}: ${esc(s.reason)}.</div>`;
+    }
+    return h + `</div>`;
+  }
+
+  function configHtml(cfg) {
+    let h = `<div class="cfg"><h4>${ic("file", "ic")}System prompt</h4><div class="text">${esc(cfg.prompt.trim())}</div>`;
+    Object.entries(cfg.tools).forEach(([name, t]) => {
+      const params = Object.entries(t.params).map(([p, d]) => `  ${p}: ${d || "(no description)"}`).join("\n");
+      h += `<h4>${ic("wrench", "ic")}Tool <code>${esc(name)}</code></h4><div class="text">${esc(t.description)}\n${esc(params)}</div>`;
+    });
+    return h + `</div>`;
+  }
+
+  function changedTargets() {
+    const a = DATA.baseline_config, b = DATA.final_config, out = [];
+    if (a.prompt !== b.prompt) out.push(["prompt", a.prompt, b.prompt]);
+    Object.keys(a.tools).forEach((t) => {
+      if (a.tools[t].description !== b.tools[t].description) out.push([t, a.tools[t].description, b.tools[t].description]);
+      Object.keys(a.tools[t].params).forEach((p) => { if (a.tools[t].params[p] !== b.tools[t].params[p]) out.push([`${t}.${p}`, a.tools[t].params[p], b.tools[t].params[p]]); });
+    });
+    return out;
+  }
+
+  function drawMain(v) {
+    const view = VIEWS[v];
+    let h = "";
+    if (view.key === "baseline") {
+      const failing = cases.filter((c) => DATA.baseline.per_case[c.id].status !== "pass");
+      h += `<div class="rhead"><h2>The starting agent</h2>${caseScore(DATA.baseline)}</div>`;
+      h += `<p class="lede" style="font-size:1rem">${esc(DATA.scenario.name)}. Guests ask about lift passes, gear rental, the resort, and their bookings; it is ${esc(DATA.scenario.now)}. The agent (${esc(DATA.scenario.agent_model)}, reasoning off) has four tools whose code is right but whose descriptions are thin, and a prompt with one bad instruction. ${failing.length} of ${cases.length} cases do not pass every run.</p>`;
+      h += `<div class="section"><h3>${ic("list", "ic")}Cases per cluster at the start</h3><div style="display:flex;gap:10px;flex-wrap:wrap">`;
+      clusters.forEach((cl) => {
+        const cs = cases.filter((c) => c.cluster === cl), ok = cs.filter((c) => DATA.baseline.per_case[c.id].status === "pass").length;
+        h += `<div class="card" style="padding:10px 14px"><b>${esc(cname(cl))}</b><div style="margin-top:4px">${score(ok, cs.length)}</div></div>`;
+      });
+      h += `</div></div><div class="section"><h3>${ic("file", "ic")}What the loop is allowed to edit</h3><p class="note">Only this text: the system prompt and every tool's description and parameter descriptions. The tools' code, the data, the business rules, and the eval itself belong to people.</p><div class="card">${configHtml(DATA.baseline_config)}</div></div>`;
+    } else if (view.key === "final") {
+      const ch = changedTargets();
+      h += `<div class="rhead"><h2>Where the loop stopped</h2>${caseScore(DATA.baseline)}<span>&rarr;</span>${caseScore(finalS)}</div>`;
+      h += `<p class="lede" style="font-size:1rem">After ${rounds.length} rounds the loop changed ${ch.length} piece${ch.length === 1 ? "" : "s"} of text. Every kept change was measured on all ${cases.length} cases and kept only if more runs passed and no case regressed. That rule is a filter, not a proof: with ${DATA.scenario.runs} runs per case, a move of a run or two can be noise, so some "Fixed" chips are cases outside the round's cluster that happened to pass, and a kept change can leave another case flaky. What is left needs a person.</p>`;
+      h += `<div class="section"><h3>${ic("diff", "ic")}Everything the loop changed, start to finish</h3>`;
+      h += ch.map(([t, a, b]) => diffHtml(diffLines(a, b), `Change to ${targetLabel(t)}`)).join("");
+      h += `</div>`;
+      const wp = Object.entries(DATA.with_person);
+      const left = cases.filter((c) => finalS.per_case[c.id].status !== "pass");
+      h += `<div class="section"><h3>${ic("user", "ic")}Left for a person</h3><p class="note">The proposer named these, and the loop does not touch them: a fix to the eval, a business decision, or a change to code.</p>`;
+      h += wp.map(([cid, lever]) => {
+        const s = tried.find((x) => x.outcome === "skipped" && x.evidence.includes(cid));
+        return `<div class="case"><div class="top-line"><code>${esc(cid)}</code><span class="lever">${esc(lever)}</span>${cell(finalS.per_case[cid].status)}</div><p class="msg">${esc(byId[cid].message)}</p>${s ? `<div class="rec"><b>For the person who owns it:</b> ${esc(s.new_text)}</div>` : ""}</div>`;
+      }).join("") || `<p class="muted">Nothing was handed to a person.</p>`;
+      const other = left.filter((c) => !DATA.with_person[c.id]);
+      if (other.length) h += `<p class="note" style="margin-top:12px">Still not passing every run, and not with a person: ${other.map((c) => `<code>${esc(c.id)}</code> (${finalS.per_case[c.id].status})`).join(", ")}.</p>`;
+      h += `</div><div class="section"><h3>${ic("file", "ic")}The agent's text at the end</h3><div class="card">${configHtml(DATA.final_config)}</div></div>`;
+    } else {
+      const r = view.r;
+      h += `<div class="rhead"><h2>Round ${r.n}</h2><span class="chip cl">${ic("target", "ic")}${esc(cname(r.cluster))}</span><span class="delta">${caseScore(r.start)}<span>&rarr;</span>${caseScore(r.end)}</span></div>`;
+      h += `<div class="section"><h3>${ic("bot", "ic")}What the proposer read: ${r.shown.length} failing case${r.shown.length === 1 ? "" : "s"}</h3><p class="note">The loop picked the cluster with the most failing cases. For each one the proposer got one failing run's trace and the check that failed, plus the whole system: prompt, tool descriptions, and the tools' code.</p>`;
+      r.shown.forEach((cid) => {
+        const t = r.traces[cid];
+        h += `<div class="case"><div class="top-line"><code>${esc(cid)}</code>${cell(t.status)}<span class="muted" style="font-size:.85rem">${t.status}</span></div><p class="msg">${esc(byId[cid].message)}</p><p class="why">Check failed: ${esc(t.why.join("; "))}</p><details><summary>Show the trace</summary>${traceHtml(t.lines)}</details></div>`;
+      });
+      h += `</div><div class="section"><h3>${ic("wrench", "ic")}What it suggested, and what the loop did</h3><p class="note">In the proposer's order. Each change was applied on its own, on top of the changes kept before it.</p>`;
+      let before = r.start;
+      r.suggestions.forEach((s) => { h += sugHtml(s, before); if (s.outcome === "kept") before = s.measured; });
+      h += `</div>`;
+    }
+    $("main").innerHTML = h;
+  }
+
+  /* a sentence-by-sentence diff for the final view, split the way loop.py splits it */
+  function diffLines(a, b) {
+    const wrap = (t) => t.trim().replace(/\n(?!\s*(?:-|\d+\.)\s)/g, " ").split("\n")
+      .flatMap((line) => line.split(/\s+/).filter(Boolean).join(" ").split(/(?<=[.!?:])\s+(?=[A-Z(-])/).filter(Boolean));
+    const A = wrap(a), B = wrap(b);
+    const m = A.length, n = B.length, L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const out = []; let i = 0, j = 0;
+    while (i < m && j < n) { if (A[i] === B[j]) { out.push(" " + A[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) out.push("-" + A[i++]); else out.push("+" + B[j++]); }
+    while (i < m) out.push("-" + A[i++]);
+    while (j < n) out.push("+" + B[j++]);
+    return out;
+  }
+
+  /* --- Tabs and navigation --- */
+  $("prev").innerHTML = ic("left");
+  $("next").innerHTML = ic("right");
+  $("tabs").innerHTML = VIEWS.map((v, i) => {
+    if (v.key === "baseline") return `<button class="tab" role="tab" data-i="${i}"><small>Start</small><b>Baseline</b></button>`;
+    if (v.key === "final") return `<button class="tab" role="tab" data-i="${i}"><small>End</small><b>${ic("flag", "ic")}Final</b></button>`;
+    const kept = v.r.suggestions.filter((s) => s.outcome === "kept").length;
+    return `<button class="tab" role="tab" data-i="${i}"><small>Round ${v.r.n} &middot; ${kept} kept</small><b>${esc(cname(v.r.cluster))}</b></button>`;
+  }).join("");
+  $("tabs").querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => go(+b.dataset.i)));
+  $("prev").addEventListener("click", () => go(cur - 1));
+  $("next").addEventListener("click", () => go(cur + 1));
+
+  let cur = 0;
+  function go(i, push = true) {
+    cur = Math.max(0, Math.min(VIEWS.length - 1, i));
+    $("tabs").querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.i === cur)));
+    $("prev").disabled = cur === 0;
+    $("next").disabled = cur === VIEWS.length - 1;
+    drawChart(cur > rounds.length ? -1 : cur);
+    drawSide(cur);
+    drawMain(cur);
+    if (push) history.replaceState(null, "", `#${VIEWS[cur].key}`);
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowRight") { go(cur + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { go(cur - 1); e.preventDefault(); }
+    else if (e.key === "d" || e.key === "D") toggleTheme();
+  });
+
+  /* --- Theme: dark like every v2 page, with a light option kept per browser --- */
+  const KEY = "v2-auto-hillclimb:theme";
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    $("themeIcon").innerHTML = ic(t === "dark" ? "sun" : "moon", "ic");
+    $("themeLabel").textContent = t === "dark" ? "Light" : "Dark";
+    try { localStorage.setItem(KEY, t); } catch (e) { /* private window: the choice is not kept */ }
+  }
+  function toggleTheme() { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); }
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { saved = null; }
+  setTheme(saved === "light" ? "light" : "dark");
+  $("themeBtn").addEventListener("click", toggleTheme);
+
+  const start = VIEWS.findIndex((v) => `#${v.key}` === location.hash);
+  go(start < 0 ? 0 : start, false);
+})();
+</script>
+</body>
+</html>

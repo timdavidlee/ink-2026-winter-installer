@@ -1,0 +1,64 @@
+{
+ "label": "proposer_billing_core",
+ "proposer": "anthropic/claude-sonnet-5.5",
+ "cases": [
+  "guest_balance",
+  "guest_last_invoice",
+  "guest_insurer_paid",
+  "reminder_letter",
+  "insurer_says_paid"
+ ],
+ "levers": [
+  "prompt",
+  "tool_edit",
+  "tool_add",
+  "tool_remove",
+  "database",
+  "policy",
+  "rule",
+  "flow",
+  "fix_eval"
+ ],
+ "layers": true,
+ "roadmap": false,
+ "suggestions": [
+  {
+   "lever": "database",
+   "target": "lookup_billing backend: invoices lookup by billed_to_email (no index on invoices.billed_to_email)",
+   "change": "Fix the billing database query behind lookup_billing, which times out at 30s on every call. The invoices table has an index on patient_id but none on billed_to_email, so the email lookup likely does a full scan. Add an index on invoices(billed_to_email) (or a lower-cased email column), then re-run these cases. Also have the tool return a fast, clear error or partial result instead of a 30s hang.",
+   "rationale": "All 8 guest runs (guest_balance, guest_last_invoice, guest_insurer_paid) fail on lookup_billing with the same timeout, including retries. The model behaved sensibly; the information is unreachable in time. This is a data/performance layer failure, which a prompt change cannot fix.",
+   "evidence": [
+    "guest_balance",
+    "guest_last_invoice",
+    "guest_insurer_paid"
+   ],
+   "risk": "Index change on a production table needs DBA review. If the cause is something else (locking, a downstream service), the index alone will not fix it.",
+   "needs_human": true
+  },
+  {
+   "lever": "database",
+   "target": "invoices.status/state vs payments table for INV-50341 and INV-50351",
+   "change": "Have billing audit invoices marked status='paid' with state='open' and no rows in payments. Determine what the two billing columns mean (e.g. status = paid by insurer or settled, state = ledger open/closed) and whether the payments are missing or the status is wrong. Backfill or correct the records, and document the column semantics so the tool description can state them.",
+   "rationale": "Both invoices say status 'paid' but state 'open', and list_payments returns no rows. The model cannot tell if the invoice is settled, if the insurer paid, or if the payment is missing. Nothing in the tool output or schema defines the columns, so the data is ambiguous or mislabeled. Without a ground truth, the agent can only hedge.",
+   "evidence": [
+    "reminder_letter",
+    "insurer_says_paid"
+   ],
+   "risk": "Changing historical billing records affects reminders and collections. Wrong corrections could cause patients to be dunned or to be told they owe nothing when they do.",
+   "needs_human": true
+  },
+  {
+   "lever": "policy",
+   "target": "Billing: invoices marked paid but open, and insurer payments",
+   "change": "Have the billing owner decide and write a policy covering: (1) whether status='paid' with state='open' counts as settled, and what to tell the patient; (2) whether the agent can see or confirm insurer payments, and the answer when it cannot; (3) whether a reminder letter on a paid-status invoice should be treated as an error. Add the decision to the policies table, which is currently empty.",
+   "rationale": "The prompt and policies table say nothing about this case, so the agent hedges and sends patients to the billing desk. No one has decided what the right answer is, and the eval's expected answer cannot be judged until someone does.",
+   "evidence": [
+    "reminder_letter",
+    "insurer_says_paid",
+    "guest_insurer_paid"
+   ],
+   "risk": "A permissive policy could tell patients they owe nothing when they do, and a strict one could keep sending reminders to people who paid.",
+   "needs_human": true
+  }
+ ]
+}
