@@ -105,6 +105,97 @@ The values above show the shape only; they are not the answers.
 - **Then cost and speed:** among teams with the same accuracy, the cheaper agent ranks higher, then the faster one. How cost and time are measured is set by the organizers
 - **Set by the organizers:** the date and time limit, which models you may use, the spending budget, and how the final run sends questions to your agent
 
+## Agent - Sample Interaction
+
+One real run of a small baseline agent on the practice database (seed 1), recorded message by message. It shows what "a model, a tool that runs SQL, and a prompt" looks like in practice.
+
+- **The question is not from the question bank:** it is a practice-style question written for this guide, so it gives away no graded answer
+- **The agent's setup:** a small model, a short system prompt with no schema.md in it, and three tools. The model is only an example; the organizers set which models you may use
+
+| Tool | What it does |
+|---|---|
+| `list_tables()` | Returns the names of all tables |
+| `describe_table(table)` | Returns the columns and types of one table |
+| `run_sql(sql)` | Runs one read-only query; returns the column names and up to 50 rows as JSON |
+
+### The question
+
+The user message the agent gets, with the answer format added after the question:
+
+```text
+Which payment method was used on the most orders placed in November 2025? Give the method.
+
+Answer format: text (one string).
+```
+
+### The answer
+
+The agent's final message:
+
+```json
+{"answer": "card"}
+```
+
+- **This is the agent's reply to its own code, not the answers file:** the code reads `"card"` out of it, and the answers file holds the plain value, so the entry would be `"card"` under the question's id
+- **Cost of the run:** 3 model calls, 5 tool calls, about $0.0006
+
+### The tool calls and intermediate messages
+
+The model can ask for several tools in one message; the code runs them all and sends every result back before the model's next call.
+
+**Model call 1, with no text, asks for three tools:** it does not know the tables yet, so it looks first.
+
+```text
+list_tables()
+describe_table(table="orders")
+describe_table(table="payments")
+```
+
+The tool results:
+
+```text
+list_tables → categories, countries, currencies, customers, fx_rates, marketing_spend,
+  order_items, orders, payments, products, promotions, regions, returns, reviews,
+  shipments, suppliers, support_tickets, tax_rates, warehouses
+
+describe_table("orders") → order_id INTEGER, customer_id INTEGER, ordered_at TEXT,
+  status TEXT, channel TEXT, promo_code TEXT, shipping_fee_cents INTEGER
+
+describe_table("payments") → payment_id INTEGER, order_id INTEGER, paid_at TEXT,
+  method TEXT, amount_cents INTEGER, status TEXT
+```
+
+**Model call 2, with no text, runs two queries:** the answer, and a check of how `ordered_at` is written.
+
+```sql
+SELECT p.method, COUNT(DISTINCT o.order_id) AS n
+FROM orders o JOIN payments p ON p.order_id = o.order_id
+WHERE o.ordered_at >= '2025-11-01' AND o.ordered_at < '2025-12-01'
+GROUP BY p.method ORDER BY n DESC
+```
+
+```sql
+SELECT ordered_at, status FROM orders WHERE ordered_at LIKE '%2025-11%' LIMIT 5
+```
+
+The tool results:
+
+```json
+{"columns": ["method", "n"], "rows": [["card", 755], ["paypal", 297], ["bank_transfer", 284], ["gift_card", 62]]}
+```
+
+```json
+{"columns": ["ordered_at", "status"], "rows": [["2025-11-01 05:01:03", "delivered"], ["2025-11-01 03:58:34", "cancelled"], ["2025-11-01 07:27:14", "delivered"], ["2025-11-01 12:02:31", "delivered"], ["2025-11-01 06:48:32", "delivered"]]}
+```
+
+**Model call 3 thinks, then answers:** its reasoning, as the model returned it:
+
+> I'm checking the timestamp format, which looks consistent in the LIKE query results. I'm weighing whether to also check for mixed formats like '11/2025' in November, but the quick check seems unnecessary since I'm fairly confident. Cancelled orders stay in since the question says "placed," so I'll include all statuses and write up the answer card.
+
+Then it sends the final message, `{"answer": "card"}`.
+
+**The answer is right, but the counts are not:** the `payments` table also holds failed attempts (see `payments.status` in schema.md), and the query did not filter them out. Counting only `captured` payments gives card 722, paypal 283, bank_transfer 266, gift_card 59. The top method stays the same, so this answer passes; a "how many orders" question asked the same way would be wrong. Putting schema.md in the prompt is how the agent learns rules like this.
+
 ## Where to start
 
 1. Read [schema.md](schema.md), then the [handbook](handbook/index.md)
