@@ -9,7 +9,7 @@ allowed-tools: Bash(uv run lab-site *), Bash(uv run lab-site), Bash(curl -s -o /
 
 The participant typed: `/start-lesson-site $ARGUMENTS`
 
-The lesson site runs on the participant's own computer. It serves the lesson pages and the "Try the application" pages. It needs no API key, and only a message the participant types on a "Try the application" page makes a model call.
+The lesson site runs on the participant's own computer. It serves the lesson pages and the "Try the application" pages. It needs no API key; only a message sent on a "Try the application" page makes a model call.
 
 ## 1. Is it running already?
 
@@ -39,10 +39,10 @@ Don't open a browser. Give the links for the participant to click:
 - The jump page, with every session: http://127.0.0.1:8602/
 - With a lab name, also that lab's pages:
   - its lesson page: `http://127.0.0.1:8602/<lab folder>.html`
-  - its "Try the application" page, for the six labs that have one: `http://127.0.0.1:8602/try.html?lab=<lab folder>`
+  - its "Try the application" page, for the seven labs that have one: `http://127.0.0.1:8602/try.html?lab=<lab folder>`
 
 The lab folders are `agent_anatomy_101`, `agent_flows`, `agent_optimization`, `code_review`, `decision_extract`, `eval_driven_ai_design`, `eval_hillclimbing`, `flow_patterns`, `hallucination`, `mcp`, `product_specs`, `search_and_agents`, and `tool_management`. The lesson page has the folder's name, with one exception: Flow Patterns has the lesson page `agent_flow_and_optimization_overview.html`.
 
-Six labs have a "Try the application" page: `agent_anatomy_101`, `agent_optimization`, `hallucination`, `mcp`, `eval_hillclimbing`, and `decision_extract`. On it, the lab's own requests replay with no key, and a message the participant types runs live on their key.
+Seven labs have a "Try the application" page: `agent_anatomy_101`, `agent_optimization`, `hallucination`, `mcp`, `eval_hillclimbing`, `decision_extract`, and `agent_flows`. On most, the lab's own requests replay with no key, and a message the participant types runs live on their key. On `agent_flows`, `eval_hillclimbing`, and `mcp`, every message runs the participant's own `starter.py` live on their key.
 
 End with one line: the site runs until Claude Code closes, and the participant can ask to stop it.

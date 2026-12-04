@@ -24,6 +24,8 @@ You work with Claude Code. Before each part, write down your prediction first, t
 
    You should see a table of 15 requests, all on the `loop` branch, and the pass rate, model calls, tokens, cost, and seconds for each level.
 
+**Meet the application first (2 minutes).** In a second terminal, start the lesson site with `uv run lab-site` (from any folder in the repository; it keeps running until you press Ctrl+C). Then open <http://127.0.0.1:8602/try.html?lab=agent_flows>. It draws each flow in your `starter.py` as a diagram and runs the one you pick, live on your key (about $0.01 a request through the loop, less through a code path). Only `loop` runs before you start; the other flows show which step writes them. Send one of the lab's 15 requests through `loop` and look at its path and its bill. Keep the page open while you work: each time you save `starter.py` or `prompts.py`, the diagram redraws, and each run lights the path it took.
+
 ### How a step works
 
 - **Each step** has a goal, something to look at first, and a prediction to write down.
